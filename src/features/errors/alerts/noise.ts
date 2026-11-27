@@ -62,7 +62,16 @@ const STALE =
 const BROWSER_NOTICE =
   /^(?:Error: )?(?:ResizeObserver loop completed with undelivered notifications\.?|ResizeObserver loop limit exceeded|Script error\.?)$/;
 
-const MALFORMED = /^(?:URIError: URI malformed|URIError: URI error|Error: Failed to decode param .*|Error: Invalid Server Actions request\.?)$/;
+/** Next.js's own words for an address or action request it cannot read. */
+const MALFORMED = /^(?:Error: Failed to decode param .*|Error: Invalid Server Actions request\.?)$/;
+
+/**
+ * decodeURIComponent failing. Only noise when Next.js itself was decoding a
+ * bot's address (the first frame below the native call is in next/dist); the
+ * app's own decodeURIComponent on a pasted link or a hash is a real bug.
+ */
+const URI_ERROR = /^URIError: URI (?:malformed|error)$/;
+const NEXT_FRAME = /[\\/]node_modules[\\/]next[\\/]dist[\\/]/;
 
 /** Turbopack's dev runtime losing track of its own modules (seen only on `next dev`). */
 const DEV_BUNDLER =
@@ -70,13 +79,29 @@ const DEV_BUNDLER =
 
 const EXTENSION_FRAME = /(?:chrome|moz|safari|safari-web|ms-browser)-extension:\/\//;
 
+/**
+ * A stack frame in V8 ("at …"), Firefox or Safari ("fn@url:1:2", "url:1:2");
+ * never the message line, even when the message has an "@" or a time in it.
+ */
+const FRAME = /^at\s|@\S+:\d+:\d+\)?$|^\S+:\d+:\d+$/;
+
 /** The first frame of a stack: the code that threw. */
 function topFrame(stack: string | null | undefined): string {
   return (
     (stack ?? "")
       .split("\n")
       .map((line) => line.trim())
-      .find((line) => /^at\s|@|:\d+:\d+/.test(line)) ?? ""
+      .find((line) => FRAME.test(line)) ?? ""
+  );
+}
+
+/** The first frame that is not the engine's own (decodeURIComponent, JSON.parse): the code that called it. */
+function callerFrame(stack: string | null | undefined): string {
+  return (
+    (stack ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .find((line) => FRAME.test(line) && !/<anonymous>\)?$|\(native\)$|^\[native code\]$/.test(line)) ?? ""
   );
 }
 
@@ -91,6 +116,7 @@ export function noiseRuleOf(input: NoiseInput): NoiseRule | null {
   if (BROWSER_NOTICE.test(message)) return "browserNotice";
   if (isStaleClientError(message)) return "staleClient";
   if (MALFORMED.test(message)) return "malformedAddress";
+  if (URI_ERROR.test(message) && NEXT_FRAME.test(callerFrame(input.stack))) return "malformedAddress";
   if (input.dev && DEV_BUNDLER.test(message)) return "devBundler";
   return null;
 }
@@ -98,4 +124,9 @@ export function noiseRuleOf(input: NoiseInput): NoiseRule | null {
 /** An old page after a deployment: its next step is a reload, not a record. */
 export function isStaleClientError(message: string): boolean {
   return STALE.test(message.trim());
+}
+
+/** The one old-page error the server sees: a server action of a previous deployment. */
+export function isStaleServerAction(message: string): boolean {
+  return /^Error: Failed to find Server Action /.test(message.trim());
 }

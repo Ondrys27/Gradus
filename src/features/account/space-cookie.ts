@@ -20,7 +20,12 @@ export function readSpaceCookie(cookieHeader: string | null | undefined): string
   for (const part of (cookieHeader ?? "").split(";")) {
     const [name, ...rest] = part.trim().split("=");
     if (name !== ACTIVE_SPACE_COOKIE) continue;
-    const value = decodeURIComponent(rest.join("="));
+    let value: string;
+    try {
+      value = decodeURIComponent(rest.join("="));
+    } catch {
+      return null; // a broken escape is never a space id
+    }
     return isSpaceId(value) ? value : null;
   }
   return null;

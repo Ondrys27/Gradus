@@ -241,7 +241,8 @@ function Body({
               <Button
                 type="button"
                 variant="outline"
-                data-tutorial="crm-task-complete"
+                // Not the guide's "crm-task-complete": "Do it for me" may press only what saves
+                // nothing (ui-map `safe`), and this button reopens the task at once (30.8).
                 disabled={reopen.isPending}
                 onClick={() => reopen.mutate(task.id, { onSuccess: onClose })}
               >

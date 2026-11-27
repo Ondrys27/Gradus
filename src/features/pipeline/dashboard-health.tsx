@@ -22,7 +22,8 @@ export function pipelineTileHref(tile: HealthTile): string {
  * to see it); a worker's numbers are only their own deals and tasks.
  */
 export function DashboardPipelineHealth() {
-  const { items } = useNavItems();
+  // A pipeline hidden from the menu (30.9) is still the account's.
+  const { all: items } = useNavItems();
   const canView = useCan("pipeline", "view");
   const pipeline = items.find((item) => item.key === "pipeline");
   if (!pipeline || pipeline.locked || !canView) return null;

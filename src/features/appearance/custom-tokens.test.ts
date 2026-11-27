@@ -185,6 +185,7 @@ describe("share codes", () => {
     expect(parseShareCode("https://gradus.cz/app/nastaveni/vzhled?vzhled=ABCDEFGHJK")).toBe("ABCDEFGHJK");
     expect(parseShareCode("ABCDEFGHJ0")).toBeNull();
     expect(parseShareCode("short")).toBeNull();
+    expect(parseShareCode("https://gradus.cz/app/nastaveni/vzhled?vzhled=%E0")).toBeNull();
     expect(shareLink("https://gradus.cz/", "ABCDEFGHJK")).toBe("https://gradus.cz/app/nastaveni/vzhled?vzhled=ABCDEFGHJK");
     expect(formatShareCode("ABCDEFGHJK")).toBe("ABCDE-FGHJK");
   });

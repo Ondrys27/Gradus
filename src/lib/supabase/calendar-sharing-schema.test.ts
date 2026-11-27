@@ -579,6 +579,50 @@ describe("calendar sharing: meetings with people", () => {
       ),
     ).toMatch(/calendar_meeting_invalid/);
   });
+
+  it("keeps the people of someone's private meeting from the owner of the space", async () => {
+    const id = await as(
+      alice,
+      async () =>
+        (
+          await one<{ id: string }>(
+            `select calendar_meeting_create($1, 'Soukromá porada', '2026-12-07T13:00Z', '2026-12-07T14:00Z', $2::uuid[]) as id`,
+            [owner, [carol]],
+          )
+        ).id,
+    );
+    const people = (uid: string) =>
+      as(uid, () => rows(`select user_id from calendar_event_people($1)`, [id]));
+    expect(await people(owner)).toHaveLength(1);
+    await as(alice, () => db.query(`update calendar_events set private = true where id = $1`, [id]));
+    expect(await people(owner)).toHaveLength(0);
+    expect(await people(alice)).toHaveLength(1);
+    expect(await people(carol)).toHaveLength(1);
+  });
+});
+
+describe("calendar sharing: the bell", () => {
+  it("tells people once a day when a share comes and goes", async () => {
+    const count = async () =>
+      (
+        await one<{ n: number }>(
+          `select count(*)::int as n from account_notifications
+           where user_id = $1 and kind = 'calendar_shared' and actor_id = $2`,
+          [bob, carol],
+        )
+      ).n;
+    const before = await count();
+    for (let round = 0; round < 3; round += 1) {
+      const { id } = await as(carol, () =>
+        one<{ id: string }>(
+          `select calendar_share_set($1, 'member', $2, 'busy', array['gradus']) as id`,
+          [owner, bob],
+        ),
+      );
+      await as(carol, () => db.query(`select calendar_share_remove($1)`, [id]));
+    }
+    expect(await count()).toBe(before + 1);
+  });
 });
 
 describe("calendar sharing: leaving", () => {

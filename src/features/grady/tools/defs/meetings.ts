@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contactName } from "@/features/contacts/types";
+import { formatDateTime } from "@/lib/format";
 import {
   loadAppSlots,
   loadMeetingSetup,
@@ -38,11 +39,7 @@ async function readContact(ctx: ToolContext, id: string) {
 }
 
 function whenText(ctx: ToolContext, iso: string | number) {
-  return new Intl.DateTimeFormat(ctx.locale === "cs" ? "cs-CZ" : "en-GB", {
-    timeZone: ctx.timezone,
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(iso));
+  return formatDateTime(new Date(iso), { ...ctx.settings, timeZone: ctx.timezone });
 }
 
 /** The host and type to use: the given ones, else the defaults of the owner's settings. */

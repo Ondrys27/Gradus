@@ -8,7 +8,8 @@ export const runtime = "nodejs";
  * 13 months (purge_analytics() keeps the cut-off in one place), and the
  * company activity older than 180 days (purge_activity_log(), 28.7), and the
  * MCP server's spent codes, tokens, counters, old calls and unused clients
- * (purge_mcp(), 28.8).
+ * (purge_mcp(), 28.8), and the guide's asked questions after 13 months and
+ * cached answers unused for 60 days (purge_guide(), 30.8).
  */
 export function GET(request: Request) {
   return runCron("analytics_retention", request, async () => {
@@ -20,6 +21,8 @@ export function GET(request: Request) {
     if (activity.error) throw activity.error;
     const mcp = await admin.rpc("purge_mcp");
     if (mcp.error) throw mcp.error;
+    const guide = await admin.rpc("purge_guide");
+    if (guide.error) throw guide.error;
     return {
       processed:
         removed.events +
@@ -27,8 +30,9 @@ export function GET(request: Request) {
         removed.usage +
         removed.keywords +
         (activity.data ?? 0) +
-        (mcp.data ?? 0),
-      body: { ...removed, activity: activity.data ?? 0, mcp: mcp.data ?? 0 },
+        (mcp.data ?? 0) +
+        (guide.data ?? 0),
+      body: { ...removed, activity: activity.data ?? 0, mcp: mcp.data ?? 0, guide: guide.data ?? 0 },
     };
   });
 }

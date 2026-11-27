@@ -11,7 +11,7 @@ import { createErrorCode } from "../../error-code";
 import { reportPage } from "../../report";
 import type { ClientErrorSource } from "../client-error";
 import { errorFingerprint } from "../fingerprint";
-import { noiseRuleOf } from "../noise";
+import { isStaleServerAction, noiseRuleOf } from "../noise";
 import { errorText, scrubErrorMessage, scrubStack } from "../scrub";
 import { runInBackground } from "./background";
 import { dispatchErrorAlert } from "./dispatch";
@@ -156,13 +156,16 @@ export function captureServerError(
  * malformed address, the dev bundler.
  */
 export function isServerNoise(error: unknown): boolean {
-  return (
-    noiseRuleOf({
-      message: errorText(error),
-      stack: error instanceof Error ? error.stack : null,
-      dev: process.env.NODE_ENV === "development",
-    }) !== null
-  );
+  const message = errorText(error);
+  const rule = noiseRuleOf({
+    message,
+    stack: error instanceof Error ? error.stack : null,
+    dev: process.env.NODE_ENV === "development",
+  });
+  // On the server only the missing server action is an old page; a chunk the
+  // server itself cannot load is a broken deployment and must be recorded.
+  if (rule === "staleClient") return isStaleServerAction(message);
+  return rule !== null;
 }
 
 /**

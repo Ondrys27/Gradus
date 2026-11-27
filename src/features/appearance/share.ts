@@ -19,7 +19,14 @@ export function parseShareCode(input: string): string | null {
   const text = input.trim();
   let candidate = text;
   const fromLink = /[?&]vzhled=([^&#\s]+)/i.exec(text);
-  if (fromLink) candidate = decodeURIComponent(fromLink[1]);
+  if (fromLink) {
+    // A broken escape in a pasted link ("%E0") must not throw while the dialog renders.
+    try {
+      candidate = decodeURIComponent(fromLink[1]);
+    } catch {
+      return null;
+    }
+  }
   const code = candidate.toUpperCase().replace(/[\s-]/g, "");
   return CODE.test(code) ? code : null;
 }

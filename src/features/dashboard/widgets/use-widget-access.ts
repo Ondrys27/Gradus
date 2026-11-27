@@ -15,7 +15,8 @@ import type { WidgetAccess } from "./access";
  */
 export function useWidgetAccess(allowList: readonly string[] | null): WidgetAccess {
   const workspace = useWorkspace();
-  const { items } = useNavItems();
+  // A section hidden from the menu (30.9) keeps its widgets.
+  const { all: items } = useNavItems();
   const playing = useIsPlaying();
   return useMemo(
     () => ({

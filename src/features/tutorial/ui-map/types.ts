@@ -68,7 +68,9 @@ export type UiNeed =
   | { owner: true }
   /** Only a worker in someone else's company has it (their own rewards, tasks from the owner). */
   | { worker: true }
-  | { power: AdminPower };
+  | { power: AdminPower }
+  /** Any one of these: a "⋯" menu that is there when at least one of its items is. */
+  | { anyOf: readonly UiNeed[] };
 
 export type UiElement = {
   /** The element's `data-tutorial` value; with `prefix`, the start of a family (`widget-…`). */

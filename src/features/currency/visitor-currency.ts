@@ -49,7 +49,12 @@ export function geoCurrency(countryHeader: string | null | undefined): string | 
 export function readCookie(cookies: string, name: string): string | null {
   for (const part of cookies.split(";")) {
     const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join("="));
+    } catch {
+      return null; // a broken escape in a cookie must not throw while rendering
+    }
   }
   return null;
 }

@@ -32,7 +32,12 @@ export function AdminAnchorHighlight() {
   }, []);
 
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id = "";
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return; // "#%" or another broken hash: nothing to light up
+    }
     if (!id || !/^[a-z0-9-]{1,60}$/.test(id)) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const started = Date.now();

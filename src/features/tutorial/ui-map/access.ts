@@ -39,6 +39,7 @@ export function appAudience(workspace: Workspace): GuideAudience {
 }
 
 function needMet(need: UiNeed, audience: GuideAudience): boolean {
+  if ("anyOf" in need) return need.anyOf.some((one) => needMet(one, audience));
   if ("power" in need) return audience.kind === "admin" && adminCan(audience.actor, need.power);
   if (audience.kind !== "app") return false;
   if ("owner" in need) return audience.workspace.role === "owner";

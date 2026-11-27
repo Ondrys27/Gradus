@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { ownPrivateEventsFilter } from "@/features/calendar/sharing/levels";
 import { buildIcsFeed, type FeedEvent } from "../ics/export";
 
 /**
@@ -74,6 +75,9 @@ export async function buildAccountFeed(
     .eq("is_demo", false)
     // What came from a connected Google or Apple calendar is there already (28.10).
     .neq("source", "external")
+    // A private event of one of the account's people stays theirs (30.3): only
+    // the calendar's person or the one who made it gets it.
+    .or(ownPrivateEventsFilter(userId))
     .gte("starts_at", from)
     .lt("starts_at", to)
     .order("starts_at")
