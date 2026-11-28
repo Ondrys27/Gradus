@@ -233,6 +233,28 @@ describe("tutorial_seed_worker_demo", () => {
     expect((await demoIn(owner)).milestones).toBe(1);
   });
 
+  it("writes nothing where a worker only looks: seeing a section is not creating in it", async () => {
+    const viewer = await createAuthUser();
+    await hire(owner, viewer, [
+      ["contacts", "view"],
+      ["cold_calling", "view"],
+      ["pipeline", "view"],
+      ["milestones", "view"],
+      ["calendar", "view"],
+      ["tasks", "view"],
+    ]);
+    const result = await call<{
+      r: { created: boolean; sections: string[]; contacts: string[]; deal: string | null; milestone: string | null };
+    }>(viewer, owner, `select tutorial_seed_worker_demo($1::jsonb) as r`, [JSON.stringify(PAYLOAD)]);
+    expect(result.r).toMatchObject({ created: true, sections: [], contacts: [], deal: null, milestone: null });
+    await asServer();
+    const made = await one<{ n: number }>(
+      `select count(*)::int as n from tutorial_demo_rows where user_id = $1 and kind <> 'notes'`,
+      [viewer],
+    );
+    expect(made.n).toBe(0);
+  });
+
   it("does not block the owner's own samples, and the owner's are not the workers'", async () => {
     await asUser(owner, owner);
     const result = await one<{ r: { created: boolean } }>(`select tutorial_seed_demo($1::jsonb) as r`, [

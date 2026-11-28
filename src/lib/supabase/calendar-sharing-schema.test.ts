@@ -643,6 +643,95 @@ describe("calendar sharing: the bell", () => {
   });
 });
 
+describe("calendar sharing: review of K30", () => {
+  it("lets only the calendar's person turn private on or off once someone else wrote the event", async () => {
+    const save = (event: string | null, title: string, isPrivate: boolean) =>
+      as(bob, async () =>
+        (
+          await one<{ id: string }>(
+            `select calendar_shared_event_save($1, $2, $3, $4, 'meeting', '2026-12-04T13:00Z', '2026-12-04T14:00Z', false, null, $5) as id`,
+            [owner, alice, event, title, isPrivate],
+          )
+        ).id,
+      );
+    const privateOf = async (id: string) => {
+      await asServer();
+      return (await one<{ private: boolean }>(`select private from calendar_events where id = $1`, [id])).private;
+    };
+    const event = await save(null, "Porada s Bobem", false);
+    expect(
+      await as(alice, () =>
+        db.query(`update calendar_events set private = true where id = $1`, [event]).then((r) => r.affectedRows),
+      ),
+    ).toBe(1);
+    expect(await privateOf(event)).toBe(true);
+    // Bob made it, but it is Alice's now: he neither reads nor unhides it.
+    expect(await as(bob, () => rows(`select id from calendar_events where id = $1`, [event]))).toEqual([]);
+    expect(
+      await as(bob, () =>
+        db.query(`update calendar_events set private = false where id = $1`, [event]).then((r) => r.affectedRows),
+      ),
+    ).toBe(0);
+    await save(event, "Porada s Bobem", false);
+    expect(await privateOf(event)).toBe(true);
+    // Nor does he turn it private behind Alice's back.
+    const open = await save(null, "Otevřená porada", false);
+    await save(open, "Otevřená porada", true);
+    expect(await privateOf(open)).toBe(false);
+  });
+
+  it("drops the shares made to a member who leaves, so they do not come back with them", async () => {
+    const dave = await createAuthUser();
+    const daveWorker = await hire(dave, "Dave");
+    await as(alice, () =>
+      db.query(`select calendar_share_set($1, 'member', $2, 'read', array['gradus'])`, [owner, dave]),
+    );
+    const shares = async () => {
+      await asServer();
+      return (
+        await one<{ n: number }>(
+          `select count(*)::int as n from calendar_shares where space_id = $1 and target_user_id = $2`,
+          [owner, dave],
+        )
+      ).n;
+    };
+    expect(await shares()).toBe(1);
+    await db.query(`update workers set status = 'inactive' where id = $1`, [daveWorker]);
+    expect(await shares()).toBe(0);
+    await db.query(`update workers set status = 'active' where id = $1`, [daveWorker]);
+    expect(await shares()).toBe(0);
+    expect((await sharedOf(dave)).some((row) => row.person_id === alice && !row.busy_only)).toBe(false);
+  });
+
+  it("invites at most 300 people a day per account", async () => {
+    await asServer();
+    await db.query(
+      `with made as (
+         insert into calendar_events (user_id, actor_id, title, kind, starts_at, ends_at)
+         select $1, $2, 'Porada ' || n, 'meeting', '2026-12-09T09:00Z'::timestamptz + n * interval '1 minute',
+                '2026-12-09T10:00Z'::timestamptz + n * interval '1 minute'
+         from generate_series(1, 300) n
+         returning id)
+       insert into calendar_event_attendees (event_id, space_id, user_id, invited_by)
+       select id, $1, $3, $2 from made`,
+      [owner, carol, bob],
+    );
+    const meet = () =>
+      attempt(
+        carol,
+        `select calendar_meeting_create($1, 'Další porada', '2026-12-10T09:00Z', '2026-12-10T10:00Z', $2::uuid[])`,
+        [owner, [bob]],
+      );
+    expect(await meet()).toMatch(/calendar_meeting_limit/);
+    await asServer();
+    await db.query(
+      `update calendar_event_attendees set created_at = now() - interval '2 days' where invited_by = $1`,
+      [carol],
+    );
+    expect(await meet()).toBe("ok");
+  });
+});
+
 describe("calendar sharing: leaving", () => {
   it("ends what someone sees and what others see of them", async () => {
     expect((await sharedOf(bob)).some((row) => row.person_id === alice)).toBe(true);

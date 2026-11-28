@@ -4039,6 +4039,7 @@
         "calendar_request_limit": "Dnes už jsi poslal(a) hodně žádostí. Zkus to zítra.",
         "calendar_request_target": "Tomuhle člověku teď o sdílení požádat nejde.",
         "calendar_meeting_denied": "Schůzky v kalendáři téhle firmy zakládat nemůžeš.",
+        "calendar_meeting_limit": "Dnes už jsi na schůzky pozval(a) hodně lidí. Zkus to zítra.",
         "read_only": "Účet je teď jen pro čtení.",
         "unknown": "Nepovedlo se to. Zkus to prosím znovu."
       }

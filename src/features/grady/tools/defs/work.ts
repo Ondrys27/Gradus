@@ -60,7 +60,7 @@ async function readEvent(ctx: ToolContext, id: string) {
     ctx.db
       .from("calendar_events")
       .select(
-        "id, title, kind, starts_at, ends_at, all_day, description, location, contact_id, deal_id, source",
+        "id, title, kind, starts_at, ends_at, all_day, description, location, contact_id, deal_id, source, private",
       )
       .eq("user_id", ctx.workspaceId)
       .eq("id", id)
@@ -442,6 +442,8 @@ export const calendarTools = [
             location: event.location,
             contact_id: event.contact_id,
             deal_id: event.deal_id,
+            // Undo must not bring a private event back as a public one (30.3).
+            private: event.private,
           }),
         ],
         summary: ctx.t("deleted_event", { title: quoted(event.title) }),

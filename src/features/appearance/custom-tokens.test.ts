@@ -107,6 +107,27 @@ describe("derived tokens", () => {
     expect(contrastRatio(palette["ink-muted"], palette.surface)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("softer text stays AA on the page and on cards, light and dark", () => {
+    const themes: Array<[CustomThemeTokens["base"], string, string, string]> = [
+      ["light", "#e6e9ef", "#ffffff", "#111111"],
+      ["dark", "#2a2f45", "#0d1234", "#e8eaf6"],
+    ];
+    for (const [themeBase, canvas, surface, ink] of themes) {
+      const palette = derivePalette({ ...base, base: themeBase, colors: { ...base.colors, canvas, surface, ink } });
+      for (const token of ["ink-soft", "ink-muted"] as const) {
+        for (const background of [palette.canvas, palette.surface]) {
+          expect(contrastRatio(palette[token], background), `${themeBase} ${token} on ${background}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  it("text on a mid-grey accent still reads, in plain black or white", () => {
+    const palette = derivePalette({ ...base, colors: { ...base.colors, accent: "#797979" } });
+    expect(contrastRatio(palette["on-violet"], "#797979")).toBeGreaterThanOrEqual(4.5);
+    expect(palette["on-violet"]).toBe("#000000");
+  });
+
   it("text on the accent is black or white, whichever reads", () => {
     expect(derivePalette({ ...base, colors: { ...base.colors, accent: "#ffe066" } })["on-violet"]).toBe("#0b0f1a");
     expect(derivePalette({ ...base, colors: { ...base.colors, accent: "#3b1fa8" } })["on-violet"]).toBe("#ffffff");

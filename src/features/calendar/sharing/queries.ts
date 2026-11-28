@@ -64,6 +64,7 @@ const KNOWN_CODES = [
   "calendar_event_invalid",
   "calendar_meeting_denied",
   "calendar_meeting_invalid",
+  "calendar_meeting_limit",
   "read_only",
   "not_found",
 ] as const;

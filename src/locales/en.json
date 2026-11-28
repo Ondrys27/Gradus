@@ -4039,6 +4039,7 @@
         "calendar_request_limit": "You've sent a lot of requests today. Try again tomorrow.",
         "calendar_request_target": "You can't ask this person right now.",
         "calendar_meeting_denied": "You can't create meetings in this company's calendar.",
+        "calendar_meeting_limit": "You've invited a lot of people to meetings today. Try again tomorrow.",
         "read_only": "The account is read only right now.",
         "unknown": "That didn't work. Please try again."
       }

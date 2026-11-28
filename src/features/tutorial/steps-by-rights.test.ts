@@ -109,6 +109,39 @@ describe("a tutorial by rights", () => {
     expect(assistant).not.toContain("financeLook");
   });
 
+  it("points at a sample only where tutorial_seed_worker_demo makes one, else a plain look stands in", () => {
+    const accountant = keysOf(tutorialSteps("full", worker("accountant")));
+    // Contacts and Pipeline only to look at: no samples there, the plain looks instead.
+    expect(accountant).toEqual(expect.arrayContaining(["workerContacts", "workerPipeline"]));
+    expect(accountant).not.toContain("contactsLook");
+    expect(accountant).not.toContain("pipelineLook");
+    const assistant = keysOf(tutorialSteps("full", worker("assistant")));
+    expect(assistant).toEqual(expect.arrayContaining(["milestonesLook", "contactsLook", "calendarLook", "taskComplete"]));
+    expect(assistant).not.toContain("workerMilestones");
+    const looker: TutorialAudience = {
+      worker: true,
+      playing: false,
+      grants: { milestones: ["view"], calendar: ["view"], tasks: ["view"], contacts: ["view"] },
+    };
+    const keys = keysOf(tutorialSteps("full", looker));
+    expect(keys).toEqual(expect.arrayContaining(["workerMilestones", "workerContacts", "calendar"]));
+    for (const sample of ["milestonesLook", "contactsLook", "calendarLook", "taskComplete"]) {
+      expect(keys, sample).not.toContain(sample);
+    }
+    // One of each pair, never both.
+    for (const role of ROLES) {
+      const full = keysOf(tutorialSteps("full", worker(role)));
+      for (const [sample, plain] of [
+        ["milestonesLook", "workerMilestones"],
+        ["contactsLook", "workerContacts"],
+        ["pipelineLook", "workerPipeline"],
+        ["calendarLook", "calendar"],
+      ]) {
+        expect(full.includes(sample) && full.includes(plain), `${role} ${sample}`).toBe(false);
+      }
+    }
+  });
+
   it("starts by saying who they work for and ends on their own tasks; the owner's start and end stay", () => {
     for (const role of ROLES) {
       expect(tutorialSteps("quick", worker(role))[0]?.key).toBe("workerWelcome");

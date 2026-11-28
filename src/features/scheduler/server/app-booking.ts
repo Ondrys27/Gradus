@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverCan } from "@/features/account/server/permissions";
 import { moveContactToTable } from "@/features/contacts/ops";
-import type { Answers } from "@/features/contacts/move-form";
+import { answerErrors, type Answers } from "@/features/contacts/move-form";
 import {
   FIELD_COLUMNS,
   MEETING_FIELD_KEY,
@@ -442,6 +442,8 @@ export type BookForContactResult = {
   /** The contact moved into "Meeting scheduled" (XP and the reward of the move). */
   moved: boolean;
   calendarEventId: string | null;
+  /** The deal of the booking: the one given, or the one its type made (deal_stage_id). */
+  dealId: string | null;
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -531,6 +533,24 @@ export async function bookForContact(
     return { ok: false, problem: "busy" };
   }
 
+  // The answers of "Meeting scheduled" are checked before anything is booked:
+  // a refused answer after booking would cost the guest's time.
+  const current = await contactTableKey(actor, contact.id);
+  const target =
+    current !== "meeting_scheduled" && current !== "clients" ? await meetingTable(actor) : null;
+  let moveAnswers: Answers | null = null;
+  if (target) {
+    const meetingField = target.fields.find((field) => field.system_key === MEETING_FIELD_KEY);
+    moveAnswers = {
+      ...input.answers,
+      ...(meetingField ? { [meetingField.id]: new Date(start).toISOString() } : {}),
+    };
+    const problem = Object.entries(answerErrors(target.fields, moveAnswers)).find(
+      ([fieldId]) => fieldId !== meetingField?.id,
+    );
+    if (problem) return { ok: false, problem: "invalid", details: `${problem[1]}:${problem[0]}` };
+  }
+
   const name = guestNameOf(contact) || email || "—";
   const { error } = await admin.rpc("scheduler_book_app", {
     _booking: hold.id,
@@ -562,14 +582,8 @@ export async function bookForContact(
   // The caller's move into "Meeting scheduled": their reward and XP, as before 30.4.
   let moved = false;
   try {
-    const current = await contactTableKey(actor, contact.id);
-    const target = await meetingTable(actor);
-    if (target && current !== "meeting_scheduled" && current !== "clients") {
-      const meetingField = target.fields.find((field) => field.system_key === MEETING_FIELD_KEY);
-      const answers: Answers = {
-        ...input.answers,
-        ...(meetingField ? { [meetingField.id]: new Date(start).toISOString() } : {}),
-      };
+    if (target && moveAnswers) {
+      const answers = moveAnswers;
       const env: OpsEnv = {
         db: actor.db,
         track: (event, props) => {
@@ -628,6 +642,7 @@ export async function bookForContact(
       emailed,
       moved,
       calendarEventId: ctx?.booking.calendar_event_id ?? null,
+      dealId: ctx?.booking.deal_id ?? input.dealId,
     },
   };
 }

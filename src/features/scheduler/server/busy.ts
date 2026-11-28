@@ -1,7 +1,12 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { resolveSources, type ResolvedSources } from "../calendar-sources";
+import {
+  eventCountsAsBusy,
+  resolveSources,
+  type BusyEvent,
+  type ResolvedSources,
+} from "../calendar-sources";
 import { toEventType } from "../event-type-form";
 import { LIVE_PAGE_MAX_AGE_MS } from "../remote-busy";
 import {
@@ -187,16 +192,15 @@ export async function loadHostBusy(
   const busy: Interval[] = [];
   for (const event of events.data ?? []) {
     if (exclude?.calendarEventId && event.id === exclude.calendarEventId) continue;
-    const link = event.link as { transparent: boolean; calendar_id: string; origin: string } | null;
+    const link = event.link as BusyEvent["link"];
     const external = event.source === "external";
-    if (external) {
-      // A connected calendar counts only when chosen; its live read, if there was one, says it all.
-      if (!link || !chosenCalendars.has(link.calendar_id) || live.has(link.calendar_id)) continue;
-      // "Free" in the connected calendar: shown, never busy.
-      if (link.transparent) continue;
-    } else if (!sources.gradus) {
+    if (
+      !eventCountsAsBusy(
+        { source: event.source, link },
+        { gradus: sources.gradus, calendars: chosenCalendars, live },
+      )
+    )
       continue;
-    }
     const start = Date.parse(event.starts_at);
     if (event.all_day) {
       // All-day events block only from a connected calendar (28.10), like a subscription's.
