@@ -471,6 +471,24 @@ describe("calendar sharing: shares", () => {
         [carol],
       ),
     ).toEqual({ n: 1 });
+    // Removing and setting it again does not ring the bell again the same day.
+    await as(bob, async () => {
+      const share = await one<{ id: string }>(
+        `select id from calendar_shares where user_id = $1 and target_kind = 'group'`,
+        [bob],
+      );
+      await db.query(`select calendar_share_remove($1)`, [share.id]);
+      await db.query(`select calendar_share_set($1, 'group', $2, 'read', array['gradus'])`, [
+        owner,
+        team,
+      ]);
+    });
+    expect(
+      await one(
+        `select count(*)::int as n from account_notifications where user_id = $1 and kind = 'calendar_shared'`,
+        [carol],
+      ),
+    ).toEqual({ n: 1 });
     // A calendar that is not the person's own is refused.
     expect(
       await attempt(bob, `select calendar_share_set($1, 'space', null, 'busy', array[$2])`, [

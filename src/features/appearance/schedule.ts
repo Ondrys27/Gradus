@@ -7,6 +7,8 @@ import {
   weekdayOf,
   type Day,
 } from "@/features/scheduler/zoned";
+import { DEFAULT_FORMAT_SETTINGS } from "@/lib/format";
+import { isValidTimeZone } from "@/lib/region";
 import { DEFAULT_THEME, type ThemeKey } from "@/lib/themes";
 import { isThemeRef, manualColumns, manualRef, parseThemeRef, type ThemeRef } from "./theme-ref";
 
@@ -180,7 +182,9 @@ export type ActiveBlock = {
 };
 
 /** The block in charge at `now`, with its start and the next boundary. */
-export function activeBlockAt(schedule: ThemeSchedule, now: number, timeZone: string): ActiveBlock | null {
+export function activeBlockAt(schedule: ThemeSchedule, now: number, zone: string): ActiveBlock | null {
+  // A zone Intl does not know (the row is the client's own) would throw on the first paint.
+  const timeZone = isValidTimeZone(zone) ? zone : DEFAULT_FORMAT_SETTINGS.timeZone;
   const today = dayIn(now, timeZone);
   const list = boundaries(schedule, addDays(today, -1), addDays(today, 1), timeZone);
   let current: Boundary | null = null;

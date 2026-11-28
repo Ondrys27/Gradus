@@ -161,12 +161,18 @@ ${uiMapBlock(elements, audience, request.locale) || "(nothing matched the questi
 </ui_map>`;
 }
 
-/** The cache key: question, section, role, language, catalog version and what of the found elements they have. */
+/**
+ * The cache key: question, section, role, language, catalog version, the
+ * sections they have (the model reads them too) and what of the found
+ * elements they have, so an answer never reaches someone with other rights.
+ */
 export function guideCacheKey(request: GuideRequest, elements: readonly UiElement[]): string {
   const rights = elements
     .map((element) => `${element.key}:${elementAllowed(element, request.audience) ? 1 : 0}`)
     .sort()
     .join(",");
+  const all: readonly GuideSection[] = request.audience.kind === "admin" ? ADMIN_GUIDE_SECTIONS : APP_GUIDE_SECTIONS;
+  const sections = all.filter((section) => sectionAllowed(section, request.audience)).join(",");
   return createHash("sha256")
     .update(
       [
@@ -176,6 +182,7 @@ export function guideCacheKey(request: GuideRequest, elements: readonly UiElemen
         request.audience.kind === "admin" ? request.audience.actor.level : "-",
         request.locale,
         UI_MAP_VERSION,
+        sections,
         rights,
       ].join("|"),
     )

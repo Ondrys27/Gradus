@@ -523,7 +523,8 @@ export async function bookForContact(
     !input.forced &&
     !(await isSlotFree(admin, checked.row, start, {
       exclude: { bookingId: hold.id, calendarEventId: null },
-      ignoreNotice: checked.settings.ignoreNotice,
+      // The notice was met when the time was held; the call must not use it up.
+      ignoreNotice: true,
       liveMaxAgeMs: LIVE_CONFIRM_MAX_AGE_MS,
     }))
   ) {

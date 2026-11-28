@@ -938,6 +938,8 @@ export async function bookHold(
     holdRow &&
     !(await isSlotFree(admin, typeRow, Date.parse(holdRow.starts_at), {
       exclude: { bookingId: held.id, calendarEventId: null },
+      // The notice was met when the time was held; filling the form must not use it up.
+      ignoreNotice: true,
       liveMaxAgeMs: LIVE_CONFIRM_MAX_AGE_MS,
     }))
   ) {
