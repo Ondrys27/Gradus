@@ -1364,11 +1364,12 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   // Step 28.9: the context cut to what the message is about (chat-context.ts).
   const topics = chatTopics([message, ...earlierUserTexts]);
   // Step 31.1: the notes in full only when the message needs them, else their titles.
+  const wantsNotes = notesWanted(message);
   const notes = await loadNotesContext(
     supabase,
     message,
     settings,
-    notesWanted(message) ? NOTES_CONTEXT_MAX_CHARS : NOTES_BRIEF_CHARS,
+    wantsNotes ? NOTES_CONTEXT_MAX_CHARS : NOTES_BRIEF_CHARS,
   ).catch((error) => {
     console.error("grady notes failed", error);
     return "";
@@ -1451,6 +1452,7 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     locale,
     plans,
     notes,
+    notesWanted: wantsNotes,
     extras:
       (answers ? `\n${answers}` : "") +
       (idea ? `\n${featureRequestNote()}` : "") +

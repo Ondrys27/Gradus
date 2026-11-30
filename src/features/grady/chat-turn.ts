@@ -7,7 +7,7 @@
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import type { FormatSettings } from "@/lib/format";
-import { estimateMessageUsd, fitToCap, type ContextCut } from "./chat-cost";
+import { estimateMessageUsd, fitStepsFor, fitToCap, type ContextCut } from "./chat-cost";
 import { situationSections, type ChatTopics } from "./chat-context";
 import { earlierConversationBlock, toModelMessages, type HistoryAttachment, type StoredMessage } from "./history";
 import type { ModelChoice } from "./model-settings";
@@ -39,6 +39,8 @@ export type ChatTurnInput = {
   locale: string;
   plans: string;
   notes: string;
+  /** The message asks about what the notes hold (notesWanted): the cap cuts them last. */
+  notesWanted: boolean;
   /** Answers to Grady's questions, the notes of an idea or a problem report, the read-only note. */
   extras: string;
   earlierSummary: string | null;
@@ -132,6 +134,7 @@ export function planChatTurn(input: ChatTurnInput) {
       model: choice.model.id,
       cheaper: choice.model.id === cheapest ? null : cheapest,
       estimate,
+      steps: fitStepsFor(input.notesWanted),
     });
     const cuts = new Set(fit.cuts);
     fitted.cuts = fit.cuts.length;

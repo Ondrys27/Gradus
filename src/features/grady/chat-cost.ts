@@ -73,13 +73,25 @@ export function estimateMessageUsd(
 }
 
 /**
- * What can be cut, in this order: the notes beyond their titles, the history
- * to the last exchange, the situation beyond today, the files' text to a
- * part. `model` = answer on the cheaper model.
+ * What can be cut, in this order: the notes, the history to the last
+ * exchange, the situation beyond today, the files' text to a part. `model` =
+ * answer on the cheaper model.
  */
 export const FIT_STEPS = ["notes", "history", "model", "situation", "files"] as const;
 export type FitStep = (typeof FIT_STEPS)[number];
 export type ContextCut = Exclude<FitStep, "model">;
+
+/**
+ * The order for a message that asks about what the notes hold (notesWanted):
+ * the notes go only as the last resort, after the history, the cheaper
+ * model, the situation beyond today and the files' text, so Grady answers
+ * from what the user wrote instead of asking for it again.
+ */
+export const FIT_STEPS_NOTES_WANTED: readonly FitStep[] = ["history", "model", "situation", "files", "notes"];
+
+export function fitStepsFor(notesWanted: boolean): readonly FitStep[] {
+  return notesWanted ? FIT_STEPS_NOTES_WANTED : FIT_STEPS;
+}
 
 export type FitResult = {
   model: GradyModel;
@@ -92,9 +104,10 @@ export type FitResult = {
 };
 
 /**
- * Cuts the message to the cap: tries it as it is, then adds the steps of
- * FIT_STEPS one by one (the cheaper model only when there is one) until the
- * estimate fits. `estimate` prices the message with the cuts on a model.
+ * Cuts the message to the cap: tries it as it is, then adds the steps
+ * (FIT_STEPS, or fitStepsFor() of the message) one by one (the cheaper model
+ * only when there is one) until the estimate fits. `estimate` prices the
+ * message with the cuts on a model.
  */
 export function fitToCap(args: {
   capUsd: number;
@@ -102,12 +115,13 @@ export function fitToCap(args: {
   /** The cheaper model to move to, or null when the message already runs on the cheapest. */
   cheaper: GradyModel | null;
   estimate: (cuts: ReadonlySet<ContextCut>, model: GradyModel) => number;
+  steps?: readonly FitStep[];
 }): FitResult {
   const cuts = new Set<ContextCut>();
   let model = args.model;
   let estimateUsd = args.estimate(cuts, model);
   if (estimateUsd <= args.capUsd) return { model, cuts: [], estimateUsd, over: false, downgraded: false };
-  for (const step of FIT_STEPS) {
+  for (const step of args.steps ?? FIT_STEPS) {
     if (step === "model") {
       if (!args.cheaper || args.cheaper === model) continue;
       model = args.cheaper;

@@ -14,7 +14,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { likelyToolUse } from "@/features/grady/cache";
 import { DEFAULT_GRADY_CHAT } from "@/features/grady/chat-settings";
-import { chatTopics, NOTES_BRIEF_CHARS, plansCatalogNeeded } from "@/features/grady/chat-context";
+import { chatTopics, NOTES_BRIEF_CHARS, notesWanted, plansCatalogNeeded } from "@/features/grady/chat-context";
 import {
   ATTACHMENT_SUMMARY_INSTRUCTIONS,
   ATTACHMENT_SUMMARY_MAX,
@@ -125,6 +125,7 @@ async function main() {
       locale: "cs",
       plans: plansCatalogNeeded(topics, own) ? describePlans(seedPlanCatalog(), "cs", own) : describePlansBrief(own),
       notes: "",
+      notesWanted: notesWanted(turn.message),
       extras: "",
       earlierSummary: null,
       rows: historyWindow(rows, null).rows,

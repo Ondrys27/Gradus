@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { anotherRoundFits, estimateMessageUsd, fitToCap, promptTokens, type ContextCut } from "./chat-cost";
+import {
+  anotherRoundFits,
+  estimateMessageUsd,
+  FIT_STEPS,
+  fitStepsFor,
+  fitToCap,
+  promptTokens,
+  type ContextCut,
+} from "./chat-cost";
 import { GRADY_MODELS } from "./models";
 
 const SONNET = GRADY_MODELS.sonnet;
@@ -58,6 +66,26 @@ describe("fitToCap", () => {
     expect(tight.cuts).toEqual(["notes", "history"]);
     expect(tight.estimateUsd).toBeLessThanOrEqual(0.02);
     expect(tight.over).toBe(false);
+  });
+
+  it("cuts the notes last for a message that asks about them", () => {
+    expect(fitStepsFor(false)).toEqual(FIT_STEPS);
+    expect(fitStepsFor(true)).toEqual(["history", "model", "situation", "files", "notes"]);
+
+    const estimate = (cuts: ReadonlySet<ContextCut>, model: string) =>
+      estimateMessageUsd(model as typeof SONNET, size(cuts), { toolRound: true });
+    // Over the cap on Sonnet: the history and the cheaper model are enough, the notes stay.
+    const wanted = fitToCap({ capUsd: 0.02, model: SONNET, cheaper: HAIKU, estimate, steps: fitStepsFor(true) });
+    expect(wanted.cuts).toEqual(["history"]);
+    expect(wanted.model).toBe(HAIKU);
+    expect(wanted.over).toBe(false);
+    // The same message that does not need them loses the notes first, as before.
+    const other = fitToCap({ capUsd: 0.02, model: SONNET, cheaper: HAIKU, estimate, steps: fitStepsFor(false) });
+    expect(other.cuts[0]).toBe("notes");
+
+    // Only when nothing else is left do the notes go.
+    const last = fitToCap({ capUsd: 0.000001, model: SONNET, cheaper: HAIKU, estimate: () => 1, steps: fitStepsFor(true) });
+    expect(last.cuts).toEqual(["history", "situation", "files", "notes"]);
   });
 
   it("says when even the smallest message is over the cap", () => {
