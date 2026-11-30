@@ -207,6 +207,7 @@ export const GROUP_D_ELEMENTS: readonly UiElement[] = [
   { key: "admin-ai-budget", section: "adminProduct", path: AI },
   { key: "admin-ai-caps", section: "adminProduct", path: AI },
   { key: "admin-ai-models", section: "adminProduct", path: `${AI}?tab=models` },
+  { key: "admin-ai-chat", section: "adminProduct", path: `${AI}?tab=chat` },
   { key: "admin-ai-rules", section: "adminProduct", path: `${AI}?tab=rules` },
 
   // Administration: operations (costs, health, errors)
@@ -403,6 +404,7 @@ export const GROUP_D_GUIDES: readonly SectionGuideDef[] = [
       { el: "admin-ai-budget" },
       { el: "admin-ai-caps" },
       { el: "admin-ai-models" },
+      { el: "admin-ai-chat" },
       { el: "admin-ai-rules" },
     ],
   },

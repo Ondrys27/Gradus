@@ -1,7 +1,14 @@
 import { after, NextResponse } from "next/server";
 import { flushUserQuietly } from "@/features/calendar/sync/server/sync";
 import { adminAccess, adminAccessFor, adminNotFound } from "@/features/admin/server/guard";
-import { toModelMessages, type StoredMessage } from "@/features/grady/history";
+import { asksAboutDocument, historyWindow, type StoredMessage } from "@/features/grady/history";
+import { loadGradyChat } from "@/features/grady/server/chat-settings";
+import { chatFilePolicy } from "@/features/grady/chat-settings";
+import { planChatTurn } from "@/features/grady/chat-turn";
+import { likelyToolUse } from "@/features/grady/cache";
+import { summarizeAttachments, summarizeHistory } from "@/features/grady/server/chat-summaries";
+import { runInBackground } from "@/features/errors/alerts/server/background";
+import type { ModelChoice } from "@/features/grady/model-settings";
 import { costUsd, EMPTY_USAGE, modelFor, type GradyFeature } from "@/features/grady/models";
 import {
   featureRequestNote,
@@ -34,11 +41,13 @@ import {
 import { describePlans, describePlansBrief } from "@/features/grady/plans-context";
 import {
   chatTopics,
+  NOTES_BRIEF_CHARS,
+  notesWanted,
   plansCatalogNeeded,
-  situationSections,
 } from "@/features/grady/chat-context";
+import { NOTES_CONTEXT_MAX_CHARS } from "@/features/grady/notes-context";
 import { loadSubscriptionLine } from "@/features/grady/server/subscription";
-import { describeSituation, suggestionsFor } from "@/features/grady/situation";
+import { suggestionsFor } from "@/features/grady/situation";
 import type { SuggestionsResponse } from "@/features/grady/suggestions";
 import {
   currentTurnAttachments,
@@ -137,7 +146,7 @@ import { getPublishedPlans } from "@/features/plan/catalog-server";
 import { loadWorkerBillingVisible } from "@/features/plan/worker-billing-server";
 import { instrumentRoute, runCron } from "@/lib/analytics/instrument";
 import { track, trackLater } from "@/lib/analytics/track";
-import { todayIsoDate } from "@/lib/format";
+import { todayIsoDate, zonedWallClockToInstant } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isShowcaseStage, showcaseClient } from "@/features/grady/server/showcase-model";
 import type { Locale } from "@/i18n/locales";
@@ -214,6 +223,7 @@ const FILE_ERROR_STATUS: Record<FileErrorCode, number> = {
   fileUnreadable: 422,
   fileMissing: 400,
   fileLimit: 429,
+  attachmentsOff: 403,
 };
 
 /** Logs a call that could not start because the key is missing; every attempt is measured. */
@@ -275,7 +285,7 @@ export const GET = instrumentRoute("api.jarvis.get", async (request: Request) =>
     return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const [usage, files, situation] = await Promise.all([
+  const [usage, files, situation, chatSettings] = await Promise.all([
     loadAiUsage(ctx.supabase, ctx.admin, ctx.userId, ctx.settings, undefined, ctx.spaceId),
     loadFileUsage(ctx.supabase, ctx.admin, ctx.userId, ctx.settings, undefined, ctx.spaceId),
     loadSituation(
@@ -288,11 +298,13 @@ export const GET = instrumentRoute("api.jarvis.get", async (request: Request) =>
       console.error("grady situation failed", error);
       return null;
     }),
+    loadGradyChat(ctx.admin),
   ]);
   const body: GradyOverview = {
     usage,
     files,
     suggestions: situation ? suggestionsFor(situation) : ["planDay"],
+    chat: chatFilePolicy(chatSettings),
   };
   return NextResponse.json(body);
 });
@@ -1151,6 +1163,8 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   }
   const { message, attachments: refs } = parsed.data;
   const { supabase, admin, userId, settings, locale } = ctx;
+  /** How the message was fitted to its cost (31.1), for the turn's event. */
+  const fitted = { toolsOffered: 0, cuts: 0, downgraded: false, filesFull: false };
   /** The turn as analytics sees it: sizes and outcome, never the text. */
   const turn = (ok: boolean, code?: string) =>
     ({
@@ -1159,6 +1173,10 @@ async function chat(ctx: Context, body: unknown, request: Request) {
       message_length: message.length,
       ok,
       ...(code ? { error_code: code } : {}),
+      tools_offered: fitted.toolsOffered,
+      context_cuts: fitted.cuts,
+      downgraded: fitted.downgraded,
+      files_full: fitted.filesFull,
     }) as const;
 
   const usage = await loadAiUsage(supabase, admin, userId, settings, undefined, ctx.spaceId);
@@ -1170,18 +1188,24 @@ async function chat(ctx: Context, body: unknown, request: Request) {
 
   // Checked before anything is saved, so a missing key leaves no unanswered message.
   // The end-to-end tests' own accounts may ask for the echo stand-in (never in production).
+  const anthropic = ctx.stage ? null : createAnthropic(ctx.admin, { spaceId: ctx.spaceId });
+  // The scripted e2e stand-in calls the tools its script names: it gets all the account may use.
+  const e2eTools = !ctx.stage && !wantsE2eEcho(request.headers, ctx.email) &&
+    wantsE2eEcho(request.headers, ctx.email, E2E_TOOL_SCRIPT);
   const client = ctx.stage
     ? showcaseClient(ctx.admin, asLocale(ctx.locale), "chat")
     : wantsE2eEcho(request.headers, ctx.email)
     ? e2eEchoClient(ctx.admin)
-    : wantsE2eEcho(request.headers, ctx.email, E2E_TOOL_SCRIPT)
+    : e2eTools
       ? e2eToolClient(ctx.admin, e2eToolScript(request.headers))
-      : createAnthropic(ctx.admin, { spaceId: ctx.spaceId });
+      : anthropic;
   if (!client) {
     await logNotConfigured(ctx, "chat");
     const event: ChatEvent = { type: "error", code: "notConfigured", usage };
     return NextResponse.json(event, { status: 503 });
   }
+  /** Only the real model writes the summaries afterwards; the stand-ins never call it. */
+  const realModel = client === anthropic;
   // Paused for the rest of the month (everyone's cap or this user's own): the kind note, and nothing is saved.
   const verdict = await client.budget.check("chat", userId);
   if (verdict !== "ok") {
@@ -1189,8 +1213,40 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     return NextResponse.json(event, { status: verdict === "paused" ? 503 : 429 });
   }
 
+  // The chat's settings (AI and Grady → Chat, step 31.1): files, their limits and the caps.
+  const chatSettings = await loadGradyChat(admin);
+  const filePolicy = chatFilePolicy(chatSettings);
+
+  // The cap of one conversation a day: checked before the message is saved.
+  const askedConversation = parsed.data.conversationId ?? null;
+  if (askedConversation && chatSettings.conversationDayCapUsd !== null) {
+    const dayStart = zonedWallClockToInstant(
+      todayIsoDate(settings, new Date()),
+      "00:00",
+      settings.timeZone,
+    ).toISOString();
+    const { data: spent, error: spendError } = await admin.rpc("jarvis_conversation_spend", {
+      _conversation_id: askedConversation,
+      _user_id: userId,
+      _since: dayStart,
+    });
+    if (spendError) console.error("grady conversation spend failed", spendError.message);
+    else if (Number(spent ?? 0) >= chatSettings.conversationDayCapUsd) {
+      trackLater("jarvis_message_sent", turn(false, "conversationLimit"), { userId, admin });
+      const event: ChatEvent = { type: "error", code: "conversationLimit", usage };
+      return NextResponse.json(event, { status: 429 });
+    }
+  }
+
   // Files are checked by content before the message is saved; a refused file refuses the message.
-  const prepared = await prepareAttachments({ supabase, admin, userId, settings, refs });
+  const prepared = await prepareAttachments({
+    supabase,
+    admin,
+    userId,
+    settings,
+    refs,
+    policy: filePolicy,
+  });
   if (!prepared.ok) {
     trackLater("jarvis_message_sent", turn(false, prepared.code), { userId, admin });
     const event: ChatEvent = { type: "error", code: prepared.code, usage };
@@ -1199,18 +1255,15 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   const files = prepared.files;
 
   // The conversation is read and created with the user's own client, so RLS keeps it theirs.
-  let conversationId = parsed.data.conversationId ?? null;
+  let conversationId = askedConversation;
+  let earlierSummary: { text: string | null; until: string | null } = { text: null, until: null };
   if (conversationId) {
-    const { data, error } = await supabase
-      .from("jarvis_conversations")
-      .select("id")
-      .eq("id", conversationId)
-      .maybeSingle();
-    if (error) throw error;
-    if (!data) {
+    const found = await loadConversation(supabase, conversationId);
+    if (!found) {
       const event: ChatEvent = { type: "error", code: "notFound" };
       return NextResponse.json(event, { status: 404 });
     }
+    earlierSummary = found;
   } else {
     const title = (message || files.map((file) => file.name).join(", "))
       .replace(/\s+/g, " ")
@@ -1224,21 +1277,24 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     conversationId = data.id;
   }
   const finalConversationId = conversationId;
+
+  // Messages are server-owned: only the admin client writes them, always with the session's id.
+  const { data: userMessage, error: insertError } = await admin
+    .from("jarvis_messages")
+    .insert({ user_id: userId, conversation_id: conversationId, role: "user", content: message })
+    .select("id, created_at")
+    .single();
+  if (insertError) throw insertError;
+
+  // Every call of this message carries its id, so the administration prices the message (31.1).
   const log = (entry: Parameters<Parameters<typeof streamModel>[0]["log"]>[0]) =>
     logAiUsage(admin, {
       ...entry,
       userId,
       spaceId: ctx.spaceId,
       conversationId: finalConversationId,
+      messageId: userMessage.id,
     });
-
-  // Messages are server-owned: only the admin client writes them, always with the session's id.
-  const { data: userMessage, error: insertError } = await admin
-    .from("jarvis_messages")
-    .insert({ user_id: userId, conversation_id: conversationId, role: "user", content: message })
-    .select("id")
-    .single();
-  if (insertError) throw insertError;
 
   const shownAttachments = await recordAttachments(admin, userId, userMessage.id, files).catch(
     (error) => {
@@ -1247,10 +1303,10 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     },
   );
 
-  const [history, situationRaw, idea, answers, notes, plansParts, rules] = await Promise.all([
+  const [history, situationRaw, idea, answers, plansParts, rules] = await Promise.all([
     supabase
       .from("jarvis_messages")
-      .select("id, role, content")
+      .select("id, role, content, created_at")
       .eq("conversation_id", conversationId)
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT),
@@ -1279,11 +1335,6 @@ async function chat(ctx: Context, body: unknown, request: Request) {
       console.error("grady answers failed", error);
       return "";
     }),
-    // The user's notes as data: titles, and the texts that matter for this message.
-    loadNotesContext(supabase, message, settings).catch((error) => {
-      console.error("grady notes failed", error);
-      return "";
-    }),
     // The published plan catalog (getPublishedPlans() falls back to the seed itself) and what the user has.
     Promise.all([
       getPublishedPlans(),
@@ -1305,18 +1356,23 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   ]);
   if (history.error) throw history.error;
   const rows = history.data.reverse();
+  const earlierUserTexts = rows
+    .filter((row) => row.role === "user" && row.id !== userMessage.id)
+    .slice(-2)
+    .reverse()
+    .map((row) => row.content);
   // Step 28.9: the context cut to what the message is about (chat-context.ts).
-  const topics = chatTopics([
+  const topics = chatTopics([message, ...earlierUserTexts]);
+  // Step 31.1: the notes in full only when the message needs them, else their titles.
+  const notes = await loadNotesContext(
+    supabase,
     message,
-    ...rows
-      .filter((row) => row.role === "user" && row.id !== userMessage.id)
-      .slice(-2)
-      .reverse()
-      .map((row) => row.content),
-  ]);
-  const situation = situationRaw
-    ? describeSituation(situationRaw, settings, situationSections(topics))
-    : "The user's data could not be loaded right now.";
+    settings,
+    notesWanted(message) ? NOTES_CONTEXT_MAX_CHARS : NOTES_BRIEF_CHARS,
+  ).catch((error) => {
+    console.error("grady notes failed", error);
+    return "";
+  });
   const plans = plansCatalogNeeded(topics, plansParts.own)
     ? plansParts.full()
     : describePlansBrief(plansParts.own);
@@ -1329,10 +1385,8 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   });
   const current = currentTurnAttachments(files);
   // What Grady's earlier answers changed in the app goes back with them.
-  const earlierActions = await loadActions(
-    supabase,
-    rows.filter((row) => row.role === "assistant").map((row) => row.id),
-  ).catch((error) => {
+  const assistantIds = rows.filter((row) => row.role === "assistant").map((row) => row.id);
+  const earlierActions = await loadActions(supabase, assistantIds).catch((error) => {
     console.error("grady history actions failed", error);
     return new Map();
   });
@@ -1343,8 +1397,14 @@ async function chat(ctx: Context, body: unknown, request: Request) {
         ? row.content + actionsNote(earlierActions.get(row.id) ?? [])
         : row.content,
     attachments: row.id === userMessage.id ? current : earlierFiles.get(row.id),
+    createdAt: row.created_at,
   }));
-  const messages = toModelMessages(stored);
+  // Step 31.1: the newest messages as they are, the older ones as the running summary.
+  const window = historyWindow(stored, earlierSummary.until);
+  const earlierFileNames = [...earlierFiles.values()].flat().map((file) => file.name);
+  // Earlier documents go in full again only when the message asks about them.
+  const filesFull = earlierFileNames.length > 0 && asksAboutDocument(message, earlierFileNames);
+  fitted.filesFull = filesFull;
 
   // The tools the account may use in the active space now (none when the space can not be read).
   const toolContext: ToolContext | null = await createToolContext({
@@ -1358,7 +1418,12 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     console.error("grady tool context failed", error);
     return null;
   });
-  const tools = toolContext ? toolsFor(toolContext.workspace, GRADY_TOOLS) : [];
+  const allowedTools = toolContext ? toolsFor(toolContext.workspace, GRADY_TOOLS) : [];
+  // Step 31.1: only the tools of what the message is about (more_tools loads the rest), the
+  // context and the history window, fitted to the cap of one message after the model is chosen.
+  const usedTools = assistantIds
+    .slice(-2)
+    .flatMap((id) => (earlierActions.get(id) ?? []).map((row: { tool: string }) => row.tool));
   const assistantMessageId = crypto.randomUUID();
   const actionEnv: ActionEnv | null = toolContext
     ? {
@@ -1371,13 +1436,34 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   const toolsNote = toolContext?.workspace.readOnly
     ? "\n<tools_note>This space is read-only now (the trial or the plan ended): you can look things up but change nothing. When the user asks for a change, say kindly in one sentence that the app is read-only until the plan is renewed in Settings → Subscription, and offer what you can do (look things up, plan, draft).</tools_note>"
     : "";
-  const extra =
-    `\n${plans}` +
-    (notes ? `\n${notes}` : "") +
-    (answers ? `\n${answers}` : "") +
-    (idea ? `\n${featureRequestNote()}` : "") +
-    (mightBeProblemReport(message) ? `\n${problemReportNote()}` : "") +
-    toolsNote;
+  const instructions = withOwnerInstructions(GRADY_PERSONA, rules.instructions);
+  const turnPlan = planChatTurn({
+    message,
+    earlierUserTexts,
+    page: parsed.data.page,
+    topics,
+    allowedTools,
+    catalog: GRADY_TOOLS,
+    usedTools,
+    instructions,
+    situation: situationRaw,
+    settings,
+    locale,
+    plans,
+    notes,
+    extras:
+      (answers ? `\n${answers}` : "") +
+      (idea ? `\n${featureRequestNote()}` : "") +
+      (mightBeProblemReport(message) ? `\n${problemReportNote()}` : "") +
+      toolsNote,
+    earlierSummary: earlierSummary.text,
+    rows: window.rows,
+    filesFull,
+    toolRound: likelyToolUse(message),
+    capUsd: chatSettings.messageCapUsd,
+  });
+  const tools = e2eTools ? allowedTools : turnPlan.tools;
+  fitted.toolsOffered = tools.length;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -1404,9 +1490,9 @@ async function chat(ctx: Context, body: unknown, request: Request) {
         const common = {
           client,
           userId,
-          instructions: withOwnerInstructions(GRADY_PERSONA, rules.instructions),
-          context: situationBlock(situation, locale) + extra,
-          messages,
+          instructions,
+          context: turnPlan.context,
+          messages: turnPlan.messages,
           onText: (text: string) => send({ type: "delta", text }),
           // The chat on auto: rules first, one short Haiku call when they cannot tell.
           autoPick: () =>
@@ -1414,13 +1500,23 @@ async function chat(ctx: Context, body: unknown, request: Request) {
               { message, attachments: files.length },
               { client, userId, log },
             ),
+          // A message with a file runs on the model set for it (Haiku by default, 31.1).
+          attachmentModel: files.length ? chatSettings.attachmentModel : null,
+          adjust: (choice: ModelChoice) => {
+            const adjusted = turnPlan.adjust(choice);
+            fitted.cuts = turnPlan.fitted.cuts;
+            fitted.downgraded = turnPlan.fitted.downgraded;
+            return adjusted;
+          },
           log,
         };
         const result =
-          actionEnv && tools.length
+          actionEnv && allowedTools.length
             ? await streamWithTools({
                 ...common,
                 tools,
+                allowedTools,
+                capUsd: chatSettings.messageCapUsd,
                 runTool: (call) => runToolCall(actionEnv, call),
                 runBulk: (calls) => proposeBulk(actionEnv, calls),
                 onTool: (name) => send({ type: "tool", label: progressLabel(toolContext, name) }),
@@ -1434,8 +1530,10 @@ async function chat(ctx: Context, body: unknown, request: Request) {
 
         // An answer that made changes is kept even when its last words failed: the cards belong to it.
         let messageId: string | null = null;
+        let answeredAt: string | null = null;
+        let content = "";
         if (result.ok || cards.length) {
-          const content = result.text.trim() || cards.map((card) => card.summary).join("\n");
+          content = result.text.trim() || cards.map((card) => card.summary).join("\n");
           const { data, error } = await admin
             .from("jarvis_messages")
             .insert({
@@ -1446,10 +1544,11 @@ async function chat(ctx: Context, body: unknown, request: Request) {
               content,
               model: result.model,
             })
-            .select("id")
+            .select("id, created_at")
             .single();
           if (error) console.error("grady answer insert failed", error);
           messageId = data?.id ?? null;
+          answeredAt = data?.created_at ?? null;
         }
         await supabase
           .from("jarvis_conversations")
@@ -1472,6 +1571,43 @@ async function chat(ctx: Context, body: unknown, request: Request) {
           send({ type: "error", code, usage: fresh });
           await track("jarvis_message_sent", turn(false, code), { userId, admin });
         }
+
+        // Step 31.1: after the answer, never while the user waits: the documents' summaries
+        // (later messages send them instead) and the running summary of older messages.
+        if (realModel && anthropic) {
+          // recordAttachments returns the rows in the order of the files.
+          const documents = files
+            .map((file, index) => ({
+              id: shownAttachments[index]?.id ?? "",
+              name: file.name,
+              text: file.extracted?.text ?? "",
+            }))
+            // Without its row (the id fell back to the storage path) there is nowhere to keep a summary.
+            .filter((file) => file.id && !file.id.includes("/") && file.text.trim());
+          const after = messageId && answeredAt
+            ? historyWindow(
+                [...stored, { role: "assistant", content, createdAt: answeredAt }],
+                earlierSummary.until,
+              )
+            : null;
+          if (documents.length || after?.due) {
+            const summaryCall = { client: anthropic, admin, userId, log };
+            runInBackground("grady-chat-summaries", async () => {
+              if (documents.length) await summarizeAttachments(summaryCall, documents);
+              if (after?.due) {
+                const last = after.uncovered[after.uncovered.length - 1];
+                if (last?.createdAt) {
+                  await summarizeHistory(summaryCall, {
+                    conversationId: finalConversationId,
+                    previous: earlierSummary.text,
+                    rows: after.uncovered,
+                    until: last.createdAt,
+                  });
+                }
+              }
+            });
+          }
+        }
       } catch (error) {
         console.error("grady chat failed", error);
         send({ type: "error", code: "unknown" });
@@ -1488,6 +1624,34 @@ async function chat(ctx: Context, body: unknown, request: Request) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+/**
+ * The conversation with its running summary, read with the user's own
+ * client (RLS keeps it theirs); before the 31.1 migration without the summary.
+ */
+async function loadConversation(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+): Promise<{ text: string | null; until: string | null } | null> {
+  const withSummary = await supabase
+    .from("jarvis_conversations")
+    .select("id, history_summary, history_summary_until")
+    .eq("id", id)
+    .maybeSingle();
+  if (!withSummary.error) {
+    return withSummary.data
+      ? { text: withSummary.data.history_summary, until: withSummary.data.history_summary_until }
+      : null;
+  }
+  if (!["42703", "PGRST204"].includes(withSummary.error.code ?? "")) throw withSummary.error;
+  const { data, error } = await supabase
+    .from("jarvis_conversations")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? { text: null, until: null } : null;
 }
 
 /** "Creating the task…" in the user's language; a tool without its own line says it is working. */

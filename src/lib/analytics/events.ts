@@ -175,6 +175,7 @@ const FILE_ERRORS = [
   "fileUnreadable",
   "fileMissing",
   "fileLimit",
+  "attachmentsOff",
 ] as const;
 const PAID_PLANS = ["solo", "pro", "team"] as const;
 const ADD_ONS = ["no_branding"] as const;
@@ -1233,6 +1234,11 @@ export const EVENTS = {
     message_length: count(100_000),
     ok: bool(),
     error_code: optional(key()),
+    // Step 31.1: how the message was fitted to its cost (no text, no names).
+    tools_offered: optional(count(200)),
+    context_cuts: optional(count(10)),
+    downgraded: optional(bool()),
+    files_full: optional(bool()),
   }),
   jarvis_file_attached: event("jarvis", "server", false, {
     kind: optional(oneOf(FILE_KINDS)),

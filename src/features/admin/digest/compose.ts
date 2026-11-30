@@ -3,6 +3,7 @@ import { escapeHtmlText } from "@/lib/email/escape";
 import { formatDate, formatNumber, formatUsd, type FormatSettings } from "@/lib/format";
 import {
   attentionOf,
+  chatOverTarget,
   hasNews,
   relativeChange,
   type Attention,
@@ -77,6 +78,11 @@ export function attentionText(attention: Attention, t: Translate, settings: Form
         value: formatUsd(attention.value, settings),
         previous: formatUsd(attention.previous, settings),
       });
+    case "chatCost":
+      return t(`${K}.attention.chatCost.${attention.files ? "files" : "plain"}`, {
+        value: formatUsd(attention.value, settings),
+        target: formatUsd(attention.target, settings),
+      });
     case "reports":
       return t(`${K}.attention.reports`, { count: attention.count });
     case "calm":
@@ -131,6 +137,25 @@ function sections(facts: DigestFacts, audience: DigestAudience, t: Translate, se
                 ),
         }),
       );
+    }
+    const chat = facts.ai.chat;
+    if (chat && chat.messages > 0 && chat.avgUsd !== null) {
+      money.push(
+        t(`${K}.money.aiChat`, {
+          count: chat.messages,
+          amount: formatUsd(chat.avgUsd, settings),
+          max: formatUsd(chat.maxUsd ?? 0, settings),
+        }),
+      );
+      const over = chatOverTarget(chat);
+      if (over) {
+        money.push(
+          t(`${K}.money.aiChatOver.${over.files ? "files" : "plain"}`, {
+            value: formatUsd(over.value, settings),
+            target: formatUsd(over.target, settings),
+          }),
+        );
+      }
     }
     out.push({ title: t(`${K}.money.title`), lines: money });
   }

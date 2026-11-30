@@ -21,7 +21,8 @@
     "env:check": "bash scripts/check-env.sh",
     "docs:funkce": "bun scripts/docs-funkce.ts",
     "stripe:portal": "bun scripts/stripe-portal.ts",
-    "gen:currencies": "bun scripts/gen-currencies.ts"
+    "gen:currencies": "bun scripts/gen-currencies.ts",
+    "ai:chat-replay": "bun --preload ./scripts/server-only-stub.ts scripts/ai-chat-replay.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

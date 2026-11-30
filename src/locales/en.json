@@ -451,13 +451,17 @@
       "fileUpload": "The file couldn't be uploaded. Check your connection and try again.",
       "tooManyFiles": "You can attach at most {max} files to one message.",
       "userLimit": "The AI assistant has used up its limit for your account this month. A higher plan gives more room (Settings → Subscription); the rest of the app works as usual.",
-      "spaceLimit": "The AI assistant has used up this company's limit for the month. The owner raises it with a higher plan; in your own company Grady works on."
+      "spaceLimit": "The AI assistant has used up this company's limit for the month. The owner raises it with a higher plan; in your own company Grady works on.",
+      "attachmentsOff": "Attaching files in the chat is switched off for now. Write what you need, or paste the text you need into the message.",
+      "conversationLimit": "This conversation has used up its limit for today. Start a new conversation, or carry on tomorrow."
     },
     "files": {
       "attach": "Attach files",
       "hint": "Up to {max} files of {size} MB each: PDF, Word, Excel, text, CSV or image",
       "selected": "Files to send",
-      "remove": "Remove {name}"
+      "remove": "Remove {name}",
+      "longPages": "{name}: a long document, I will read the first {pages} pages (at most {chars} characters).",
+      "longChars": "{name}: a long document, I will read the first {chars} characters."
     },
     "rate": {
       "up": "Good answer",
@@ -5424,6 +5428,10 @@
           "up": "AI cost {value} per active user, {previous} the day before.",
           "down": "AI got cheaper: {value} per active user, down from {previous}."
         },
+        "chatCost": {
+          "plain": "An ordinary chat message cost {value} on average, over the target of {target}.",
+          "files": "A chat message with a file cost {value} on average, over the target of {target}."
+        },
         "reports": "{count, plural, one {# new report came in} other {# new reports came in}}."
       },
       "change": {
@@ -5451,7 +5459,12 @@
         "revenue": "Revenue: {amount} · {change}",
         "subscriptions": "New subscriptions: {started} · cancelled: {cancelled}",
         "ai": "AI costs: {amount} · {change}",
-        "aiPerActive": "AI per active user: {amount} · {change}"
+        "aiPerActive": "AI per active user: {amount} · {change}",
+        "aiChat": "Grady's chat: {count, plural, one {# message} other {# messages}}, {amount} on average, the costliest {max}",
+        "aiChatOver": {
+          "plain": "An ordinary message is over the target: {value} on average, the target is {target}.",
+          "files": "A message with a file is over the target: {value} on average, the target is {target}."
+        }
       },
       "errors": {
         "title": "Errors",
@@ -8603,6 +8616,7 @@
       "tab": {
         "overview": "Overview",
         "models": "Models",
+        "chat": "Chat",
         "rules": "Rules"
       },
       "rules": {
@@ -8831,9 +8845,9 @@
             "why": "Routine."
           },
           "summary": {
-            "name": "Short summary",
-            "does": "Ready for short summaries; nothing calls it yet.",
-            "why": "Routine."
+            "name": "Chat summaries",
+            "does": "Summarizes an attached document and the older messages of a long conversation once; later messages send only the summary.",
+            "why": "Background routine, a cheap model is enough."
           },
           "opportunity_scan": {
             "name": "Opportunity watch",
@@ -9009,6 +9023,81 @@
           "perUser": "Per active user a day",
           "perThousandAnswers": "1,000 chat answers"
         }
+      },
+      "chat": {
+        "title": "Chat with Grady",
+        "description": "What one message may cost and what may be attached. Target: an ordinary message under 0.01 USD, a message with a file under 0.05 USD. A change applies within a minute.",
+        "fields": {
+          "attachments": "Files in the chat",
+          "fileKinds": "Allowed file types",
+          "maxPages": "Most pages of a document",
+          "maxChars": "Most characters of a document",
+          "maxFileMb": "Largest file (MB)",
+          "attachmentModel": "Model for messages with a file",
+          "chatModel": "Chat model",
+          "messageCapUsd": "Cap of one message (USD)",
+          "conversationDayCapUsd": "Cap of one conversation a day (USD)"
+        },
+        "hints": {
+          "attachments": "Off = the paperclip disappears from the chat and a pasted file gets an explanation.",
+          "maxPages": "Only the beginning of a PDF is read; Grady says the document was shortened.",
+          "maxChars": "The model gets a document's text in full only once, later only its short summary.",
+          "maxFileMb": "At most 10 MB.",
+          "attachmentModel": "A cheap model reads a document well.",
+          "chatModel": "The same as Chat in the Models tab.",
+          "messageCapUsd": "When the estimate is higher, Grady shortens the context or answers on a cheaper model.",
+          "conversationDayCapUsd": "Empty = no cap. Once reached, a new conversation or tomorrow goes on."
+        },
+        "kinds": {
+          "pdf": "PDF",
+          "png": "PNG",
+          "jpeg": "JPG",
+          "txt": "Text",
+          "csv": "CSV",
+          "docx": "Word (DOCX)",
+          "xlsx": "Excel (XLSX)"
+        },
+        "auto": "Automatic",
+        "noCap": "no cap",
+        "save": "Save",
+        "saved": "Saved",
+        "confirm": "Save the chat settings? They apply to everyone within a minute.",
+        "invalid": "Check the values: one is out of the allowed range.",
+        "errors": {
+          "invalid": "These settings can't be saved.",
+          "forbidden": "You're not allowed to do this.",
+          "failed": "Saving failed. Try again."
+        },
+        "readOnly": "The owner or a full administrator can change this.",
+        "changedBy": "Last changed by {name}, {date}"
+      },
+      "chatCosts": {
+        "title": "What a chat message costs (7 days)",
+        "titleUser": "What their chat messages cost (7 days)",
+        "description": "A message = every model call made for one user message (tool rounds, the model choice, summaries). Cache share = how much of the input was read from the cache.",
+        "figures": {
+          "messages": "Messages",
+          "average": "Average ordinary message",
+          "averageFiles": "Average message with a file",
+          "max": "Costliest message",
+          "cacheShare": "Cache share"
+        },
+        "target": "target {value}",
+        "topTitle": "The week's 10 costliest calls",
+        "columns": {
+          "at": "When",
+          "user": "User",
+          "feature": "Feature",
+          "model": "Model",
+          "input": "Input",
+          "cacheRead": "Cache read",
+          "cacheWrite": "Cache write",
+          "output": "Output",
+          "cost": "Cost"
+        },
+        "withFile": "with a file",
+        "noCalls": "No calls this week.",
+        "unavailable": "The numbers can't be loaded right now."
       }
     },
     "game": {
@@ -10459,6 +10548,14 @@
           "title": "Grady's models",
           "keywords": "model ai haiku sonnet opus fable job preset economy balanced quality automatic price"
         },
+        "gradyChat": {
+          "title": "Chat with Grady: files and caps",
+          "keywords": "chat files attachments pdf pages characters paperclip cap message conversation cost model haiku"
+        },
+        "chatCosts": {
+          "title": "What a chat message costs",
+          "keywords": "chat cost message average costliest cache calls tokens spend"
+        },
         "gradyEconomy": {
           "title": "Economy mode",
           "keywords": "economy mode cheaper model cap threshold savings"
@@ -10994,7 +11091,10 @@
           "share": "of the cap",
           "callsToday": "Calls today",
           "topUser": "Most by one user this month",
-          "warnAt": "warning threshold"
+          "warnAt": "warning threshold",
+          "avgMessage": "Average chat message (7 days)",
+          "maxMessage": "Costliest chat message (7 days)",
+          "cacheShare": "Cache share in chat (7 days)"
         },
         "gauge": "{spent} spent of the {cap} cap",
         "ofCap": "{share} of the cap"
@@ -14258,6 +14358,11 @@
         "name": "Models",
         "purpose": "Which model runs each of Grady’s jobs, with the Economy, Balanced and Quality presets.",
         "keywords": "models haiku sonnet opus settings jobs"
+      },
+      "admin-ai-chat": {
+        "name": "Chat",
+        "purpose": "Files in the chat, how many pages and characters Grady reads, the model of messages with a file and the cap of one message and conversation.",
+        "keywords": "chat files attachments pdf cap message cost conversation model"
       },
       "admin-ai-rules": {
         "name": "Grady’s rules",

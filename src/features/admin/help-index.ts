@@ -29,6 +29,7 @@ const USERS = `${P}/uzivatele`;
 const AI = `${P}/ai`;
 const RULES = `${P}/ai?tab=rules`;
 const MODELS = `${P}/ai?tab=models`;
+const CHAT = `${P}/ai?tab=chat`;
 const ERRORS = `${P}/chyby`;
 const ALERTS = `${P}/chyby?tab=alerts`;
 const PLANS = `${P}/tarify`;
@@ -73,6 +74,8 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "aiTopUsers", href: AI, anchor: "ai-top-users" },
     { key: "aiConnection", href: AI, anchor: "ai-connection", power: "testGrady" },
     { key: "gradyModels", href: MODELS, anchor: "modely" },
+    { key: "gradyChat", href: CHAT, anchor: "chat-nastaveni" },
+    { key: "chatCosts", href: CHAT, anchor: "ai-chat-costs" },
     { key: "gradyEconomy", href: MODELS, anchor: "usporny-rezim" },
     { key: "gradySavings", href: MODELS, anchor: "kde-usetrit" },
     { key: "gradyCompare", href: MODELS, anchor: "modely", power: "compareModels" },

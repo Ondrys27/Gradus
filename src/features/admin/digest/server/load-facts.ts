@@ -1,4 +1,5 @@
 import "server-only";
+import { loadChatMessageCosts } from "@/features/admin/server/chat-costs-data";
 import { parseAdminView } from "@/features/admin/view-state";
 import { metricsToday, shiftDay } from "@/lib/analytics/metrics";
 import type { IsoDate } from "@/lib/format";
@@ -70,6 +71,11 @@ export async function loadDigestFacts(day: IsoDate, owner: AdminContext): Promis
       loadAdminWidget("waiting", q, owner),
       loadAdminWidget("health", q, owner),
     ]);
+  // Step 31.1: what one chat message cost that day, for the line and the warning over the target.
+  const chat = await loadChatMessageCosts({ from: day, to: day }).catch((error) => {
+    console.error("[digest] chat message costs failed", error instanceof Error ? error.message : error);
+    return null;
+  });
   if (rpc.error) throw new Error(`admin_digest_facts: ${rpc.error.message}`);
   const f = (rpc.data ?? {}) as FactsRpc;
 
@@ -100,6 +106,7 @@ export async function loadDigestFacts(day: IsoDate, owner: AdminContext): Promis
       dayBeforeUsd: spendBefore.spentUsd,
       perActiveUsd: perActive(spend.spentUsd, activeUsers.value),
       perActiveDayBeforeUsd: perActive(spendBefore.spentUsd, activeUsers.dayBefore),
+      chat,
     },
     errors: {
       newGroups: num(f.new_errors),

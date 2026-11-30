@@ -7,6 +7,8 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ClipboardEvent,
+  type DragEvent,
   type FormEvent,
   type KeyboardEvent,
 } from "react";
@@ -38,12 +40,17 @@ import { guide } from "@/features/tutorial/guide/guide-store";
 import { isHowQuestion } from "@/features/tutorial/guide/question";
 import { SuggestionCard, useSuggestionActions } from "@/components/grady/suggestion-card";
 import {
-  ACCEPTED_EXTENSIONS,
-  MAX_FILE_BYTES,
+  acceptedExtensions,
+  kindOfName,
   MAX_FILES_PER_MESSAGE,
-  uploadContentType,
   type FileKind,
 } from "@/features/grady/files";
+import {
+  chatFilePolicy,
+  DEFAULT_GRADY_CHAT,
+  type ChatFilePolicy,
+} from "@/features/grady/chat-settings";
+import { longDocumentNotice, type LongDocumentNotice } from "@/features/grady/long-document";
 import type { ActionCard as Card } from "@/features/grady/actions";
 import { MAX_MESSAGE_LENGTH, type Rating, type SuggestionKey } from "@/features/grady/protocol";
 import {
@@ -84,6 +91,8 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
   const rateMessage = useRateGradyMessage();
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  /** "Long document, I will read the first 20 pages" for the files picked (step 31.1). */
+  const [longFiles, setLongFiles] = useState<Map<File, LongDocumentNotice>>(new Map());
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -92,6 +101,8 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
   const messages = conversation.data?.messages ?? [];
   const usage = overview.data?.usage;
   const fileUsage = overview.data?.files;
+  // Files in the chat as the administration sets them (step 31.1); the defaults until it loads.
+  const policy: ChatFilePolicy = overview.data?.chat ?? DEFAULT_FILE_POLICY;
   const suggestions = overview.data?.suggestions ?? [];
   const cards = noticed.data;
   // One notice at a time, the most urgent first, in a card of fixed height:
@@ -172,16 +183,20 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
     }
   };
 
-  /** Checks picked files by name and size here; the server checks the content. */
-  const onPickFiles = (event: ChangeEvent<HTMLInputElement>) => {
-    const picked = Array.from(event.target.files ?? []);
-    event.target.value = "";
+  /** Checks picked, pasted or dropped files by name and size here; the server checks the content. */
+  const addFiles = (picked: File[]) => {
     if (!picked.length) return;
+    // Files switched off in the administration: say why instead of taking them.
+    if (!policy.attachments) {
+      chat.showError({ code: "attachmentsOff" });
+      return;
+    }
     let problem: ChatError["code"] | null = null;
     const accepted: File[] = [];
     for (const file of picked) {
-      if (!uploadContentType(file.name)) problem = "fileType";
-      else if (file.size > MAX_FILE_BYTES) problem = "fileTooLarge";
+      const kind = kindOfName(file.name);
+      if (!kind || !policy.kinds.includes(kind)) problem = "fileType";
+      else if (file.size > policy.maxBytes) problem = "fileTooLarge";
       else if (file.size > 0) accepted.push(file);
     }
     const next = [...files, ...accepted];
@@ -194,6 +209,49 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
     setFiles(kept);
     if (problem) chat.showError({ code: problem });
     else chat.dismissError();
+    void noticeLongFiles(accepted.filter((file) => kept.includes(file)));
+  };
+
+  /** Reads the new files' pages in the browser; a long one gets its notice under the chips. */
+  const noticeLongFiles = async (added: File[]) => {
+    const found = await Promise.all(
+      added.map(async (file) => {
+        const kind = kindOfName(file.name);
+        if (!kind || kind === "png" || kind === "jpeg" || kind === "xlsx") return null;
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const notice = longDocumentNotice(kind, bytes, policy);
+          return notice ? ([file, notice] as const) : null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+    const hits = found.filter((item) => item !== null);
+    if (hits.length) setLongFiles((current) => new Map([...current, ...hits]));
+  };
+
+  const onPickFiles = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    addFiles(picked);
+  };
+
+  /** A file pasted into the input or dropped on the panel goes the same way as a picked one. */
+  const onPasteFiles = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = Array.from(event.clipboardData?.files ?? []);
+    if (!pasted.length) return;
+    event.preventDefault();
+    if (!busy) addFiles(pasted);
+  };
+  const onDropFiles = (event: DragEvent<HTMLElement>) => {
+    const dropped = Array.from(event.dataTransfer?.files ?? []);
+    if (!dropped.length) return;
+    event.preventDefault();
+    if (!busy) addFiles(dropped);
+  };
+  const onDragOver = (event: DragEvent<HTMLElement>) => {
+    if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
   };
 
   const errorText = error ? errorMessage(error) : null;
@@ -208,7 +266,7 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
         return t("error.fileLimit", { limit: formatNumber(fileUsage?.limit ?? 0, {}, settings) });
       case "fileTooLarge":
         return t("error.fileTooLarge", {
-          max: formatNumber(MAX_FILE_BYTES / 1024 / 1024, {}, settings),
+          max: formatNumber(policy.maxBytes / 1024 / 1024, {}, settings),
         });
       case "tooManyFiles":
         return t("error.tooManyFiles", { max: formatNumber(MAX_FILES_PER_MESSAGE, {}, settings) });
@@ -231,6 +289,8 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
       transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
       style={{ transformOrigin: "bottom right" }}
+      onDrop={onDropFiles}
+      onDragOver={onDragOver}
       className={cn(
         "fixed z-overlay flex flex-col overflow-hidden bg-surface",
         // Phone: the whole screen, clear of the notch and the home indicator.
@@ -479,36 +539,65 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
         </ul>
       )}
 
-      <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-line px-3 py-3">
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept={ACCEPTED_EXTENSIONS.join(",")}
-          onChange={onPickFiles}
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          data-tutorial="grady-attach"
-          disabled={busy || files.length >= MAX_FILES_PER_MESSAGE}
-          aria-label={t("files.attach")}
-          title={t("files.hint", {
-            max: formatNumber(MAX_FILES_PER_MESSAGE, {}, settings),
-            size: formatNumber(MAX_FILE_BYTES / 1024 / 1024, {}, settings),
+      {files.some((file) => longFiles.has(file)) && (
+        <ul className="flex flex-col gap-0.5 px-4 pt-1.5 text-xs text-ink-soft" aria-live="polite">
+          {files.map((file, index) => {
+            const notice = longFiles.get(file);
+            if (!notice) return null;
+            return (
+              <li key={`${file.name}-${index}`}>
+                {notice.kind === "pages"
+                  ? t("files.longPages", {
+                      name: file.name,
+                      pages: formatNumber(notice.pages, {}, settings),
+                      chars: formatNumber(policy.maxChars, {}, settings),
+                    })
+                  : t("files.longChars", {
+                      name: file.name,
+                      chars: formatNumber(notice.chars, {}, settings),
+                    })}
+              </li>
+            );
           })}
-          className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-teal/50 disabled:opacity-40"
-        >
-          <PaperclipIcon aria-hidden className="size-5" />
-        </button>
+        </ul>
+      )}
+
+      <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-line px-3 py-3">
+        {/* Files switched off in the administration: no paperclip (step 31.1). */}
+        {policy.attachments && (
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept={acceptedExtensions(policy.kinds).join(",")}
+              onChange={onPickFiles}
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              data-tutorial="grady-attach"
+              disabled={busy || files.length >= MAX_FILES_PER_MESSAGE}
+              aria-label={t("files.attach")}
+              title={t("files.hint", {
+                max: formatNumber(MAX_FILES_PER_MESSAGE, {}, settings),
+                size: formatNumber(policy.maxBytes / 1024 / 1024, {}, settings),
+              })}
+              className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-teal/50 disabled:opacity-40"
+            >
+              <PaperclipIcon aria-hidden className="size-5" />
+            </button>
+          </>
+        )}
         <textarea
           ref={inputRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onInputKey}
+          onPaste={onPasteFiles}
           data-tutorial="grady-input"
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
@@ -664,3 +753,6 @@ function TypingDots({ label }: { label: string }) {
     </div>
   );
 }
+
+/** Files in the chat before the overview arrives: what the server takes by default. */
+const DEFAULT_FILE_POLICY: ChatFilePolicy = chatFilePolicy(DEFAULT_GRADY_CHAT);

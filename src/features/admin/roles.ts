@@ -27,6 +27,12 @@ export type AdminPower =
   | "editGradyRules"
   /** The model of each of Grady's jobs, the presets and economy mode; a limited admin reads them. */
   | "editGradyModels"
+  /**
+   * The chat's settings (31.1): files on or off, their types and limits, the
+   * model of messages with a file, the caps of a message and a conversation;
+   * a limited admin reads them.
+   */
+  | "editGradyChat"
   /** "Compare models" (28.9): a job's samples on several models, paid calls; a limited admin does not run it. */
   | "compareModels"
   /** The plan catalog: draft, publishing, bringing back a version; a limited admin reads it. */

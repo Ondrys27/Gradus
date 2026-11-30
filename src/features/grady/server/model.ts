@@ -91,8 +91,26 @@ export type ModelCall = {
    * prompt): its output cap and thinking apply; ai_usage keeps `feature`.
    */
   as?: GradyFeature;
+  /**
+   * The chat's message carries a file (step 31.1): the model set for such
+   * messages answers it (AI and Grady → Chat); no automatic choice is asked.
+   */
+  attachmentModel?: AiModelKey | null;
+  /**
+   * After the model is chosen and before the first call: the chat fits its
+   * message to the cap of one message (chat-cost.ts), cutting the context or
+   * moving to a cheaper model. Returns what to send and on which model.
+   */
+  adjust?: (choice: ModelChoice) => AdjustedCall;
   /** Writes the ai_usage row; called exactly once, right when the call ends. */
   log: (entry: Omit<AiUsageEntry, "userId" | "conversationId">) => Promise<void>;
+};
+
+/** What the chat sends after fitting its message to the cap. */
+export type AdjustedCall = {
+  choice: ModelChoice;
+  context: string;
+  messages: Anthropic.MessageParam[];
 };
 
 export type CallPlan =
@@ -105,7 +123,10 @@ export type CallPlan =
  * economy mode. A failed automatic choice leaves the chat on Sonnet.
  */
 export async function planCall(
-  call: Pick<ModelCall, "client" | "feature" | "userId" | "autoPick" | "explicitModel" | "escalated">,
+  call: Pick<
+    ModelCall,
+    "client" | "feature" | "userId" | "autoPick" | "explicitModel" | "escalated" | "attachmentModel"
+  >,
 ): Promise<CallPlan> {
   const settings = call.client.models
     ? await call.client.models().catch((error) => {
@@ -125,7 +146,7 @@ export async function planCall(
   }
   const economy = economyFor(settings, assessment.economy);
   let auto: AutoPick | null = null;
-  if (call.autoPick && needsAutoPick(call.feature, settings, economy)) {
+  if (call.autoPick && !call.attachmentModel && needsAutoPick(call.feature, settings, economy)) {
     auto = await call.autoPick().catch((error) => {
       console.error("grady chat route failed", error);
       return "sonnet" as const;
@@ -138,6 +159,7 @@ export async function planCall(
       auto,
       explicit: call.explicitModel,
       escalated: call.escalated,
+      attachment: call.attachmentModel,
     }),
   };
 }
@@ -177,7 +199,10 @@ export async function streamModel(call: ModelCall): Promise<ModelResult> {
 
   const plan = await planCall(call);
   if (!plan.ok) return { ok: false, model: plan.model, code: plan.code, text, tokens };
-  const { choice } = plan;
+  const adjusted = call.adjust?.(plan.choice);
+  const choice = adjusted?.choice ?? plan.choice;
+  const context = adjusted?.context ?? call.context;
+  const messages = adjusted?.messages ?? call.messages;
   const model = choice.model.id;
   const routedFrom = choice.routedFrom;
   const started = Date.now();
@@ -192,9 +217,9 @@ export async function streamModel(call: ModelCall): Promise<ModelResult> {
         text: call.instructions ?? GRADY_PERSONA,
         cache_control: { type: "ephemeral" },
       },
-      ...(call.context ? [{ type: "text" as const, text: call.context }] : []),
+      ...(context ? [{ type: "text" as const, text: context }] : []),
     ],
-    messages: call.messages,
+    messages,
     ...thinkingParams(job, choice),
   };
 

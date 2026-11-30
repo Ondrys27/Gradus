@@ -1,4 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { ChatCostsCard } from "@/features/admin/ui/chat-costs-card";
+import { CardSkeleton } from "@/features/admin/ui/blocks";
+import { metricsToday } from "@/lib/analytics/metrics";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -145,6 +149,10 @@ export default async function AdminUserDetailPage({ params }: Props) {
                 <Field label={t("outputTokens")} value={formatMetricValue(detail.ai.outputTokens, "tokens", tUnits)} />
               </dl>
             </AdminCard>
+
+            <Suspense fallback={<CardSkeleton height={360} />}>
+              <ChatCostsCard today={metricsToday()} userId={id} />
+            </Suspense>
 
             <AdminCard title={t("sectionsTitle")} description={t("sectionsDescription")}>
               {detail.sections.length === 0 ? (

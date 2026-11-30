@@ -731,7 +731,7 @@ export function AiSpendView(props: StandardViewProps) {
       <MainFigure figure={month} size="md" />
       {gauge}
       {capLine}
-      <Rows rows={data.rows ?? []} limit={3} compact tone={tone} />
+      <Rows rows={data.rows ?? []} limit={5} compact tone={tone} />
       <OpenAction widgetKey={props.widgetKey} />
     </Stack>
   );

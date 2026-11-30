@@ -42,6 +42,18 @@ export function extensionOf(name: string): string {
   return dot === -1 ? "" : name.slice(dot + 1).toLowerCase();
 }
 
+/** The kind a file name says it is (the server checks the content). */
+export function kindOfName(name: string): FileKind | null {
+  return KIND_BY_EXTENSION[extensionOf(name)] ?? null;
+}
+
+/** The picker's extensions of the allowed kinds (AI and Grady → Chat). */
+export function acceptedExtensions(kinds: readonly FileKind[]): string[] {
+  return Object.entries(KIND_BY_EXTENSION)
+    .filter(([, kind]) => kinds.includes(kind))
+    .map(([ext]) => `.${ext}`);
+}
+
 /**
  * The type the browser sends with the upload (the bucket accepts only the
  * listed ones). It says nothing about the content; the server checks that.
