@@ -104,6 +104,13 @@ export function formatNumber(
   }).format(value);
 }
 
+/** A file's size: "840 kB", "2,4 MB" (binary units, one decimal from a megabyte). */
+export function formatFileSize(bytes: number, settings: FormatSettings = DEFAULT_FORMAT_SETTINGS): string {
+  const MB = 1024 * 1024;
+  if (bytes >= MB) return `${formatNumber(bytes / MB, { decimals: 1 }, settings)} MB`;
+  return `${formatNumber(Math.max(1, Math.round(bytes / 1024)), {}, settings)} kB`;
+}
+
 /** Money in the user's number format. Never converts: `currency` only picks the symbol. */
 export function formatCurrency(
   value: number,

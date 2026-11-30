@@ -10,7 +10,8 @@ import { openApp } from "./support/ui";
  * in Administration → Feedback → Reports for an admin with the "internal"
  * label, whatever the internal switch says; a new one announces itself
  * without a reload; "Clear filters" keeps the controls; Grady files nothing
- * and offers the report form; /podpora files into the same list.
+ * and offers the report form; /podpora files into the same list. Files
+ * attached in the dialog reach the report's detail as previews (59d).
  */
 
 const L = "cs" as const;
@@ -143,5 +144,102 @@ test("59c · the support page files into the same reports, signed out too", asyn
     ).toHaveAttribute("href", "/podpora");
   } finally {
     await admin().from("bug_reports").delete().eq("contact_email", email);
+  }
+});
+
+/** A 1×1 PNG: the smallest real image the server's byte check accepts. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("59d · files attached in the dialog reach the administration as previews", async ({
+  page,
+  browser,
+  accounts,
+  consoleErrors,
+}) => {
+  const tag = `E2E-PRILOHA-${Math.random().toString(36).slice(2, 8)}`;
+  const author = await accounts.create({ label: "report-files" });
+  const reviewer = await accounts.create({ label: "report-files-admin" });
+  // A full admin: the files may show anything on a screen, a limited admin sees only that they are there.
+  const { error: roleError } = await admin()
+    .from("user_roles")
+    .insert({ user_id: reviewer.id, role: "admin", level: "full" });
+  if (roleError) throw roleError;
+  let stored: string[] = [];
+  try {
+    await signIn(page, author);
+    await openApp(page, "/app/kalendar");
+    await page.keyboard.press("Control+Shift+B");
+    const form = page.getByTestId("report-form");
+    await expect(form).toBeVisible();
+    await form.getByRole("textbox", { name: t("feedback.whatLabel") }).fill(tag);
+    // "Capture this screen" stays beside the file picker.
+    await expect(form.getByRole("button", { name: exact(L, "feedback.screenshotAttach") })).toBeVisible();
+
+    // The picker is a real file input behind its label.
+    const input = form.getByLabel(t("feedback.attachments.attach"));
+    await input.setInputFiles([
+      { name: "snimek.png", mimeType: "image/png", buffer: PNG },
+      { name: "poznamky.txt", mimeType: "text/plain", buffer: Buffer.from("ahoj") },
+    ]);
+    const rows = form.getByTestId("report-attachment");
+    await expect(rows).toHaveCount(2);
+    const image = rows.filter({ hasText: "snimek.png" });
+    await expect(image).toHaveAttribute("data-status", "done", { timeout: 30_000 });
+    await expect(image.locator("img")).toBeVisible();
+    // A refused file says why and can be removed.
+    const refused = rows.filter({ hasText: "poznamky.txt" });
+    await expect(refused).toHaveAttribute("data-status", "error");
+    await expect(refused.getByRole("alert")).toHaveText(t("feedback.attachments.errors.type"));
+    await refused
+      .getByRole("button", { name: t("feedback.attachments.remove", { name: "poznamky.txt" }) })
+      .click();
+    await expect(rows).toHaveCount(1);
+
+    await form.getByRole("button", { name: exact(L, "feedback.send") }).click();
+    await expect(page.getByTestId("report-thanks")).toBeVisible();
+
+    const { data: report, error } = await admin()
+      .from("bug_reports")
+      .select("id, attachments")
+      .eq("description", tag)
+      .single();
+    if (error) throw error;
+    const files = report.attachments as { path: string; name: string; mime: string }[];
+    stored = files.map((file) => file.path);
+    expect(files).toEqual([
+      expect.objectContaining({ name: "snimek.png", mime: "image/png", size: PNG.byteLength }),
+    ]);
+    expect(files[0]?.path.startsWith(`${author.id}/uploads/`)).toBe(true);
+
+    const adminContext = await browser.newContext({
+      locale: "cs-CZ",
+      timezoneId: "Europe/Prague",
+      reducedMotion: "reduce",
+    });
+    watchConsole(adminContext, consoleErrors);
+    const adminPage = await adminContext.newPage();
+    try {
+      await signInToAdmin(adminPage, reviewer);
+      await adminPage.goto(`/admin/zpetna-vazba?tab=reports&report=${report.id}`);
+      const tile = adminPage.getByTestId("report-attachment-admin");
+      await expect(tile).toHaveCount(1);
+      const preview = tile.locator("img");
+      await expect(preview).toBeVisible();
+      // The signed link really loads the picture.
+      await expect
+        .poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+        .toBeGreaterThan(0);
+      await expect(
+        tile.getByRole("link", { name: t("admin.feedback.detail.attachmentOpen", { name: "snimek.png" }) }),
+      ).toHaveAttribute("href", /bug-attachments/);
+    } finally {
+      await adminContext.close();
+    }
+  } finally {
+    if (stored.length > 0) await admin().storage.from("bug-attachments").remove(stored);
+    await admin().from("bug_reports").delete().eq("description", tag);
   }
 });

@@ -1,5 +1,11 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  ATTACHMENT_LINK_SECONDS,
+  readStoredAttachments,
+  type StoredAttachment,
+} from "@/features/feedback/attachments";
+import { attachmentLinks } from "@/features/feedback/server/attachments";
 import { METRICS_TIMEZONE } from "@/lib/analytics/metrics";
 import { metricParams } from "../view-state";
 import { breakdown, distribution, type AdminQuery } from "./metrics-data";
@@ -214,6 +220,25 @@ export async function reportScreenshotUrl(path: string): Promise<string | null> 
     .storage.from("bug-screenshots")
     .createSignedUrl(path, 120);
   return error ? null : data.signedUrl;
+}
+
+export type ReportAttachment = StoredAttachment & { url: string | null };
+
+/**
+ * A report's attached files (bug_reports.attachments). With `links`, each
+ * one with a signed link for five minutes (the bucket is private); without,
+ * only the count matters (a limited admin sees that there are some).
+ */
+export async function loadReportAttachments(
+  id: string,
+  links: boolean,
+): Promise<ReportAttachment[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("bug_reports").select("attachments").eq("id", id).maybeSingle();
+  if (error) throw new Error(`bug_reports attachments: ${error.message}`);
+  const files = readStoredAttachments(data?.attachments);
+  if (!links) return files.map((file) => ({ ...file, url: null }));
+  return attachmentLinks(admin, files, ATTACHMENT_LINK_SECONDS);
 }
 
 export type SatisfactionAnswer = {

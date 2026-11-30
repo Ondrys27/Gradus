@@ -46,6 +46,8 @@ export type ReportMailData = {
   version: string | null;
   consoleCount: number;
   screenshot: boolean;
+  /** Files attached beside the screenshot. */
+  attachments?: number;
   user: { name: string | null; email: string | null };
   adminUrl: string | null;
 };
@@ -67,6 +69,7 @@ export function reportOwnerEmail(data: ReportMailData, locale: string | null): E
     t("email.bugReport.extras", {
       count: data.consoleCount,
       screenshot: data.screenshot ? "1" : "0",
+      attachments: data.attachments ?? 0,
     }),
   ];
   const link = data.adminUrl ? { label: t("email.bugReport.open"), href: data.adminUrl } : null;

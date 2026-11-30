@@ -443,3 +443,106 @@ describe("report dialog (step 12.4)", () => {
   });
 });
 
+
+describe("bug_report_uploads (files attached to a report)", () => {
+  async function slot(userId: string | null, ip: string | null, limit = 3) {
+    const { id } = await one<{ id: string | null }>(
+      `select public.bug_report_upload_slot($1, $2, $3, 'snímek.png', 'image/png', 1000, $4) as id`,
+      [userId, ip, `x/${crypto.randomUUID()}.png`, limit],
+    );
+    return id;
+  }
+
+  it("issues upload links within the hourly limit, per account and per anonymous address", async () => {
+    await asServer();
+    const user = await createUser();
+    const other = await createUser();
+    const ip = ipHash();
+    await asService();
+    for (let i = 0; i < 3; i += 1) expect(await slot(user, null)).not.toBeNull();
+    expect(await slot(user, null)).toBeNull();
+    // Another account and an anonymous visitor have their own count.
+    expect(await slot(other, null)).not.toBeNull();
+    for (let i = 0; i < 3; i += 1) expect(await slot(null, ip)).not.toBeNull();
+    expect(await slot(null, ip)).toBeNull();
+    expect(await slot(null, ipHash())).not.toBeNull();
+    // A signed-in sender's row keeps no address.
+    const { ip_hash } = await one<{ ip_hash: string | null }>(
+      `select ip_hash from bug_report_uploads where user_id = $1 limit 1`,
+      [user],
+    );
+    expect(ip_hash).toBeNull();
+    await expect(slot(null, null)).rejects.toThrow(/needs a sender/);
+    await asServer();
+  });
+
+  it("refuses a type outside the list and keeps the browser out of the table and the functions", async () => {
+    await asServer();
+    const user = await createUser();
+    await asService();
+    await expect(
+      db.query(
+        `select public.bug_report_upload_slot($1, null, 'x/a.svg', 'a.svg', 'image/svg+xml', 10, 30)`,
+        [user],
+      ),
+    ).rejects.toThrow();
+    const id = await slot(user, null, 30);
+    await asUser(user);
+    await expect(db.query(`select id from bug_report_uploads`)).rejects.toThrow();
+    await expect(slot(user, null, 30)).rejects.toThrow();
+    await expect(db.query(`select * from purge_bug_report_uploads()`)).rejects.toThrow();
+    await asAnon();
+    await expect(db.query(`select id from bug_report_uploads where id = $1`, [id])).rejects.toThrow();
+    await asServer();
+  });
+
+  it("purges the uploads nobody claimed within a day and keeps the claimed ones", async () => {
+    await asServer();
+    const user = await createUser();
+    await asService();
+    const stale = await slot(user, null, 30);
+    const claimed = await slot(user, null, 30);
+    const fresh = await slot(user, null, 30);
+    const { id: report } = await one<{ id: string }>(
+      `select public.bug_report_create($1, 'bug', '/app', 'Soubor') as id`,
+      [user],
+    );
+    await asServer();
+    await db.query(
+      `update bug_report_uploads set created_at = now() - interval '2 days' where id = any($1::uuid[])`,
+      [[stale, claimed]],
+    );
+    await db.query(`update bug_report_uploads set report_id = $1 where id = $2`, [report, claimed]);
+    await asService();
+    const purged = await rows<{ path: string }>(`select * from purge_bug_report_uploads()`);
+    const left = await rows<{ id: string }>(
+      `select id from bug_report_uploads where id = any($1::uuid[])`,
+      [[stale, claimed, fresh]],
+    );
+    expect(purged).toHaveLength(1);
+    expect(left.map((row) => row.id).sort()).toEqual([claimed, fresh].sort());
+    await asServer();
+  });
+
+  it("holds at most five attachments on a report", async () => {
+    await asServer();
+    const user = await createUser();
+    await asService();
+    const { id } = await one<{ id: string }>(
+      `select public.bug_report_create($1, 'bug', '/app', 'Soubory') as id`,
+      [user],
+    );
+    const file = { path: "p", name: "a.png", mime: "image/png", size: 1 };
+    await db.query(`update bug_reports set attachments = $1::jsonb where id = $2`, [
+      JSON.stringify(Array.from({ length: 5 }, () => file)),
+      id,
+    ]);
+    await expect(
+      db.query(`update bug_reports set attachments = $1::jsonb where id = $2`, [
+        JSON.stringify(Array.from({ length: 6 }, () => file)),
+        id,
+      ]),
+    ).rejects.toThrow();
+    await asServer();
+  });
+});

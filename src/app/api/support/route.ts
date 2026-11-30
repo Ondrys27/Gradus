@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fingerprint, requestInfo } from "@/features/admin/server/request-info";
 import { runInBackground } from "@/features/errors/alerts/server/background";
+import { claimAttachments } from "@/features/feedback/server/attachments";
 import { mailOwnerAboutReport } from "@/features/feedback/server/notify";
 import {
   SUPPORT_LIMIT_ANONYMOUS,
@@ -80,11 +81,26 @@ export async function POST(request: Request) {
         if (error) throw error;
         return (data as string | null) ?? null;
       },
-      afterStored: (support, id) => {
+      attachFiles: async (id, ids) =>
+        (
+          await claimAttachments(
+            admin,
+            userId ? { userId } : { userId: null, ipHash: fingerprint("ip", ip) },
+            id,
+            ids,
+          )
+        ).kept.length,
+      afterStored: (support, id, attachments) => {
         runInBackground("support", async () => {
           await track(
             "bug_report_sent",
-            { source: "support", described: true, signed_in: Boolean(userId), kind: support.kind },
+            {
+              source: "support",
+              described: true,
+              signed_in: Boolean(userId),
+              kind: support.kind,
+              attachments,
+            },
             { userId, admin },
           );
           const [profile, origin] = await Promise.all([
@@ -106,6 +122,7 @@ export async function POST(request: Request) {
               version: APP_VERSION,
               consoleCount: 0,
               screenshot: false,
+              attachments,
               user: { name: profile?.data?.display_name ?? null, email: support.email ?? sessionEmail },
             },
             origin,

@@ -4,7 +4,8 @@ import { submitSupport, type PreparedSupport } from "./support";
 function deps(stored: string | null = "id-1") {
   const store = vi.fn<(request: PreparedSupport) => Promise<string | null>>(async () => stored);
   const afterStored = vi.fn();
-  return { userId: null, store, afterStored };
+  const attachFiles = vi.fn(async (_id: string, ids: readonly string[]) => ids.length);
+  return { userId: null, store, afterStored, attachFiles };
 }
 
 describe("submitSupport", () => {
@@ -22,8 +23,26 @@ describe("submitSupport", () => {
       email: "jan@example.com",
       locale: "cs",
       viewport: null,
+      attachmentIds: [],
     });
-    expect(d.afterStored).toHaveBeenCalledOnce();
+    expect(d.afterStored).toHaveBeenCalledWith(expect.anything(), "id-1", 0);
+    expect(d.attachFiles).not.toHaveBeenCalled();
+  });
+
+  it("claims the uploaded files for the stored request", async () => {
+    const d = deps();
+    const ids = [crypto.randomUUID(), crypto.randomUUID()];
+    await submitSupport({ kind: "bug", description: "x", attachments: ids }, d);
+    expect(d.attachFiles).toHaveBeenCalledWith("id-1", ids);
+    expect(d.afterStored).toHaveBeenCalledWith(expect.anything(), "id-1", 2);
+  });
+
+  it("refuses more than five files or ids that are not upload ids", async () => {
+    for (const attachments of [Array.from({ length: 6 }, () => crypto.randomUUID()), ["../x"]]) {
+      const d = deps();
+      expect((await submitSupport({ kind: "bug", description: "x", attachments }, d)).status).toBe(400);
+      expect(d.store).not.toHaveBeenCalled();
+    }
   });
 
   it("refuses an empty description, a bad e-mail and unknown fields", async () => {
