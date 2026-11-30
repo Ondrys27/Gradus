@@ -35,7 +35,12 @@ import type { CoreWidgetMeta as WidgetMeta } from "./meta";
 import type { WidgetSystem } from "./system";
 import { WidgetFrame, type Arrival } from "./widget-frame";
 
-/** Height of one row of the grid; two narrow columns get a little less. */
+/**
+ * Height of one row of the grid; two narrow columns get a little less. On the
+ * narrow grid (a phone, a tablet) it is only the minimum: a row grows with its
+ * content, so a title on two lines or a 2 × 2 of quick actions is never cut
+ * off (31.2). The four-column grid keeps fixed rows, so its widgets line up.
+ */
 const ROW_HEIGHT = { [FULL_COLUMNS]: 164, [NARROW_COLUMNS]: 150 } as Record<number, number>;
 const GAP_PX = 16;
 const NO_STYLE: CSSProperties = {};
@@ -66,6 +71,7 @@ export type GridEntry = {
   item: LayoutItem;
   meta: WidgetMeta;
   name: string;
+  shortName: string;
   /** The settings with choices the account may not make replaced (access.ts). */
   settings: WidgetSettings;
 };
@@ -98,6 +104,7 @@ export function useGridEntries(
             item,
             meta,
             name: system.name(meta.key),
+            shortName: system.shortName(meta.key),
             settings: entry.result,
           },
         ];
@@ -236,7 +243,8 @@ export function WidgetGrid({
           className="grid"
           style={{
             gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-            gridAutoRows: `${rowHeight}px`,
+            gridAutoRows:
+              cols === NARROW_COLUMNS ? `minmax(${rowHeight}px, auto)` : `${rowHeight}px`,
             gap: GAP_PX,
           }}
         >
@@ -280,6 +288,7 @@ export function WidgetGrid({
               item={active.item}
               meta={active.meta}
               name={active.name}
+              shortName={active.shortName}
               settings={active.settings}
               editing
               lifted
@@ -331,6 +340,7 @@ function SortableWidget({
       item={entry.item}
       meta={entry.meta}
       name={entry.name}
+      shortName={entry.shortName}
       settings={entry.settings}
       editing={editing}
       scope={scope}

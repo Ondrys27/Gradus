@@ -287,10 +287,11 @@ function QuickActions({ size, settings }: { size: WidgetSize; settings: WidgetSe
     <ul
       className={cn(
         "grid min-h-0 flex-1",
-        // S: a 2 × 2 of icon and a tiny label, filling the square.
+        // S: a 2 × 2 of icon and a tiny label under it, filling the square.
         size === "S" && "auto-rows-fr grid-cols-2 gap-1.5",
-        // M: four buttons in a row; icon over the label while the row is narrow.
-        size === "M" && "grid-cols-4 gap-2",
+        // M: a 2 × 2 while the widget is narrow (a phone), four in a row from
+        // 448 px of content on; the row of the grid grows with it (31.2).
+        size === "M" && "grid-cols-2 gap-2 @md:grid-cols-4",
         // L: two columns, every row the same height, the whole card used.
         size !== "S" && size !== "M" && "auto-rows-fr grid-cols-2 gap-2",
       )}
@@ -307,10 +308,10 @@ function QuickActions({ size, settings }: { size: WidgetSize; settings: WidgetSe
               className={cn(
                 "flex min-w-0 flex-1 items-center rounded-xl border border-line bg-surface-hover/40 text-ink-soft outline-none hover:border-line-strong hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40",
                 iconsOnly && "min-h-11 justify-center",
-                !iconsOnly && size === "S" && "min-h-10 flex-col justify-center gap-0.5 px-1 py-1",
+                !iconsOnly && size === "S" && "min-h-11 flex-col justify-center gap-0.5 px-1 py-1",
                 !iconsOnly &&
                   size === "M" &&
-                  "min-h-11 flex-col justify-center gap-1 px-1 py-1.5 @md:flex-row @md:gap-2 @md:px-3 @md:py-0",
+                  "min-h-11 flex-col justify-center gap-1 px-1.5 py-2 @md:flex-row @md:gap-2 @md:px-3 @md:py-0",
                 !iconsOnly && size !== "S" && size !== "M" && "min-h-11 gap-2 px-3",
               )}
             >
@@ -324,8 +325,10 @@ function QuickActions({ size, settings }: { size: WidgetSize; settings: WidgetSe
               {iconsOnly ? null : (
                 <span
                   className={cn(
-                    "line-clamp-1 min-w-0 text-center leading-tight",
+                    // Two lines, so "Nový kontakt" is never "Nový…" (31.2).
+                    "line-clamp-2 min-w-0 text-center leading-tight break-words",
                     size === "S" ? "text-[10px]" : "text-xs",
+                    size === "M" && "@md:line-clamp-1 @md:text-left",
                   )}
                 >
                   {t(`actions.${key}`)}

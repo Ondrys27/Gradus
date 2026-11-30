@@ -316,6 +316,7 @@ function GalleryItem({
               item={item}
               meta={meta}
               name={name}
+              shortName={system.shortName(meta.key)}
               settings={settings}
               editing={false}
               scope="gallery"

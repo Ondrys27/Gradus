@@ -159,6 +159,8 @@ type FrameProps = {
   item: LayoutItem;
   meta: WidgetMeta;
   name: string;
+  /** The short name (≤ 14 characters) a narrow widget shows instead. */
+  shortName?: string;
   settings: WidgetSettings;
   editing: boolean;
   /** Distinguishes several boards on one page (the company's editor). */
@@ -199,6 +201,7 @@ export const WidgetFrame = memo(
       item,
       meta,
       name,
+      shortName,
       settings,
       editing,
       scope,
@@ -366,13 +369,16 @@ export const WidgetFrame = memo(
                 <button
                   type="button"
                   aria-haspopup="dialog"
+                  aria-label={name}
                   onClick={onOpen}
-                  className="micro-label min-w-0 cursor-pointer truncate text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40"
+                  className="micro-label min-w-0 cursor-pointer text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40"
                 >
-                  {name}
+                  <WidgetTitle name={name} shortName={shortName} />
                 </button>
               ) : (
-                <span className="micro-label min-w-0 truncate">{name}</span>
+                <span className="micro-label min-w-0" aria-label={name}>
+                  <WidgetTitle name={name} shortName={shortName} />
+                </span>
               )}
             </div>
             <motion.div
@@ -470,6 +476,27 @@ export const WidgetFrame = memo(
     );
   }),
 );
+
+/**
+ * The title never cuts off (31.2): it wraps to two lines, and a narrow widget
+ * (a small one on a phone, under 200 px of content) shows the short name
+ * from the catalog instead. The full name stays the accessible name.
+ */
+function WidgetTitle({ name, shortName }: { name: string; shortName?: string }) {
+  if (!shortName || shortName === name) {
+    return <span className="line-clamp-2 break-words">{name}</span>;
+  }
+  return (
+    <>
+      <span aria-hidden className="line-clamp-2 break-words @max-[200px]:hidden">
+        {name}
+      </span>
+      <span aria-hidden className="line-clamp-2 hidden break-words @max-[200px]:block">
+        {shortName}
+      </span>
+    </>
+  );
+}
 
 const editButton =
   "absolute z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-line-strong bg-surface-hover text-ink shadow-popover outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:size-8";
