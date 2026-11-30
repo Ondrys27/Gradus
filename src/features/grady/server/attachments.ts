@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FormatSettings } from "@/lib/format";
 import { track } from "@/lib/analytics/track";
 import type { Database } from "@/types/database";
+import type { ChatFilePolicy } from "../chat-settings";
 import { cleanFileName, isImageKind, MAX_FILE_BYTES, MIME_BY_KIND, type FileKind } from "../files";
 import type { HistoryAttachment } from "../history";
 import type { AttachmentRef, ChatAttachment, FileErrorCode } from "../protocol";
@@ -41,17 +42,28 @@ class FileRefused extends Error {
   }
 }
 
-async function readOne(supabase: Client, ref: AttachmentRef): Promise<PreparedFile> {
+/** What the chat accepts and reads of a file when nothing narrower is set (all types, 10 MB, whole). */
+const OPEN_POLICY: Pick<ChatFilePolicy, "kinds" | "maxBytes" | "maxChars"> & { maxPages: number | null } = {
+  kinds: Object.keys(MIME_BY_KIND) as FileKind[],
+  maxBytes: MAX_FILE_BYTES,
+  maxChars: 60_000,
+  maxPages: null,
+};
+type ReadPolicy = typeof OPEN_POLICY;
+
+async function readOne(supabase: Client, ref: AttachmentRef, policy: ReadPolicy): Promise<PreparedFile> {
   const name = cleanFileName(ref.name);
   // Downloaded with the user's own client: storage RLS keeps it to their folder.
   const { data, error } = await supabase.storage.from(ATTACHMENTS_BUCKET).download(ref.path);
   if (error || !data)
     throw new FileRefused("fileMissing", `${name}: ${error?.message ?? "no data"}`);
-  if (data.size > MAX_FILE_BYTES) throw new FileRefused("fileTooLarge", `${name}: ${data.size} B`);
+  if (data.size > Math.min(MAX_FILE_BYTES, policy.maxBytes))
+    throw new FileRefused("fileTooLarge", `${name}: ${data.size} B`);
   const bytes = new Uint8Array(await data.arrayBuffer());
 
   const kind = detectFileKind(bytes, name);
   if (!kind) throw new FileRefused("fileType", `${name}: content is not an allowed type`);
+  if (!policy.kinds.includes(kind)) throw new FileRefused("fileType", `${name}: ${kind} is not allowed`);
 
   try {
     if (isImageKind(kind)) {
@@ -69,7 +81,8 @@ async function readOne(supabase: Client, ref: AttachmentRef): Promise<PreparedFi
       name,
       kind,
       size: bytes.length,
-      extracted: await extractText(kind, bytes),
+      // Step 31.1: only the first pages and characters set in the administration are read.
+      extracted: await extractText(kind, bytes, policy.maxChars, policy.maxPages),
       image: null,
     };
   } catch (error) {
@@ -94,8 +107,18 @@ export async function prepareAttachments(args: {
   userId: string;
   settings: FormatSettings;
   refs: AttachmentRef[];
+  /** The chat's settings (AI and Grady → Chat); without it every type, 10 MB and the whole text. */
+  policy?: ChatFilePolicy;
 }): Promise<PrepareResult> {
   const { supabase, admin, userId, settings } = args;
+  const policy: ReadPolicy = args.policy
+    ? {
+        kinds: args.policy.kinds,
+        maxBytes: args.policy.maxBytes,
+        maxChars: args.policy.maxChars,
+        maxPages: args.policy.maxPages,
+      }
+    : OPEN_POLICY;
   const refs = [...new Map(args.refs.map((ref) => [ref.path, ref])).values()];
   if (!refs.length) return { ok: true, files: [] };
 
@@ -114,6 +137,8 @@ export async function prepareAttachments(args: {
   if (refs.some((ref) => !isOwnUploadPath(ref.path, userId))) {
     return refuse("fileMissing", "path outside the user's attachments folder");
   }
+  // Files switched off in the administration (step 31.1): the message is refused, the uploads removed.
+  if (args.policy && !args.policy.attachments) return refuse("attachmentsOff", "files are off");
 
   const usage = await loadFileUsage(supabase, admin, userId, settings);
   if (usage.used + refs.length > usage.limit) {
@@ -121,7 +146,7 @@ export async function prepareAttachments(args: {
   }
 
   try {
-    const files = await Promise.all(refs.map((ref) => readOne(supabase, ref)));
+    const files = await Promise.all(refs.map((ref) => readOne(supabase, ref, policy)));
     return { ok: true, files };
   } catch (error) {
     if (error instanceof FileRefused) return refuse(error.code, error.detail);
@@ -181,9 +206,14 @@ export function currentTurnAttachments(files: PreparedFile[]): HistoryAttachment
     kind: file.kind,
     text: file.extracted?.text ?? null,
     truncated: file.extracted?.truncated,
+    pages: file.extracted?.pages,
+    pagesRead: file.extracted?.pagesRead,
     image: file.image ?? undefined,
   }));
 }
+
+/** Postgres / PostgREST: a column the database does not have (yet). */
+const UNKNOWN_COLUMN = new Set(["42703", "PGRST204"]);
 
 const KIND_BY_MIME = new Map(
   Object.entries(MIME_BY_KIND).map(([kind, mime]) => [mime, kind as FileKind]),
@@ -200,17 +230,31 @@ export async function loadHistoryAttachments(
 ): Promise<Map<string, HistoryAttachment[]>> {
   const byMessage = new Map<string, HistoryAttachment[]>();
   if (!messageIds.length) return byMessage;
-  const { data, error } = await supabase
-    .from("attachments")
-    .select("entity_id, file_name, mime_type, extracted_text")
-    .eq("entity_type", MESSAGE_ENTITY)
-    .in("entity_id", messageIds)
-    .order("created_at")
-    .limit(messageIds.length * 3);
+  const query = (columns: string) =>
+    supabase
+      .from("attachments")
+      .select(columns)
+      .eq("entity_type", MESSAGE_ENTITY)
+      .in("entity_id", messageIds)
+      .order("created_at")
+      .limit(messageIds.length * 3)
+      .returns<
+        { entity_id: string; file_name: string; mime_type: string; extracted_text: string | null; summary?: string | null }[]
+      >();
+  let { data, error } = await query("entity_id, file_name, mime_type, extracted_text, summary");
+  // Before the 31.1 migration there is no summary column: the files go without it.
+  if (error && UNKNOWN_COLUMN.has(error.code ?? "")) {
+    ({ data, error } = await query("entity_id, file_name, mime_type, extracted_text"));
+  }
   if (error) throw error;
-  for (const row of data) {
+  for (const row of data ?? []) {
     const list = byMessage.get(row.entity_id) ?? [];
-    list.push({ name: row.file_name, kind: kindOfMime(row.mime_type), text: row.extracted_text });
+    list.push({
+      name: row.file_name,
+      kind: kindOfMime(row.mime_type),
+      text: row.extracted_text,
+      summary: row.summary ?? null,
+    });
     byMessage.set(row.entity_id, list);
   }
   return byMessage;

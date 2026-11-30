@@ -39,7 +39,7 @@ export type SendResult = "accepted" | "refused" | "filesRefused";
 
 /** Whether the files were refused, so the panel drops them instead of offering them again. */
 export function isFileError(code: ChatError["code"]): boolean {
-  return code.startsWith("file");
+  return code.startsWith("file") || code === "attachmentsOff";
 }
 
 function append(conversation: Conversation, message: ChatMessage): Conversation {
@@ -115,7 +115,13 @@ export function useGradyChat() {
       const show = () =>
         setPending({ userText: null, fileNames: [], answer, progress, actions: [...actions] });
       const last = await sendChat(
-        { conversationId: conversation?.id ?? null, message, attachments },
+        {
+          conversationId: conversation?.id ?? null,
+          message,
+          attachments,
+          // The section open now: its tools go along (step 31.1).
+          page: typeof window === "undefined" ? null : window.location.pathname,
+        },
         (event) => {
           switch (event.type) {
             case "start":

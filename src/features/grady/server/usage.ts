@@ -107,6 +107,8 @@ export type AiUsageEntry = {
   /** The space the call was made in; the account's own when not given. */
   spaceId?: string | null;
   conversationId: string | null;
+  /** The user message a chat call answered (every round, the routing call, the summaries; 31.1). */
+  messageId?: string | null;
   feature: GradyFeature;
   model: GradyModel;
   /**
@@ -139,6 +141,7 @@ export async function logAiUsage(admin: Client, entry: AiUsageEntry): Promise<vo
     user_id: entry.userId,
     space_id: entry.spaceId ?? entry.userId,
     conversation_id: entry.conversationId,
+    ...(entry.messageId ? { message_id: entry.messageId } : {}),
     purpose: entry.feature,
     model: entry.model,
     routed_from: entry.routedFrom ?? null,
@@ -158,7 +161,7 @@ export async function logAiUsage(admin: Client, entry: AiUsageEntry): Promise<vo
     // An undefined value is left out of the request body.
     ({ error } = await admin
       .from("ai_usage")
-      .insert({ ...row, routed_from: undefined, batch: undefined }));
+      .insert({ ...row, routed_from: undefined, batch: undefined, message_id: undefined }));
   }
   if (error?.code === MISSING_REFERENCE && row.conversation_id) {
     ({ error } = await admin.from("ai_usage").insert({ ...row, conversation_id: null }));

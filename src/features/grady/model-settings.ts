@@ -75,7 +75,8 @@ export const FEATURE_MODELS: Record<GradyFeature, FeatureModelSpec> = {
   // Short JSON labels: Haiku is enough, a bigger model adds nothing.
   classify: { recommended: "haiku", minimum: "haiku", quality: "haiku", shown: true },
   check: { recommended: "haiku", minimum: "haiku", quality: "sonnet", shown: false },
-  summary: { recommended: "haiku", minimum: "haiku", quality: "sonnet", shown: false },
+  // The chat's summaries of a document and of older messages (31.1): routine, in the background.
+  summary: { recommended: "haiku", minimum: "haiku", quality: "sonnet", shown: true },
   opportunity_scan: { recommended: "haiku", minimum: "haiku", quality: "sonnet", shown: true },
   // A large analysis of up to 150 questionnaires: long context and a structured write-up.
   analysis: {
@@ -402,6 +403,11 @@ export function chooseModel(
     explicit?: AiModelKey | null;
     /** Asked again after an unsure answer: the job's escalation model, when it has one. */
     escalated?: boolean;
+    /**
+     * The chat's message carries a file (step 31.1): it runs on the model set
+     * for messages with a file (AI and Grady → Chat, Haiku by default).
+     */
+    attachment?: AiModelKey | null;
   } = {},
 ): ModelChoice {
   const spec = FEATURE_MODELS[feature];
@@ -420,6 +426,10 @@ export function chooseModel(
       model: model(key),
       routedFrom: key === baseline ? null : GRADY_MODELS[baseline],
     };
+  }
+  if (options.attachment && feature === "chat" && aiModelByKey(options.attachment)) {
+    const key = atLeast(options.attachment, spec.minimum);
+    return { model: model(key), routedFrom: key === baseline ? null : GRADY_MODELS[baseline] };
   }
   if (choice === AUTO) {
     if (!options.auto) return { model: model(atLeast(AUTO_CEILING, spec.minimum)), routedFrom: null };

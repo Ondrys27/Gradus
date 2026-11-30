@@ -30,6 +30,11 @@ import { toGradyRulesForm } from "@/features/grady/rules";
 import { AdminViewLink } from "@/features/admin/ui/admin-view";
 import { TrashRetentionForm } from "@/features/admin/ui/trash-retention-form";
 import { GradyRulesForm } from "@/features/admin/ui/grady-rules-form";
+import { GradyChatSettingsForm } from "@/features/admin/ui/grady-chat-form";
+import { ChatCostsCard } from "@/features/admin/ui/chat-costs-card";
+import { loadGradyChat } from "@/features/grady/server/chat-settings";
+import { loadGradyModels } from "@/features/grady/server/model-settings";
+import { toGradyChatForm } from "@/features/grady/chat-settings";
 import { GradyModelsForm, ModelPriceList } from "@/features/admin/ui/grady-models-form";
 import { loadModelsOverview } from "@/features/admin/server/ai-models-data";
 import { efficiencyChart, loadAiEfficiency } from "@/features/admin/server/ai-efficiency-data";
@@ -73,12 +78,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 const count = (value: number | null) => formatNumber(value ?? 0, {}, ADMIN_FORMAT_SETTINGS);
 
-const AI_TABS = ["overview", "models", "rules"] as const;
+const AI_TABS = ["overview", "models", "chat", "rules"] as const;
 type AiTab = (typeof AI_TABS)[number];
 
 const AUDIT_TARGET: Record<AiTab, string> = {
   overview: "ai",
   models: "ai.models",
+  chat: "ai.chat",
   rules: "ai.rules",
 };
 
@@ -140,6 +146,24 @@ export default async function AdminAiPage({ searchParams }: Props) {
     );
   }
 
+  if (tab === "chat") {
+    return (
+      <>
+        <AdminPageHeader section="ai" q={q} extra={tabs} />
+        <div className="flex flex-col gap-6">
+          <div data-tutorial="admin-ai-chat">
+            <Suspense fallback={<CardSkeleton height={520} />}>
+              <ChatSettings readOnly={!adminCan(context, "editGradyChat")} />
+            </Suspense>
+          </div>
+          <Suspense fallback={<CardSkeleton height={420} />}>
+            <ChatCostsCard today={q.today} includeInternal={q.view.internal} />
+          </Suspense>
+        </div>
+      </>
+    );
+  }
+
   if (tab === "rules") {
     return (
       <>
@@ -176,6 +200,9 @@ export default async function AdminAiPage({ searchParams }: Props) {
           </div>
           <Suspense fallback={<CardSkeleton height={320} />}>
             <CostPerUser q={q} />
+          </Suspense>
+          <Suspense fallback={<CardSkeleton height={420} />}>
+            <ChatCostsCard today={q.today} includeInternal={q.view.internal} />
           </Suspense>
           <Suspense fallback={<GridSkeleton count={2} height={220} />}>
             <Usage q={q} />
@@ -374,6 +401,36 @@ async function Rules({ readOnly, canTest }: { readOnly: boolean; canTest: boolea
 }
 
 /** How long the trash keeps what Grady and connected apps deleted (28.8). */
+/** The chat's settings (step 31.1): files, limits, models and caps; read fresh here. */
+async function ChatSettings({ readOnly }: { readOnly: boolean }) {
+  const admin = createAdminClient();
+  const [loaded, t, changed] = await Promise.all([
+    safe("grady chat settings", async () => {
+      const [chat, models] = await Promise.all([
+        loadGradyChat(admin, { fresh: true }),
+        loadGradyModels(admin, { fresh: true }),
+      ]);
+      return { chat, chatModel: models.features.chat };
+    }),
+    getTranslations("admin.ai.chat"),
+    lastSettingChange("grady_chat"),
+  ]);
+  return (
+    <AdminCard title={t("title")} description={t("description")} id="chat-nastaveni">
+      <Show loaded={loaded}>
+        {({ chat, chatModel }) => (
+          <GradyChatSettingsForm
+            initial={toGradyChatForm(chat)}
+            chatModel={chatModel}
+            readOnly={readOnly}
+          />
+        )}
+      </Show>
+      {changed && <p className="text-xs text-ink-muted">{t("changedBy", changed)}</p>}
+    </AdminCard>
+  );
+}
+
 async function TrashRetention({ readOnly }: { readOnly: boolean }) {
   const [loaded, t, changed] = await Promise.all([
     safe("trash retention", async () => {

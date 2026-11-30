@@ -6,6 +6,9 @@
  * second way, no model is called.
  */
 
+import { averageWithoutFiles, overTarget, type ChatMessageCosts } from "../chat-costs";
+import { CHAT_ATTACHMENT_TARGET_USD, CHAT_MESSAGE_TARGET_USD } from "@/features/grady/chat-settings";
+
 /** A count of the day with the day before and the same weekday a week before. */
 export type DayTrend = { value: number; dayBefore: number; weekAgo: number };
 
@@ -30,6 +33,8 @@ export type DigestFacts = {
     /** Spend over the day's active users; null without any. */
     perActiveUsd: number | null;
     perActiveDayBeforeUsd: number | null;
+    /** The day's chat messages (31.1): how many and what one cost; null when not read. */
+    chat?: ChatMessageCosts | null;
   };
   errors: {
     newGroups: number;
@@ -55,8 +60,25 @@ export type Attention =
   | { kind: "active"; value: number; previous: number; versus: "dayBefore" | "weekAgo" }
   | { kind: "cancelled"; count: number }
   | { kind: "aiCost"; value: number; previous: number }
+  | { kind: "chatCost"; value: number; target: number; files: boolean }
   | { kind: "reports"; count: number }
   | { kind: "calm" };
+
+/**
+ * The day's chat message over its target (31.1): the average ordinary message
+ * over CHAT_MESSAGE_TARGET_USD, or the average message with a file over
+ * CHAT_ATTACHMENT_TARGET_USD. Null when it is within both or there was none.
+ */
+export function chatOverTarget(
+  chat: ChatMessageCosts | null | undefined,
+): { value: number; target: number; files: boolean } | null {
+  if (!chat || chat.messages === 0 || !overTarget(chat)) return null;
+  const plain = averageWithoutFiles(chat);
+  if (plain !== null && plain > CHAT_MESSAGE_TARGET_USD) {
+    return { value: plain, target: CHAT_MESSAGE_TARGET_USD, files: false };
+  }
+  return { value: chat.avgWithFilesUsd ?? 0, target: CHAT_ATTACHMENT_TARGET_USD, files: true };
+}
 
 /** A change is worth a sentence from this relative size and this absolute size. */
 export const CHANGE_MIN_RATIO = 0.25;
@@ -99,6 +121,8 @@ export function attentionOf(facts: DigestFacts, audience: DigestAudience): Atten
   if (audience.money && facts.money.cancelled > 0) {
     return { kind: "cancelled", count: facts.money.cancelled };
   }
+  const chat = audience.money ? chatOverTarget(facts.ai.chat) : null;
+  if (chat) return { kind: "chatCost", ...chat };
   const candidates: { attention: Attention; size: number }[] = [];
   const signups = biggest(facts.newUsers);
   if (signups) {
@@ -143,6 +167,7 @@ export function hasNews(facts: DigestFacts, audience: DigestAudience): boolean {
     facts.health.length > 0 ||
     facts.feedback.reports > 0 ||
     facts.feedback.ideas > 0 ||
-    (audience.money && facts.money.cancelled > 0)
+    (audience.money && facts.money.cancelled > 0) ||
+    (audience.money && chatOverTarget(facts.ai.chat) !== null)
   );
 }

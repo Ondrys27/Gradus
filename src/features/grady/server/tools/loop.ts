@@ -1,7 +1,15 @@
 import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { ModelChoice } from "../../model-settings";
-import { EMPTY_USAGE, maxTokensFor, modelFor, type GradyModel, type TokenUsage } from "../../models";
+import { anotherRoundFits } from "../../chat-cost";
+import { costUsd, EMPTY_USAGE, maxTokensFor, modelFor, type GradyModel, type TokenUsage } from "../../models";
+import {
+  MORE_TOOLS,
+  groupOf,
+  missingGroups,
+  moreToolsTool,
+  requestedGroups,
+} from "../../tool-select";
 import { GRADY_PERSONA } from "../../prompt";
 import type { ChatErrorCode } from "../../protocol";
 import { modelToolOf } from "../../tools/catalog";
@@ -15,12 +23,23 @@ import { BULK_THRESHOLD, WRITES_PER_MESSAGE, type StepResult, type ToolCall } fr
  * and goes on, at most MAX_TOOL_ROUNDS times, then writes its last answer
  * without tools. Every round is one model call: checked against the budget
  * first and written to ai_usage (feature chat) when it ends, like any call.
+ *
+ * Step 31.1: four rounds at most (each round pays the whole prompt again,
+ * read from the cache), the rounds stop earlier when one more would take the
+ * message over its cap (`capUsd`), and the message gets only the tools of
+ * what it is about; `more_tools` loads the other groups the account may use
+ * for the next round (tool-select.ts).
  */
 
-export const MAX_TOOL_ROUNDS = 8;
+export const MAX_TOOL_ROUNDS = 4;
 
 export type ToolLoopCall = Omit<ModelCall, "feature"> & {
+  /** The tools of this message (tool-select.ts). */
   tools: AnyTool[];
+  /** Every tool the account may use now: what `more_tools` can add. Without it, no `more_tools`. */
+  allowedTools?: AnyTool[];
+  /** The most the message may cost (AI and Grady → Chat); no cap without it. */
+  capUsd?: number;
   /** Runs one call of a tool (read, instant change, or a proposal to confirm). */
   runTool: (call: ToolCall) => Promise<StepResult>;
   /** Gathers changes beyond the threshold into one proposal. */
@@ -78,13 +97,24 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
   let choice: ModelChoice | null = null;
   let model: GradyModel = modelFor(feature);
   const total: TokenUsage = { ...EMPTY_USAGE };
-  const byName = new Map(call.tools.map((tool) => [tool.name, tool]));
-  const modelTools = call.tools.map(modelToolOf);
-  const messages: Anthropic.MessageParam[] = [...call.messages];
+  let offered: AnyTool[] = [...call.tools];
+  const byName = new Map((call.allowedTools ?? call.tools).map((tool) => [tool.name, tool]));
+  const toolsForModel = () => {
+    const missing = call.allowedTools ? missingGroups(call.allowedTools, offered) : [];
+    return [
+      ...offered.map(modelToolOf),
+      ...(missing.length ? [moreToolsTool(missing) as ReturnType<typeof modelToolOf>] : []),
+    ];
+  };
+  let modelTools = toolsForModel();
+  let messages: Anthropic.MessageParam[] = [...call.messages];
+  let context = call.context;
   let text = "";
   let writes = 0;
   let instantWrites = 0;
   let rounds = 0;
+  let spentUsd = 0;
+  let stopTools = false;
   // Decided once for the message: it asks for a tool, so further rounds are likely.
   const cacheRounds = cacheConversation(modelTools.length > 0, lastUserText(call.messages));
 
@@ -94,7 +124,13 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
       if (!plan.ok) {
         return { ok: false, model: plan.model, code: plan.code, text, tokens: total, rounds };
       }
-      choice = plan.choice;
+      // The message fitted to its cap before the first call (chat-cost.ts).
+      const adjusted = call.adjust?.(plan.choice);
+      choice = adjusted?.choice ?? plan.choice;
+      if (adjusted) {
+        context = adjusted.context;
+        messages = [...adjusted.messages];
+      }
       model = choice.model.id;
     } else {
       const verdict = call.client.budget
@@ -105,7 +141,7 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
     const routedFrom = choice.routedFrom;
 
     // The last round has no tools left: the model answers with what it has.
-    const lastRound = round === MAX_TOOL_ROUNDS;
+    const lastRound = round === MAX_TOOL_ROUNDS || stopTools;
     const tokens: TokenUsage = { ...EMPTY_USAGE };
     const started = Date.now();
     const params: Anthropic.MessageStreamParams = {
@@ -121,7 +157,7 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
           text: call.instructions ?? GRADY_PERSONA,
           cache_control: { type: "ephemeral" },
         },
-        ...(call.context ? [{ type: "text" as const, text: call.context }] : []),
+        ...(context ? [{ type: "text" as const, text: context }] : []),
       ],
       messages,
       // Step 28.9: the conversation is cached too (automatic caching moves the
@@ -188,6 +224,7 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
       return { ok: false, model, code: errorCode(error), text, tokens: total, rounds };
     }
     add(total, tokens);
+    spentUsd += costUsd(model, tokens);
     await call.log({ feature, model, routedFrom, tokens, durationMs: Date.now() - started });
 
     const uses = message.content.filter(
@@ -206,7 +243,27 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
     const writesHere = uses.filter((use) => isWrite(byName, use.name));
     const bulk = writesHere.length > BULK_THRESHOLD;
     const deferred: { id: string; call: ToolCall }[] = [];
+    let toolsChanged = false;
     for (const use of uses) {
+      // Loading more tools is no tool of the app: the groups join the next round.
+      if (use.name === MORE_TOOLS) {
+        const wanted = new Set(requestedGroups(use.input));
+        const added = (call.allowedTools ?? []).filter(
+          (tool) => wanted.has(groupOf(tool)) && !offered.some((have) => have.name === tool.name),
+        );
+        if (added.length) {
+          const names = new Set([...offered, ...added].map((tool) => tool.name));
+          // The catalog's order stays, so the definitions read the same as when all were offered.
+          offered = (call.allowedTools ?? []).filter((tool) => names.has(tool.name));
+          toolsChanged = true;
+        }
+        results.push({
+          type: "tool_result",
+          tool_use_id: use.id,
+          content: JSON.stringify({ loaded: added.map((tool) => tool.name) }),
+        });
+        continue;
+      }
       const toolCall: ToolCall = { name: use.name, input: use.input };
       const write = isWrite(byName, use.name);
       if (write) {
@@ -255,6 +312,19 @@ export async function streamWithTools(call: ToolLoopCall): Promise<ToolLoopResul
     const order = new Map(uses.map((use, index) => [use.id, index]));
     results.sort((a, b) => (order.get(a.tool_use_id) ?? 0) - (order.get(b.tool_use_id) ?? 0));
     messages.push({ role: "user", content: results });
+    if (toolsChanged) modelTools = toolsForModel();
+    // One more round with tools only while it fits the message's cap; else the next one answers.
+    if (
+      call.capUsd !== undefined &&
+      !anotherRoundFits({
+        model,
+        spentUsd,
+        promptTokens: tokens.inputTokens + tokens.cacheReadTokens + tokens.cacheWriteTokens,
+        capUsd: call.capUsd,
+      })
+    ) {
+      stopTools = true;
+    }
   }
   return { ok: true, model, text, tokens: total, rounds };
 }

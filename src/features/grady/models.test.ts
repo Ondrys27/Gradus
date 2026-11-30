@@ -69,12 +69,16 @@ describe("costUsd", () => {
 });
 
 describe("step 28.9: output caps by job and the batch price", () => {
-  it("caps routine jobs below the model's own cap, never the chat", () => {
+  it("caps routine jobs below the model's own cap, the chat on its own cap (31.1)", () => {
     expect(maxTokensFor("briefing", GRADY_MODELS.sonnet)).toBe(1536);
     expect(maxTokensFor("briefing", GRADY_MODELS.haiku)).toBe(1024);
     expect(maxTokensFor("classify", GRADY_MODELS.opus)).toBe(512);
     expect(maxTokensFor("compare_judge", GRADY_MODELS.haiku)).toBe(400);
-    expect(maxTokensFor("chat", GRADY_MODELS.sonnet)).toBe(4096);
+    expect(maxTokensFor("chat", GRADY_MODELS.sonnet)).toBe(2048);
+    expect(maxTokensFor("chat", GRADY_MODELS.haiku)).toBe(2048);
+    // A big analysis on the large model gets twice as much.
+    expect(maxTokensFor("chat", GRADY_MODELS.opus)).toBe(4096);
+    expect(maxTokensFor("summary", GRADY_MODELS.haiku)).toBe(600);
     expect(maxTokensFor("analysis", GRADY_MODELS.opus)).toBe(16000);
     expect(maxTokensFor("meeting_notes", GRADY_MODELS.sonnet)).toBe(4096);
   });

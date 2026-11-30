@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionCard } from "./actions";
+import type { ChatFilePolicy } from "./chat-settings";
 import { MAX_FILES_PER_MESSAGE, type FileKind } from "./files";
 import type { ProactiveKind, SummaryPeriod } from "./proactive";
 import { OWNER_INSTRUCTIONS_MAX } from "./rules";
@@ -20,6 +21,8 @@ export const chatRequestSchema = z
     conversationId: z.uuid().nullish(),
     message: z.string().trim().max(MAX_MESSAGE_LENGTH),
     attachments: z.array(attachmentRefSchema).max(MAX_FILES_PER_MESSAGE).default([]),
+    /** The pathname the user has open: the tools of that section go along (step 31.1). */
+    page: z.string().max(200).nullish(),
   })
   .refine((request) => request.message.length > 0 || request.attachments.length > 0, {
     message: "empty",
@@ -158,6 +161,11 @@ export type ChatErrorCode =
    * pays for the calls made there). The rest of the app works on.
    */
   | "spaceLimit"
+  /**
+   * This conversation reached the cap of one conversation a day (AI and
+   * Grady → Chat, step 31.1): a new conversation or tomorrow goes on.
+   */
+  | "conversationLimit"
   | "busy"
   | "unavailable"
   | "notFound"
@@ -167,7 +175,13 @@ export type ChatErrorCode =
 
 /** Why attached files were refused; nothing of the message is saved then. */
 export type FileErrorCode =
-  "fileType" | "fileTooLarge" | "fileUnreadable" | "fileMissing" | "fileLimit";
+  | "fileType"
+  | "fileTooLarge"
+  | "fileUnreadable"
+  | "fileMissing"
+  | "fileLimit"
+  /** Files in the chat are switched off in the administration (step 31.1). */
+  | "attachmentsOff";
 
 /** Lines of the NDJSON stream from POST /api/grady. */
 export type ChatEvent =
@@ -209,6 +223,8 @@ export type GradyOverview = {
   /** Files attached this month and the plan's monthly number. */
   files: { used: number; limit: number };
   suggestions: SuggestionKey[];
+  /** Files in the chat as the administration sets them (step 31.1); absent = the defaults. */
+  chat?: ChatFilePolicy;
 };
 
 /** One of the things Grady brings up on his own (GET /api/grady?view=proactive). */

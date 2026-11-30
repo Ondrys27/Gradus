@@ -1,8 +1,12 @@
 import "server-only";
 import sharp from "sharp";
 
-/** Longer edges are scaled down; the model sees no more detail above this. */
-const MAX_EDGE = 1568;
+/**
+ * Longer edges are scaled down to this (step 31.1): about 1,200 tokens for a
+ * 4:3 photo instead of 2,500 at 1,568 px, still sharp enough for a scanned
+ * page, a screenshot or a receipt.
+ */
+export const MAX_EDGE = 1092;
 /** The API takes images of up to 5 MB; stay safely below. */
 const MAX_IMAGE_BYTES = 4.5 * 1024 * 1024;
 

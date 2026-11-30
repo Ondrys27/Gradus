@@ -12,7 +12,13 @@ export const MAX_EXTRACTED_CHARS = 60_000;
 /** Largest unpacked part of a DOCX or XLSX that is read; guards against ZIP bombs. */
 const MAX_UNPACKED_PART = 40 * 1024 * 1024;
 
-export type Extracted = { text: string; truncated: boolean };
+export type Extracted = {
+  text: string;
+  truncated: boolean;
+  /** PDF only: pages of the file and pages read (the chat reads the first ones, step 31.1). */
+  pages?: number;
+  pagesRead?: number;
+};
 
 export class UnreadableFileError extends Error {
   constructor(message: string) {
@@ -131,7 +137,7 @@ function sheetParts(parts: Map<string, string>): { name: string; path: string }[
 }
 
 /** Each sheet as tab-separated rows under its name. */
-export function xlsxText(bytes: Uint8Array): Extracted {
+export function xlsxText(bytes: Uint8Array, max = MAX_EXTRACTED_CHARS): Extracted {
   const parts = readParts(
     bytes,
     (name) =>
@@ -175,23 +181,35 @@ export function xlsxText(bytes: Uint8Array): Extracted {
       const line = cells.join("\t");
       out.push(line);
       length += line.length + 1;
-      if (length > MAX_EXTRACTED_CHARS) break;
+      if (length > max) break;
     }
     out.push("");
-    if (length > MAX_EXTRACTED_CHARS) break;
+    if (length > max) break;
   }
-  return limit(out.join("\n"));
+  return limit(out.join("\n"), max);
 }
 
 // ---------------------------------------------------------------------------
 
-export async function pdfText(bytes: Uint8Array, max = MAX_EXTRACTED_CHARS): Promise<Extracted> {
+export async function pdfText(
+  bytes: Uint8Array,
+  max = MAX_EXTRACTED_CHARS,
+  maxPages: number | null = null,
+): Promise<Extracted> {
   try {
     const { extractText, getDocumentProxy } = await import("unpdf");
     // pdf.js takes ownership of the buffer; give it a copy.
     const pdf = await getDocumentProxy(new Uint8Array(bytes));
-    const { text } = await extractText(pdf, { mergePages: false });
-    return limit(text.map((page) => page.trim()).join("\n\n"), max);
+    const { text, totalPages } = await extractText(pdf, { mergePages: false });
+    const pages = totalPages ?? text.length;
+    const read = maxPages === null ? text : text.slice(0, maxPages);
+    const limited = limit(read.map((page) => page.trim()).join("\n\n"), max);
+    return {
+      ...limited,
+      truncated: limited.truncated || read.length < text.length,
+      pages,
+      pagesRead: Math.min(read.length, pages),
+    };
   } catch (error) {
     throw new UnreadableFileError(`pdf: ${(error as Error).message}`);
   }
@@ -201,19 +219,20 @@ export function plainText(bytes: Uint8Array, max = MAX_EXTRACTED_CHARS): Extract
   return limit(new TextDecoder("utf-8").decode(bytes).replace(/^﻿/, ""), max);
 }
 
-/** The text a document carries; null for images. */
+/** The text a document carries; null for images. A PDF is read up to `maxPages` when given. */
 export async function extractText(
   kind: FileKind,
   bytes: Uint8Array,
   max = MAX_EXTRACTED_CHARS,
+  maxPages: number | null = null,
 ): Promise<Extracted | null> {
   switch (kind) {
     case "pdf":
-      return pdfText(bytes, max);
+      return pdfText(bytes, max, maxPages);
     case "docx":
       return docxText(bytes, max);
     case "xlsx":
-      return xlsxText(bytes);
+      return xlsxText(bytes, max);
     case "txt":
     case "csv":
       return plainText(bytes, max);

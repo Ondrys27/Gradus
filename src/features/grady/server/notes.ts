@@ -21,10 +21,12 @@ export async function loadNotesContext(
   supabase: Client,
   message: string,
   settings: FormatSettings,
+  /** The block's budget: the whole one when the message needs the notes (step 31.1), less otherwise. */
+  maxChars: number = NOTES_CONTEXT_MAX_CHARS,
 ): Promise<string> {
   const { data, error } = await supabase.rpc("jarvis_notes", {
     _query: message,
-    _body_chars: NOTES_CONTEXT_MAX_CHARS,
+    _body_chars: maxChars,
   });
   if (error) throw error;
   return describeNotes(
@@ -35,6 +37,7 @@ export async function loadNotesContext(
       role: row.role ?? null,
     })),
     settings,
+    maxChars,
   );
 }
 

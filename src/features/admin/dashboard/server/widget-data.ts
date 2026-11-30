@@ -1,4 +1,6 @@
 import "server-only";
+import { loadChatMessageCosts } from "@/features/admin/server/chat-costs-data";
+import { lastWeek, overTarget } from "@/features/admin/chat-costs";
 import { stripeModeOfKey } from "@/features/billing/stripe/modes";
 import { exchangeRateHealth } from "@/features/currency/server/rates";
 import { METRICS_TIMEZONE, shiftDay } from "@/lib/analytics/metrics";
@@ -838,7 +840,15 @@ const margin: Loader = async (input) => {
 // --- AI ----------------------------------------------------------------------------
 
 const aiSpend: Loader = async (q) => {
-  const [month, day] = await Promise.all([loadAiCapsOverview(), loadPeriodSpend(q.today, q.today)]);
+  const [month, day, chat] = await Promise.all([
+    loadAiCapsOverview(),
+    loadPeriodSpend(q.today, q.today),
+    // Step 31.1: what one chat message costs over the last seven days.
+    loadChatMessageCosts({ ...lastWeek(q.today) }).catch((error) => {
+      console.error("[admin] chat message costs failed", error instanceof Error ? error.message : error);
+      return null;
+    }),
+  ]);
   const cap = month.caps.monthlyUsd;
   const share = cap > 0 ? month.spentUsd / cap : null;
   const status: WidgetStatus | undefined =
@@ -860,6 +870,24 @@ const aiSpend: Loader = async (q) => {
       },
       ...(month.topUserSpentUsd !== null
         ? [{ id: "top", label: W("aiSpend", "topUser"), value: month.topUserSpentUsd, unit: "usd" as const }]
+        : []),
+      ...(chat && chat.messages > 0
+        ? [
+            {
+              id: "avgMessage",
+              label: W("aiSpend", "avgMessage"),
+              value: chat.avgUsd,
+              unit: "usd" as const,
+              status: overTarget(chat) ? ("bad" as const) : undefined,
+            },
+            { id: "maxMessage", label: W("aiSpend", "maxMessage"), value: chat.maxUsd, unit: "usd" as const },
+            {
+              id: "cacheShare",
+              label: W("aiSpend", "cacheShare"),
+              value: chat.cacheShare === null ? null : chat.cacheShare * 100,
+              unit: "percent" as const,
+            },
+          ]
         : []),
     ],
   };

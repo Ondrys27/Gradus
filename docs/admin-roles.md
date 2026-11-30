@@ -24,6 +24,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `ai-caps-actions.saveUserAiCap` | ✓ | ✓ | čte | výjimky AI; po uložení e-mail ostatním (`aiUserCap`) |
 | `grady-rules-actions.saveGradyRules` | ✓ | ✓ | čte | pravidla Gradyho |
 | `grady-models-actions.saveGradyModels` | ✓ | ✓ | čte | `editGradyModels`: model každé funkce, přednastavení, úsporný režim ručně, velké rozbory v chatu; DB ověří znovu (`admin_set_app_setting` `grady_models`), audit `settings.grady_models` z → na |
+| `grady-chat-actions.saveGradyChat` / `saveChatModel` (AI a Grady → Chat, 31.1) | ✓ | ✓ | čte | `editGradyChat`: přílohy v chatu zapnout / vypnout, povolené typy, nejvíc stran, znaků a MB, model zpráv s přílohou, model chatu (zapíše jen `features.chat` v `grady_models`), strop ceny zprávy a rozhovoru za den; DB ověří znovu (`admin_set_app_setting` `grady_chat`, `valid_grady_chat`), audit `settings.grady_chat` z → na |
 | `showcase-actions.saveShowcaseMode` | ✓ | ✓ | čte | `editShowcase`: ukázkový režim zapnout / vypnout; DB ověří znovu (`admin_set_app_setting` `showcase_mode`, `valid_showcase_mode`), audit `settings.showcase_mode` z → na |
 | `calendar-sync-actions.*` | ✓ | ✓ | čte | `editCalendarSync`: kdo smí propojit Google a Apple kalendář (režim, datum, ručně přidané účty); DB ověří znovu (`admin_set_app_setting` `calendar_sync`, `valid_calendar_sync`), audit `settings.calendar_sync` |
 | `POST /api/grady` `kind: rulesTest` a `kind: ping` | ✓ | ✓ | – | `testGrady`, jedno placené volání modelu; ostatním 404 |
@@ -66,6 +67,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | AI a Grady — karta stropů | ✓ | ✓ | čte | pod kartou „Naposledy změnil(a) jméno, datum“ |
 | AI a Grady — karta Vyzkoušet připojení | ✓ | ✓ | – | |
 | AI a Grady → Pravidla (`/admin/ai?tab=rules`) | ✓ | ✓ | čte | „Vyzkoušet“ jen M a P |
+| AI a Grady → Chat (`/admin/ai?tab=chat`, 31.1) | ✓ | ✓ | čte | nastavení chatu mění jen M a P (`editGradyChat`); karta Kolik stojí zpráva chatu (průměrná a nejdražší zpráva, podíl cache, 10 nejdražších volání týdne se jmény uživatelů) vidí všichni, bez exportu; tatáž karta je na Přehledu AI a v detailu uživatele |
 | AI a Grady → Modely (`/admin/ai?tab=models`) | ✓ | ✓ | čte | tabulka funkcí s útratou a odhady vidí všichni, výběr modelů, přednastavení a přepínače jen M a P; karta Kde ušetřit vidí všichni, Použít jen M a P; Porovnat modely jen M a P (`compareModels`) |
 | AI a Grady — karta Cena Gradyho na uživatele (28.9) | ✓ | ✓ | ✓ | `admin_ai_efficiency()` za období z horní lišty, jen čísla |
 | AI a Grady — export nejnákladnějších uživatelů a prostorů | ✓ | ✓ | – | |
@@ -93,7 +95,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `admin_session_end` | ✓ | ✓ | ✓ | jen vlastní relace |
 | `admin_require_owner` | | | | jen uvnitř funkcí: propustí M a P s živou relací a aal2; bez práva EXECUTE pro klienty |
 | `admin_require_sole_owner` | | | | jen uvnitř funkcí sekce Administrátoři: jen M; bez EXECUTE pro klienty |
-| `admin_set_app_setting` | ✓ | ✓ | – | `admin_require_owner()`; klíče `ai_caps`, `error_alerts` (audit bez adres; režimy off · critical · digest · every, výchozí off), `jarvis_rules`, `grady_models`, `showcase_mode`, `trash_retention`, `calendar_sync`, `admin_dashboard_default` (audit jen počty widgetů) |
+| `admin_set_app_setting` | ✓ | ✓ | – | `admin_require_owner()`; klíče `ai_caps`, `error_alerts` (audit bez adres; režimy off · critical · digest · every, výchozí off), `jarvis_rules`, `grady_models`, `grady_chat`, `showcase_mode`, `trash_retention`, `calendar_sync`, `admin_dashboard_default` (audit jen počty widgetů) |
 | `admin_set_ai_user_cap` | ✓ | ✓ | – | totéž |
 | `admin_invite_create` (`_level` full / limited, výchozí limited) | ✓ | – | – | ukládá jen SHA-256 tokenu, audit `admins.invite` s úrovní |
 | `admin_invite_revoke` | ✓ | – | – | audit |

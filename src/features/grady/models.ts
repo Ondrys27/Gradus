@@ -104,8 +104,14 @@ export function modelFor(feature: GradyFeature): GradyModel {
 
 /** The chat's routing call answers one word. */
 export const ROUTE_MAX_TOKENS = 20;
-/** The chat may write a little longer than a routine job, even on Haiku. */
-const CHAT_MIN_TOKENS = 2048;
+/**
+ * The chat's output cap (step 31.1), thinking included: an answer of the
+ * chat is a few paragraphs or a tool call, about 500 tokens. A runaway answer
+ * stops here instead of writing up to the model's cap. The large models of a
+ * big analysis (Opus, Fable) get twice as much.
+ */
+export const CHAT_MAX_TOKENS = 2048;
+const CHAT_LARGE_MAX_TOKENS = 4096;
 
 /**
  * The most a job may write in one call (step 28.9), thinking included, below
@@ -121,6 +127,8 @@ export const FEATURE_MAX_TOKENS: Partial<Record<GradyFeature, number>> = {
   classify: 512,
   // A few suggestions and completed tasks as JSON: about 300 tokens.
   opportunity_scan: 1536,
+  // A chat document's or older messages' summary (31.1): at most 150 words, about 300 tokens.
+  summary: 600,
   // Cut to 700 characters (BRIEFING_MAX): about 250 tokens of text.
   briefing: 1536,
   // Cut to 900 characters (PERIOD_SUMMARY_MAX): about 350 tokens of text.
@@ -143,11 +151,13 @@ export const FEATURE_MAX_TOKENS: Partial<Record<GradyFeature, number>> = {
 /**
  * Output cap per call: short answers stay short, analyses get room. The
  * job's cap (FEATURE_MAX_TOKENS) below the model's (AI_MODELS.maxTokens);
- * the chat gets at least CHAT_MIN_TOKENS, the routing call one word.
+ * the chat CHAT_MAX_TOKENS on every model (more on the large ones), the
+ * routing call one word.
  */
 export function maxTokensFor(feature: GradyFeature, model: GradyModel = modelFor(feature)): number {
-  const base = aiModelById(model)?.maxTokens ?? 4096;
-  if (feature === "chat") return Math.max(base, CHAT_MIN_TOKENS);
+  const known = aiModelById(model);
+  const base = known?.maxTokens ?? 4096;
+  if (feature === "chat") return (known?.rank ?? 2) >= 3 ? CHAT_LARGE_MAX_TOKENS : CHAT_MAX_TOKENS;
   const cap = FEATURE_MAX_TOKENS[feature];
   return cap === undefined ? base : Math.min(base, cap);
 }

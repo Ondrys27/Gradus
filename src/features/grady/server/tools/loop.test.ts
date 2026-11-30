@@ -206,3 +206,140 @@ describe("the chat with tools", () => {
     expect(called.stop_reason).toBe("tool_use");
   });
 });
+
+describe("step 31.1: rounds, tools by intent, the cap and the cache", () => {
+  /** A model with a prompt cache like the API's: the prefix up to the cached system block is read when seen. */
+  function cachingClient(answer: Answer, usage: { promptTokens?: number } = {}) {
+    const seenPrefixes = new Set<string>();
+    const params: Anthropic.MessageStreamParams[] = [];
+    let calls = 0;
+    const stream = (request: Anthropic.MessageStreamParams) => {
+      params.push(request);
+      const message = answer(request, calls++);
+      const system = request.system as Anthropic.TextBlockParam[];
+      const cachedAt = system.findIndex((block) => block.cache_control);
+      const prefix = JSON.stringify({ tools: request.tools ?? [], system: system.slice(0, cachedAt + 1) });
+      const prefixTokens = Math.ceil(prefix.length / 2);
+      const hit = cachedAt >= 0 && seenPrefixes.has(prefix);
+      if (cachedAt >= 0) seenPrefixes.add(prefix);
+      async function* events() {
+        yield {
+          type: "message_start",
+          message: {
+            usage: {
+              input_tokens: usage.promptTokens ?? 500,
+              cache_read_input_tokens: hit ? prefixTokens : 0,
+              cache_creation_input_tokens: hit ? 0 : prefixTokens,
+              output_tokens: 0,
+            },
+          },
+        } as never;
+        for (const block of message.content) {
+          if (block.type === "text") {
+            yield {
+              type: "content_block_delta",
+              index: 0,
+              delta: { type: "text_delta", text: block.text },
+            } as never;
+          }
+        }
+        yield {
+          type: "message_delta",
+          delta: { stop_reason: message.stop_reason },
+          usage: { output_tokens: 50 },
+        } as never;
+      }
+      return Object.assign(events(), { finalMessage: async () => message });
+    };
+    return { client: { messages: { stream } as unknown as Anthropic["messages"] }, params };
+  }
+
+  type Logged = { tokens: { cacheReadTokens: number; cacheWriteTokens: number } };
+
+  it("runs at most four rounds of tools a message", () => {
+    expect(MAX_TOOL_ROUNDS).toBe(4);
+  });
+
+  it("caches tools and instructions as one block that the next message reads", async () => {
+    const fake = cachingClient(() => text("Ok."));
+    const logged: Logged[] = [];
+    const message = (content: string, context: string) =>
+      streamWithTools({
+        client: fake.client,
+        userId: "u",
+        instructions: "PERSONA",
+        context,
+        messages: [{ role: "user", content }],
+        tools,
+        runTool: vi.fn(async () => step),
+        runBulk: vi.fn(async () => step),
+        log: async (entry) => void logged.push(entry as Logged),
+      });
+    await message("ahoj", "<situation>09:00</situation>");
+    await message("a co zítra?", "<situation>09:03, other data</situation>");
+
+    const [first, second] = fake.params;
+    const system = first.system as Anthropic.TextBlockParam[];
+    expect(system[0]).toMatchObject({ text: "PERSONA", cache_control: { type: "ephemeral" } });
+    // The context changes with every message: after the cached block, never in it.
+    expect(system[1].cache_control).toBeUndefined();
+    expect(JSON.stringify(second.tools)).toBe(JSON.stringify(first.tools));
+    expect(logged[0].tokens.cacheReadTokens).toBe(0);
+    expect(logged[0].tokens.cacheWriteTokens).toBeGreaterThan(0);
+    expect(logged[1].tokens.cacheReadTokens).toBeGreaterThan(0);
+    expect(logged[1].tokens.cacheWriteTokens).toBe(0);
+  });
+
+  it("loads another group of tools for the next round when the model asks", async () => {
+    const allowed = ["search_records", "create_contact", "create_deal", "issue_invoice"].map(
+      (name) => toolByName(name)!,
+    );
+    const offered: string[][] = [];
+    const fake = cachingClient((params, call) => {
+      offered.push((params.tools ?? []).map((tool) => (tool as { name: string }).name));
+      return call === 0 ? toolUses([{ name: "more_tools", input: { groups: ["pipeline"] } }]) : text("Ok.");
+    });
+    const runTool = vi.fn(async () => step);
+    const outcome = await streamWithTools({
+      client: fake.client,
+      userId: "u",
+      context: "",
+      messages: [{ role: "user", content: "hi" }],
+      tools: [allowed[0]],
+      allowedTools: allowed,
+      runTool,
+      runBulk: vi.fn(async () => step),
+      log: vi.fn(async () => undefined),
+    });
+    expect(outcome.ok).toBe(true);
+    expect(runTool).not.toHaveBeenCalled();
+    expect(offered[0]).toEqual(["search_records", "more_tools"]);
+    expect(offered[1]).toContain("create_deal");
+    expect(offered[1]).not.toContain("issue_invoice");
+  });
+
+  it("stops the tool rounds when another one would take the message over its cap", async () => {
+    const choices: (string | undefined)[] = [];
+    // About 45,000 prompt tokens on Sonnet: the first round alone is near 0.1 USD.
+    const fake = cachingClient(
+      (params) => {
+        choices.push((params.tool_choice as { type?: string } | undefined)?.type);
+        return toolUses([{ name: "search_records", input: { query: "x" } }]);
+      },
+      { promptTokens: 45_000 },
+    );
+    const outcome = await streamWithTools({
+      client: fake.client,
+      userId: "u",
+      context: "",
+      messages: [{ role: "user", content: "najdi Nováka" }],
+      tools,
+      capUsd: 0.05,
+      runTool: vi.fn(async () => step),
+      runBulk: vi.fn(async () => step),
+      log: vi.fn(async () => undefined),
+    });
+    expect(choices).toEqual(["auto", "none"]);
+    expect(outcome.rounds).toBe(1);
+  });
+});

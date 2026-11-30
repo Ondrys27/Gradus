@@ -451,13 +451,17 @@
       "fileUpload": "Soubor se nepodařilo nahrát. Zkontroluj připojení a zkus to znovu.",
       "tooManyFiles": "K jedné zprávě jdou přiložit nejvýš {max} soubory.",
       "userLimit": "AI pomocník má pro tvůj účet tento měsíc vyčerpaný limit. Víc prostoru dává vyšší tarif (Nastavení → Předplatné); zbytek aplikace funguje dál.",
-      "spaceLimit": "AI pomocník má v téhle firmě tento měsíc vyčerpaný limit. Majitel ho zvýší vyšším tarifem; ve vlastní firmě Grady funguje dál."
+      "spaceLimit": "AI pomocník má v téhle firmě tento měsíc vyčerpaný limit. Majitel ho zvýší vyšším tarifem; ve vlastní firmě Grady funguje dál.",
+      "attachmentsOff": "Přikládání souborů je v chatu teď vypnuté. Napiš, co potřebuješ, nebo vlož potřebný text přímo do zprávy.",
+      "conversationLimit": "Tenhle rozhovor má na dnešek vyčerpaný limit. Začni nový rozhovor, nebo pokračuj zítra."
     },
     "files": {
       "attach": "Přiložit soubory",
       "hint": "Až {max} soubory po {size} MB: PDF, Word, Excel, text, CSV nebo obrázek",
       "selected": "Soubory k odeslání",
-      "remove": "Odebrat {name}"
+      "remove": "Odebrat {name}",
+      "longPages": "{name}: dlouhý dokument, zpracuji prvních {pages} stran (nejvýš {chars} znaků).",
+      "longChars": "{name}: dlouhý dokument, zpracuji prvních {chars} znaků."
     },
     "rate": {
       "up": "Dobrá odpověď",
@@ -5424,6 +5428,10 @@
           "up": "AI stála {value} na aktivního uživatele, den předtím {previous}.",
           "down": "AI zlevnila na {value} na aktivního uživatele z {previous}."
         },
+        "chatCost": {
+          "plain": "Běžná zpráva chatu stála v průměru {value}, nad cílem {target}.",
+          "files": "Zpráva chatu s přílohou stála v průměru {value}, nad cílem {target}."
+        },
         "reports": "{count, plural, one {Přišlo # nové hlášení} few {Přišla # nová hlášení} other {Přišlo # nových hlášení}}."
       },
       "change": {
@@ -5451,7 +5459,12 @@
         "revenue": "Tržby: {amount} · {change}",
         "subscriptions": "Nová předplatná: {started} · zrušená: {cancelled}",
         "ai": "Náklady AI: {amount} · {change}",
-        "aiPerActive": "AI na aktivního uživatele: {amount} · {change}"
+        "aiPerActive": "AI na aktivního uživatele: {amount} · {change}",
+        "aiChat": "Chat s Gradym: {count, plural, one {# zpráva} few {# zprávy} other {# zpráv}}, v průměru {amount}, nejdražší {max}",
+        "aiChatOver": {
+          "plain": "Běžná zpráva je nad cílem: v průměru {value}, cíl je {target}.",
+          "files": "Zpráva s přílohou je nad cílem: v průměru {value}, cíl je {target}."
+        }
       },
       "errors": {
         "title": "Chyby",
@@ -8603,6 +8616,7 @@
       "tab": {
         "overview": "Přehled",
         "models": "Modely",
+        "chat": "Chat",
         "rules": "Pravidla"
       },
       "rules": {
@@ -8831,9 +8845,9 @@
             "why": "Rutina."
           },
           "summary": {
-            "name": "Krátký souhrn",
-            "does": "Připravené pro krátké souhrny, zatím ho nic nevolá.",
-            "why": "Rutina."
+            "name": "Souhrny v chatu",
+            "does": "Jednou shrne přiložený dokument a starší zprávy dlouhé konverzace, další zprávy pak posílají jen souhrn.",
+            "why": "Rutina na pozadí, levný model stačí."
           },
           "opportunity_scan": {
             "name": "Hlídání příležitostí",
@@ -9009,6 +9023,81 @@
           "perUser": "Na aktivního uživatele za den",
           "perThousandAnswers": "1 000 odpovědí v chatu"
         }
+      },
+      "chat": {
+        "title": "Chat s Gradym",
+        "description": "Co může stát jedna zpráva a co se smí přiložit. Cíl: běžná zpráva do 0,01 USD, zpráva s přílohou do 0,05 USD. Změna platí do minuty.",
+        "fields": {
+          "attachments": "Přílohy v chatu",
+          "fileKinds": "Povolené typy souborů",
+          "maxPages": "Nejvíc stran dokumentu",
+          "maxChars": "Nejvíc znaků dokumentu",
+          "maxFileMb": "Největší soubor (MB)",
+          "attachmentModel": "Model pro zprávy s přílohou",
+          "chatModel": "Model chatu",
+          "messageCapUsd": "Strop ceny jedné zprávy (USD)",
+          "conversationDayCapUsd": "Strop jednoho rozhovoru za den (USD)"
+        },
+        "hints": {
+          "attachments": "Vypnuté = v chatu zmizí sponka a vložený soubor dostane vysvětlení.",
+          "maxPages": "Z PDF se přečte jen začátek, Grady řekne, že je dokument zkrácený.",
+          "maxChars": "Text dokumentu jde modelu celý jen jednou, dál jen jeho krátký souhrn.",
+          "maxFileMb": "Nejvýš 10 MB.",
+          "attachmentModel": "Čtení dokumentu zvládne levný model.",
+          "chatModel": "Totéž jako Chat v záložce Modely.",
+          "messageCapUsd": "Když by odhad vyšel výš, Grady zkrátí kontext nebo odpoví levnějším modelem.",
+          "conversationDayCapUsd": "Prázdné = bez stropu. Po dosažení stačí začít nový rozhovor nebo počkat do zítřka."
+        },
+        "kinds": {
+          "pdf": "PDF",
+          "png": "PNG",
+          "jpeg": "JPG",
+          "txt": "Text",
+          "csv": "CSV",
+          "docx": "Word (DOCX)",
+          "xlsx": "Excel (XLSX)"
+        },
+        "auto": "Automaticky",
+        "noCap": "bez stropu",
+        "save": "Uložit",
+        "saved": "Uloženo",
+        "confirm": "Uložit nastavení chatu? Platí pro všechny uživatele do minuty.",
+        "invalid": "Zkontroluj hodnoty: některá je mimo povolený rozsah.",
+        "errors": {
+          "invalid": "Takové nastavení nejde uložit.",
+          "forbidden": "Na tohle nemáš oprávnění.",
+          "failed": "Nepodařilo se uložit. Zkus to znovu."
+        },
+        "readOnly": "Měnit to může majitel nebo plný administrátor.",
+        "changedBy": "Naposledy změnil(a) {name}, {date}"
+      },
+      "chatCosts": {
+        "title": "Kolik stojí zpráva chatu (7 dní)",
+        "titleUser": "Kolik stojí jeho zprávy v chatu (7 dní)",
+        "description": "Zpráva = všechna volání modelu kvůli jedné zprávě uživatele (kola nástrojů, výběr modelu, souhrny). Podíl cache = kolik vstupu se četlo z cache.",
+        "figures": {
+          "messages": "Zprávy",
+          "average": "Průměrná běžná zpráva",
+          "averageFiles": "Průměrná zpráva s přílohou",
+          "max": "Nejdražší zpráva",
+          "cacheShare": "Podíl cache"
+        },
+        "target": "cíl {value}",
+        "topTitle": "10 nejdražších volání týdne",
+        "columns": {
+          "at": "Kdy",
+          "user": "Uživatel",
+          "feature": "Funkce",
+          "model": "Model",
+          "input": "Vstup",
+          "cacheRead": "Čtení z cache",
+          "cacheWrite": "Zápis do cache",
+          "output": "Výstup",
+          "cost": "Cena"
+        },
+        "withFile": "s přílohou",
+        "noCalls": "Tento týden žádné volání.",
+        "unavailable": "Údaje teď nejdou načíst."
       }
     },
     "game": {
@@ -10459,6 +10548,14 @@
           "title": "Modely Gradyho",
           "keywords": "model ai haiku sonnet opus fable funkce přednastavení úsporné vyvážené kvalitní automaticky cena"
         },
+        "gradyChat": {
+          "title": "Chat s Gradym: přílohy a stropy",
+          "keywords": "chat přílohy soubory pdf stránky znaky sponka strop zprávy konverzace cena model haiku"
+        },
+        "chatCosts": {
+          "title": "Kolik stojí zpráva chatu",
+          "keywords": "chat cena zpráva průměr nejdražší cache volání tokeny útrata"
+        },
         "gradyEconomy": {
           "title": "Úsporný režim",
           "keywords": "úsporný režim levnější model strop práh úspora"
@@ -10994,7 +11091,10 @@
           "share": "ze stropu",
           "callsToday": "Volání dnes",
           "topUser": "Nejvíc jeden uživatel tento měsíc",
-          "warnAt": "práh upozornění"
+          "warnAt": "práh upozornění",
+          "avgMessage": "Průměrná zpráva chatu (7 dní)",
+          "maxMessage": "Nejdražší zpráva chatu (7 dní)",
+          "cacheShare": "Podíl cache v chatu (7 dní)"
         },
         "gauge": "Útrata {spent} ze stropu {cap}",
         "ofCap": "{share} ze stropu"
@@ -14258,6 +14358,11 @@
         "name": "Modely",
         "purpose": "Který model běží u které funkce Gradyho, s přednastavením Úsporné, Vyvážené, Kvalitní.",
         "keywords": "modely haiku sonnet opus nastavení funkce"
+      },
+      "admin-ai-chat": {
+        "name": "Chat",
+        "purpose": "Přílohy v chatu, kolik stran a znaků Grady přečte, model zpráv s přílohou a strop ceny jedné zprávy a rozhovoru.",
+        "keywords": "chat přílohy soubory pdf strop cena zprávy rozhovor model"
       },
       "admin-ai-rules": {
         "name": "Pravidla Gradyho",
