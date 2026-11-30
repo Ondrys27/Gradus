@@ -1101,9 +1101,54 @@ export type Database = {
           },
         ]
       }
+      bug_report_uploads: {
+        Row: {
+          created_at: string
+          id: string
+          ip_hash: string | null
+          mime: string
+          name: string
+          path: string
+          report_id: string | null
+          size: number
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+          mime: string
+          name: string
+          path: string
+          report_id?: string | null
+          size: number
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_hash?: string | null
+          mime?: string
+          name?: string
+          path?: string
+          report_id?: string | null
+          size?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bug_report_uploads_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "bug_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bug_reports: {
         Row: {
           app_version: string | null
+          attachments: Json
           browser: string | null
           console_errors: Json
           contact_email: string | null
@@ -1129,6 +1174,7 @@ export type Database = {
         }
         Insert: {
           app_version?: string | null
+          attachments?: Json
           browser?: string | null
           console_errors?: Json
           contact_email?: string | null
@@ -1154,6 +1200,7 @@ export type Database = {
         }
         Update: {
           app_version?: string | null
+          attachments?: Json
           browser?: string | null
           console_errors?: Json
           contact_email?: string | null
@@ -8223,6 +8270,18 @@ export type Database = {
         }
         Returns: string
       }
+      bug_report_upload_slot: {
+        Args: {
+          _ip_hash: string
+          _limit?: number
+          _mime: string
+          _name: string
+          _path: string
+          _size: number
+          _user_id: string
+        }
+        Returns: string
+      }
       calendar_event_from_private_calendar: {
         Args: { _event: string }
         Returns: boolean
@@ -10251,6 +10310,12 @@ export type Database = {
           keywords: number
           sessions: number
           usage: number
+        }[]
+      }
+      purge_bug_report_uploads: {
+        Args: { _limit?: number }
+        Returns: {
+          path: string
         }[]
       }
       purge_deleted_notes: { Args: never; Returns: number }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { locales } from "@/i18n/locales";
+import { attachmentIdsSchema } from "./attachments";
 import { REPORT_KINDS, REPORT_TEXT_MAX, type ReportKind } from "./report";
 
 /**
@@ -36,6 +37,8 @@ export const supportSchema = z.strictObject({
     .optional(),
   /** The honeypot: a person never sees it, so it stays empty. */
   website: z.string().max(200).optional(),
+  /** Files the browser uploaded first (POST /api/report-attachments); the server checks each. */
+  attachments: attachmentIdsSchema.optional(),
 });
 
 export type SupportInput = z.input<typeof supportSchema>;
@@ -47,14 +50,17 @@ export type PreparedSupport = {
   email: string | null;
   locale: string | null;
   viewport: string | null;
+  attachmentIds: string[];
 };
 
 export type SupportDeps = {
   userId: string | null;
   /** Stores the request (bug_report_support); null = the hourly limit is reached. */
   store: (request: PreparedSupport) => Promise<string | null>;
+  /** Claims the uploaded files for the request; how many it kept. */
+  attachFiles: (id: string, ids: readonly string[]) => Promise<number>;
   /** Analytics and the owner's e-mail, once it is stored. */
-  afterStored: (request: PreparedSupport, id: string) => void;
+  afterStored: (request: PreparedSupport, id: string, attachments: number) => void;
 };
 
 export type SupportResult = {
@@ -74,9 +80,14 @@ export async function submitSupport(payload: unknown, deps: SupportDeps): Promis
     email: parsed.data.email?.trim().toLowerCase() || null,
     locale: parsed.data.locale ?? null,
     viewport: parsed.data.viewport ?? null,
+    attachmentIds: parsed.data.attachments ?? [],
   };
   const id = await deps.store(request);
   if (!id) return { status: 429, body: { error: "limited" } };
-  deps.afterStored(request, id);
+  const attachments =
+    request.attachmentIds.length > 0
+      ? await deps.attachFiles(id, request.attachmentIds).catch(() => 0)
+      : 0;
+  deps.afterStored(request, id, attachments);
   return { status: 200, body: { ok: true } };
 }

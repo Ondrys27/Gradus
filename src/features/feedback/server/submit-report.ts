@@ -7,13 +7,19 @@ export type SubmitDeps = {
   store: (report: PreparedReport, userId: string) => Promise<string | null>;
   /** Uploads the screenshot and records its path; true when it was kept. */
   attachScreenshot: (reportId: string, userId: string, image: Buffer) => Promise<boolean>;
+  /** Claims the uploaded files for the report; how many it kept. */
+  attachFiles: (reportId: string, userId: string, ids: readonly string[]) => Promise<number>;
   /** Analytics and the owner's e-mail, once the report is stored. */
-  afterStored: (report: PreparedReport, reportId: string, screenshotKept: boolean) => void;
+  afterStored: (
+    report: PreparedReport,
+    reportId: string,
+    kept: { screenshot: boolean; attachments: number },
+  ) => void;
 };
 
 export type SubmitResult = {
   status: 200 | 400 | 401 | 429;
-  body: { ok: true; screenshot: boolean } | { error: "invalid" | "unauthorized" | "limited" };
+  body: { ok: true; screenshot: boolean; attachments: number } | { error: "invalid" | "unauthorized" | "limited" };
 };
 
 /** The work of POST /api/report-problem. */
@@ -30,6 +36,10 @@ export async function submitReport(payload: unknown, deps: SubmitDeps): Promise<
     // The report is worth more than the picture: a failed upload keeps the report.
     kept = await deps.attachScreenshot(reportId, deps.userId, report.screenshot).catch(() => false);
   }
-  deps.afterStored(report, reportId, kept);
-  return { status: 200, body: { ok: true, screenshot: kept } };
+  const attachments =
+    report.attachmentIds.length > 0
+      ? await deps.attachFiles(reportId, deps.userId, report.attachmentIds).catch(() => 0)
+      : 0;
+  deps.afterStored(report, reportId, { screenshot: kept, attachments });
+  return { status: 200, body: { ok: true, screenshot: kept, attachments } };
 }

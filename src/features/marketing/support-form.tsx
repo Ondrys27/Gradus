@@ -6,15 +6,17 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { AttachmentPicker, dropAndPaste } from "@/features/feedback/attachment-picker";
 import { REPORT_KINDS, REPORT_TEXT_MAX, type ReportKind } from "@/features/feedback/report";
 import { SUPPORT_ENDPOINT, type SupportInput } from "@/features/feedback/support";
+import { useAttachments } from "@/features/feedback/use-attachments";
 import { cn } from "@/lib/utils";
 
 type SendState = "idle" | "sending" | "failed" | "limited" | "sent";
 
 /**
  * The support form: what happened (required), what was expected, the kind
- * and an e-mail to be answered at. Into the same reports as "Report a
+ * an e-mail to be answered at, and files (picked, dropped or pasted). Into the same reports as "Report a
  * problem" in the app; the server knows a signed-in sender by the session.
  */
 export function SupportForm() {
@@ -29,11 +31,12 @@ export function SupportForm() {
   const [state, setState] = useState<SendState>("idle");
   const [touched, setTouched] = useState(false);
   const inFlight = useRef(false);
+  const attachments = useAttachments();
 
   async function send(event: FormEvent) {
     event.preventDefault();
     setTouched(true);
-    if (!description.trim() || inFlight.current) return;
+    if (!description.trim() || inFlight.current || attachments.uploading) return;
     inFlight.current = true;
     setState("sending");
     const body: SupportInput = {
@@ -44,6 +47,7 @@ export function SupportForm() {
       ...(locale === "cs" || locale === "en" ? { locale } : {}),
       viewport: `${Math.round(window.innerWidth)}x${Math.round(window.innerHeight)}`,
       ...(website ? { website } : {}),
+      ...(attachments.uploadIds.length > 0 ? { attachments: attachments.uploadIds } : {}),
     };
     try {
       const response = await fetch(SUPPORT_ENDPOINT, {
@@ -80,7 +84,13 @@ export function SupportForm() {
   const sending = state === "sending";
   const missing = touched && !description.trim();
   return (
-    <form onSubmit={send} className="flex flex-col gap-5" noValidate data-testid="support-form">
+    <form
+      onSubmit={send}
+      className="flex flex-col gap-5"
+      noValidate
+      data-testid="support-form"
+      {...dropAndPaste(attachments, sending)}
+    >
       <fieldset className="flex flex-col gap-2" disabled={sending}>
         <legend className="mb-1 text-sm font-medium text-ink-soft">{t("kindLabel")}</legend>
         <div role="radiogroup" aria-label={t("kindLabel")} className="grid grid-cols-3 gap-1.5">
@@ -154,6 +164,8 @@ export function SupportForm() {
         </p>
       </div>
 
+      <AttachmentPicker attachments={attachments} disabled={sending} />
+
       {/* Hidden from people and screen readers; bots fill it in. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={ids.website}>{t("honeypotLabel")}</label>
@@ -169,8 +181,13 @@ export function SupportForm() {
 
       {state === "failed" && <FormAlert>{t("failed")}</FormAlert>}
       {state === "limited" && <FormAlert>{t("limited")}</FormAlert>}
-      <Button type="submit" disabled={sending} className="self-end" data-testid="support-send">
-        {sending ? t("sending") : t("send")}
+      <Button
+        type="submit"
+        disabled={sending || attachments.uploading}
+        className="self-end"
+        data-testid="support-send"
+      >
+        {sending ? t("sending") : attachments.uploading ? t("attachmentsWaiting") : t("send")}
       </Button>
     </form>
   );

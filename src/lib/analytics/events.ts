@@ -1420,6 +1420,8 @@ export const EVENTS = {
     signed_in: bool(),
     kind: optional(oneOf(["bug", "idea", "confusing"])),
     screenshot: optional(bool()),
+    /** Files attached beside the screenshot (kept after the server's check). */
+    attachments: optional(count(5)),
     console_errors: optional(count(20)),
   }),
   /** The "Report a problem" dialog opened, and from where. */

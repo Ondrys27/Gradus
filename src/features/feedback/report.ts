@@ -2,6 +2,7 @@ import { z } from "zod";
 import { locales } from "@/i18n/locales";
 import { reportPage } from "@/features/errors/report";
 import { scrubMessage } from "@/lib/analytics/scrub";
+import { attachmentIdsSchema } from "./attachments";
 
 /**
  * The "Report a problem" dialog's report, as it is sent to POST
@@ -55,6 +56,8 @@ export const reportSchema = z.strictObject({
     .startsWith(SCREENSHOT_PREFIX)
     .max(Math.ceil((REPORT_SCREENSHOT_MAX_BYTES * 4) / 3) + SCREENSHOT_PREFIX.length + 8)
     .optional(),
+  /** Files the browser uploaded first (POST /api/report-attachments); the server checks each. */
+  attachments: attachmentIdsSchema.optional(),
 });
 
 export type ReportInput = z.input<typeof reportSchema>;
@@ -95,6 +98,7 @@ export function prepareReport(input: z.output<typeof reportSchema>) {
     consoleErrors: cleanConsoleErrors(input.consoleErrors),
     screenshot: decodeScreenshot(input.screenshot),
     screenshotRejected: Boolean(input.screenshot) && !decodeScreenshot(input.screenshot),
+    attachmentIds: input.attachments ?? [],
   };
 }
 

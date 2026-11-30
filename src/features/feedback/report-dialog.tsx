@@ -11,6 +11,7 @@ import { reportPage } from "@/features/errors/report";
 import { APP_VERSION } from "@/lib/app-version";
 import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { AttachmentPicker, dropAndPaste } from "./attachment-picker";
 import { captureScreenshot } from "./capture-screenshot";
 import { consoleEntries } from "./console-buffer";
 import {
@@ -20,14 +21,16 @@ import {
   type ReportInput,
   type ReportKind,
 } from "./report";
+import { useAttachments } from "./use-attachments";
 
 type SendState = "idle" | "sending" | "failed" | "limited" | "sent";
 type ShotState = "none" | "capturing" | "failed" | "ready";
 
 /**
  * The "Report a problem" dialog: what happened (required), what was expected,
- * the kind, and an optional screenshot the person sees before sending and can
- * remove. The page, browser class (from the request), window size, language,
+ * the kind, files the person attaches (picked, dropped or pasted; uploaded
+ * at once with progress) and "Capture this screen", a screenshot the person
+ * sees before sending and can remove. The page, browser class (from the request), window size, language,
  * version and the last 20 console errors go with it automatically; the
  * dialog says so.
  */
@@ -65,6 +68,7 @@ function ReportForm({ onDone }: { onDone: () => void }) {
   const [state, setState] = useState<SendState>("idle");
   const [touched, setTouched] = useState(false);
   const inFlight = useRef(false);
+  const attachments = useAttachments();
 
   useEffect(() => {
     if (state !== "sent") return;
@@ -88,7 +92,7 @@ function ReportForm({ onDone }: { onDone: () => void }) {
   async function send(event: FormEvent) {
     event.preventDefault();
     setTouched(true);
-    if (!description.trim() || inFlight.current) return;
+    if (!description.trim() || inFlight.current || attachments.uploading) return;
     inFlight.current = true;
     setState("sending");
     const body: ReportInput = {
@@ -101,6 +105,7 @@ function ReportForm({ onDone }: { onDone: () => void }) {
       consoleErrors: consoleEntries(),
       ...(locale === "cs" || locale === "en" ? { locale } : {}),
       ...(screenshot ? { screenshot } : {}),
+      ...(attachments.uploadIds.length > 0 ? { attachments: attachments.uploadIds } : {}),
     };
     try {
       const response = await fetch(REPORT_ENDPOINT, {
@@ -137,7 +142,13 @@ function ReportForm({ onDone }: { onDone: () => void }) {
   const sending = state === "sending";
   const missing = touched && !description.trim();
   return (
-    <form onSubmit={send} className="flex flex-col gap-4" noValidate data-testid="report-form">
+    <form
+      onSubmit={send}
+      className="flex flex-col gap-4"
+      noValidate
+      data-testid="report-form"
+      {...dropAndPaste(attachments, sending)}
+    >
       <fieldset className="flex flex-col gap-2" disabled={sending}>
         <legend className="mb-1 text-sm font-medium text-ink-soft">{t("kindLabel")}</legend>
         <div role="radiogroup" aria-label={t("kindLabel")} className="grid grid-cols-3 gap-1.5">
@@ -196,7 +207,25 @@ function ReportForm({ onDone }: { onDone: () => void }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        {screenshot ? (
+        <AttachmentPicker
+          attachments={attachments}
+          disabled={sending}
+          extra={
+            !screenshot && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={sending || shot === "capturing"}
+                onClick={() => void attach()}
+                className="h-11"
+              >
+                <CameraIcon aria-hidden />
+                {shot === "capturing" ? t("screenshotCapturing") : t("screenshotAttach")}
+              </Button>
+            )
+          }
+        />
+        {screenshot && (
           <figure className="flex flex-col gap-2" data-testid="report-screenshot">
             {/* A data URL of the person's own screen: next/image has nothing to optimise. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -220,17 +249,6 @@ function ReportForm({ onDone }: { onDone: () => void }) {
               {t("screenshotRemove")}
             </Button>
           </figure>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={sending || shot === "capturing"}
-            onClick={() => void attach()}
-            className="self-start"
-          >
-            <CameraIcon aria-hidden />
-            {shot === "capturing" ? t("screenshotCapturing") : t("screenshotAttach")}
-          </Button>
         )}
         {shot === "failed" && (
           <p role="alert" className="text-sm text-pink">
@@ -248,8 +266,8 @@ function ReportForm({ onDone }: { onDone: () => void }) {
         <Button type="button" variant="ghost" onClick={onDone} disabled={sending}>
           {t("cancel")}
         </Button>
-        <Button type="submit" disabled={sending}>
-          {sending ? t("sending") : t("send")}
+        <Button type="submit" disabled={sending || attachments.uploading}>
+          {sending ? t("sending") : attachments.uploading ? t("attachments.waiting") : t("send")}
         </Button>
       </div>
     </form>

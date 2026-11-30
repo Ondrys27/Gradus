@@ -180,6 +180,17 @@ Formát: `- [ ] ID | agent | požadavek`
 - [ ] 31.3 | architect | env: GOOGLE_MAPS_API_KEY
 - [ ] K31 | reviewer |
 - [ ] STOP | Konec fáze 31. Přečti docs/ai-naklady-chat.md (co chat zdražovalo a cena před/po) a s Vášou rozhodněte v administraci, jestli přílohy v chatu nechat. Pošli Vášovi, ať znovu projde aplikaci na telefonu. Vygeneruj 20 kontaktů a zkontroluj dohledané e-maily. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
+- [ ] 32.1 | architect |
+- [ ] 32.2 | designer |
+- [ ] 32.3 | architect | env: ANTHROPIC_API_KEY
+- [ ] 32.4 | architect |
+- [ ] 32.5 | architect |
+- [ ] K32 | reviewer |
+- [ ] STOP | Konec fáze 32. Zapni pracovníkovi sekci jedním klikem a ověř přes „Zobrazit jako…", že ji vidí celou; nastav cold callerovi jen tabulku Neoslovení. Přeskládej si menu ve vlastním pořadí a zkontroluj telefon. Napiš si s Vášou a sleduj „píše…". Nastav si vlastní odměnu z obchodu. V administraci projdi Změny (nasazení a commity), Modely AI a Otázky uživatelů; jednu otázku zveřejni a otevři /napoveda. Přidej si Gradus na plochu telefonu podle návodu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
+- [ ] 33.1 | architect |
+- [ ] 33.2 | designer |
+- [ ] K33 | reviewer |
+- [ ] STOP | Konec fáze 33. Otevři obchod, napiš do historie tři zápisy za sebou jen klávesnicí, jeden z karty v pipeline klávesou N a jeden přes Gradyho. Přidej na obchod tři lidi a zkontroluj avatary v pipeline i v detailu na počítači a telefonu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
 - [ ] 23.4 | RUČNĚ | Spuštění prodeje podle docs/spusteni.md: Vercel Pro, ověřený Stripe účet, live klíče a webhook ve Vercelu (Production), Invoicing s patičkou „Nejsem plátce DPH.", doplněné [DOPLNIT] v podmínkách, SMTP a potvrzení e-mailu v Supabase, PUBLIC_SIGNUP_ENABLED=true. Udělej jeden ostrý nákup vlastní kartou a vrať si peníze. Pak tuhle položku zaškrtni.
 - [ ] 7.1 | RUČNĚ | Aplikace běží na Vercel Hobby a každý push na main se nasadí sám. Až budeš mít doménu: nastav ji ve Vercelu, změň NEXT_PUBLIC_SITE_URL ve Vercelu, uprav Site URL a Redirect URLs v Supabase → URL Configuration a dej Redeploy. Projdi produkci v anonymním okně a pak tuhle položku zaškrtni ručně.
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requestInfo } from "@/features/admin/server/request-info";
 import { runInBackground } from "@/features/errors/alerts/server/background";
 import { REPORT_LIMIT_USER, REPORT_MAX_BODY_BYTES } from "@/features/feedback/report";
+import { claimAttachments } from "@/features/feedback/server/attachments";
 import { mailOwnerAboutReport } from "@/features/feedback/server/notify";
 import { submitReport } from "@/features/feedback/server/submit-report";
 import { browserOf, deviceOf } from "@/lib/analytics/device";
@@ -16,7 +17,8 @@ export const runtime = "nodejs";
  * "Report a problem": signed-in people only. The user is the session's, the
  * browser class comes from the User-Agent, the page, console lines and image
  * are checked again here. The screenshot goes to the private bucket
- * bug-screenshots under the author's folder; the owner gets an e-mail.
+ * bug-screenshots under the author's folder, the files uploaded first are
+ * claimed from bug-attachments (their bytes checked); the owner gets an e-mail.
  */
 export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json")) {
@@ -90,7 +92,9 @@ export async function POST(request: Request) {
         }
         return true;
       },
-      afterStored: (report, reportId, screenshotKept) => {
+      attachFiles: async (reportId, sender, ids) =>
+        (await claimAttachments(admin, { userId: sender }, reportId, ids)).kept.length,
+      afterStored: (report, reportId, kept) => {
         const sender = userId;
         runInBackground("report", async () => {
           await track(
@@ -100,7 +104,8 @@ export async function POST(request: Request) {
               described: true,
               signed_in: true,
               kind: report.kind,
-              screenshot: screenshotKept,
+              screenshot: kept.screenshot,
+              attachments: kept.attachments,
               console_errors: report.consoleErrors.length,
             },
             { userId: sender, admin },
@@ -125,7 +130,8 @@ export async function POST(request: Request) {
               locale: report.locale,
               version: report.version,
               consoleCount: report.consoleErrors.length,
-              screenshot: screenshotKept,
+              screenshot: kept.screenshot,
+              attachments: kept.attachments,
               user: { name: profile?.data?.display_name ?? null, email },
             },
             origin,
