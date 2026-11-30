@@ -5,8 +5,16 @@ function setup(overrides: Partial<SubmitDeps> = {}) {
   const store = vi.fn<SubmitDeps["store"]>(async () => "report-1");
   const attachScreenshot = vi.fn(async () => true);
   const afterStored = vi.fn();
-  const deps: SubmitDeps = { userId: "user-1", store, attachScreenshot, afterStored, ...overrides };
-  return { deps, store, attachScreenshot, afterStored };
+  const attachFiles = vi.fn<SubmitDeps["attachFiles"]>(async (_id, _user, ids) => ids.length);
+  const deps: SubmitDeps = {
+    userId: "user-1",
+    store,
+    attachScreenshot,
+    attachFiles,
+    afterStored,
+    ...overrides,
+  };
+  return { deps, store, attachScreenshot, attachFiles, afterStored };
 }
 
 const body = { kind: "idea", description: "Dark mode please", page: "/app" };
@@ -17,10 +25,13 @@ describe("submitReport", () => {
     const { deps, store, afterStored } = setup();
     expect(await submitReport(body, deps)).toEqual({
       status: 200,
-      body: { ok: true, screenshot: false },
+      body: { ok: true, screenshot: false, attachments: 0 },
     });
     expect(store).toHaveBeenCalledWith(expect.objectContaining({ kind: "idea" }), "user-1");
-    expect(afterStored).toHaveBeenCalledWith(expect.anything(), "report-1", false);
+    expect(afterStored).toHaveBeenCalledWith(expect.anything(), "report-1", {
+      screenshot: false,
+      attachments: 0,
+    });
   });
 
   it("refuses a signed-out sender", async () => {
@@ -50,6 +61,7 @@ describe("submitReport", () => {
     expect((await submitReport({ ...body, screenshot: jpeg }, ok.deps)).body).toEqual({
       ok: true,
       screenshot: true,
+      attachments: 0,
     });
     expect(ok.attachScreenshot).toHaveBeenCalledWith("report-1", "user-1", expect.any(Buffer));
 
@@ -59,7 +71,30 @@ describe("submitReport", () => {
     expect((await submitReport({ ...body, screenshot: jpeg }, failing.deps)).body).toEqual({
       ok: true,
       screenshot: false,
+      attachments: 0,
     });
-    expect(failing.afterStored).toHaveBeenCalledWith(expect.anything(), "report-1", false);
+    expect(failing.afterStored).toHaveBeenCalledWith(expect.anything(), "report-1", {
+      screenshot: false,
+      attachments: 0,
+    });
+  });
+
+  it("claims the uploaded files beside the screenshot, under the session's user", async () => {
+    const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+    const kept = setup({ attachFiles: async () => 2 });
+    expect((await submitReport({ ...body, attachments: ids }, kept.deps)).body).toEqual({
+      ok: true,
+      screenshot: false,
+      attachments: 2,
+    });
+    const claimed = setup();
+    await submitReport({ ...body, attachments: ids }, claimed.deps);
+    expect(claimed.attachFiles).toHaveBeenCalledWith("report-1", "user-1", ids);
+
+    const failing = setup({ attachFiles: async () => Promise.reject(new Error("storage down")) });
+    expect((await submitReport({ ...body, attachments: ids }, failing.deps)).status).toBe(200);
+    expect(
+      (await submitReport({ ...body, attachments: [...ids, ...ids] }, failing.deps)).status,
+    ).toBe(400);
   });
 });

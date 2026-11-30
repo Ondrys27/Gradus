@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { SearchIcon } from "lucide-react";
+import { FileIcon, SearchIcon } from "lucide-react";
 import { StatusPill } from "@/components/ui/status-pill";
 import { AdminViewLink } from "@/features/admin/ui/admin-view";
 import { ReportStatusSelect } from "@/features/admin/ui/report-status";
@@ -9,7 +9,7 @@ import { NewReportsNotice } from "@/features/admin/ui/new-reports-notice";
 import { UserDetailLink } from "@/features/admin/ui/user-link";
 import type { Tone } from "@/components/ui/tone";
 import { isErrorCode, normalizeErrorCodeQuery } from "@/features/errors/error-code";
-import { formatCalendarDate, formatDateTime } from "@/lib/format";
+import { formatCalendarDate, formatDateTime, formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ADMIN_PATH } from "@/features/admin/access";
 import { logAdminAction } from "@/features/admin/server/audit";
@@ -23,7 +23,9 @@ import {
   gradyAnswerRatings,
   loadBugReport,
   loadBugReports,
+  loadReportAttachments,
   reportScreenshotUrl,
+  type ReportAttachment,
   type BugReportFilters,
   loadFeatureRequests,
   loadSatisfactionAnswers,
@@ -560,8 +562,10 @@ async function ReportDetail({ q, id, actor }: { q: AdminQuery; id: string; actor
   }
   // The picture is the owner's, a full admin's and the author's: a limited admin sees only that there is one.
   const canSee = adminCan(actor, "viewScreenshots");
-  const shot =
-    row.screenshotPath && canSee ? await reportScreenshotUrl(row.screenshotPath) : null;
+  const [shot, attachments] = await Promise.all([
+    row.screenshotPath && canSee ? reportScreenshotUrl(row.screenshotPath) : null,
+    loadReportAttachments(row.id, canSee).catch(() => [] as ReportAttachment[]),
+  ]);
   const nameOf = await peopleNamer([row.userId]);
   const device =
     row.device && tControls.has(`segmentValues.device.${row.device}`)
@@ -662,8 +666,91 @@ async function ReportDetail({ q, id, actor }: { q: AdminQuery; id: string; actor
             )}
           </div>
         )}
+        {attachments.length > 0 && (
+          <div>
+            <p className="micro-label">{t("detail.attachments", { count: attachments.length })}</p>
+            {canSee ? (
+              <ul className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="report-attachments-admin">
+                {attachments.map((file) => (
+                  <AttachmentTile
+                    key={file.path}
+                    file={file}
+                    openLabel={t("detail.attachmentOpen", { name: file.name })}
+                    goneLabel={t("detail.attachmentGone")}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-ink-muted">
+                {t("detail.attachmentsOwnerOnly", { count: attachments.length })}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </AdminCard>
+  );
+}
+
+/**
+ * One attached file: a preview (an image, a video's first frame, a file icon
+ * for HEIC, which only Safari draws), the name and size; a click opens the
+ * full size through the five-minute signed link.
+ */
+function AttachmentTile({
+  file,
+  openLabel,
+  goneLabel,
+}: {
+  file: ReportAttachment;
+  openLabel: string;
+  goneLabel: string;
+}) {
+  const size = formatFileSize(file.size, ADMIN_FORMAT_SETTINGS);
+  const isVideo = file.mime.startsWith("video/");
+  const drawable = !isVideo && file.mime !== "image/heic" && file.mime !== "image/heif";
+  const preview = !file.url ? (
+    <span className="grid aspect-video place-items-center px-2 text-center text-xs text-ink-muted">
+      {goneLabel}
+    </span>
+  ) : drawable ? (
+    // A signed link to the person's own file: next/image has nothing to optimise.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={file.url} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+  ) : isVideo ? (
+    <video src={file.url} muted playsInline preload="metadata" className="aspect-video w-full object-cover" />
+  ) : (
+    <span className="grid aspect-video place-items-center text-ink-muted">
+      <FileIcon aria-hidden className="size-6" />
+    </span>
+  );
+  return (
+    <li data-testid="report-attachment-admin" className="min-w-0">
+      {file.url ? (
+        <a
+          href={file.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={openLabel}
+          className="group flex flex-col overflow-hidden rounded-xl border border-line bg-canvas/60 outline-none hover:border-violet/50 focus-visible:ring-3 focus-visible:ring-violet/40"
+        >
+          {preview}
+          <span className="flex flex-col px-2 py-1.5">
+            <span className="truncate text-xs text-ink" title={file.name}>
+              {file.name}
+            </span>
+            <span className="text-xs text-ink-muted">{size}</span>
+          </span>
+        </a>
+      ) : (
+        <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-canvas/60">
+          {preview}
+          <span className="truncate px-2 py-1.5 text-xs text-ink" title={file.name}>
+            {file.name}
+          </span>
+        </div>
+      )}
+    </li>
   );
 }
 
