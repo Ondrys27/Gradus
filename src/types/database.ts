@@ -7693,53 +7693,6 @@ export type Database = {
       activity_visible_actors: { Args: { _space: string }; Returns: string[] }
       add_interested_contact_table: { Args: never; Returns: string }
       add_on_keys: { Args: never; Returns: string[] }
-      admin_ai_top_calls: {
-        Args: {
-          _from: string
-          _include_internal?: boolean
-          _limit?: number
-          _to: string
-          _tz?: string
-          _user_id?: string
-        }
-        Returns: {
-          cache_read_tokens: number
-          cache_write_tokens: number
-          conversation_id: string
-          cost_usd: number
-          created_at: string
-          has_files: boolean
-          id: string
-          input_tokens: number
-          message_id: string
-          model: string
-          output_tokens: number
-          purpose: string
-          user_id: string
-        }[]
-      }
-      admin_chat_message_costs: {
-        Args: {
-          _from: string
-          _include_internal?: boolean
-          _to: string
-          _tz?: string
-          _user_id?: string
-        }
-        Returns: {
-          avg_usd: number
-          avg_with_files_usd: number
-          cache_read_tokens: number
-          cache_write_tokens: number
-          input_tokens: number
-          max_at: string
-          max_message_id: string
-          max_usd: number
-          max_user_id: string
-          messages: number
-          with_files: number
-        }[]
-      }
       admin_ai_efficiency: {
         Args: {
           _from: string
@@ -7806,6 +7759,31 @@ export type Database = {
           repeats: number
         }[]
       }
+      admin_ai_top_calls: {
+        Args: {
+          _from: string
+          _include_internal?: boolean
+          _limit?: number
+          _to: string
+          _tz?: string
+          _user_id?: string
+        }
+        Returns: {
+          cache_read_tokens: number
+          cache_write_tokens: number
+          conversation_id: string
+          cost_usd: number
+          created_at: string
+          has_files: boolean
+          id: string
+          input_tokens: number
+          message_id: string
+          model: string
+          output_tokens: number
+          purpose: string
+          user_id: string
+        }[]
+      }
       admin_bug_report_list: {
         Args: {
           _code?: string
@@ -7862,6 +7840,28 @@ export type Database = {
           status: string
           user_id: string
           viewport: string
+        }[]
+      }
+      admin_chat_message_costs: {
+        Args: {
+          _from: string
+          _include_internal?: boolean
+          _to: string
+          _tz?: string
+          _user_id?: string
+        }
+        Returns: {
+          avg_usd: number
+          avg_with_files_usd: number
+          cache_read_tokens: number
+          cache_write_tokens: number
+          input_tokens: number
+          max_at: string
+          max_message_id: string
+          max_usd: number
+          max_user_id: string
+          messages: number
+          with_files: number
         }[]
       }
       admin_digest_facts: { Args: { _day: string }; Returns: Json }
@@ -9266,6 +9266,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      jarvis_conversation_spend: {
+        Args: { _conversation_id: string; _since: string; _user_id: string }
+        Returns: number
+      }
       jarvis_month_spend: {
         Args: { _since: string }
         Returns: {
@@ -9296,10 +9300,6 @@ export type Database = {
           cost_usd: number
           top_user_cost_usd: number
         }[]
-      }
-      jarvis_conversation_spend: {
-        Args: { _conversation_id: string; _since: string; _user_id: string }
-        Returns: number
       }
       jarvis_space_calls: {
         Args: { _since: string; _space_id: string; _user_id: string }
