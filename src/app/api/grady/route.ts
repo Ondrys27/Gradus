@@ -68,6 +68,7 @@ import { createAnthropic, streamModel } from "@/features/grady/server/model";
 import { loadMilestoneNotes, loadNotesContext } from "@/features/grady/server/notes";
 import {
   guideAnswerCache,
+  guideQuestionLimitReached,
   guideRoleOf,
   questionRow,
   recordGuideQuestion,
@@ -414,6 +415,8 @@ async function guideAnswer(ctx: Context, body: unknown, request: Request) {
   const section = isGuideSection(parsed.data.section) ? parsed.data.section : null;
   const locale = asLocale(ctx.locale);
   const respond = (result: GuideAnswerResponse, status = 200) => NextResponse.json(result, { status });
+  // At most GUIDE_QUESTIONS_PER_HOUR an hour per account, before anything is written or asked.
+  if (await guideQuestionLimitReached(admin, userId)) return respond({ ok: false, code: "limitReached" }, 429);
 
   let audience: GuideAudience;
   if (section && isAdminGuideSection(section)) {

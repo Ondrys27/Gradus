@@ -20,6 +20,24 @@ export const GRADUS_SOURCE = "gradus";
 export const REQUEST_RETRY_DAYS = 7;
 export const REQUEST_MESSAGE_MAX = 500;
 
+/**
+ * PostgREST `or` filter for server code that reads a space's events with the
+ * admin client (feed, Grady): a private event reaches only its calendar's
+ * person, coalesce(calendar_owner_id, actor_id, user_id), as the
+ * calendar_events_private_select policy does for the signed-in client. Whoever
+ * wrote an event into someone else's calendar does not see it once that
+ * person makes it private, and an event whose maker was deleted (actor_id is
+ * on delete set null) stays with the space's owner only.
+ */
+export function ownPrivateEventsFilter(userId: string): string {
+  return [
+    "private.eq.false",
+    `calendar_owner_id.eq.${userId}`,
+    `and(calendar_owner_id.is.null,actor_id.eq.${userId})`,
+    `and(calendar_owner_id.is.null,actor_id.is.null,user_id.eq.${userId})`,
+  ].join(",");
+}
+
 export function isShareLevel(value: unknown): value is ShareLevel {
   return typeof value === "string" && (SHARE_LEVELS as readonly string[]).includes(value);
 }

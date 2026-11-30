@@ -164,3 +164,31 @@ export function bookingWriteTarget(profile: unknown, type: unknown): BookingWrit
   if (!own || own.write === undefined) return { kind: "default" };
   return own.write ? { kind: "calendar", id: own.write } : { kind: "none" };
 }
+
+/** A calendar event as the busy read sees it, with its link to a connected calendar. */
+export type BusyEvent = {
+  source: string;
+  link: { transparent: boolean; calendar_id: string; origin: string } | null;
+};
+
+/**
+ * Whether a host's event keeps them busy under these sources (30.4). An
+ * event read in from a connected calendar counts when that calendar is chosen
+ * and was not read live (the live read already has it), never when marked
+ * free there. A Gradus event counts with Gradus chosen; without it, one that
+ * Gradus wrote into a chosen connected calendar still does, because the live
+ * read of that calendar leaves Gradus's own events out.
+ */
+export function eventCountsAsBusy(
+  event: BusyEvent,
+  sources: { gradus: boolean; calendars: ReadonlySet<string>; live: { has(id: string): boolean } },
+): boolean {
+  const { link } = event;
+  if (event.source === "external") {
+    return (
+      !!link && sources.calendars.has(link.calendar_id) && !sources.live.has(link.calendar_id) && !link.transparent
+    );
+  }
+  if (sources.gradus) return true;
+  return !!link && link.origin === "gradus" && sources.calendars.has(link.calendar_id) && !link.transparent;
+}

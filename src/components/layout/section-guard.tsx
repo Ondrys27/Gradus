@@ -18,7 +18,8 @@ export function SectionGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const access = useNavAccess();
-  const { items } = useNavItems();
+  // Every section of the account: one hidden from the menu (30.9) still opens by address, locks still hold.
+  const { all: items } = useNavItems();
   const permitted = isPathAllowed(pathname, access);
   const section = items.find((item) => isActivePath(pathname, item.href));
   const allowed = permitted && (!section || !section.locked);

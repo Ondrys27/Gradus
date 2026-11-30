@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStaleClientError, noiseRuleOf, type NoiseInput } from "./noise";
+import { isStaleClientError, isStaleServerAction, noiseRuleOf, type NoiseInput } from "./noise";
 import { mayReload, RELOAD_GUARD_MS } from "./stale-client";
 
 const prod = (message: string, extra: Partial<NoiseInput> = {}) =>
@@ -71,9 +71,47 @@ describe("noiseRuleOf", () => {
     expect(isStaleClientError("Error: Loading the deals failed")).toBe(false);
   });
 
-  it("drops a bot's malformed address", () => {
-    expect(prod("URIError: URI malformed")).toBe("malformedAddress");
+  it("drops a bot's malformed address, keeps the app's own decodeURIComponent failing", () => {
+    expect(
+      prod("URIError: URI malformed", {
+        stack: [
+          "URIError: URI malformed",
+          "    at decodeURIComponent (<anonymous>)",
+          "    at getParam (/var/task/node_modules/next/dist/server/server-utils.js:10:5)",
+        ].join("\n"),
+      }),
+    ).toBe("malformedAddress");
     expect(prod("Error: Failed to decode param '%E0%A4%A'")).toBe("malformedAddress");
+    // The app's own decode of a pasted link or a hash: a real bug.
+    expect(
+      prod("URIError: URI malformed", {
+        stack: [
+          "URIError: URI malformed",
+          "    at decodeURIComponent (<anonymous>)",
+          "    at parseShareCode (https://www.gradusgo.com/_next/static/chunks/7.js:1:2)",
+        ].join("\n"),
+      }),
+    ).toBeNull();
+    expect(prod("URIError: URI malformed")).toBeNull();
+  });
+
+  it("never takes the message line for a frame", () => {
+    expect(
+      prod("Error: no access for a@chrome-extension://x:1:2 at 12:30:00", {
+        stack: [
+          "Error: no access for a@chrome-extension://x:1:2 at 12:30:00",
+          "    at save (https://www.gradusgo.com/_next/static/chunks/1.js:1:2)",
+        ].join("\n"),
+      }),
+    ).toBeNull();
+    expect(
+      prod("TypeError: x is undefined", { stack: "global code@safari-extension://abc/inject.js:3:4" }),
+    ).toBe("browserExtension");
+  });
+
+  it("knows the server's only old-page error is a missing server action", () => {
+    expect(isStaleServerAction('Error: Failed to find Server Action "7f3a". This request might be from an older deployment.')).toBe(true);
+    expect(isStaleServerAction("ChunkLoadError: Loading chunk 6552 failed.")).toBe(false);
   });
 
   it("drops the dev bundler's failures only on the dev server", () => {

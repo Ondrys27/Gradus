@@ -46,7 +46,7 @@ export const GROUP_B_ELEMENTS: readonly UiElement[] = [
   { key: "contact-new", section: "contacts", path: CONTACTS, needs: [contactsCreate], safe: true },
   { key: "contact-form", section: "contacts", path: CONTACTS, via: ["contact-new"], needs: [contactsCreate], input: true },
   // "⋯" beside New contact (30.9): generating and the tables live under it
-  { key: "contacts-more", section: "contacts", path: CONTACTS, safe: true },
+  { key: "contacts-more", section: "contacts", path: CONTACTS, needs: [{ anyOf: [contactsGenerate, contactsUpdate] }], safe: true },
   { key: "contact-generate", section: "contacts", path: CONTACTS, via: ["contacts-more"], needs: [contactsGenerate], safe: true },
   { key: "contact-generate-industry", section: "contacts", path: CONTACTS, via: ["contacts-more", "contact-generate"], needs: [contactsGenerate], input: true },
   { key: "generate-submit", section: "contacts", path: CONTACTS, via: ["contacts-more", "contact-generate"], needs: [contactsGenerate] },

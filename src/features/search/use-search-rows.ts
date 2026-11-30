@@ -144,7 +144,8 @@ export function useSearchRows({ query, hits, history, expanded }: Args): RowGrou
   const settings = useFormatSettings();
   const { worker } = useSession();
   const userCountry = useUserSettings().country_code;
-  const { items: navItems } = useNavItems();
+  // A section hidden from the menu (30.9) is still found by search.
+  const { all: navItems } = useNavItems();
   const seeAmounts = useCan("pipeline", "see_amounts");
 
   return useMemo(() => {

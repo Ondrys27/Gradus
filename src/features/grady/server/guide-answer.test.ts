@@ -16,8 +16,17 @@ import {
 
 vi.mock("server-only", () => ({}));
 
-const { catalogFor, elementSearchText, guideCacheKey, guideContext, questionRow, runGuideAnswer, GUIDE_INSTRUCTIONS } =
-  await import("./guide-answer");
+const {
+  catalogFor,
+  elementSearchText,
+  guideCacheKey,
+  guideContext,
+  guideQuestionLimitReached,
+  questionRow,
+  runGuideAnswer,
+  GUIDE_INSTRUCTIONS,
+  GUIDE_QUESTIONS_PER_HOUR,
+} = await import("./guide-answer");
 const { relevantElements } = await import("@/features/tutorial/guide/relevant");
 
 type Fixture = {
@@ -204,6 +213,77 @@ describe("the guide's call", () => {
       log: async () => undefined,
     });
     expect(result).toEqual({ ok: false, code: "limitReached" });
+  });
+
+  it("never keeps a question with an e-mail, a link or a phone number in the shared cache", async () => {
+    const { cache, store } = memoryCache();
+    let reads = 0;
+    const counting = {
+      ...cache,
+      read: async (key: string) => {
+        reads += 1;
+        return cache.read(key);
+      },
+    };
+    for (const question of [
+      "Jak přidám obchod pro jan.novak@firma.cz?",
+      "Jak přidám obchod z https://firma.cz/nabidka?",
+      "Jak přidám obchod pro +420 777 123 456?",
+    ]) {
+      const { result, calls } = await answer({ ...deal, question }, counting);
+      expect(result).toMatchObject({ ok: true, cached: false });
+      expect(calls).toHaveLength(1);
+    }
+    expect(reads).toBe(0);
+    expect(store.size).toBe(0);
+    // An ordinary question is still kept.
+    await answer(deal, counting);
+    expect(store.size).toBe(1);
+  });
+
+  it("drops a key of the administration's catalog for a user of the app instead of naming its section", async () => {
+    const { result } = await answer({
+      ...deal,
+      model: {
+        kind: "steps",
+        answer: "Tady.",
+        steps: [{ key: "admin-users-search", action: "highlight", say: "Tady." }],
+        unclear: false,
+      },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.plan.kind).not.toBe("noRight");
+    expect(result.plan.blockedSections).toEqual([]);
+    expect(result.plan.steps).toEqual([]);
+  });
+
+  it("counts an account's questions of the last hour against the hourly cap", async () => {
+    const asked: Array<[string, unknown]> = [];
+    const adminWith = (count: number | null, error: { message: string } | null = null) => {
+      const query = {
+        select: () => query,
+        eq: (column: string, value: unknown) => {
+          asked.push([column, value]);
+          return query;
+        },
+        gte: (column: string, value: unknown) => {
+          asked.push([column, value]);
+          return Promise.resolve({ count, error });
+        },
+      };
+      return { from: () => query } as never;
+    };
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    expect(await guideQuestionLimitReached(adminWith(GUIDE_QUESTIONS_PER_HOUR - 1), "u-1", now)).toBe(false);
+    expect(asked).toEqual([
+      ["user_id", "u-1"],
+      ["event", "guide_question_asked"],
+      ["created_at", "2026-12-01T11:00:00.000Z"],
+    ]);
+    expect(await guideQuestionLimitReached(adminWith(GUIDE_QUESTIONS_PER_HOUR), "u-1", now)).toBe(true);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await guideQuestionLimitReached(adminWith(null, { message: "down" }), "u-1", now)).toBe(false);
   });
 
   it("gives the administration's catalog to an administrator only", () => {

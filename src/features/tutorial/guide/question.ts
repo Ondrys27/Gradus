@@ -71,3 +71,17 @@ export function anonymousQuestion(text: string): string {
     .trim()
     .slice(0, 200);
 }
+
+/**
+ * Whether a question carries contact data: an e-mail, a link or a phone
+ * number. Such a question is answered, but never kept in the shared cache of
+ * answers (guide_answers has no account, so nothing there could be deleted
+ * for one person).
+ */
+export function hasPersonalData(text: string): boolean {
+  return (
+    /\S+@\S+\.\S+/.test(text) ||
+    /\bhttps?:\/\/|\bwww\.\S/i.test(text) ||
+    /\+?\d[\d\s/().-]{5,}\d/.test(text)
+  );
+}

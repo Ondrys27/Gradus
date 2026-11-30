@@ -84,6 +84,10 @@ describe("the block in charge", () => {
     expect(activeBlockAt(same, at("2026-11-27T17:00:00Z"), PRAGUE)?.block.id).toBe("e"); // 18:00
   });
 
+  it("falls back to the default zone for one Intl does not know", () => {
+    expect(activeBlockAt(same, at("2026-11-27T11:00:00Z"), "Mars/Olympus")?.block.id).toBe("a");
+  });
+
   it("carries the evening past midnight until the morning block", () => {
     const night = activeBlockAt(same, at("2026-11-27T23:30:00Z"), PRAGUE); // 00:30 on Saturday
     expect(night?.block.id).toBe("e");

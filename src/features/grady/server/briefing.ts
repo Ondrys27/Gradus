@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { dayRangeToInstants } from "@/features/calendar/calendar-logic";
+import { ownPrivateEventsFilter } from "@/features/calendar/sharing/levels";
 import { contactName } from "@/features/contacts/types";
 import { UNPAID_STATUSES } from "@/features/invoices/types";
 import { APP_NAME } from "@/lib/constants";
@@ -378,6 +379,7 @@ async function loadPeriodPlan(
       .select("id, title, starts_at", { count: "exact" })
       .eq("user_id", userId)
       .eq("is_demo", false)
+      .or(ownPrivateEventsFilter(userId))
       .gte("starts_at", nowIso)
       .lt("starts_at", end)
       .order("starts_at")
@@ -452,6 +454,7 @@ export async function loadBriefingData(
         .select("id, title, starts_at, all_day")
         .eq("user_id", userId)
         .eq("is_demo", false)
+        .or(ownPrivateEventsFilter(userId))
         .gte("starts_at", todayRange.from)
         .lt("starts_at", todayRange.to)
         .order("starts_at")

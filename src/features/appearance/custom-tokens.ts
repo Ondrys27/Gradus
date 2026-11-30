@@ -121,16 +121,47 @@ export const TEXT_MIN = 4.5;
 export const ACCENT_MIN = 3;
 
 /**
+ * The colour moved (as withContrast does) until it reaches `min` on every one
+ * of the backgrounds, or null. Softer text sits on the page and on cards, so
+ * it has to read on both, not only on the one it was mixed with.
+ */
+function readableOnAll(color: string, backgrounds: readonly string[], min: number): string | null {
+  let current = color;
+  const reads = (value: string) => backgrounds.every((bg) => contrastRatio(value, bg) >= min);
+  for (let round = 0; round < 4; round += 1) {
+    if (reads(current)) return current;
+    const worst = backgrounds.reduce((a, b) =>
+      contrastRatio(current, a) <= contrastRatio(current, b) ? a : b,
+    );
+    const next = withContrast(current, worst, min);
+    if (!next) return null;
+    current = next;
+  }
+  return reads(current) ? current : null;
+}
+
+/**
+ * Text on the accent (buttons): black or white of the design system, else
+ * plain black or white when a mid-grey accent leaves both short of AA.
+ */
+function onAccent(accent: string): string {
+  const preferred = readableOn(accent);
+  if (contrastRatio(preferred, accent) >= TEXT_MIN) return preferred;
+  return readableOn(accent, "#ffffff", "#000000");
+}
+
+/**
  * Every colour token of the design system for these choices. Lines, hover
  * surfaces and the softer text colours are mixed from the chosen ones; the
- * softer text is pulled back to AA if mixing took it below.
+ * softer text is pulled back to AA on the page and on cards if mixing took it
+ * below, else it is the text colour itself.
  */
 export function derivePalette(tokens: CustomThemeTokens): Palette & { "on-violet": string } {
   const { canvas, surface, ink, accent, accent2 } = tokens.colors;
   const base = BUILTIN_PALETTES[baseTheme(tokens.base)];
   const dark = tokens.base === "dark";
-  const soft = withContrast(mix(ink, surface, 0.28), surface, TEXT_MIN) ?? ink;
-  const muted = withContrast(mix(ink, surface, 0.45), surface, TEXT_MIN) ?? soft;
+  const soft = readableOnAll(mix(ink, surface, 0.28), [surface, canvas], TEXT_MIN) ?? ink;
+  const muted = readableOnAll(mix(ink, surface, 0.45), [surface, canvas], TEXT_MIN) ?? soft;
   return {
     canvas,
     "canvas-deep": dark ? mix(canvas, "#000000", 0.3) : mix(canvas, ink, 0.05),
@@ -148,7 +179,7 @@ export function derivePalette(tokens: CustomThemeTokens): Palette & { "on-violet
     ink,
     "ink-soft": soft,
     "ink-muted": muted,
-    "on-violet": readableOn(accent),
+    "on-violet": onAccent(accent),
   };
 }
 

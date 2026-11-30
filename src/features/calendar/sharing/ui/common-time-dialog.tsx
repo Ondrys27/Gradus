@@ -41,7 +41,13 @@ import {
   startsInWindow,
   type FreeWindow,
 } from "../common-time";
-import { sharingErrorCode, useCalendarGroups, useCreateMeeting, usePeopleBusy } from "../queries";
+import {
+  type SharingErrorCode,
+  sharingErrorCode,
+  useCalendarGroups,
+  useCreateMeeting,
+  usePeopleBusy,
+} from "../queries";
 import { RequestShareButton } from "./request-share-dialog";
 
 const HOURS = Array.from({ length: 33 }, (_, index) => {
@@ -49,6 +55,13 @@ const HOURS = Array.from({ length: 33 }, (_, index) => {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
 const MINUTE = 60_000;
+
+/** The error texts a meeting can end with; everything else is the generic one. */
+function meetingErrorKey(code: SharingErrorCode) {
+  return code === "calendar_meeting_denied" || code === "calendar_meeting_limit"
+    ? code
+    : "unknown";
+}
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
 /**
@@ -440,7 +453,7 @@ function CommonTime({ onDone }: { onDone: () => void }) {
           {create.isError && (
             <FormAlert>
               {tSharing(
-                `errors.${sharingErrorCode(create.error) === "calendar_meeting_denied" ? "calendar_meeting_denied" : "unknown"}`,
+                `errors.${meetingErrorKey(sharingErrorCode(create.error))}`,
               )}
             </FormAlert>
           )}

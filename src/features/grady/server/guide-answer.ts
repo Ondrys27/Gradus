@@ -5,7 +5,7 @@ import type { Database } from "@/types/database";
 import { serverTranslator } from "@/i18n/server-translator";
 import { APP_NAME } from "@/lib/constants";
 import { elementAllowed, sectionAllowed, type GuideAudience } from "@/features/tutorial/ui-map/access";
-import { UI_MAP, UI_MAP_BY_KEY, UI_MAP_VERSION } from "@/features/tutorial/ui-map";
+import { UI_MAP, UI_MAP_VERSION } from "@/features/tutorial/ui-map";
 import {
   ADMIN_GUIDE_SECTIONS,
   APP_GUIDE_SECTIONS,
@@ -19,7 +19,12 @@ import {
   type GuideModelAnswer,
   type GuidePlan,
 } from "@/features/tutorial/guide/plan";
-import { anonymousQuestion, normalizeQuestion, QUESTION_MAX } from "@/features/tutorial/guide/question";
+import {
+  anonymousQuestion,
+  hasPersonalData,
+  normalizeQuestion,
+  QUESTION_MAX,
+} from "@/features/tutorial/guide/question";
 import { relevantElements } from "@/features/tutorial/guide/relevant";
 import { parseModelJson } from "../model-json";
 import { neutralizeNoteText } from "../notes-context";
@@ -74,6 +79,23 @@ export function guideRoleOf(audience: GuideAudience): GuideRole {
 /** The part of the catalog someone may be shown at all: the app's or the administration's. */
 export function catalogFor(audience: GuideAudience): UiElement[] {
   return UI_MAP.filter((element) => isAdminGuideSection(element.section) === (audience.kind === "admin"));
+}
+
+const catalogMaps = new Map<boolean, ReadonlyMap<string, UiElement>>();
+
+/**
+ * The same part by key, for checking the model's answer: a key of the other
+ * catalog is unknown (dropped), never "you do not have it, ask the owner",
+ * which would also name the administration's sections to the app's users.
+ */
+export function catalogMapFor(audience: GuideAudience): ReadonlyMap<string, UiElement> {
+  const admin = audience.kind === "admin";
+  let map = catalogMaps.get(admin);
+  if (!map) {
+    map = new Map(catalogFor(audience).map((element) => [element.key, element]));
+    catalogMaps.set(admin, map);
+  }
+  return map;
 }
 
 export type GuideResult =
@@ -161,12 +183,18 @@ ${uiMapBlock(elements, audience, request.locale) || "(nothing matched the questi
 </ui_map>`;
 }
 
-/** The cache key: question, section, role, language, catalog version and what of the found elements they have. */
+/**
+ * The cache key: question, section, role, language, catalog version, the
+ * sections they have (the model reads them too) and what of the found
+ * elements they have, so an answer never reaches someone with other rights.
+ */
 export function guideCacheKey(request: GuideRequest, elements: readonly UiElement[]): string {
   const rights = elements
     .map((element) => `${element.key}:${elementAllowed(element, request.audience) ? 1 : 0}`)
     .sort()
     .join(",");
+  const all: readonly GuideSection[] = request.audience.kind === "admin" ? ADMIN_GUIDE_SECTIONS : APP_GUIDE_SECTIONS;
+  const sections = all.filter((section) => sectionAllowed(section, request.audience)).join(",");
   return createHash("sha256")
     .update(
       [
@@ -176,6 +204,7 @@ export function guideCacheKey(request: GuideRequest, elements: readonly UiElemen
         request.audience.kind === "admin" ? request.audience.actor.level : "-",
         request.locale,
         UI_MAP_VERSION,
+        sections,
         rights,
       ].join("|"),
     )
@@ -209,15 +238,19 @@ export async function runGuideAnswer(args: {
     elements: catalogFor(request.audience),
     textOf: elementSearchText,
   });
+  const catalog = catalogMapFor(request.audience);
   const planOf = (answer: GuideModelAnswer) =>
     explainedPlan(
-      planFromAnswer(answer, { elements: UI_MAP_BY_KEY, audience: request.audience, section: request.section }),
+      planFromAnswer(answer, { elements: catalog, audience: request.audience, section: request.section }),
       answer,
       request.locale,
     );
 
+  // A question with an e-mail, a link or a phone number is neither read from
+  // nor written to the shared cache: it would keep personal data for good.
+  const cache = hasPersonalData(request.question) ? null : args.cache;
   const key = guideCacheKey(request, elements);
-  const cached = args.cache ? await args.cache.read(key).catch(() => null) : null;
+  const cached = cache ? await cache.read(key).catch(() => null) : null;
   if (cached) return { ok: true, plan: planOf(cached), cached: true, escalated: false };
 
   const got = await args.client();
@@ -255,7 +288,7 @@ export async function runGuideAnswer(args: {
     role: guideRoleOf(request.audience),
     locale: request.locale,
   };
-  if (args.cache) await args.cache.write(key, { ...answer, unclear: false }, meta).catch(() => undefined);
+  if (cache) await cache.write(key, { ...answer, unclear: false }, meta).catch(() => undefined);
   return { ok: true, plan: planOf(answer), cached: false, escalated };
 }
 
@@ -300,6 +333,30 @@ export function guideAnswerCache(admin: Admin): GuideCache {
       if (error) console.error("guide answer not cached", error.message);
     },
   };
+}
+
+/** Questions to the guide an account may ask in an hour, cached or not (each one is written down). */
+export const GUIDE_QUESTIONS_PER_HOUR = 60;
+const HOUR_MS = 3_600_000;
+
+/**
+ * Whether the account has asked the guide its hourly number of questions,
+ * counted by guide_question_asked. A cached answer costs no model call but
+ * still writes guide_questions and the event, so it counts too. A failed
+ * count lets the question through (the plan's limit still guards the model).
+ */
+export async function guideQuestionLimitReached(admin: Admin, userId: string, now = Date.now()): Promise<boolean> {
+  const { count, error } = await admin
+    .from("analytics_events")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("event", "guide_question_asked")
+    .gte("created_at", new Date(now - HOUR_MS).toISOString());
+  if (error) {
+    console.error("guide question limit not counted", error.message);
+    return false;
+  }
+  return (count ?? 0) >= GUIDE_QUESTIONS_PER_HOUR;
 }
 
 /** Writes one asked question for "What people ask about"; a failure is only logged. */

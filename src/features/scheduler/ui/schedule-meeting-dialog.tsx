@@ -9,6 +9,7 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { useCan } from "@/features/account/workspace-queries";
 import { useContactTables } from "@/features/contacts/queries";
 import { useFields } from "@/features/contacts/table-queries";
+import { useAwardXp } from "@/features/game/queries";
 import { useFreshOnOpen } from "@/features/milestones/use-fresh-on-open";
 import { formatSlotMoment } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -102,6 +103,7 @@ export function ScheduleMeetingDialog({
   const tables = useContactTables();
   const fields = useFields();
   const meeting = tables.data?.find((table) => table.system_key === "meeting_scheduled");
+  const awardXp = useAwardXp();
   return (
     <ResponsiveDialog
       open={open}
@@ -120,7 +122,14 @@ export function ScheduleMeetingDialog({
             meeting ? (fields.data ?? []).filter((field) => field.table_id === meeting.id) : []
           }
           onCancel={() => onOpenChange(false)}
-          onBooked={onBooked}
+          onBooked={(result) => {
+            // The contact moved into "Meeting scheduled": the same XP as in Cold Calling.
+            if (result.moved) {
+              awardXp.mutate({ reason: "contact_moved" });
+              awardXp.mutate({ reason: "meeting_booked" });
+            }
+            onBooked(result);
+          }}
         />
       )}
     </ResponsiveDialog>

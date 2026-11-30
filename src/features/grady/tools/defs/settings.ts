@@ -13,7 +13,14 @@ import {
 } from "@/features/scheduler/ops";
 import { manualPickPatch } from "@/features/appearance/schedule";
 import { updateSettings } from "@/features/settings/ops";
-import { CURRENCIES, DATE_FORMATS, NUMBER_FORMATS, TIME_FORMATS, WEEK_STARTS } from "@/lib/format";
+import {
+  CURRENCIES,
+  DATE_FORMATS,
+  formatDateTime,
+  NUMBER_FORMATS,
+  TIME_FORMATS,
+  WEEK_STARTS,
+} from "@/lib/format";
 import { THEMES } from "@/lib/themes";
 import type { UserSettingsPatch } from "@/lib/user-settings";
 import type { Json } from "@/types/database";
@@ -72,11 +79,7 @@ function bookingResult(result: { ok: true } | { ok: false; problem: string }) {
 }
 
 function whenText(ctx: ToolContext, iso: string) {
-  return new Intl.DateTimeFormat(ctx.locale === "cs" ? "cs-CZ" : "en-GB", {
-    timeZone: ctx.timezone,
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(iso));
+  return formatDateTime(new Date(iso), { ...ctx.settings, timeZone: ctx.timezone });
 }
 
 const DONE_BOOKING = {

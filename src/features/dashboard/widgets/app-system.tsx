@@ -66,9 +66,9 @@ export function useAppWidgetSystem(access: WidgetAccess): WidgetSystem {
   const used = useMemo(
     () =>
       new Set<string>(
-        nav.items.filter((item) => !item.locked && !item.fresh).map((item) => item.key),
+        nav.all.filter((item) => !item.locked && !item.fresh).map((item) => item.key),
       ),
-    [nav.items],
+    [nav.all],
   );
   return useMemo(() => {
     const available = availableWidgets(access);

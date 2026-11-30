@@ -53,8 +53,16 @@ type StepBase = {
   needs?: readonly StepNeed[];
 };
 
-/** A right of the catalog, or any of these sections in the worker's menu. */
-export type StepNeed = { right: readonly [GrantSection, string] } | { nav: readonly NavKey[] };
+/**
+ * A right of the catalog, any of these rights, none of these rights (the
+ * stand-in for a step about sample data that is not seeded), or any of these
+ * sections in the worker's menu.
+ */
+export type StepNeed =
+  | { right: readonly [GrantSection, string] }
+  | { anyRight: readonly (readonly [GrantSection, string])[] }
+  | { noRight: readonly (readonly [GrantSection, string])[] }
+  | { nav: readonly NavKey[] };
 
 export type LookStep = StepBase & { action: "look" };
 export type DoStep = StepBase & {
@@ -181,6 +189,25 @@ const nav = (...keys: NavKey[]): StepNeed => ({ nav: keys });
 const RECORDS = nav("pipeline", "contacts", "coldCalling");
 
 /**
+ * The rights under which tutorial_seed_worker_demo() writes each kind of
+ * sample into the company (20261218090000_k30_review_fixes.sql): a step that
+ * talks about a sample needs them, and without them a plain look at the
+ * section stands in, so the tutorial never points at a sample that is not there.
+ */
+const SEEDS = {
+  contacts: [
+    ["contacts", "create"],
+    ["cold_calling", "call"],
+  ],
+  deal: [["pipeline", "create"]],
+  milestone: [["milestones", "update"]],
+  meeting: [["calendar", "create"]],
+  crmTasks: [["tasks", "create"]],
+} as const satisfies Record<string, readonly (readonly [GrantSection, string])[]>;
+const seeded = (kind: keyof typeof SEEDS): StepNeed => ({ anyRight: SEEDS[kind] });
+const notSeeded = (kind: keyof typeof SEEDS): StepNeed => ({ noRight: SEEDS[kind] });
+
+/**
  * A worker's quick look (30.2): who they work for, then one step per section
  * their menu has (their own dashboard, notes, tasks, rewards and messages
  * always), the rest only with the rights that open it.
@@ -215,7 +242,12 @@ const QUICK_WORKER: readonly TutorialStep[] = [
 const FULL_WORKER: readonly TutorialStep[] = [
   look("workerWelcomeFull", "start", "dashboard", "/app", []),
   look("workerDashboard", "start", "dashboard", "/app", ["dashboard-widgets", "nav-dashboard"]),
-  look("milestonesLook", "milestones", "milestones", "/app/milniky", ["demo-milestone", "nav-milestones"]),
+  look("milestonesLook", "milestones", "milestones", "/app/milniky", ["demo-milestone", "nav-milestones"], [
+    seeded("milestone"),
+  ]),
+  look("workerMilestones", "milestones", "milestones", "/app/milniky", ["nav-milestones"], [
+    notSeeded("milestone"),
+  ]),
   act("milestoneCreate", "milestones", "milestones", "/app/milniky", ["milestone-new"], "milestoneCreated", [
     right("milestones", "update"),
   ]),
@@ -226,7 +258,8 @@ const FULL_WORKER: readonly TutorialStep[] = [
     right("milestones", "update"),
   ]),
   act("noteWrite", "notes", "notes", "/app/poznamky", ["note-new"], "noteWritten"),
-  look("contactsLook", "contacts", "contacts", "/app/kontakty", ["nav-contacts"]),
+  look("contactsLook", "contacts", "contacts", "/app/kontakty", ["nav-contacts"], [seeded("contacts")]),
+  look("workerContacts", "contacts", "contacts", "/app/kontakty", ["nav-contacts"], [notSeeded("contacts")]),
   act("contactCreate", "contacts", "contacts", "/app/kontakty", ["contact-new"], "contactCreated", [
     right("contacts", "create"),
   ]),
@@ -238,15 +271,17 @@ const FULL_WORKER: readonly TutorialStep[] = [
     right("pipeline", "create"),
     nav("contacts", "coldCalling"),
   ]),
-  look("pipelineLook", "pipeline", "pipeline", "/app/pipeline", ["nav-pipeline"]),
+  look("pipelineLook", "pipeline", "pipeline", "/app/pipeline", ["nav-pipeline"], [seeded("deal")]),
+  look("workerPipeline", "pipeline", "pipeline", "/app/pipeline", ["nav-pipeline"], [notSeeded("deal")]),
   act("dealCloseDate", "pipeline", "pipeline", "/app/pipeline", [], "closeDateSet", [
     right("pipeline", "update"),
   ]),
   act("dealTask", "pipeline", "pipeline", "/app/pipeline", [], "dealTaskCreated", [right("tasks", "create")]),
   look("healthTiles", "pipeline", "pipeline", "/app/pipeline", ["pipeline-health"]),
   look("tasksLook", "tasks", "tasks", "/app/ukoly-crm", ["nav-tasks"]),
-  act("taskComplete", "tasks", "tasks", "/app/ukoly-crm", [], "crmTaskDone", [RECORDS]),
-  look("calendarLook", "calendar", "calendar", "/app/kalendar", ["nav-calendar"]),
+  act("taskComplete", "tasks", "tasks", "/app/ukoly-crm", [], "crmTaskDone", [RECORDS, seeded("crmTasks")]),
+  look("calendarLook", "calendar", "calendar", "/app/kalendar", ["nav-calendar"], [seeded("meeting")]),
+  look("calendar", "calendar", "calendar", "/app/kalendar", ["nav-calendar"], [notSeeded("meeting")]),
   look("financeLook", "finance", "finance", "/app/finance", ["nav-finance"]),
   act("invoiceDraft", "finance", "finance", "/app/finance?tab=invoices", ["invoice-new"], "invoiceCreated", [
     right("invoices", "issue"),
@@ -295,11 +330,14 @@ function isNavSection(section: TutorialSection): section is NavKey {
 /** Whether a worker with this menu and these rights can take the step. */
 export function stepAllowed(step: TutorialStep, workspace: Workspace, menu: ReadonlySet<NavKey>): boolean {
   if (isNavSection(step.section) && !menu.has(step.section)) return false;
-  return (step.needs ?? []).every((need) =>
-    "right" in need
-      ? can(workspace, need.right[0], need.right[1] as never)
-      : need.nav.some((key) => menu.has(key)),
-  );
+  const allowed = ([section, action]: readonly [GrantSection, string]) =>
+    can(workspace, section, action as never);
+  return (step.needs ?? []).every((need) => {
+    if ("right" in need) return allowed(need.right);
+    if ("anyRight" in need) return need.anyRight.some(allowed);
+    if ("noRight" in need) return !need.noRight.some(allowed);
+    return need.nav.some((key) => menu.has(key));
+  });
 }
 
 /**

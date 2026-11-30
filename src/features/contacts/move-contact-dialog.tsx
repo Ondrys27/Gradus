@@ -203,7 +203,8 @@ function MoveSteps({
               awardXp.mutate({ reason: "contact_moved" });
               awardXp.mutate({ reason: "meeting_booked" });
             }
-            if (dealContact && offersDeal(target.system_key)) {
+            // A meeting type with a deal stage already made the deal: no second offer.
+            if (dealContact && offersDeal(target.system_key) && !booked.dealId) {
               onHold(result);
               setOffer(result);
               return;

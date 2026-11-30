@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { subDays, subHours } from "date-fns";
 import { z } from "zod";
+import { ownPrivateEventsFilter } from "@/features/calendar/sharing/levels";
 import { track } from "@/lib/analytics/track";
 import { APP_NAME } from "@/lib/constants";
 import { todayIsoDate, type FormatSettings } from "@/lib/format";
@@ -134,6 +135,7 @@ export async function loadChanges(
         .select("title, starts_at")
         .eq("user_id", userId)
         .eq("is_demo", false)
+        .or(ownPrivateEventsFilter(userId))
         .gt("created_at", since)
         .order("starts_at")
         .limit(10),
