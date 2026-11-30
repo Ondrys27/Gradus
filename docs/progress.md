@@ -175,7 +175,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 30.9 | designer | — 2026-11-27: Menu je ve skupinách Dnes · Obchod · Podnikání · Firma s připnutím, skrytím a pořadím sekcí, každá obrazovka má jednu hlavní akci (ostatní v „⋯ Další možnosti“) a prázdné stavy nabízejí rychlou ukázku.
 - [x] K30 | reviewer | 2026-11-30 Kontrola fáze 30 ve třech průchodech: soukromé události skryté všude, rezervace a obsazenost jen ze zvolených zdrojů, pravidla šumu neschovají skutečnou chybu, kontrast vzhledů a skryté sekce menu dosažitelné.
 - [x] STOP | Konec fáze 30. Nahraj profilovou fotku. Přečti docs/chyby-2026-11.md a docs/emaily.md a rozhodni, které e-maily sloučit. Ráno v 6:00 zkontroluj denní souhrn. Pozvi pracovníka s právy nastavenými předem a projdi jeho tutoriál. Požádej Vášu o sdílení kalendáře, zkus „Najít společný čas" a soukromou událost. V plánovači zaškrtni zdroje obsazenosti, pak jako cold caller přesuň kontakt do Domluvené schůzky a vyber termín. Nastav rozvrh vzhledů se třemi bloky a posuň si začátek bloku na za dvě minuty, ať vidíš přechod; vytvoř vlastní vzhled. V každé sekci zkus otazník a zeptej se Gradyho na tři věci vlastními slovy. Projdi nové menu a docs/srozumitelnost/nalezy.md. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-11-30, zkontroluj ručně (.noc/zkontroluj.md)
-- [ ] 31.1 | architect | env: ANTHROPIC_API_KEY
+- [x] 31.1 | architect | env: ANTHROPIC_API_KEY 2026-11-30 Levnější chat Gradyho: nástroje podle záměru, cacheovaný prefix, poznámky a historie jen podle potřeby, strop ceny zprávy a konverzace, nastavení Chat a přehled nákladů chatu v administraci.
 - [ ] 31.2 | designer |
 - [ ] 31.3 | architect | env: GOOGLE_MAPS_API_KEY
 - [ ] K31 | reviewer |
