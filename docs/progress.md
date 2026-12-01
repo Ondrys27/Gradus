@@ -181,7 +181,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] K31 | reviewer | 2026-12-01 — Kontrola fáze 31: chat, telefon a dohledání e-mailů prošly, opraveno ukládání osobních adres cizích firem z patičky webu.
 - [x] STOP | Konec fáze 31. Přečti docs/ai-naklady-chat.md (co chat zdražovalo a cena před/po) a s Vášou rozhodněte v administraci, jestli přílohy v chatu nechat. Pošli Vášovi, ať znovu projde aplikaci na telefonu. Vygeneruj 20 kontaktů a zkontroluj dohledané e-maily. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-01, zkontroluj ručně (.noc/zkontroluj.md)
 - [x] 32.1 | architect | 2026-12-01 Práva pracovníka srozumitelná napoprvé: sekce Vypnuto / Vše / Vybrané s popisem slovy, rozsah dat (vidí jen zvolené tabulky kontaktů a fáze pipeline), „Zobrazit jako…“, žádost o přístup přes zvonek a záložka Jeho prostředí s výchozím menu.
-- [ ] 32.2 | designer |
+- [x] 32.2 | designer | 2026-12-01 Menu po svém: v Nastavení → Vzhled → Menu volba Podle skupin (přeskládat a přejmenovat skupiny, připnout, skrýt) nebo Vlastní pořadí s pojmenovanými oddělovači, živý náhled lišty i telefonu a „Upravit menu“ z pravého kliknutí na menu.
 - [ ] 32.3 | architect | env: ANTHROPIC_API_KEY
 - [ ] 32.4 | architect |
 - [ ] 32.5 | architect |
