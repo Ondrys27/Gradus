@@ -24,6 +24,7 @@ import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
 import { CallWindowNotice } from "@/features/grady/call-window";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { CallContactPanel } from "./call-contact-panel";
+import { EmailLookupBanner } from "@/features/contacts/emails/ui";
 import { CallList } from "./call-list";
 import { BestIndustriesCard } from "./best-industries-card";
 import { BestTimeCard } from "./best-time-card";
@@ -109,6 +110,7 @@ export function ColdCallingView() {
             />
           </div>
 
+          <EmailLookupBanner />
           <p role="status" aria-live="polite" className="min-h-5 text-sm text-green">
             {moved &&
               (moved.meetingBooked

@@ -2122,6 +2122,90 @@ export type Database = {
           },
         ]
       }
+      contact_email_hosts: {
+        Row: {
+          host: string
+          next_at: string
+        }
+        Insert: {
+          host: string
+          next_at?: string
+        }
+        Update: {
+          host?: string
+          next_at?: string
+        }
+        Relationships: []
+      }
+      contact_email_lookups: {
+        Row: {
+          attempts: number
+          batch_id: string
+          contact_id: string
+          created_at: string
+          finished_at: string | null
+          found: number
+          host: string
+          id: string
+          origin: string
+          reason: string | null
+          requested_by: string | null
+          started_at: string | null
+          status: string
+          user_id: string
+          website: string
+        }
+        Insert: {
+          attempts?: number
+          batch_id: string
+          contact_id: string
+          created_at?: string
+          finished_at?: string | null
+          found?: number
+          host: string
+          id?: string
+          origin: string
+          reason?: string | null
+          requested_by?: string | null
+          started_at?: string | null
+          status?: string
+          user_id: string
+          website: string
+        }
+        Update: {
+          attempts?: number
+          batch_id?: string
+          contact_id?: string
+          created_at?: string
+          finished_at?: string | null
+          found?: number
+          host?: string
+          id?: string
+          origin?: string
+          reason?: string | null
+          requested_by?: string | null
+          started_at?: string | null
+          status?: string
+          user_id?: string
+          website?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_email_lookups_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_email_lookups_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contact_list"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_table_entries: {
         Row: {
           answers: Json
@@ -2356,6 +2440,10 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           email: string | null
+          email_confidence: string | null
+          email_extra: string[]
+          email_source: string | null
+          email_source_url: string | null
           external_place_id: string | null
           first_name: string | null
           generated_industry: string | null
@@ -2384,6 +2472,10 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
+          email_confidence?: string | null
+          email_extra?: string[]
+          email_source?: string | null
+          email_source_url?: string | null
           external_place_id?: string | null
           first_name?: string | null
           generated_industry?: string | null
@@ -2412,6 +2504,10 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
+          email_confidence?: string | null
+          email_extra?: string[]
+          email_source?: string | null
+          email_source_url?: string | null
           external_place_id?: string | null
           first_name?: string | null
           generated_industry?: string | null
@@ -5273,6 +5369,7 @@ export type Database = {
           ai_calls_limit: number
           created_at: string
           daily_generation_limit: number
+          email_lookups_limit: number | null
           file_uploads_limit: number
           id: string
           included_workers: number
@@ -5288,6 +5385,7 @@ export type Database = {
           ai_calls_limit: number
           created_at?: string
           daily_generation_limit: number
+          email_lookups_limit?: number | null
           file_uploads_limit: number
           id?: string
           included_workers?: number
@@ -5303,6 +5401,7 @@ export type Database = {
           ai_calls_limit?: number
           created_at?: string
           daily_generation_limit?: number
+          email_lookups_limit?: number | null
           file_uploads_limit?: number
           id?: string
           included_workers?: number
@@ -6704,6 +6803,7 @@ export type Database = {
           daily_call_goal: number
           date_format: string
           first_day_of_week: number
+          generate_find_emails: boolean
           guide_offers: boolean
           guide_seen: string[]
           id: string
@@ -6741,6 +6841,7 @@ export type Database = {
           daily_call_goal?: number
           date_format?: string
           first_day_of_week?: number
+          generate_find_emails?: boolean
           guide_offers?: boolean
           guide_seen?: string[]
           id?: string
@@ -6778,6 +6879,7 @@ export type Database = {
           daily_call_goal?: number
           date_format?: string
           first_day_of_week?: number
+          generate_find_emails?: boolean
           guide_offers?: boolean
           guide_seen?: string[]
           id?: string
@@ -7546,6 +7648,7 @@ export type Database = {
           company_name: string | null
           created_at: string | null
           email: string | null
+          email_source: string | null
           first_name: string | null
           id: string | null
           is_demo: boolean | null
@@ -8845,6 +8948,54 @@ export type Database = {
           open_deals: number
           open_worker_tasks: number
         }[]
+      }
+      contact_email_host: { Args: { _website: string }; Returns: string }
+      contact_email_lookup_progress: {
+        Args: { _space: string }
+        Returns: {
+          done: number
+          found: number
+          total: number
+        }[]
+      }
+      contact_email_lookups_claim: {
+        Args: { _limit?: number; _space?: string }
+        Returns: {
+          attempts: number
+          batch_id: string
+          contact_id: string
+          created_at: string
+          finished_at: string | null
+          found: number
+          host: string
+          id: string
+          origin: string
+          reason: string | null
+          requested_by: string | null
+          started_at: string | null
+          status: string
+          user_id: string
+          website: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "contact_email_lookups"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      contact_email_lookups_enqueue: {
+        Args: { _contact_ids: string[]; _origin: string; _space: string }
+        Returns: {
+          batch_id: string
+          limited: number
+          queued: number
+          skipped: number
+        }[]
+      }
+      contact_email_lookups_limit_of: {
+        Args: { _space: string }
+        Returns: number
       }
       contact_tables_add_interested: {
         Args: { _cs: boolean; _ws: string }

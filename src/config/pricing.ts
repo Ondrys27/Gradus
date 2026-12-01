@@ -56,6 +56,11 @@ export type PlanLimits = {
    * Versions published before 24.3 lack it and read as SCHEDULER_TYPES_DEFAULT.
    */
   scheduler_types: number | null;
+  /**
+   * Contacts whose e-mail may be looked up on their website per calendar
+   * month and company (31.3); null = no limit. Missing in older versions = null.
+   */
+  email_lookups: number | null;
 };
 export const PLAN_LIMIT_KEYS = [
   "daily_contacts",
@@ -65,6 +70,7 @@ export const PLAN_LIMIT_KEYS = [
   "workers",
   "storage_mb",
   "scheduler_types",
+  "email_lookups",
 ] as const satisfies readonly (keyof PlanLimits)[];
 export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number];
 /** The limits that may be empty (no limit). */
@@ -72,6 +78,7 @@ export const OPTIONAL_LIMITS: readonly PlanLimitKey[] = [
   "workers",
   "storage_mb",
   "scheduler_types",
+  "email_lookups",
 ];
 /**
  * The scheduler limit of a catalog version that has none (published before
@@ -164,6 +171,7 @@ export const PAID_PLANS: readonly PaidPlan[] = [
       workers: null,
       storage_mb: null,
       scheduler_types: 1,
+      email_lookups: null,
     },
     features: ["allSections", "generatedContacts", "grady"],
   },
@@ -178,6 +186,7 @@ export const PAID_PLANS: readonly PaidPlan[] = [
       workers: null,
       storage_mb: null,
       scheduler_types: null,
+      email_lookups: null,
     },
     recommended: true,
     features: [
@@ -200,6 +209,7 @@ export const PAID_PLANS: readonly PaidPlan[] = [
       workers: null,
       storage_mb: null,
       scheduler_types: null,
+      email_lookups: null,
     },
     features: ["everythingInPro", "workers", "rewards", "teamStats"],
   },

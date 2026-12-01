@@ -2,7 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { InfoIcon, PencilIcon, PlusIcon, SearchIcon, SparklesIcon, UsersIcon } from "lucide-react";
+import {
+  InfoIcon,
+  MailSearchIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  SparklesIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -19,6 +27,7 @@ import { useUrlIntent } from "@/lib/use-url-intent";
 import { useCan } from "@/features/account/workspace-queries";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { ContactList } from "./contact-list";
+import { EmailLookupBanner, FindEmailsDialog } from "./emails/ui";
 import { GenerateContactsDialog } from "./generate-contacts-dialog";
 import {
   useContactList,
@@ -46,10 +55,14 @@ export function ContactsView() {
   const [creating, setCreating] = useState(false);
   const [prefill, setPrefill] = useState<Partial<ContactDraft> | undefined>(undefined);
   const [generating, setGenerating] = useState(false);
+  const [findingEmails, setFindingEmails] = useState(false);
   // Each action has its own right; what may not happen is hidden (RLS refuses it anyway).
   const canCreate = useCan("contacts", "create");
   const canGenerate = useCan("contacts", "generate");
   const canEditTables = useCan("contacts", "update");
+  // Looking up e-mails changes contacts: the right to edit them or to call (as the database says).
+  const canCall = useCan("cold_calling", "call");
+  const canFindEmails = canEditTables || canCall;
 
   // The search opens a new contact (with what was typed) or contact generation here.
   useUrlIntent(
@@ -107,9 +120,9 @@ export function ContactsView() {
         title={tNav("contacts")}
         description={t("description")}
         actions={
-          (canCreate || canGenerate || canEditTables) && (
+          (canCreate || canGenerate || canEditTables || canFindEmails) && (
             <>
-              {(canGenerate || canEditTables) && (
+              {(canGenerate || canEditTables || canFindEmails) && (
                 <MoreMenu label={t("actions.more")} data-tutorial="contacts-more">
                   {canGenerate && (
                     <MoreMenuItem
@@ -117,6 +130,14 @@ export function ContactsView() {
                       icon={<SparklesIcon aria-hidden />}
                       data-tutorial="contact-generate"
                       onSelect={() => setGenerating(true)}
+                    />
+                  )}
+                  {canFindEmails && (
+                    <MoreMenuItem
+                      label={t("emailLookup.bulk.open")}
+                      icon={<MailSearchIcon aria-hidden />}
+                      data-tutorial="contact-find-emails"
+                      onSelect={() => setFindingEmails(true)}
                     />
                   )}
                   {canEditTables && (
@@ -170,6 +191,7 @@ export function ContactsView() {
             className="pl-10"
           />
         </div>
+        <EmailLookupBanner />
         {isClients && (
           <p className="flex items-center gap-2 text-sm text-ink-muted">
             <InfoIcon aria-hidden className="size-4 shrink-0" />
@@ -277,6 +299,7 @@ export function ContactsView() {
           selectTable(unreached?.id ?? null);
         }}
       />
+      <FindEmailsDialog open={findingEmails} onOpenChange={setFindingEmails} tableId={tableId} />
       <ContactFormDialog
         open={creating}
         onOpenChange={setCreating}

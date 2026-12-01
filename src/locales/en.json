@@ -3646,6 +3646,8 @@
       "locationPlaceholder": "e.g. Brno, Prague 7, Olomouc region",
       "count": "How many new contacts",
       "countHint": "You can ask for up to {max} now.",
+      "findEmails": "Look for e-mails too",
+      "findEmailsHint": "For companies with a website I'll look up the e-mail on their pages, in the background.",
       "less": "Fewer",
       "more": "More",
       "limit": {
@@ -3670,7 +3672,8 @@
         "nothingNew": "Nothing new: you already have every business this search found.",
         "duplicates": "{count, plural, one {# duplicate was skipped.} other {# duplicates were skipped.}}",
         "exhausted": "Google has no more businesses for this search; try a wider location or another industry.",
-        "show": "Show them in Unreached"
+        "show": "Show them in Unreached",
+        "emailsQueued": "I'm looking up e-mails for {count, plural, one {# contact} other {# contacts}} in the background."
       },
       "partial": "{count, plural, one {# contact had been added} other {# contacts had been added}} before it stopped.",
       "googleSays": "Google says: {message}",
@@ -3692,6 +3695,52 @@
         "saveFailed": "The businesses were found but could not be saved. Try again.",
         "unknown": "Something went wrong while generating. Try again."
       }
+    },
+    "emailLookup": {
+      "fromWeb": "from website",
+      "fromWebTitle": "Found on the company's website",
+      "source": "Found on the company's website: <page>{name}</page>.",
+      "confidence": {
+        "high": "A company address from their website.",
+        "medium": "Probably right, but check it.",
+        "low": "An uncertain address, check it before you write."
+      },
+      "extra": "More e-mails",
+      "find": "Try to find the e-mail",
+      "findTitle": "I'll look at the company's website (home and contact pages) and add the e-mail.",
+      "searching": "Looking for the e-mail on the company's website…",
+      "status": {
+        "none": "I didn't find an e-mail on the company's website.",
+        "robots": "The company's website asks programs not to browse it, so I didn't look.",
+        "failed": "The company's website couldn't be opened. Try again later."
+      },
+      "progress": "Looking for e-mails on company websites… {done} of {total}",
+      "progressLabel": "E-mail lookup",
+      "progressFound": "{found, plural, one {# found so far} other {# found so far}}",
+      "finished": "Done: I found an e-mail for {found} of {total} {total, plural, one {contact} other {contacts}}.",
+      "dismiss": "Close",
+      "limited": "{count, plural, one {# contact didn't} other {# contacts didn't}} fit into your plan's monthly limit.",
+      "nothingToDo": "There's nothing to look for: the chosen contacts have no website, already have an e-mail, or are being looked up.",
+      "errors": {
+        "forbidden": "You don't have the right to do that.",
+        "readOnly": "Your trial has ended. Choose a plan to carry on.",
+        "invalid": "That couldn't be sent. Try again.",
+        "unknown": "Something went wrong. Try again."
+      },
+      "bulk": {
+        "open": "Find e-mails…",
+        "title": "Find e-mails on company websites",
+        "description": "Contacts in this view with a website and no e-mail. Choose which ones to look up.",
+        "selectAll": "Select all",
+        "loading": "Loading contacts…",
+        "loadFailed": "The contacts couldn't be loaded.",
+        "none": "There are no contacts with a website and no e-mail here.",
+        "submit": "Find e-mails ({count})",
+        "cancel": "Cancel",
+        "close": "Close",
+        "more": "Showing the first {count}. The rest can follow next time."
+      },
+      "legal": "I only save company contact addresses the company published on its own website. Marketing e-mails follow the rules of the recipient's country: in the Czech Republic you need consent, or legitimate interest for business contacts. This isn't legal advice."
     }
   },
   "coldCalling": {
@@ -3703,6 +3752,7 @@
       "searchPlaceholder": "Search by name or phone",
       "call": "Call {name}",
       "website": "Website of {name}",
+      "email": "E-mail {name}",
       "moved": "Moved to “{name}”. Next one is open.",
       "movedWithMeeting": "Moved to “{name}”, the meeting is in your calendar.",
       "loadFailed": "The list could not be loaded. Check your connection and try again.",
@@ -7320,6 +7370,7 @@
         "privacy": {
           "controller": "Who processes the data",
           "data": "What data we process",
+          "sources": "Company details from public sources",
           "purpose": "Why and on what basis",
           "usage": "Measuring usage",
           "ai": "Artificial intelligence",
@@ -7425,6 +7476,11 @@
             "p4": "Problem reports: your description, technical details about the browser, the app's latest error messages and a screenshot, if you attach one.",
             "p5": "Subscription and payments: the plan, the period, billing details (name or company, company ID, VAT ID, address, e-mail for receipts), amounts and the state of payments. We never see the card number; Stripe processes it.",
             "p6": "Consents from registration: when and which version of the terms and this policy you accepted, and whether you want news by e-mail."
+          },
+          "sources": {
+            "p1": "Contact generation looks for companies on Google Maps and saves what the company itself published there: its name, phone, address and website.",
+            "p2": "We look up such a company's e-mail on its own website (the user can switch this off when generating): we open the home page and at most two more pages about contact or the company, follow robots.txt, send at most one request a second and introduce ourselves as GradusBot. We only save company contact addresses the company published on its website, with a link to the page where they were. We use no other sources, no bought databases and no artificial intelligence for this.",
+            "p3": "The user who generated the contacts is the controller of these details; we process them on their behalf. A company that doesn't want our robot to browse its website can say so in its robots.txt for GradusBot. For erasure, contact whoever reached out to you, or write to {email}."
           },
           "purpose": {
             "p1": "To provide the app under the terms (performance of a contract): your account and sign-in, storing your data, the subscription and payments, e-mails about your account (such as a password reset or a receipt), Grady and contact generation.",
@@ -10007,7 +10063,8 @@
         "ai_files": "Files for Grady a month",
         "workers": "Workers",
         "storage_mb": "Storage (MB)",
-        "scheduler_types": "Active meeting types (Scheduler)"
+        "scheduler_types": "Active meeting types (Scheduler)",
+        "email_lookups": "E-mail lookups per month (company websites)"
       },
       "errors": {
         "required": "Fill this in.",
@@ -14507,6 +14564,21 @@
         "name": "More milestone options",
         "purpose": "Under the three dots: importing a mind map as a new milestone. The main button beside it adds a milestone.",
         "keywords": "more options import map three dots"
+      },
+      "generate-find-emails": {
+        "name": "Look for e-mails too",
+        "purpose": "For generated companies with a website I look up the e-mail on their pages, in the background.",
+        "keywords": "email website find look up contact generate"
+      },
+      "contact-find-emails": {
+        "name": "Find e-mails",
+        "purpose": "For the chosen contacts with a website and no e-mail, I look up the e-mail on the company's website.",
+        "keywords": "email website find look up bulk selected"
+      },
+      "contact-find-email": {
+        "name": "Try to find the e-mail",
+        "purpose": "I look at the company's website and add the e-mail to the contact if I find it there.",
+        "keywords": "email website find look up missing"
       }
     },
     "guides": {

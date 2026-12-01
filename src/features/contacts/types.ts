@@ -6,9 +6,9 @@ type Tables = Database["public"]["Tables"];
 type Views = Database["public"]["Views"];
 
 export const LIST_COLUMNS =
-  "id, company_name, first_name, last_name, email, phone, website, city, source, created_at, table_id, last_contact_at, is_demo";
+  "id, company_name, first_name, last_name, email, phone, website, city, source, created_at, table_id, last_contact_at, is_demo, email_source";
 export const CONTACT_COLUMNS =
-  "id, company_name, first_name, last_name, email, phone, website, address, city, postal_code, country_code, source, notes, created_at";
+  "id, company_name, first_name, last_name, email, phone, website, address, city, postal_code, country_code, source, notes, created_at, email_source, email_source_url, email_confidence, email_extra";
 export const TABLE_COLUMNS = "id, name, color, position, is_system, system_key";
 export const FIELD_COLUMNS =
   "id, table_id, label, type, required, options, default_value, depends_on_field_id, depends_on_value, position, system_key";
@@ -37,6 +37,8 @@ export type ContactListItem = Pick<
   | "table_id"
   | "last_contact_at"
 > & {
+  /** "web" when the address was found on the company's website (31.3); absent in older reads. */
+  email_source?: string | null;
   id: string;
   created_at: string;
   /** Sample data of the tutorial (labelled "sample"); absent in older reads. */
@@ -59,7 +61,13 @@ export type Contact = Pick<
   | "source"
   | "notes"
   | "created_at"
->;
+> &
+  Partial<
+    Pick<
+      Tables["contacts"]["Row"],
+      "email_source" | "email_source_url" | "email_confidence" | "email_extra"
+    >
+  >;
 
 export type ContactTable = Pick<
   Tables["contact_tables"]["Row"],

@@ -77,7 +77,8 @@ Stav k 9. 11. 2026.
 | Seznam a detail kontaktu | Hledání, údaje o firmě a osobě, aktivity (hovor, e-mail, schůzka, SMS, poznámka), navázané obchody. | majitel, pracovník | žádný |
 | Upozornění na duplicitu | Při zakládání upozorní na stejný telefon nebo e-mail. | majitel, pracovník | žádný |
 | Klienti | Systémová tabulka, plní se sama z vyhraných obchodů. | majitel, pracovník | žádný |
-| Generování kontaktů | Podle oboru a místa najde firmy v Google Maps a uloží je, bez duplicit. Jedno stisknutí dá nejvýš 60 firem ze 3 požadavků. Google nevrací e-maily. | majitel, pracovník s právem generovat | Google Maps |
+| Generování kontaktů | Podle oboru a místa najde firmy v Google Maps a uloží je, bez duplicit. Jedno stisknutí dá nejvýš 60 firem ze 3 požadavků. Google nevrací e-maily; ty se s přepínačem „Hledat i e-maily“ (výchozí zapnuto) dohledají na webu firmy. | majitel, pracovník s právem generovat | Google Maps |
+| E-maily z webu firmy | U kontaktů s webem a bez e-mailu na pozadí dohledá e-mail na webu firmy (31.3): úvodní stránka a nejvýš 2 stránky s kontakty / o nás / impressum, adresy z odkazů mailto:, z textu (i „info (at) firma.cz“), chráněné Cloudflare a ze strukturovaných dat. Přednost má adresa na doméně webu a obecná schránka (info@, kontakt@, obchod@, office@), pak schránky jako seznam.cz nebo gmail.com; noreply, zástupné adresy a služby, na kterých web běží (Wix, Sentry…), nikdy. Uloží se do kontaktu se štítkem „z webu“, stránkou, kde byla, a jistotou; další adresy firmy jako Další e-maily. Slušně a bezpečně: robots.txt (GradusBot), 1 požadavek za sekundu na doménu, 5 s a 500 kB na stránku, jen http(s), jen veřejné adresy (i po přesměrování, nejvýš 3). Fronta `contact_email_lookups`: zpracovává ji otevřený seznam Kontaktů nebo Cold Callingu („Hledám e-maily… 12 z 40“) a denní cron. Ručně „Zkusit najít e-mail“ v detailu kontaktu, hromadně „Najít e-maily…“ v Kontaktech (vybrané z aktuální tabulky). Upozornění na pravidla obchodních sdělení v hromadném dialogu a při psaní e-mailu na adresu z webu. Žádná AI ani placená služba. | majitel, pracovník s právem upravovat kontakty nebo volat | žádný (jen čas serveru) |
 | Poslat e-mail kontaktu | E-mail přímo z kontaktu nebo obchodu, až se 3 přílohami. Zapíše se do aktivit. | majitel, pracovník | e-mail |
 | Navrhnout odpověď | Uživatel vloží e-mail, který dostal, a Grady k němu napíše odpověď, kterou si upraví a pošle sám. | majitel, pracovník | AI (Sonnet) |
 
@@ -369,7 +370,7 @@ Tyhle odhady je dobré jednou za měsíc porovnat s Náklady (období 30 dní) a
 ## 4. Čím jde omezovat tarif
 
 ### Co už dnes existuje
-<!-- kód: limit:daily_contacts limit:monthly_contacts limit:ai_calls limit:ai_files limit:workers limit:storage_mb limit:scheduler_types -->
+<!-- kód: limit:daily_contacts limit:monthly_contacts limit:ai_calls limit:ai_files limit:workers limit:storage_mb limit:scheduler_types limit:email_lookups -->
 
 | Limit nebo přepínač | Co hlídá | Kde se nastavuje |
 |---|---|---|
@@ -380,6 +381,7 @@ Tyhle odhady je dobré jednou za měsíc porovnat s Náklady (období 30 dní) a
 | Počet pracovníků | Kolik pracovníků účet má. Dnes všude bez limitu. Nad limitem režim jen pro čtení od další půlnoci. | Administrace → Tarify |
 | Úložiště v MB | Dnes všude bez limitu. **Počítá jen soubory poslané Gradymu**, ne faktury, přílohy Zpráv ani dokumenty pracovníků. | Administrace → Tarify |
 | Aktivní typy schůzek | Kolik typů schůzek v Plánovači může mít jeden člověk zapnutých. Solo 1, Pro a Team bez limitu (verze katalogu před 24.3 a beta podle tabulky `plans`). Nad limitem nový typ začne vypnutý, zapnutí odmítne DB s nabídkou vyššího tarifu. | Administrace → Tarify |
+| Dohledané e-maily za měsíc | Kolik kontaktů smí firma poslat k dohledání e-mailu z webu za kalendářní měsíc (v pásmu majitele). Dnes všude bez limitu (prázdné; verze katalogu před 31.3 a tarify mimo katalog podle `plans.email_lookups_limit`, také prázdné). Nad limitem se zbytek do fronty nepřidá a aplikace to řekne. | Administrace → Tarify |
 | Cena za pracovníka a pracovníci v ceně | `per_worker` = cena za každého pracovníka navíc, `included_workers` = kolik jich je v ceně (starší verze bez pole = 0). Platí jen za pracovníky bez vlastního platného tarifu. Koncept z 22.5: Solo 0 a bez ceny, Pro 0 + 290 Kč / 12 EUR, Team 10 v ceně + 290 Kč; beta (tabulka `plans`) 0 + 290 Kč. Jen se počítá; ukazuje a účtuje se až se zapnutým WORKER_BILLING_VISIBLE. | Administrace → Tarify |
 | Placení za pracovníky viditelné | WORKER_BILLING_VISIBLE: štítky ceny u pracovníků, řádek Pracovníci v Předplatném, cena za pracovníka na kartách tarifů a webu, věta v e-mailu pozvánky a položka pracovníků ve Stripe. Výchozí vypnuto. | `app_settings.worker_billing` (`{ "visible": true }`, zápis `admin_set_app_setting`) |
 | Celkový strop AI | Měsíční útrata za AI všech účtů (výchozí 90 USD). Od prahu upozornění úsporný režim, nad stropem Grady do konce měsíce nevolá model. | Administrace → AI a Grady → Strop využití AI |

@@ -10,6 +10,7 @@ import { fieldA11y, FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { useSession } from "@/features/account/queries";
 import { useAwardXp } from "@/features/game/queries";
 import { useFreshOnOpen } from "@/features/milestones/use-fresh-on-open";
@@ -92,6 +93,9 @@ function GenerateForm({
   const [progress, setProgress] = useState<Progress | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [running, setRunning] = useState(false);
+  // "Look for e-mails too": as saved (default on) until the person flips it here.
+  const [findEmailsChoice, setFindEmailsChoice] = useState<boolean | null>(null);
+  const findEmails = findEmailsChoice ?? usageQuery.data?.findEmails ?? true;
 
   const max = usageQuery.data?.max ?? 0;
   const usage = outcome?.usage ?? usageQuery.data?.usage;
@@ -132,7 +136,7 @@ function GenerateForm({
     setOutcome(null);
     setProgress(null);
     setBusy(true);
-    const last = await runGeneration(parsed.data, (update) => {
+    const last = await runGeneration({ ...parsed.data, findEmails }, (update) => {
       if (update.type === "phase") setProgress(update);
     });
     setBusy(false);
@@ -234,6 +238,23 @@ function GenerateForm({
         </div>
       </FormField>
 
+      <div className="flex items-start gap-3">
+        <Switch
+          id="generate-find-emails"
+          data-tutorial="generate-find-emails"
+          checked={findEmails}
+          disabled={running}
+          aria-describedby="generate-find-emails-hint"
+          onCheckedChange={(checked) => setFindEmailsChoice(checked)}
+        />
+        <label htmlFor="generate-find-emails" className="flex cursor-pointer flex-col gap-0.5">
+          <span className="text-sm font-medium text-ink">{t("findEmails")}</span>
+          <span id="generate-find-emails-hint" className="text-xs text-ink-muted">
+            {t("findEmailsHint")}
+          </span>
+        </label>
+      </div>
+
       {outcome && <OutcomeMessage outcome={outcome} onShowNew={onShowNew} />}
       {usageQuery.isError && <FormAlert>{t("usageFailed")}</FormAlert>}
       {usageQuery.data && max === 0 && !outcome && <FormAlert>{limitMessage()}</FormAlert>}
@@ -331,6 +352,8 @@ function OutcomeMessage({ outcome, onShowNew }: { outcome: Outcome; onShowNew: (
               : t("done.nothingNew")}
             {outcome.duplicates > 0 && ` ${t("done.duplicates", { count: outcome.duplicates })}`}
             {outcome.exhausted && ` ${t("done.exhausted")}`}
+            {(outcome.emailsQueued ?? 0) > 0 &&
+              ` ${t("done.emailsQueued", { count: outcome.emailsQueued ?? 0 })}`}
           </span>
           {outcome.created > 0 && (
             <button

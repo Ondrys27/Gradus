@@ -171,6 +171,7 @@ describe("limitOverages", () => {
     ai_files: 0,
     workers: 0,
     scheduler_types: 1,
+    email_lookups: null,
     storage_mb: 500,
   };
 

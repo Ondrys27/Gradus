@@ -50,6 +50,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   contactId: string;
   contactEmail: string | null;
+  /** The address was found on the company's website (31.3): a short note on the rules. */
+  emailFromWeb?: boolean;
   dealId?: string | null;
   defaultSubject?: string;
   /** Fires once the e-mail is actually sent; the caller offers the table move. */
@@ -61,6 +63,7 @@ export function ComposeEmailDialog({
   onOpenChange,
   contactId,
   contactEmail,
+  emailFromWeb,
   dealId,
   defaultSubject,
   onSent,
@@ -78,6 +81,7 @@ export function ComposeEmailDialog({
         <ComposeForm
           contactId={contactId}
           contactEmail={contactEmail}
+          emailFromWeb={emailFromWeb === true}
           dealId={dealId ?? null}
           defaultSubject={defaultSubject ?? ""}
           onDone={() => onOpenChange(false)}
@@ -91,6 +95,7 @@ export function ComposeEmailDialog({
 function ComposeForm({
   contactId,
   contactEmail,
+  emailFromWeb,
   dealId,
   defaultSubject,
   onDone,
@@ -98,12 +103,14 @@ function ComposeForm({
 }: {
   contactId: string;
   contactEmail: string | null;
+  emailFromWeb: boolean;
   dealId: string | null;
   defaultSubject: string;
   onDone: () => void;
   onSent: (result: { subject: string; body: string }) => void;
 }) {
   const t = useTranslations("email.compose");
+  const tLookup = useTranslations("contacts.emailLookup");
   const settings = useFormatSettings();
   const send = useSendEmail();
   const suggest = useSuggestEmailReply();
@@ -183,6 +190,7 @@ function ComposeForm({
       <p className="text-sm text-ink-soft">
         {contactEmail ? t("to", { email: contactEmail }) : t("noAddress")}
       </p>
+      {contactEmail && emailFromWeb && <p className="text-xs text-ink-muted">{tLookup("legal")}</p>}
 
       <FormField id="email-subject" label={t("subject")}>
         <Input

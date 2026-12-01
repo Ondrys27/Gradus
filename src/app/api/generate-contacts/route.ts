@@ -60,11 +60,10 @@ async function context() {
   };
 }
 
+type Context = NonNullable<Awaited<ReturnType<typeof context>>>;
+
 /** The owner always may; a worker needs contacts or cold calling to read what is left. */
-async function mayUseContacts(
-  ctx: NonNullable<Awaited<ReturnType<typeof context>>>,
-  level: "view",
-) {
+async function mayUseContacts(ctx: Context, level: "view") {
   if (ctx.workspaceId === ctx.userId) return true;
   const checks = await Promise.all(
     (["contacts", "cold_calling"] as const).map((section) =>
@@ -78,6 +77,59 @@ async function mayUseContacts(
   return checks.some((check) => check.data === true);
 }
 
+/** "Look for e-mails too" of the person (31.3, default on); read on its own, not with the settings. */
+async function readFindEmails(ctx: Context): Promise<boolean> {
+  const { data, error } = await ctx.supabase
+    .from("user_settings")
+    .select("generate_find_emails")
+    .eq("user_id", ctx.userId)
+    .maybeSingle();
+  if (error) return true;
+  return data?.generate_find_emails ?? true;
+}
+
+/**
+ * The new contacts of this generation that have a website go to the e-mail
+ * lookup (31.3). Found by Google's place ids among the company's contacts
+ * made by this request; the database checks the rights and the plan's limit.
+ */
+async function queueEmailLookups(ctx: Context, placeIds: string[], since: Date): Promise<number> {
+  if (!placeIds.length) return 0;
+  const { data: contacts, error } = await ctx.supabase
+    .from("contacts")
+    .select("id")
+    .eq("user_id", ctx.workspaceId)
+    .in("external_place_id", placeIds.slice(0, 200))
+    .is("email", null)
+    .not("website", "is", null)
+    .gte("created_at", since.toISOString())
+    .limit(200);
+  if (error || !contacts?.length) return 0;
+  const { data, error: queueError } = await ctx.supabase
+    .rpc("contact_email_lookups_enqueue", {
+      _space: ctx.workspaceId,
+      _contact_ids: contacts.map((contact) => contact.id),
+      _origin: "generate",
+    })
+    .single();
+  if (queueError) {
+    console.error("generate-contacts: e-mail lookup not queued", queueError.code);
+    return 0;
+  }
+  const queued = data?.queued ?? 0;
+  await track(
+    "contact_emails_requested",
+    {
+      origin: "generate",
+      requested: contacts.length,
+      queued,
+      limited: data?.limited ?? 0,
+    },
+    { userId: ctx.userId, ownerId: ctx.workspaceId, admin: ctx.admin },
+  );
+  return queued;
+}
+
 /** How much of the plan is left, for the form. */
 export const GET = instrumentRoute("api.generateContacts.get", async () => {
   const ctx = await context();
@@ -85,8 +137,11 @@ export const GET = instrumentRoute("api.generateContacts.get", async () => {
   if (!(await mayUseContacts(ctx, "view"))) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
-  const usage = await loadGenerationUsage(ctx.admin, ctx.workspaceId, ctx.settings);
-  return NextResponse.json({ usage, max: maxRequestable(usage) });
+  const [usage, findEmails] = await Promise.all([
+    loadGenerationUsage(ctx.admin, ctx.workspaceId, ctx.settings),
+    readFindEmails(ctx),
+  ]);
+  return NextResponse.json({ usage, max: maxRequestable(usage), findEmails });
 });
 
 /**
@@ -111,6 +166,19 @@ export const POST = instrumentRoute("api.generateContacts.post", async (request:
   }
   const { industry, location, count } = parsed.data;
   const { supabase, admin, userId, workspaceId, settings } = ctx;
+  // The switch is remembered for the next time (own settings row, through RLS).
+  let findEmails = await readFindEmails(ctx);
+  if (parsed.data.findEmails !== undefined && parsed.data.findEmails !== findEmails) {
+    findEmails = parsed.data.findEmails;
+    const { error: settingsError } = await supabase
+      .from("user_settings")
+      .update({ generate_find_emails: findEmails })
+      .eq("user_id", userId);
+    if (settingsError) console.error("generate-contacts: switch not saved", settingsError.code);
+  }
+  // A few seconds back, so a contact made by this request is never missed.
+  const startedAt = new Date(Date.now() - 60_000);
+  const placeIds: string[] = [];
   const textQuery = `${industry} ${location}`;
   // Usage is counted for the workspace; who pressed the button goes with it.
   const log = (entry: Parameters<typeof logGenerationCall>[3]) =>
@@ -123,6 +191,7 @@ export const POST = instrumentRoute("api.generateContacts.post", async (request:
     exhausted: boolean;
     errorCode?: string;
     usage?: GenerationUsage;
+    emailsQueued?: number;
   }) => {
     const usageAfter = outcome.usage;
     await track(
@@ -137,6 +206,8 @@ export const POST = instrumentRoute("api.generateContacts.post", async (request:
         ...(outcome.errorCode ? { error_code: outcome.errorCode } : {}),
         at_daily_cap: usageAfter ? usageAfter.daily.used >= usageAfter.daily.limit : false,
         at_monthly_cap: usageAfter ? usageAfter.monthly.used >= usageAfter.monthly.limit : false,
+        find_emails: findEmails,
+        ...(outcome.emailsQueued !== undefined ? { emails_queued: outcome.emailsQueued } : {}),
       },
       { userId, ownerId: workspaceId, admin },
     );
@@ -239,6 +310,7 @@ export const POST = instrumentRoute("api.generateContacts.post", async (request:
           }
 
           send({ type: "phase", phase: "saving", page, created, target: count });
+          for (const place of result.places) if (place.website) placeIds.push(place.id);
           const { data, error } = await supabase
             .rpc("import_generated_contacts", {
               _places: result.places,
@@ -283,14 +355,24 @@ export const POST = instrumentRoute("api.generateContacts.post", async (request:
           }
         }
 
+        const emailsQueued =
+          findEmails && created > 0 ? await queueEmailLookups(ctx, placeIds, startedAt) : 0;
         const finalUsage = (await freshUsage()) ?? usage;
-        await recordBatch({ saved: created, duplicates, pages, exhausted, usage: finalUsage });
+        await recordBatch({
+          saved: created,
+          duplicates,
+          pages,
+          exhausted,
+          usage: finalUsage,
+          emailsQueued,
+        });
         send({
           type: "done",
           created,
           duplicates,
           exhausted,
           usage: finalUsage,
+          emailsQueued,
         });
       } catch (error) {
         console.error("generate-contacts failed", error);

@@ -14,11 +14,17 @@ import { isValidTimeZone } from "./region";
 /**
  * The settings the app loads at start; the search history (features/search), the
  * section guide's offers and seen sections (`/api/guide/prefs`, 30.8) and the person's
- * own menu (`/api/nav-prefs`, 30.9) are read on their own.
+ * own menu (`/api/nav-prefs`, 30.9) and the generation's "Look for e-mails too"
+ * (`/api/generate-contacts`, 31.3) are read on their own.
  */
 export type UserSettings = Omit<
   Database["public"]["Tables"]["user_settings"]["Row"],
-  "recent_searches" | "recent_search_items" | "guide_offers" | "guide_seen" | "nav_prefs"
+  | "recent_searches"
+  | "recent_search_items"
+  | "guide_offers"
+  | "guide_seen"
+  | "nav_prefs"
+  | "generate_find_emails"
 >;
 export type UserSettingsPatch = Partial<
   Pick<
