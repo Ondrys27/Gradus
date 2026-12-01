@@ -178,7 +178,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 31.1 | architect | env: ANTHROPIC_API_KEY 2026-11-30 Levnější chat Gradyho: nástroje podle záměru, cacheovaný prefix, poznámky a historie jen podle potřeby, strop ceny zprávy a konverzace, nastavení Chat a přehled nákladů chatu v administraci.
 - [x] 31.2 | designer | 2026-12-01 Telefon bez uříznutých textů a překryvů: krátké názvy a rostoucí výška widgetů, Rychlé akce 2×2, lišta kalendáře ve dvou řadách, opravy z průchodu celé aplikace na 360–430 px (docs/mobil/nalezy.md) a trvalá kontrola bun run e2e:mobil.
 - [x] 31.3 | architect | env: GOOGLE_MAPS_API_KEY — 2026-12-01 Generované kontakty si samy dohledají e-mail na webu firmy (robots.txt, slušné stahování, štítek „z webu“, hromadné i jednotlivé dohledání, denní cron).
-- [ ] K31 | reviewer |
+- [x] K31 | reviewer | 2026-12-01 — Kontrola fáze 31: chat, telefon a dohledání e-mailů prošly, opraveno ukládání osobních adres cizích firem z patičky webu.
 - [ ] STOP | Konec fáze 31. Přečti docs/ai-naklady-chat.md (co chat zdražovalo a cena před/po) a s Vášou rozhodněte v administraci, jestli přílohy v chatu nechat. Pošli Vášovi, ať znovu projde aplikaci na telefonu. Vygeneruj 20 kontaktů a zkontroluj dohledané e-maily. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
 - [ ] 32.1 | architect |
 - [ ] 32.2 | designer |
