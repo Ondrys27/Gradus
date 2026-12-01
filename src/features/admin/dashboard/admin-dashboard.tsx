@@ -202,7 +202,7 @@ export function AdminDashboard({
                       onClick={() => selectTab(tab.id)}
                       data-testid="board-tab"
                       className={cn(
-                        "min-h-10 shrink-0 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-violet/40",
+                        "min-h-11 shrink-0 rounded-xl px-3 text-sm font-medium outline-none mouse:min-h-10 focus-visible:ring-3 focus-visible:ring-violet/40",
                         boardKey === tab.id
                           ? "bg-violet/20 text-ink"
                           : "text-ink-soft hover:bg-surface-hover hover:text-ink",

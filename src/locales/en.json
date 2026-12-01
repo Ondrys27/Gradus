@@ -4769,6 +4769,7 @@
     "widgets": {
       "today": {
         "name": "Today",
+        "shortName": "Today",
         "description": "Today's tasks, meetings, people to call back and deals that stand still.",
         "emptyTitle": "Nothing waits today",
         "emptyHint": "Time for a new client or a step of a milestone.",
@@ -4781,6 +4782,7 @@
       },
       "waiting": {
         "name": "Waiting for you",
+        "shortName": "Waiting",
         "description": "Meetings to approve, company invites and surveys after meetings.",
         "emptyTitle": "Nothing waits",
         "emptyHint": "Whatever needs your decision shows up here.",
@@ -4788,6 +4790,7 @@
       },
       "overdueTasks": {
         "name": "Overdue tasks",
+        "shortName": "Overdue",
         "description": "Sales tasks past their due time.",
         "emptyTitle": "Nothing overdue",
         "emptyHint": "You're on top of everything. Keep going.",
@@ -4813,6 +4816,7 @@
       },
       "meetings": {
         "name": "Upcoming meetings",
+        "shortName": "Meetings",
         "description": "Meetings in the calendar for the next days.",
         "allDay": "all day",
         "today": "Today",
@@ -4837,6 +4841,7 @@
       },
       "calendarWeek": {
         "name": "Week in the calendar",
+        "shortName": "Week",
         "description": "This week day by day with its events.",
         "emptyTitle": "The week is free",
         "emptyHint": "Nothing in the calendar yet.",
@@ -4855,11 +4860,13 @@
       },
       "tasksDone": {
         "name": "Tasks done today",
+        "shortName": "Done today",
         "description": "How many of today's milestone tasks you have done.",
         "of": "of {total}"
       },
       "pipeline": {
         "name": "Pipeline",
+        "shortName": "Pipeline",
         "description": "Open deals by stage: value or count.",
         "emptyTitle": "No open deal",
         "emptyHint": "Add a deal and watch it move.",
@@ -4881,6 +4888,7 @@
       },
       "onFire": {
         "name": "On fire",
+        "shortName": "On fire",
         "description": "Three tiles of what is wrong in your deals. The goal is zero everywhere.",
         "short": {
           "closePast": "Close Date",
@@ -4892,6 +4900,7 @@
       },
       "winRate": {
         "name": "Win rate",
+        "shortName": "Win rate",
         "description": "How many deals closed in 90 days you won.",
         "window": "in {days} days",
         "vsPrevious": "{value} against the {days} days before",
@@ -4901,6 +4910,7 @@
       },
       "newContacts": {
         "name": "New contacts",
+        "shortName": "New contacts",
         "description": "How many contacts came in this month.",
         "emptyTitle": "None this month yet",
         "add": "Add contact",
@@ -4910,6 +4920,7 @@
       },
       "coldCalling": {
         "name": "Cold calling today",
+        "shortName": "Cold calling",
         "description": "Time spent finding clients today and this week.",
         "today": "finding clients today",
         "week": "This week",
@@ -4917,6 +4928,7 @@
       },
       "bookings": {
         "name": "Scheduler bookings",
+        "shortName": "Bookings",
         "description": "Who booked a meeting with you and what waits for approval.",
         "emptyTitle": "No bookings",
         "emptyHint": "Send clients the link to your scheduler.",
@@ -4928,6 +4940,7 @@
       },
       "financeMonth": {
         "name": "Month's money",
+        "shortName": "Money",
         "description": "Income, expenses and balance of this month against last month.",
         "income": "Income",
         "expense": "Expenses",
@@ -4942,6 +4955,7 @@
       },
       "capital": {
         "name": "Capital over time",
+        "shortName": "Capital",
         "description": "Capital by week: plan and reality, 3 months back and 3 ahead.",
         "current": "Current capital",
         "lowest": "Lowest planned {amount} ({date})",
@@ -4956,6 +4970,7 @@
       },
       "overdueInvoices": {
         "name": "Overdue invoices",
+        "shortName": "Overdue bills",
         "description": "Issued invoices nobody has paid yet.",
         "emptyTitle": "All paid",
         "emptyHint": "No invoice is overdue.",
@@ -4968,6 +4983,7 @@
       },
       "rewards": {
         "name": "Rewards",
+        "shortName": "Rewards",
         "description": "Owner: to pay out and to approve. Worker: earned and planned.",
         "toPay": "to pay out",
         "toApprove": "To approve",
@@ -4986,10 +5002,12 @@
       },
       "workTimer": {
         "name": "Time worked",
+        "shortName": "Time worked",
         "description": "The timer of your work in the company: start and pause."
       },
       "team": {
         "name": "Team",
+        "shortName": "Team",
         "description": "Who has how many open tasks and deals.",
         "load": "{tasks, plural, one {# task} other {# tasks}} · {deals, plural, one {# deal} other {# deals}}",
         "people": "{count, plural, one {person} other {people}}",
@@ -5001,6 +5019,7 @@
       },
       "activity": {
         "name": "Company activity",
+        "shortName": "Activity",
         "description": "Who did what in the company: deals, contacts, calls, tasks, meetings and invoices, also through Grady.",
         "someone": "Someone",
         "line": "{who}: {what} – {contact}",
@@ -5014,6 +5033,7 @@
       },
       "milestones": {
         "name": "Milestones and progress",
+        "shortName": "Milestones",
         "description": "Milestones in progress and how many of their tasks are done.",
         "tasks": "{done} of {total}",
         "emptyTitle": "No milestone in progress",
@@ -5026,6 +5046,7 @@
       },
       "level": {
         "name": "Level and streak",
+        "shortName": "Level",
         "description": "Your level, the XP to the next one and your streak of days.",
         "progress": "Progress to the next level",
         "level": "level",
@@ -5039,6 +5060,7 @@
       },
       "grady": {
         "name": "Grady",
+        "shortName": "Grady",
         "description": "What Grady has for you, and a quick question.",
         "placeholder": "Ask Grady…",
         "send": "Send to Grady",
@@ -5053,6 +5075,7 @@
       },
       "pinnedNote": {
         "name": "Pinned note",
+        "shortName": "Pinned note",
         "description": "A note you want to keep in sight.",
         "emptyTitle": "No pinned note",
         "emptyHint": "Pin a note in Notes.",
@@ -5068,6 +5091,7 @@
       },
       "quickActions": {
         "name": "Quick actions",
+        "shortName": "Quick actions",
         "description": "Buttons for what you do most.",
         "emptyTitle": "No action",
         "emptyHint": "Pick actions in the widget's settings.",
@@ -5094,6 +5118,7 @@
       },
       "satisfaction": {
         "name": "Satisfaction",
+        "shortName": "Satisfaction",
         "description": "A short survey on how the app works for you.",
         "emptyTitle": "No question right now",
         "emptyHint": "The survey shows up when it is due.",
@@ -10798,146 +10823,182 @@
       "items": {
         "errors": {
           "name": "Errors",
+          "shortName": "Errors",
           "description": "New today, open, people hit and the three most frequent with their code."
         },
         "health": {
           "name": "System health",
+          "shortName": "Health",
           "description": "Cron jobs, environment variables, e-mails, the Stripe webhook and exchange rates."
         },
         "deploy": {
           "name": "Latest deployment",
+          "shortName": "Deployment",
           "description": "The version running and how many errors came since."
         },
         "reports": {
           "name": "Reports and feedback",
+          "shortName": "Reports",
           "description": "New problem reports and ideas from people."
         },
         "latency": {
           "name": "App response",
+          "shortName": "Latency",
           "description": "How fast pages load and the server answers."
         },
         "newUsers": {
           "name": "New users",
+          "shortName": "New users",
           "description": "Sign-ups today, in 7 days and the trend over the period."
         },
         "activeUsers": {
           "name": "Active users",
+          "shortName": "Active users",
           "description": "Daily, weekly and monthly active, and how often they come back."
         },
         "funnel": {
           "name": "Activation funnel",
+          "shortName": "Activation",
           "description": "How many people get through each step from sign-up."
         },
         "retention": {
           "name": "Retention",
+          "shortName": "Retention",
           "description": "How many come back after 1, 7 and 30 days."
         },
         "atRisk": {
           "name": "Users at risk",
+          "shortName": "At risk",
           "description": "Paying accounts that did nothing for 14 days."
         },
         "trialsEnding": {
           "name": "Trials ending within 7 days",
+          "shortName": "Trials ending",
           "description": "Trial periods that end soon."
         },
         "countries": {
           "name": "Countries and languages",
+          "shortName": "Countries",
           "description": "Where people are from and the language they use."
         },
         "recentSignups": {
           "name": "Latest sign-ups",
+          "shortName": "Sign-ups",
           "description": "Who signed up last and on which plan."
         },
         "revenue": {
           "name": "Revenue",
+          "shortName": "Revenue",
           "description": "What the app earned: today, this month, MRR and the trend."
         },
         "payingByPlan": {
           "name": "Paying by plan",
+          "shortName": "By plan",
           "description": "Accounts that paid in the period, by plan."
         },
         "subscriptions": {
           "name": "New and cancelled subscriptions",
+          "shortName": "Subscriptions",
           "description": "New subscriptions, cancelled ones and why."
         },
         "failedPayments": {
           "name": "Failed payments",
+          "shortName": "Failed",
           "description": "Payments that did not go through."
         },
         "promo": {
           "name": "Promo codes and commissions",
+          "shortName": "Promo codes",
           "description": "Commissions to pay and the best codes in 30 days."
         },
         "margin": {
           "name": "Costs vs. revenue",
+          "shortName": "Margin",
           "description": "Revenue against the costs of AI, Google and e-mails."
         },
         "aiSpend": {
           "name": "AI spend",
+          "shortName": "AI spend",
           "description": "Spend today and this month against the cap."
         },
         "aiPerUser": {
           "name": "AI cost per active user",
+          "shortName": "AI per user",
           "description": "What AI costs per active person."
         },
         "aiTopUsers": {
           "name": "Costliest AI users",
+          "shortName": "Costliest AI",
           "description": "Who spent the most on AI in the period."
         },
         "aiByFeature": {
           "name": "AI by feature and model",
+          "shortName": "AI by feature",
           "description": "Where the AI money goes."
         },
         "aiEconomy": {
           "name": "Economy mode",
+          "shortName": "Economy mode",
           "description": "Whether Grady runs in economy mode and how close the cap is."
         },
         "aiSavings": {
           "name": "Where to save",
+          "shortName": "AI savings",
           "description": "Jobs that can run on a cheaper model without losing quality."
         },
         "topFeatures": {
           "name": "Most used features",
+          "shortName": "Features",
           "description": "Sections of the app by how many people use them."
         },
         "tutorial": {
           "name": "Tutorial",
+          "shortName": "Tutorial",
           "description": "How many start the tutorial and finish it."
         },
         "game": {
           "name": "Game",
+          "shortName": "Game",
           "description": "Players' levels and streaks."
         },
         "scheduler": {
           "name": "Scheduler",
+          "shortName": "Scheduler",
           "description": "Meetings booked through the scheduler."
         },
         "mcp": {
           "name": "MCP",
+          "shortName": "MCP",
           "description": "Connected apps and their actions in Gradus."
         },
         "satisfaction": {
           "name": "Satisfaction",
+          "shortName": "Satisfaction",
           "description": "Average and spread of the survey's answers."
         },
         "audit": {
           "name": "Audit",
+          "shortName": "Audit",
           "description": "The latest actions of administrators."
         },
         "waiting": {
           "name": "Waiting for me",
+          "shortName": "Waiting",
           "description": "New errors and reports, commission payouts and the plans draft."
         },
         "quickActions": {
           "name": "Quick actions",
+          "shortName": "Quick actions",
           "description": "Find a user, create a promo code, publish plans."
         },
         "emails": {
           "name": "E-mails",
+          "shortName": "E-mails",
           "description": "How many e-mails went out today and this month against Resend's limit, by kind, and when the limit runs out."
         },
         "guideQuestions": {
           "name": "What people ask about",
+          "shortName": "Questions",
           "description": "The most asked how-to questions to Grady, by section. Anonymous, a pointer to what is not clear."
         }
       },

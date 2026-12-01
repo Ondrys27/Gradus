@@ -44,6 +44,8 @@ export type WidgetSystem = {
   /** The widget's code; the same promise every time for the same key. */
   load: (key: string) => Promise<WidgetDef>;
   name: (key: string) => string;
+  /** At most 14 characters: the title of a small widget on a phone. */
+  shortName: (key: string) => string;
   description: (key: string) => string;
   /** The categories of the gallery, in order, and their names. */
   categories: readonly string[];

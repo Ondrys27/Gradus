@@ -4769,6 +4769,7 @@
     "widgets": {
       "today": {
         "name": "Dnes",
+        "shortName": "Dnes",
         "description": "Dnešní úkoly, schůzky, komu zavolat a obchody, které stojí.",
         "emptyTitle": "Dnes nic nečeká",
         "emptyHint": "Čas na nového klienta nebo krok v milníku.",
@@ -4781,6 +4782,7 @@
       },
       "waiting": {
         "name": "Čeká na tebe",
+        "shortName": "Čeká na tebe",
         "description": "Schůzky ke schválení, pozvánky do firem a dotazníky po schůzkách.",
         "emptyTitle": "Nic nečeká",
         "emptyHint": "Jakmile bude potřeba tvoje rozhodnutí, objeví se tady.",
@@ -4788,6 +4790,7 @@
       },
       "overdueTasks": {
         "name": "Úkoly po termínu",
+        "shortName": "Po termínu",
         "description": "Obchodní úkoly, kterým už utekl termín.",
         "emptyTitle": "Nic po termínu",
         "emptyHint": "Všechno stíháš. Tak dál.",
@@ -4813,6 +4816,7 @@
       },
       "meetings": {
         "name": "Nejbližší schůzky",
+        "shortName": "Schůzky",
         "description": "Schůzky v kalendáři na příští dny.",
         "allDay": "celý den",
         "today": "Dnes",
@@ -4837,6 +4841,7 @@
       },
       "calendarWeek": {
         "name": "Týden v kalendáři",
+        "shortName": "Týden",
         "description": "Tento týden po dnech s událostmi.",
         "emptyTitle": "Týden je volný",
         "emptyHint": "V kalendáři zatím nic není.",
@@ -4855,11 +4860,13 @@
       },
       "tasksDone": {
         "name": "Splněné úkoly dnes",
+        "shortName": "Splněno dnes",
         "description": "Kolik dnešních úkolů z milníků máš hotových.",
         "of": "z {total}"
       },
       "pipeline": {
         "name": "Pipeline",
+        "shortName": "Pipeline",
         "description": "Otevřené obchody podle fází: hodnota nebo počet.",
         "emptyTitle": "Žádný otevřený obchod",
         "emptyHint": "Založ obchod a sleduj, jak postupuje.",
@@ -4881,6 +4888,7 @@
       },
       "onFire": {
         "name": "Co hoří",
+        "shortName": "Co hoří",
         "description": "Tři dlaždice toho, co je v obchodech špatně. Cíl je všude nula.",
         "short": {
           "closePast": "Uzavření",
@@ -4892,6 +4900,7 @@
       },
       "winRate": {
         "name": "Úspěšnost obchodů",
+        "shortName": "Úspěšnost",
         "description": "Kolik uzavřených obchodů jsi za 90 dní vyhrál.",
         "window": "za {days} dní",
         "vsPrevious": "{value} proti předchozím {days} dnům",
@@ -4901,6 +4910,7 @@
       },
       "newContacts": {
         "name": "Nové kontakty",
+        "shortName": "Nové kontakty",
         "description": "Kolik kontaktů přibylo tento měsíc.",
         "emptyTitle": "Tento měsíc zatím žádný",
         "add": "Přidat kontakt",
@@ -4910,6 +4920,7 @@
       },
       "coldCalling": {
         "name": "Cold Calling dnes",
+        "shortName": "Cold Calling",
         "description": "Čas hledání klientů dnes a tento týden.",
         "today": "dnes hledáš klienty",
         "week": "Tento týden",
@@ -4917,6 +4928,7 @@
       },
       "bookings": {
         "name": "Rezervace z plánovače",
+        "shortName": "Rezervace",
         "description": "Kdo si u tebe zarezervoval schůzku a co čeká na schválení.",
         "emptyTitle": "Žádná rezervace",
         "emptyHint": "Pošli klientům odkaz na svůj plánovač.",
@@ -4928,6 +4940,7 @@
       },
       "financeMonth": {
         "name": "Finance měsíce",
+        "shortName": "Finance",
         "description": "Příjmy, výdaje a bilance tohoto měsíce proti minulému.",
         "income": "Příjmy",
         "expense": "Výdaje",
@@ -4942,6 +4955,7 @@
       },
       "capital": {
         "name": "Vývoj kapitálu",
+        "shortName": "Kapitál",
         "description": "Kapitál po týdnech: plán a skutečnost, 3 měsíce zpět a 3 dopředu.",
         "current": "Současný kapitál",
         "lowest": "Nejnižší v plánu {amount} ({date})",
@@ -4956,6 +4970,7 @@
       },
       "overdueInvoices": {
         "name": "Faktury po splatnosti",
+        "shortName": "Po splatnosti",
         "description": "Vystavené faktury, které ještě nikdo nezaplatil.",
         "emptyTitle": "Vše zaplaceno",
         "emptyHint": "Žádná faktura není po splatnosti.",
@@ -4968,6 +4983,7 @@
       },
       "rewards": {
         "name": "Odměny",
+        "shortName": "Odměny",
         "description": "Majitel: k vyplacení a ke schválení. Pracovník: vyděláno a v plánu.",
         "toPay": "k vyplacení",
         "toApprove": "Ke schválení",
@@ -4986,10 +5002,12 @@
       },
       "workTimer": {
         "name": "Odpracovaný čas",
+        "shortName": "Odpracováno",
         "description": "Časovač tvé práce ve firmě: spustit a pozastavit."
       },
       "team": {
         "name": "Tým",
+        "shortName": "Tým",
         "description": "Kdo má kolik otevřených úkolů a obchodů.",
         "load": "{tasks, plural, one {# úkol} few {# úkoly} many {# úkolu} other {# úkolů}} · {deals, plural, one {# obchod} few {# obchody} many {# obchodu} other {# obchodů}}",
         "people": "{count, plural, one {člověk} few {lidé} many {člověka} other {lidí}}",
@@ -5001,6 +5019,7 @@
       },
       "activity": {
         "name": "Aktivita ve firmě",
+        "shortName": "Aktivita",
         "description": "Kdo co ve firmě udělal: obchody, kontakty, hovory, úkoly, schůzky a faktury, i přes Gradyho.",
         "someone": "Někdo",
         "line": "{who}: {what} – {contact}",
@@ -5014,6 +5033,7 @@
       },
       "milestones": {
         "name": "Milníky a postup",
+        "shortName": "Milníky",
         "description": "Rozpracované milníky a kolik úkolů v nich je hotových.",
         "tasks": "{done} z {total}",
         "emptyTitle": "Žádný rozpracovaný milník",
@@ -5026,6 +5046,7 @@
       },
       "level": {
         "name": "Úroveň a série",
+        "shortName": "Úroveň",
         "description": "Tvoje úroveň, kolik XP chybí do další a série dní.",
         "progress": "Postup na další úroveň",
         "level": "úroveň",
@@ -5039,6 +5060,7 @@
       },
       "grady": {
         "name": "Grady",
+        "shortName": "Grady",
         "description": "Co pro tebe Grady má a rychlá otázka.",
         "placeholder": "Zeptej se Gradyho…",
         "send": "Poslat Gradymu",
@@ -5053,6 +5075,7 @@
       },
       "pinnedNote": {
         "name": "Připnutá poznámka",
+        "shortName": "Poznámka",
         "description": "Poznámka, kterou chceš mít na očích.",
         "emptyTitle": "Žádná připnutá poznámka",
         "emptyHint": "Připni si poznámku v Poznámkách.",
@@ -5068,6 +5091,7 @@
       },
       "quickActions": {
         "name": "Rychlé akce",
+        "shortName": "Rychlé akce",
         "description": "Tlačítka na to, co děláš nejčastěji.",
         "emptyTitle": "Žádná akce",
         "emptyHint": "Vyber si akce v nastavení widgetu.",
@@ -5094,6 +5118,7 @@
       },
       "satisfaction": {
         "name": "Spokojenost",
+        "shortName": "Spokojenost",
         "description": "Krátký dotazník, jak se ti s aplikací pracuje.",
         "emptyTitle": "Teď se nic neptáme",
         "emptyHint": "Dotazník se ukáže, až bude na řadě.",
@@ -10798,146 +10823,182 @@
       "items": {
         "errors": {
           "name": "Chyby",
+          "shortName": "Chyby",
           "description": "Nové dnes, otevřené, zasažení lidé a nejčastější tři s kódem."
         },
         "health": {
           "name": "Zdraví systému",
+          "shortName": "Zdraví",
           "description": "Cron úlohy, proměnné prostředí, e-maily, webhook Stripe a kurzy."
         },
         "deploy": {
           "name": "Poslední nasazení",
+          "shortName": "Nasazení",
           "description": "Verze, která běží, a kolik chyb od ní přišlo."
         },
         "reports": {
           "name": "Hlášení a zpětná vazba",
+          "shortName": "Hlášení",
           "description": "Nová hlášení problémů a nápady od lidí."
         },
         "latency": {
           "name": "Odezva aplikace",
+          "shortName": "Odezva",
           "description": "Jak rychle se načítají stránky a odpovídá server."
         },
         "newUsers": {
           "name": "Noví uživatelé",
+          "shortName": "Noví lidé",
           "description": "Registrace dnes, za 7 dní a vývoj za období."
         },
         "activeUsers": {
           "name": "Aktivní uživatelé",
+          "shortName": "Aktivní",
           "description": "Denně, týdně a měsíčně aktivní a jak často se vracejí."
         },
         "funnel": {
           "name": "Trychtýř aktivace",
+          "shortName": "Aktivace",
           "description": "Kolik lidí projde jednotlivými kroky od registrace."
         },
         "retention": {
           "name": "Retence",
+          "shortName": "Udržení",
           "description": "Kolik lidí se vrátí po 1, 7 a 30 dnech."
         },
         "atRisk": {
           "name": "Uživatelé v ohrožení",
+          "shortName": "V ohrožení",
           "description": "Platící účty, které 14 dní nic neudělaly."
         },
         "trialsEnding": {
           "name": "Zkoušky končící do 7 dní",
+          "shortName": "Konec zkoušek",
           "description": "Zkušební období, která brzy skončí."
         },
         "countries": {
           "name": "Země a jazyky",
+          "shortName": "Země",
           "description": "Odkud lidé jsou a v jakém jazyce aplikaci používají."
         },
         "recentSignups": {
           "name": "Poslední registrace",
+          "shortName": "Registrace",
           "description": "Kdo se zaregistroval naposledy a na jakém tarifu."
         },
         "revenue": {
           "name": "Tržby",
+          "shortName": "Tržby",
           "description": "Kolik aplikace vydělala: dnes, tento měsíc, MRR a vývoj."
         },
         "payingByPlan": {
           "name": "Platící podle tarifu",
+          "shortName": "Podle tarifu",
           "description": "Účty, které v období zaplatily, po tarifech."
         },
         "subscriptions": {
           "name": "Nové a zrušené předplatné",
+          "shortName": "Předplatná",
           "description": "Nová předplatná, zrušená a proč."
         },
         "failedPayments": {
           "name": "Neúspěšné platby",
+          "shortName": "Neúspěšné",
           "description": "Platby, které neprošly."
         },
         "promo": {
           "name": "Promo kódy a provize",
+          "shortName": "Promo kódy",
           "description": "Provize k vyplacení a nejlepší kódy za 30 dní."
         },
         "margin": {
           "name": "Náklady vs. tržby",
+          "shortName": "Marže",
           "description": "Tržby proti nákladům na AI, Google a e-maily."
         },
         "aiSpend": {
           "name": "Spotřeba AI",
+          "shortName": "Útrata AI",
           "description": "Útrata dnes a za měsíc proti stropu."
         },
         "aiPerUser": {
           "name": "Cena AI na aktivního uživatele",
+          "shortName": "AI na osobu",
           "description": "Kolik stojí AI na jednoho aktivního člověka."
         },
         "aiTopUsers": {
           "name": "Nejdražší uživatelé AI",
+          "shortName": "Nejdražší AI",
           "description": "Kdo za období utratil za AI nejvíc."
         },
         "aiByFeature": {
           "name": "AI podle funkce a modelu",
+          "shortName": "AI po funkcích",
           "description": "Kde se za AI utrácí nejvíc."
         },
         "aiEconomy": {
           "name": "Úsporný režim",
+          "shortName": "Úsporný režim",
           "description": "Jestli Grady běží v úsporném režimu a jak blízko je strop."
         },
         "aiSavings": {
           "name": "Kde ušetřit",
+          "shortName": "Úspora AI",
           "description": "Funkce, kde jde ušetřit levnějším modelem bez ztráty kvality."
         },
         "topFeatures": {
           "name": "Nejpoužívanější funkce",
+          "shortName": "Funkce",
           "description": "Sekce aplikace podle toho, kolik lidí je používá."
         },
         "tutorial": {
           "name": "Tutoriál",
+          "shortName": "Tutoriál",
           "description": "Kolik lidí tutoriál spustí a dokončí."
         },
         "game": {
           "name": "Hra",
+          "shortName": "Hra",
           "description": "Úrovně hráčů a jejich série."
         },
         "scheduler": {
           "name": "Plánovač",
+          "shortName": "Plánovač",
           "description": "Rezervace schůzek přes plánovač."
         },
         "mcp": {
           "name": "MCP",
+          "shortName": "MCP",
           "description": "Připojené aplikace a jejich akce v Gradusu."
         },
         "satisfaction": {
           "name": "Spokojenost",
+          "shortName": "Spokojenost",
           "description": "Průměr a rozdělení odpovědí z dotazníku."
         },
         "audit": {
           "name": "Audit",
+          "shortName": "Audit",
           "description": "Poslední akce administrátorů."
         },
         "waiting": {
           "name": "Čeká na mě",
+          "shortName": "Čeká",
           "description": "Nové chyby a hlášení, výplaty provizí a koncept tarifů."
         },
         "quickActions": {
           "name": "Rychlé akce",
+          "shortName": "Rychlé akce",
           "description": "Najít uživatele, založit promo kód, zveřejnit tarify."
         },
         "emails": {
           "name": "E-maily",
+          "shortName": "E-maily",
           "description": "Kolik e-mailů dnes a tento měsíc odešlo proti limitu Resendu, podle druhu, a kdy limit dojde."
         },
         "guideQuestions": {
           "name": "Na co se lidé ptají",
+          "shortName": "Otázky",
           "description": "Nejčastější otázky Gradymu, jak něco v aplikaci udělat, podle sekce. Bez jmen, podklad pro to, co není jasné."
         }
       },

@@ -69,7 +69,7 @@ export function CallList({ contacts, openId, onOpen, deals }: Props) {
                 <a
                   href={telHref(contact.phone, country)}
                   aria-label={t("call", { name })}
-                  className="relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-teal/30 px-3 text-sm text-teal tabular-nums outline-none hover:bg-teal/10 focus-visible:ring-3 focus-visible:ring-teal/40"
+                  className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-teal/30 px-3 text-sm text-teal tabular-nums outline-none hover:bg-teal/10 focus-visible:ring-3 focus-visible:ring-teal/40"
                 >
                   <PhoneIcon aria-hidden className="size-4" />
                   <span className="hidden sm:inline">{formatPhone(contact.phone, country)}</span>

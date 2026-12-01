@@ -362,7 +362,7 @@ export function ThemeEditor() {
               })}
           </Section>
 
-          <Section id="shape" title={t("sections.shape")} summary={<span className="truncate">{shapeSummary}</span>}>
+          <Section id="shape" title={t("sections.shape")} summary={<span className="line-clamp-2 text-right">{shapeSummary}</span>}>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="theme-radius" className="flex justify-between text-[13px] font-medium text-ink-soft">
                 {t("radius")}

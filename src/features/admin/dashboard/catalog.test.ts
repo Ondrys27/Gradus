@@ -50,10 +50,16 @@ describe("the overview's widget catalog", () => {
 
   it("has the name and description of every widget and category in both languages", () => {
     for (const messages of [cs, en]) {
-      const items = widgets(messages).items as Record<string, { name?: string; description?: string }>;
+      const items = widgets(messages).items as Record<
+        string,
+        { name?: string; shortName?: string; description?: string }
+      >;
       for (const key of ADMIN_WIDGET_KEYS) {
         expect(items[key]?.name, key).toBeTruthy();
         expect(items[key]?.description, key).toBeTruthy();
+        // The title of a small widget on a phone (31.2).
+        expect(items[key]?.shortName, key).toBeTruthy();
+        expect(items[key]!.shortName!.length, `${key} "${items[key]!.shortName}"`).toBeLessThanOrEqual(14);
       }
       for (const category of ADMIN_WIDGET_CATEGORIES) {
         expect(lookup(messages, `admin.widgets.categories.${category}`), category).toBeTruthy();

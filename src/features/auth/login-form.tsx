@@ -58,7 +58,7 @@ export function LoginForm({
           aside={
             <Link
               href={localizedPath("forgotPassword", locale)}
-              className={`${authLinkClass} text-sm`}
+              className={`${authLinkClass} inline-flex min-h-11 items-center text-sm mouse:min-h-0`}
             >
               {t("login.forgot")}
             </Link>

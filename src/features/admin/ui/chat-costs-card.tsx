@@ -79,7 +79,7 @@ export async function ChatCostsCard({
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
           {figures.map((figure) => (
             <div key={figure.key} className="flex min-w-0 flex-col gap-0.5">
-              <dt className="truncate text-xs text-ink-muted">{t(`figures.${figure.key}`)}</dt>
+              <dt className="line-clamp-2 text-xs break-words text-ink-muted">{t(`figures.${figure.key}`)}</dt>
               <dd
                 className={cn(
                   "text-lg font-semibold tabular-nums",

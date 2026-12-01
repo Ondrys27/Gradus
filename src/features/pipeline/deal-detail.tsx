@@ -393,7 +393,7 @@ function TitleField({
         onChange={(event) => setText(event.target.value)}
         onBlur={commit}
         onKeyDown={editKeys(text !== deal.title, () => setText(deal.title))}
-        className="-mx-2 w-[calc(100%+16px)] rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-semibold text-ink outline-none hover:border-line focus-visible:border-violet focus-visible:ring-3 focus-visible:ring-violet/25 sm:text-2xl"
+        className="-mx-2 min-h-11 w-[calc(100%+16px)] rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-semibold mouse:min-h-0 text-ink outline-none hover:border-line focus-visible:border-violet focus-visible:ring-3 focus-visible:ring-violet/25 sm:text-2xl"
       />
       {invalid && <p className="text-xs text-pink">{t("errors.titleRequired")}</p>}
     </div>
@@ -433,7 +433,7 @@ function StageSelect({
         id={compact ? "deal-stage-compact" : "deal-stage"}
         data-tutorial="deal-stage"
         aria-label={t("stage")}
-        className={cn("text-sm mouse:min-h-9", compact && "min-h-9 w-auto rounded-full px-3")}
+        className={cn("text-sm mouse:min-h-9", compact && "w-auto rounded-full px-3")}
       >
         <span className="flex min-w-0 items-center gap-2">
           {stage && (

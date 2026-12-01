@@ -46,7 +46,7 @@ export type OpenSegmentOptions = Partial<Record<"industry" | "country", SegmentO
 const ALL = "__all";
 
 const segmentedItem =
-  "h-10 shrink-0 cursor-pointer rounded-lg px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7";
+  "h-11 shrink-0 cursor-pointer rounded-lg px-2.5 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7";
 
 /**
  * The sticky bar of a page with the shared controls: period, comparison,
@@ -354,7 +354,7 @@ export function AdminControls({
                     type="button"
                     onClick={() => apply(withoutFilter(view, filter))}
                     aria-label={t("removeFilter", { filter: text })}
-                    className="flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-violet/40 bg-violet/12 px-2.5 text-xs text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7"
+                    className="flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-violet/40 bg-violet/12 px-2.5 text-xs text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7"
                   >
                     {value ? (
                       <>

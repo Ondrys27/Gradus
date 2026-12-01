@@ -87,7 +87,7 @@ export default async function AdminErrorsPage({ searchParams }: Props) {
             href={`${PATH}${errorLogSearch({ tab: value }, kept)}`}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
+              "flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
               active ? "border-violet font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink",
             )}
           >
@@ -243,7 +243,9 @@ async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLo
                       <AdminViewLink
                         key="message"
                         href={href({ group: row.fingerprint })}
-                        className="line-clamp-2 max-w-md text-ink underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
+                        className="line-clamp-2 min-h-11 w-max min-w-56 max-w-md text-ink whitespace-normal underline-offset-4 [overflow-wrap:anywhere] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-0"
+                        // Two lines of a long message on purpose; the detail has all of it.
+                        data-mobile-ok="cut"
                         data-testid="error-group-link"
                       >
                         {row.message}

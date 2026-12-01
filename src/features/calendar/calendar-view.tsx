@@ -398,8 +398,13 @@ export function CalendarView() {
         }
       />
 
+      {/*
+        On a narrow screen two rows: arrows, Today and the month in the first,
+        the view switch across the whole width in the second, so the switch
+        never covers the month (31.2). One row from md on.
+      */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex items-center gap-1" data-tutorial="calendar-nav">
+        <div className="flex shrink-0 items-center gap-1" data-tutorial="calendar-nav">
           <Button
             variant="outline"
             size="icon"
@@ -422,7 +427,7 @@ export function CalendarView() {
         </div>
         <h2
           aria-live="polite"
-          className="min-w-0 flex-1 text-lg font-semibold text-balance text-ink"
+          className="min-w-0 flex-1 text-base font-semibold text-balance text-ink md:text-lg"
         >
           {title}
         </h2>
@@ -430,7 +435,7 @@ export function CalendarView() {
           role="group"
           aria-label={t("views.label")}
           data-tutorial="calendar-views"
-          className="flex rounded-xl border border-line bg-surface p-1"
+          className="flex w-full rounded-xl border border-line bg-surface p-1 md:w-auto"
         >
           {CALENDAR_VIEWS.map((option) => (
             <button
@@ -439,7 +444,7 @@ export function CalendarView() {
               aria-pressed={view === option}
               onClick={() => chooseView(option)}
               className={cn(
-                "h-11 min-w-16 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-9",
+                "h-11 min-w-0 flex-1 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:min-w-16 md:flex-none mouse:h-9",
                 view === option ? "bg-violet text-on-violet" : "text-ink-soft hover:text-ink",
               )}
             >

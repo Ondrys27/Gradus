@@ -109,7 +109,7 @@ export function MetricTile({ tile }: { tile: TileData }) {
       title={description}
       data-testid="metric-tile"
     >
-      <span className="truncate text-xs font-medium text-ink-muted">{name}</span>
+      <span className="line-clamp-2 text-xs font-medium break-words text-ink-muted">{name}</span>
       {tile.pending ? (
         <>
           <span className="text-[28px] leading-8 font-semibold text-ink-muted tabular-nums">
@@ -148,7 +148,7 @@ export function MoreFigures({ tiles }: { tiles: TileData[] }) {
     >
       {tiles.map((tile) => (
         <div key={tile.key} className="flex min-w-0 flex-col gap-0.5" title={t(`metrics.items.${tile.key}.description`)}>
-          <dt className="truncate text-xs text-ink-muted">{t(`metrics.items.${tile.key}.name`)}</dt>
+          <dt className="line-clamp-2 text-xs break-words text-ink-muted">{t(`metrics.items.${tile.key}.name`)}</dt>
           <dd className="flex flex-wrap items-baseline gap-x-1.5">
             <span className="text-base font-semibold text-ink tabular-nums">
               {tile.pending ? tUnits("none") : formatMetricValue(tile.value, tile.unit, tUnits)}

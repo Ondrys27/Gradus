@@ -832,7 +832,7 @@ function TypeCalendars({
       className="group rounded-2xl border border-line p-4"
       open={type.calendar_sources !== null}
     >
-      <summary className="cursor-pointer text-sm font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/40">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-0">
         {t("moreOptions")}
       </summary>
       <div className="mt-4">

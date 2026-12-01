@@ -238,7 +238,7 @@ export function AdminChart({
                       aria-pressed={!off}
                       onClick={() => toggle(series.key)}
                       className={cn(
-                        "flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-7",
+                        "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-7",
                         off ? "text-ink-muted line-through" : "text-ink-soft hover:text-ink",
                       )}
                     >

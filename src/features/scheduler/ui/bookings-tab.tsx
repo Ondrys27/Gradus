@@ -229,7 +229,7 @@ function Segmented<T extends string>({
           aria-pressed={value === option}
           onClick={() => onChange(option)}
           className={cn(
-            "h-11 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-8",
+            "h-11 min-w-11 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-8",
             value === option ? "bg-violet text-on-violet" : "text-ink-soft hover:text-ink",
           )}
         >

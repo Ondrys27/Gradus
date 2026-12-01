@@ -145,7 +145,7 @@ export function WidgetGallery({
                 aria-pressed={category === key}
                 onClick={() => setCategory(key)}
                 className={cn(
-                  "min-h-9 shrink-0 cursor-pointer rounded-full border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-violet/40",
+                  "min-h-11 min-w-11 shrink-0 cursor-pointer rounded-full border px-3 text-sm outline-none mouse:min-h-9 focus-visible:ring-3 focus-visible:ring-violet/40",
                   category === key
                     ? "border-violet bg-violet/20 text-ink"
                     : "border-line text-ink-soft hover:border-line-strong hover:text-ink",
@@ -272,7 +272,7 @@ function GalleryItem({
             <Icon aria-hidden />
           </span>
           <div className="flex min-w-0 flex-col">
-            <h3 className="truncate text-base font-semibold text-ink">{name}</h3>
+            <h3 className="line-clamp-2 text-base font-semibold break-words text-ink">{name}</h3>
             {onBoard && (
               <span className="flex items-center gap-1 text-xs text-ink-muted">
                 <CheckIcon aria-hidden className="size-3" />
@@ -316,6 +316,7 @@ function GalleryItem({
               item={item}
               meta={meta}
               name={name}
+              shortName={system.shortName(meta.key)}
               settings={settings}
               editing={false}
               scope="gallery"

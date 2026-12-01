@@ -25,7 +25,8 @@ export function SelectValue({ className, ...props }: SelectPrimitive.Value.Props
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn("truncate data-placeholder:text-ink-muted", className)}
+      // Two lines rather than "The caller picks (others only…": the field grows (31.2).
+      className={cn("line-clamp-2 text-left data-placeholder:text-ink-muted", className)}
       {...props}
     />
   );

@@ -365,11 +365,11 @@ export function Row({
     </>
   );
   return (
-    <li className={cn("min-h-9", className)}>
+    <li className={cn("min-h-11 mouse:min-h-9", className)}>
       {href ? (
         <Link
           href={href}
-          className="flex min-h-9 items-center gap-2.5 rounded-lg outline-none hover:text-violet focus-visible:ring-3 focus-visible:ring-violet/40"
+          className="flex min-h-11 items-center gap-2.5 rounded-lg outline-none hover:text-violet mouse:min-h-9 focus-visible:ring-3 focus-visible:ring-violet/40"
         >
           {inner}
         </Link>
@@ -742,7 +742,7 @@ function EmptyAction({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className="self-start text-sm font-medium text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
+      className="inline-flex min-h-11 items-center self-start text-sm font-medium text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-0"
     >
       {label}
     </Link>

@@ -32,6 +32,7 @@ export function useAdminWidgetSystem(actor: AdminActor): WidgetSystem {
       appearance: (key) => ADMIN_WIDGET_APPEARANCE[key as AdminWidgetKey],
       load: loadAdminWidget,
       name: (key) => label(`items.${key}.name`),
+      shortName: (key) => label(`items.${key}.shortName`),
       description: (key) => label(`items.${key}.description`),
       categories: ADMIN_WIDGET_CATEGORIES,
       categoryName: (category) => label(`categories.${category}`),

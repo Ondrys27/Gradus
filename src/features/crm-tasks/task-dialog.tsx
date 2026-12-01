@@ -322,7 +322,7 @@ function Fields({
           type="button"
           data-testid="crm-task-add-description"
           onClick={() => setShowDescription(true)}
-          className="self-start text-sm text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 rounded-md"
+          className="inline-flex min-h-11 items-center self-start rounded-md text-sm text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 mouse:min-h-0"
         >
           {t("addDescription")}
         </button>

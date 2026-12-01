@@ -119,6 +119,9 @@ function NoteRow({
           title={t("moveToTrash", { title })}
           data-testid="note-row-delete"
           data-tutorial="note-row-delete"
+          // Sits on the row's reserved right edge (`pr-13`); the phone audit
+          // would otherwise count the two as overlapping targets.
+          data-mobile-ok="overlap"
           className={cn(
             "absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-destructive outline-none transition-opacity",
             "hover:bg-destructive/12 focus-visible:ring-3 focus-visible:ring-destructive/40 mouse:size-9",

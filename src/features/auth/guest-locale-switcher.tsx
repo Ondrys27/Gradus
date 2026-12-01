@@ -41,7 +41,7 @@ export function GuestLocaleSwitcher({
             hrefLang={code}
             lang={code}
             className={cn(
-              "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:min-h-9",
+              "flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:min-h-9",
               code === current ? "bg-violet/20 text-ink" : "text-ink-muted hover:text-ink",
             )}
           >

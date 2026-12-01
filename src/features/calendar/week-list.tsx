@@ -62,9 +62,12 @@ export function WeekList({ days, today, items, onPickDay, onOpenItem, onSwipe }:
                   <button
                     type="button"
                     data-tutorial="calendar-item"
+                    // The title gets two lines on a phone; a longer one is cut
+                    // on purpose, the whole of it is a tap away (31.2).
+                    data-mobile-ok="cut"
                     onClick={() => onOpenItem(item)}
                     className={cn(
-                      "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                      "flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                       itemClass(item),
                     )}
                   >
@@ -78,7 +81,7 @@ export function WeekList({ days, today, items, onPickDay, onOpenItem, onSwipe }:
                         ? formatTime(new Date(item.startMs), settings)
                         : t("allDayShort")}
                     </span>
-                    <span className="truncate font-medium">{item.title}</span>
+                    <span className="line-clamp-2 font-medium">{item.title}</span>
                   </button>
                 </li>
               ))}

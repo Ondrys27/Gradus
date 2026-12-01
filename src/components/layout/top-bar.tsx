@@ -82,7 +82,8 @@ export function TopBar() {
         >
           <Logo className="h-6" />
         </Link>
-        <BetaBadge className="-ml-1 md:hidden" />
+        {/* Under 400 px the row would push the page wider (31.2). */}
+        <BetaBadge className="-ml-1 max-[399px]:hidden md:hidden" />
         <SpaceBadge className="md:hidden" />
 
         <div aria-hidden className="hidden md:block" />
@@ -90,13 +91,14 @@ export function TopBar() {
         <div className="flex-1 md:hidden" />
         <SearchIconButton className="md:hidden" />
 
-        <div className="flex shrink-0 items-center gap-2 md:justify-self-end">
+        <div className="flex shrink-0 items-center gap-1 md:gap-2 md:justify-self-end">
           {showGame && (
-            <div data-tour="level" className="flex items-center gap-2">
+            <div data-tour="level" className="flex items-center gap-1 md:gap-2">
+              {/* A phone has room for the level only; the streak is in the level window. */}
               <motion.span
                 animate={{ scale: !reduceMotion && pulse === "streak" ? [1, 1.18, 1] : 1 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 text-sm font-semibold text-gold shadow-[0_0_18px_-6px_var(--color-gold)]"
+                className="hidden h-9 items-center gap-1.5 rounded-full md:inline-flex border border-gold/40 bg-gold/10 px-3 text-sm font-semibold text-gold shadow-[0_0_18px_-6px_var(--color-gold)]"
                 title={streakLabel}
               >
                 <FlameIcon aria-hidden className="size-4" />

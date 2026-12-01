@@ -388,7 +388,7 @@ function ViewSwitch({ view, onChange }: { view: TaskView; onChange: (view: TaskV
           aria-pressed={view === value}
           onClick={() => onChange(value)}
           className={cn(
-            "flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
+            "flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
             view === value && "bg-surface-hover text-ink shadow-glow",
           )}
         >

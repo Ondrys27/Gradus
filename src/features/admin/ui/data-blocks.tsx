@@ -204,8 +204,11 @@ export function UsageHeatmap({ grid }: { grid: HeatmapCell[][] }) {
   const max = Math.max(0, ...grid.flat().map((cell) => cell.events));
   if (max === 0) return <AdminEmpty />;
 
+  // `relative`: the cells' screen-reader text is positioned absolutely and would
+  // otherwise anchor to the page, reach past the phone's edge and make Chrome
+  // zoom the whole page out; against the scroller it is clipped with the table (31.2).
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[40rem] border-separate border-spacing-0.5 text-xs tabular-nums">
         <thead className="text-ink-muted">
           <tr>
@@ -320,7 +323,7 @@ export function BreakdownList({ data, max = 12 }: { data: BreakdownData; max?: n
                   {formatMetricValue(item.value, data.unit, tUnits)}
                 </span>
                 {data.unit !== "ratio" && data.unit !== "percent" && total > 0 && (
-                  <span className="w-9 text-right text-xs text-ink-muted">
+                  <span className="min-w-9 text-right text-xs text-ink-muted">
                     {formatNumber(
                       (item.value ?? 0) / total,
                       { style: "percent", decimals: 0 },
@@ -360,7 +363,7 @@ export function FieldsGrid({ data }: { data: FieldsData }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {data.fields.map((field) => (
           <div key={field.name} className="flex min-w-0 flex-col gap-0.5">
-            <dt className="truncate text-xs text-ink-muted">{t(field.name)}</dt>
+            <dt className="line-clamp-2 text-xs break-words text-ink-muted">{t(field.name)}</dt>
             <dd className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-lg font-semibold text-ink tabular-nums">
                 {formatMetricValue(field.value, field.unit, tUnits)}
@@ -475,7 +478,7 @@ export function DataTable({
                       type="button"
                       onClick={() => toggleSort(index)}
                       className={cn(
-                        "group inline-flex h-9 cursor-pointer items-center gap-1 rounded-md outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50",
+                        "group inline-flex h-11 min-w-11 cursor-pointer items-center gap-1 rounded-md outline-none mouse:h-9 hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50",
                         column.align === "right" && "flex-row-reverse",
                         active && "text-ink",
                       )}

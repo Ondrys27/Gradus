@@ -509,6 +509,8 @@ function Block({ entry, hourPx, lifted, onOpen, onStart }: BlockProps) {
       <button
         type="button"
         data-tutorial="calendar-item"
+        // As tall as the item lasts: a 15-minute one is a hair under 44 px.
+        data-mobile-ok="size"
         onClick={onOpen}
         onPointerDown={(event) => onStart?.(event, "move")}
         onContextMenu={(event) => event.preventDefault()}

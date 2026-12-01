@@ -109,6 +109,9 @@ export function ItemChip({ item, onOpen, showTime, className }: Props) {
     <button
       type="button"
       data-tutorial="calendar-item"
+      // One line in a day's cell: a long title is cut short on purpose, the
+      // whole of it is a tap away (31.2).
+      data-mobile-ok="cut"
       onClick={(event) => {
         event.stopPropagation();
         onOpen(item);

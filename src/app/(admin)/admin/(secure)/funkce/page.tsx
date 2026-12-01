@@ -74,7 +74,7 @@ export default async function AdminFeaturesPage({ searchParams }: Props) {
             href={`${ADMIN_PATH}/funkce?tab=${section}${query ? `&${query.slice(1)}` : ""}`}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-10 shrink-0 items-center border-b-2 px-2.5 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
+              "flex h-11 shrink-0 items-center border-b-2 px-2.5 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
               active
                 ? "border-violet font-medium text-ink"
                 : "border-transparent text-ink-soft hover:text-ink",

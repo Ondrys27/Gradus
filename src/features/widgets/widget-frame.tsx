@@ -159,6 +159,8 @@ type FrameProps = {
   item: LayoutItem;
   meta: WidgetMeta;
   name: string;
+  /** The short name (≤ 14 characters) a narrow widget shows instead. */
+  shortName?: string;
   settings: WidgetSettings;
   editing: boolean;
   /** Distinguishes several boards on one page (the company's editor). */
@@ -199,6 +201,7 @@ export const WidgetFrame = memo(
       item,
       meta,
       name,
+      shortName,
       settings,
       editing,
       scope,
@@ -366,13 +369,20 @@ export const WidgetFrame = memo(
                 <button
                   type="button"
                   aria-haspopup="dialog"
+                  aria-label={name}
                   onClick={onOpen}
-                  className="micro-label min-w-0 cursor-pointer truncate text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40"
+                  // A finger opens the widget by tapping anywhere on the card
+                  // (the frame's onClick); this button is the keyboard's and
+                  // the screen reader's way in, so its own size is not the target.
+                  data-mobile-ok="size"
+                  className="micro-label min-w-0 cursor-pointer text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40"
                 >
-                  {name}
+                  <WidgetTitle name={name} shortName={shortName} />
                 </button>
               ) : (
-                <span className="micro-label min-w-0 truncate">{name}</span>
+                <span className="micro-label min-w-0" aria-label={name}>
+                  <WidgetTitle name={name} shortName={shortName} />
+                </span>
               )}
             </div>
             <motion.div
@@ -409,6 +419,7 @@ export const WidgetFrame = memo(
                 aria-label={t("remove", { name })}
                 data-testid="widget-remove"
                 data-tutorial="dashboard-widget-remove"
+                data-mobile-ok="overlap"
                 className={cn(editButton, "-top-2.5 -left-2.5 hover:bg-pink hover:text-canvas")}
               >
                 <XIcon aria-hidden className="size-4" />
@@ -421,6 +432,7 @@ export const WidgetFrame = memo(
                 aria-label={t("settings", { name })}
                 data-testid="widget-settings"
                 data-tutorial="dashboard-widget-settings"
+                data-mobile-ok="overlap"
                 className={cn(editButton, "-top-2.5 -right-2.5 hover:text-violet")}
               >
                 <SettingsIcon aria-hidden className="size-4" />
@@ -432,6 +444,7 @@ export const WidgetFrame = memo(
                   aria-label={t("resize", { name })}
                   data-testid="widget-resize"
                   data-tutorial="dashboard-widget-resize"
+                  data-mobile-ok="overlap"
                   className={cn(editButton, "-right-2.5 -bottom-2.5 hover:text-violet")}
                 >
                   <Maximize2Icon aria-hidden className="size-3.5" />
@@ -471,6 +484,29 @@ export const WidgetFrame = memo(
   }),
 );
 
+/**
+ * The title never cuts off (31.2): it wraps to two lines, and a narrow widget
+ * (a small one on a phone, under 200 px of content) shows the short name
+ * from the catalog instead. The full name stays the accessible name.
+ */
+function WidgetTitle({ name, shortName }: { name: string; shortName?: string }) {
+  if (!shortName || shortName === name) {
+    return <span className="line-clamp-2 break-words">{name}</span>;
+  }
+  return (
+    <>
+      <span aria-hidden className="line-clamp-2 break-words @max-[200px]:hidden">
+        {name}
+      </span>
+      <span aria-hidden className="line-clamp-2 hidden break-words @max-[200px]:block">
+        {shortName}
+      </span>
+    </>
+  );
+}
+
+// The corner buttons of a widget in editing sit on the card on purpose
+// (`data-mobile-ok="overlap"` for the phone audit, 31.2).
 const editButton =
   "absolute z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-line-strong bg-surface-hover text-ink shadow-popover outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:size-8";
 

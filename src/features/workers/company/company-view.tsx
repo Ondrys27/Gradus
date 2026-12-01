@@ -484,7 +484,7 @@ function LayoutSwitch({
           aria-pressed={value === option}
           onClick={() => onChange(option)}
           className={cn(
-            "flex h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
+            "flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-ink-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
             value === option && "bg-surface-hover text-ink shadow-glow",
           )}
         >

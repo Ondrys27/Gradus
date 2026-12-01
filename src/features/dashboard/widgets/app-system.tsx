@@ -79,6 +79,7 @@ export function useAppWidgetSystem(access: WidgetAccess): WidgetSystem {
       appearance: (key) => WIDGET_APPEARANCE[key as WidgetKey],
       load: loadWidget,
       name: (key) => label(`${key}.name`),
+      shortName: (key) => label(`${key}.shortName`),
       description: (key) => label(`${key}.description`),
       categories: WIDGET_CATEGORIES,
       categoryName: (category) => tCategories(category as "today"),
