@@ -6,6 +6,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { GuideModelAnswer } from "@/features/tutorial/guide/plan";
 import type { GuideAudience } from "@/features/tutorial/ui-map/access";
 import type { GuideSection } from "@/features/tutorial/ui-map/types";
+import type { GuideCacheMeta, GuideFaq } from "./guide-answer";
 import {
   FULL_ADMIN,
   LIMITED_ADMIN,
@@ -18,6 +19,9 @@ vi.mock("server-only", () => ({}));
 
 const {
   catalogFor,
+  faqEligible,
+  rightsMatch,
+  catalogMapFor,
   elementSearchText,
   guideCacheKey,
   guideContext,
@@ -77,20 +81,34 @@ function fakeModel(answers: string[]) {
   return { client, calls };
 }
 
+type Kept = { answer: GuideModelAnswer; meta: GuideCacheMeta };
+
+/** guide_answers in memory: the exact key, and the scope for a reworded question (32.3). */
 function memoryCache() {
   const store = new Map<string, GuideModelAnswer>();
+  const rows = new Map<string, Kept>();
+  const hits: string[] = [];
   return {
     store,
+    hits,
     cache: {
       read: async (key: string) => store.get(key) ?? null,
-      write: async (key: string, answer: GuideModelAnswer) => {
+      scope: async (scopeKey: string) =>
+        [...rows.entries()]
+          .filter(([, row]) => row.meta.scopeKey === scopeKey)
+          .map(([key, row]) => ({ key, question: row.meta.questionNorm, rights: row.meta.rights, answer: row.answer })),
+      hit: (key: string) => {
+        hits.push(key);
+      },
+      write: async (key: string, answer: GuideModelAnswer, meta: GuideCacheMeta) => {
         store.set(key, answer);
+        rows.set(key, { answer, meta });
       },
     },
   };
 }
 
-async function answer(fixture: Fixture, cache = memoryCache().cache) {
+async function answer(fixture: Fixture, cache = memoryCache().cache, faq: GuideFaq | null = null) {
   const answers = (Array.isArray(fixture.model) ? fixture.model : [fixture.model]).map((entry) =>
     // A model sometimes wraps its JSON in a sentence; the reader takes the object.
     `Here you go: ${JSON.stringify(entry)}`,
@@ -107,6 +125,7 @@ async function answer(fixture: Fixture, cache = memoryCache().cache) {
       audience: AUDIENCES[fixture.as],
     },
     cache,
+    faq,
     log: async (entry) => {
       logged.push(entry);
     },
@@ -304,5 +323,92 @@ describe("the guide's call", () => {
     expect(row.question).toBe("Jak pošlu fakturu na … za … Kč?");
     expect(row).not.toHaveProperty("user_id");
     expect(row.question_norm).toBe("jak poslu fakturu na za kc");
+  });
+});
+
+const REWORDED = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../../../../tests/fixtures/guide/reworded.json"), "utf8"),
+) as { asked: string; again: string }[];
+
+describe("the same question in other words (32.3)", () => {
+  const deal = FIXTURES.find((fixture) => fixture.id === "deal-new")!;
+  const words: GuideModelAnswer = { kind: "words", answer: "Takhle.", steps: [], unclear: false };
+
+  it("answers 20 reworded questions from the kept answers, without calling the model", async () => {
+    const { cache, hits } = memoryCache();
+    let first = 0;
+    let again = 0;
+    const localeOf = (question: string) => (/^(how|where)\b/i.test(question) ? "en" : "cs");
+    for (const { asked } of REWORDED) {
+      const { calls } = await answer({ ...deal, question: asked, locale: localeOf(asked), model: words }, cache);
+      first += calls.length;
+    }
+    expect(first).toBe(REWORDED.length);
+    const matches: string[] = [];
+    for (const { again: question } of REWORDED) {
+      const { result, calls } = await answer({ ...deal, question, locale: localeOf(question), model: words }, cache);
+      again += calls.length;
+      if (result.ok && result.match) matches.push(result.match);
+    }
+    const share = (REWORDED.length - again) / REWORDED.length;
+    console.info(`[guide] reworded questions answered from memory: ${Math.round(share * 100)} % (${REWORDED.length - again}/${REWORDED.length})`);
+    expect(share).toBe(1);
+    expect(matches.every((match) => match === "similar" || match === "exact")).toBe(true);
+    expect(hits.length).toBeGreaterThan(0);
+  });
+
+  it("never gives an answer made for other rights to a reworded question", async () => {
+    const { cache } = memoryCache();
+    await answer({ ...deal, as: "owner", question: "Jak vystavím fakturu?", section: "invoices", model: words }, cache);
+    // The same scope is the role and the sections: a worker is another scope anyway; the rights are checked too.
+    const rights = "invoice-new:1";
+    expect(rightsMatch(rights, OWNER, catalogMapFor(OWNER))).toBe(true);
+    expect(rightsMatch(rights, SALES, catalogMapFor(SALES))).toBe(false);
+    expect(rightsMatch("made-up:1", OWNER, catalogMapFor(OWNER))).toBe(false);
+    expect(rightsMatch(null, OWNER, catalogMapFor(OWNER))).toBe(false);
+  });
+
+  it("serves the administrator's corrected answer to everyone, without the model", async () => {
+    const corrected: GuideModelAnswer = { kind: "words", answer: "Opravená odpověď.", steps: [], unclear: false };
+    const faq: GuideFaq = {
+      entries: async (section, locale) =>
+        section === "dashboard" && locale === "cs"
+          ? [{ id: "faq-1", question: "jak pridam obchod", served: corrected }]
+          : [],
+    };
+    const { result, calls } = await answer({ ...deal, question: "Kde založím nový obchod?" }, memoryCache().cache, faq);
+    expect(calls).toHaveLength(0);
+    expect(result).toMatchObject({ ok: true, cached: true, match: "faq", faqId: "faq-1" });
+    expect(result.ok && result.plan.answer).toBe("Opravená odpověď.");
+  });
+
+  it("tells which FAQ entry a new answer belongs to, and asks the model while it is not corrected", async () => {
+    const faq: GuideFaq = {
+      entries: async () => [{ id: "faq-2", question: "jak pridam obchod", served: null }],
+    };
+    const { result, calls } = await answer({ ...deal, question: "Kde založím nový obchod?" }, memoryCache().cache, faq);
+    expect(calls).toHaveLength(1);
+    expect(result).toMatchObject({ ok: true, cached: false, match: null, faqId: "faq-2" });
+  });
+
+  it("keeps in the FAQ only questions about the app from its users, nothing personal", () => {
+    expect(faqEligible({ question: "Jak přidám obchod?", audience: OWNER, kind: "steps" })).toBe(true);
+    expect(faqEligible({ question: "Jak zvýším prodeje?", audience: OWNER, kind: "chat" })).toBe(false);
+    expect(faqEligible({ question: "Jak přidám obchod?", audience: OWNER, kind: "failed" })).toBe(false);
+    expect(faqEligible({ question: "Jak přidám uživatele?", audience: FULL_ADMIN, kind: "steps" })).toBe(false);
+    expect(faqEligible({ question: "Jak pošlu fakturu na jan@firma.cz?", audience: OWNER, kind: "steps" })).toBe(false);
+  });
+
+  it("keeps the question for the FAQ without names", () => {
+    const row = questionRow({
+      question: "Jak pošlu fakturu Honzovi Novákovi do Pipeline?",
+      section: "invoices",
+      role: "owner",
+      locale: "cs",
+      outcome: "steps",
+      cached: false,
+      internal: false,
+    });
+    expect(row.question).toBe("Jak pošlu fakturu … do Pipeline?");
   });
 });

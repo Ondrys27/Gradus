@@ -71,7 +71,13 @@ export type AdminPower =
    */
   | "viewMoney"
   /** The overview new administrators start with (29.2); a limited admin does not set it. */
-  | "setDashboardDefault";
+  | "setDashboardDefault"
+  /**
+   * What people ask Grady (32.3): an answer corrected by hand (served to
+   * everyone then), published in the help on the website, or deleted; a
+   * limited admin reads them.
+   */
+  | "editGuideFaq";
 
 /** The powers that stay with the owner whatever an administrator's level. */
 const OWNER_ALONE: ReadonlySet<AdminPower> = new Set(["manageAdmins"]);

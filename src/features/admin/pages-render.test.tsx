@@ -63,6 +63,8 @@ vi.mock("@/features/admin/ui/error-alerts-form", (load) => stubClientModule(load
 vi.mock("@/features/admin/ui/error-log-controls", (load) => stubClientModule(load));
 vi.mock("@/features/admin/ui/anchor-highlight", (load) => stubClientModule(load));
 vi.mock("@/features/admin/ui/trash-retention-form", (load) => stubClientModule(load));
+vi.mock("@/features/admin/ui/feedback-rules-form", (load) => stubClientModule(load));
+vi.mock("@/features/admin/ui/guide-faq-list", (load) => stubClientModule(load));
 vi.mock("@/features/admin/ui/audit-export-button", (load) => stubClientModule(load));
 vi.mock("@/features/admin/dashboard/admin-dashboard", (load) => stubClientModule(load));
 vi.mock("next/link", () => ({ default: clientStub("Link") }));
@@ -283,6 +285,7 @@ const PAGES: Record<string, () => Promise<{ default: unknown }>> = {
   feedback: () => import("@/app/(admin)/admin/(secure)/zpetna-vazba/page"),
   users: () => import("@/app/(admin)/admin/(secure)/uzivatele/page"),
   explorer: () => import("@/app/(admin)/admin/(secure)/pruzkumnik/page"),
+  questions: () => import("@/app/(admin)/admin/(secure)/otazky/page"),
   audit: () => import("@/app/(admin)/admin/(secure)/audit/page"),
   errors: () => import("@/app/(admin)/admin/(secure)/chyby/page"),
   help: () => import("@/app/(admin)/admin/(secure)/napoveda/page"),

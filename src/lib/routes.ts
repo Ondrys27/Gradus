@@ -30,6 +30,8 @@ export const LOCALIZED_PAGES = {
   privacy: { cs: "/soukromi", en: "/en/privacy" },
   /** The support form, for anybody signed in or not (27.1). */
   support: { cs: "/podpora", en: "/en/support" },
+  /** The questions to Grady's guide an administrator published (32.3). */
+  help: { cs: "/napoveda", en: "/en/help" },
   login: { cs: "/prihlaseni", en: "/en/login" },
   register: { cs: "/registrace", en: "/en/register" },
   forgotPassword: { cs: "/zapomenute-heslo", en: "/en/forgot-password" },
@@ -67,6 +69,7 @@ export const MARKETING_PAGES = [
   "terms",
   "privacy",
   "support",
+  "help",
   "waitlistConfirmed",
 ] as const satisfies readonly LocalizedPage[];
 

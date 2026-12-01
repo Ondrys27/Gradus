@@ -12,7 +12,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUserSettings } from "@/features/account/queries";
 import { MeetingSurveyDialog, type SurveyTarget } from "@/features/dashboard/meeting-survey-dialog";
-import { offersMeetingSurvey } from "@/features/dashboard/survey-trigger";
+import { useFeedbackMoment, useFeedbackStatus, useMarkFeedback } from "@/features/dashboard/feedback-queries";
+import { asksAfterMeeting } from "@/features/dashboard/survey-trigger";
 import { useAwardXp, useGameCelebrate } from "@/features/game/queries";
 import { useSession } from "@/features/account/queries";
 import { useMinuteClock } from "@/features/crm-tasks/use-task-dialogs";
@@ -102,6 +103,10 @@ export function PipelineView() {
   const [askingLost, setAskingLost] = useState<Deal | null>(null);
   const [lostStage, setLostStage] = useState<Stage | null>(null);
   const [survey, setSurvey] = useState<SurveyTarget | null>(null);
+  // The survey after a meeting only for a settled account (32.3).
+  const feedback = useFeedbackStatus();
+  const feedbackMoment = useFeedbackMoment(feedback.data);
+  const markFeedback = useMarkFeedback();
   const [notice, setNotice] = useState<"moveFailed" | "renameFailed" | null>(null);
 
   // A worker who sees only some stages gets only their columns (32.1); "View as"
@@ -207,7 +212,7 @@ export function PipelineView() {
         onSuccess: () => {
           if (stage.is_won) celebrateWon(deal);
           // A deal that moves on from the meeting stage has had its meeting: ask how it went.
-          if (from && offersMeetingSurvey(from, stage)) {
+          if (from && asksAfterMeeting(from, stage, feedback.data ?? null, feedbackMoment)) {
             setSurvey({ dealId: deal.id, dealTitle: deal.title, stageId: from.id });
           }
         },
@@ -399,7 +404,14 @@ export function PipelineView() {
           stopAskingLost();
         }}
       />
-      <MeetingSurveyDialog target={survey} onClose={() => setSurvey(null)} />
+      <MeetingSurveyDialog
+        target={survey}
+        onClose={() => {
+          // Answered or closed: the next request for an opinion waits the interval.
+          if (survey) markFeedback.mutate(new Date().toISOString());
+          setSurvey(null);
+        }}
+      />
       <AddStageDialog open={addingStage} onOpenChange={setAddingStage} />
       <RemoveStageDialog
         stage={removing}

@@ -1,0 +1,82 @@
+[
+  {
+    "asked": "Jak přidám úkol?",
+    "again": "Kde založím nový úkol?"
+  },
+  {
+    "asked": "Jak smažu kontakt?",
+    "again": "Jak odstraním klienta?"
+  },
+  {
+    "asked": "Jak vytvořím fakturu?",
+    "again": "Kde se dělá nová faktura?"
+  },
+  {
+    "asked": "Jak přesunu obchod do jiné fáze?",
+    "again": "Jak posunu zakázku do další fáze?"
+  },
+  {
+    "asked": "Jak pozvu pracovníka?",
+    "again": "Kde pozvu nového kolegu?"
+  },
+  {
+    "asked": "Jak nastavím vzhled aplikace?",
+    "again": "Kde změním vzhled?"
+  },
+  {
+    "asked": "Jak exportuji kontakty?",
+    "again": "Jak stáhnu seznam klientů?"
+  },
+  {
+    "asked": "Jak označím fakturu jako zaplacenou?",
+    "again": "Jak dám faktuře zaplaceno?"
+  },
+  {
+    "asked": "Kde najdu poznámky?",
+    "again": "Kde vyhledám své poznámky?"
+  },
+  {
+    "asked": "Jak dokončím milník?",
+    "again": "Jak splním cíl?"
+  },
+  {
+    "asked": "Jak přidám schůzku do kalendáře?",
+    "again": "Jak vytvořím událost v kalendáři?"
+  },
+  {
+    "asked": "Jak změním heslo?",
+    "again": "Kde si upravím heslo?"
+  },
+  {
+    "asked": "Jak importuji kontakty?",
+    "again": "Jak nahraju klienty ze souboru?"
+  },
+  {
+    "asked": "How do I add a task?",
+    "again": "How can I create a new task?"
+  },
+  {
+    "asked": "How do I delete a deal?",
+    "again": "How can I remove an opportunity?"
+  },
+  {
+    "asked": "Where can I find my invoices?",
+    "again": "How do I search for invoices?"
+  },
+  {
+    "asked": "Jak odškrtnu úkol?",
+    "again": "Jak označím úkol jako hotový?"
+  },
+  {
+    "asked": "Jak přejmenuji fázi pipeline?",
+    "again": "Jak změním název fáze v pipeline?"
+  },
+  {
+    "asked": "Jak pošlu fakturu?",
+    "again": "Jak odeslat fakturu?"
+  },
+  {
+    "asked": "Jak zruším předplatné?",
+    "again": "Kde se ruší předplatné?"
+  }
+]

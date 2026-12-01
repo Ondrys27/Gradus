@@ -13,8 +13,11 @@ import { usePageScrollLock } from "@/lib/scroll-lock";
 import { useIsPhone } from "@/lib/use-media-query";
 import { Conversation } from "./conversation";
 import { ConversationList } from "./conversation-list";
+import { sortChannels } from "./logic";
 import { usePeople } from "./people";
 import { useChatMe, useChatOverview } from "./queries";
+import { typingChannels } from "./typing";
+import { TypingProvider } from "./typing-provider";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,6 +44,8 @@ export function MessagesView() {
   const channelId = rawChannel && UUID.test(rawChannel) ? rawChannel.toLowerCase() : null;
   const to = !channelId && rawTo && UUID.test(rawTo) ? rawTo.toLowerCase() : null;
   const channel = channelId ? (channels.find((item) => item.id === channelId) ?? null) : null;
+  // Who types is heard on the conversations of the list and the open one (32.3).
+  const listened = useMemo(() => typingChannels(sortChannels(channels), channelId), [channels, channelId]);
 
   const select = useCallback(
     (selection: { channelId: string | null; to: string | null }) => {
@@ -106,15 +111,18 @@ export function MessagesView() {
 
   if (isPhone) {
     return (
-      <div className="flex flex-col gap-4">
-        <h1 className="page-title">{t("title")}</h1>
-        <div className="-mx-2">{list}</div>
-        {conversation && <PhoneConversation>{conversation}</PhoneConversation>}
-      </div>
+      <TypingProvider me={me} channels={listened}>
+        <div className="flex flex-col gap-4">
+          <h1 className="page-title">{t("title")}</h1>
+          <div className="-mx-2">{list}</div>
+          {conversation && <PhoneConversation>{conversation}</PhoneConversation>}
+        </div>
+      </TypingProvider>
     );
   }
 
   return (
+    <TypingProvider me={me} channels={listened}>
     <div className="flex flex-col gap-4 md:-mb-4">
       <h1 className="sr-only">{t("title")}</h1>
       <div
@@ -143,6 +151,7 @@ export function MessagesView() {
         </div>
       </div>
     </div>
+    </TypingProvider>
   );
 }
 

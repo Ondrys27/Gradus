@@ -44,6 +44,7 @@ import {
   useTrashedFiles,
 } from "./queries";
 import { RecordNamesContext, useRecordNames } from "./record-chips";
+import { TypingLine } from "./typing-indicator";
 import type { ChatChannel, ChatMessage } from "./types";
 
 function pendingMessage(item: OutboxItem, me: string): ChatMessage {
@@ -305,6 +306,7 @@ export function Conversation({
           />
         )}
 
+        <TypingLine channelId={channelId} kind={kind} />
         <Composer
           ref={composer}
           channelId={channelId}

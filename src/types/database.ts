@@ -3754,7 +3754,10 @@ export type Database = {
           last_hit_at: string
           locale: string
           map_version: string
+          question_norm: string | null
+          rights: string | null
           role: string
+          scope_key: string | null
           section: string
         }
         ComputedFields: never
@@ -3766,7 +3769,10 @@ export type Database = {
           last_hit_at?: string
           locale: string
           map_version: string
+          question_norm?: string | null
+          rights?: string | null
           role: string
+          scope_key?: string | null
           section: string
         }
         Update: {
@@ -3777,8 +3783,78 @@ export type Database = {
           last_hit_at?: string
           locale?: string
           map_version?: string
+          question_norm?: string | null
+          rights?: string | null
           role?: string
+          scope_key?: string | null
           section?: string
+        }
+        Relationships: []
+      }
+      guide_faq: {
+        Row: {
+          answer: NonNullable<Json>
+          asked: number
+          cached: number
+          created_at: string
+          edited_answer: Json | null
+          edited_at: string | null
+          edited_by: string | null
+          edited_question: string | null
+          helpful: number
+          id: string
+          internal_only: boolean
+          last_asked_at: string
+          locale: string
+          published: boolean
+          published_at: string | null
+          question: string
+          question_norm: string
+          section: string
+          unhelpful: number
+        }
+        ComputedFields: never
+        Insert: {
+          answer: NonNullable<Json>
+          asked?: number
+          cached?: number
+          created_at?: string
+          edited_answer?: Json | null
+          edited_at?: string | null
+          edited_by?: string | null
+          edited_question?: string | null
+          helpful?: number
+          id?: string
+          internal_only?: boolean
+          last_asked_at?: string
+          locale: string
+          published?: boolean
+          published_at?: string | null
+          question: string
+          question_norm: string
+          section: string
+          unhelpful?: number
+        }
+        Update: {
+          answer?: NonNullable<Json>
+          asked?: number
+          cached?: number
+          created_at?: string
+          edited_answer?: Json | null
+          edited_at?: string | null
+          edited_by?: string | null
+          edited_question?: string | null
+          helpful?: number
+          id?: string
+          internal_only?: boolean
+          last_asked_at?: string
+          locale?: string
+          published?: boolean
+          published_at?: string | null
+          question?: string
+          question_norm?: string
+          section?: string
+          unhelpful?: number
         }
         Relationships: []
       }
@@ -3786,12 +3862,15 @@ export type Database = {
         Row: {
           cached: boolean
           created_at: string
+          faq_id: string | null
           id: number
           internal: boolean
           locale: string
           outcome: string
           question: string
           question_norm: string
+          rate_token: string | null
+          rating: number | null
           role: string
           section: string
         }
@@ -3799,24 +3878,30 @@ export type Database = {
         Insert: {
           cached?: boolean
           created_at?: string
+          faq_id?: string | null
           id?: never
           internal?: boolean
           locale: string
           outcome: string
           question: string
           question_norm: string
+          rate_token?: string | null
+          rating?: number | null
           role: string
           section: string
         }
         Update: {
           cached?: boolean
           created_at?: string
+          faq_id?: string | null
           id?: never
           internal?: boolean
           locale?: string
           outcome?: string
           question?: string
           question_norm?: string
+          rate_token?: string | null
+          rating?: number | null
           role?: string
           section?: string
         }
@@ -5559,6 +5644,7 @@ export type Database = {
           company_name: string | null
           created_at: string
           display_name: string | null
+          feedback_last_at: string | null
           id: string
           industry: string | null
           is_internal: boolean
@@ -5588,6 +5674,7 @@ export type Database = {
           company_name?: string | null
           created_at?: string
           display_name?: string | null
+          feedback_last_at?: string | null
           id: string
           industry?: string | null
           is_internal?: boolean
@@ -5616,6 +5703,7 @@ export type Database = {
           company_name?: string | null
           created_at?: string
           display_name?: string | null
+          feedback_last_at?: string | null
           id?: string
           industry?: string | null
           is_internal?: boolean
@@ -5891,6 +5979,7 @@ export type Database = {
           subject_id: string | null
           updated_at: string
           worker_id: string
+          worker_ref: string | null
         }
         ComputedFields: never
         Insert: {
@@ -5917,6 +6006,7 @@ export type Database = {
           subject_id?: string | null
           updated_at?: string
           worker_id: string
+          worker_ref?: never
         }
         Update: {
           amount?: number
@@ -5942,6 +6032,7 @@ export type Database = {
           subject_id?: string | null
           updated_at?: string
           worker_id?: string
+          worker_ref?: never
         }
         Relationships: [
           {
@@ -5989,6 +6080,7 @@ export type Database = {
           total: number
           transaction_id: string | null
           worker_id: string
+          worker_ref: string | null
         }
         ComputedFields: never
         Insert: {
@@ -6005,6 +6097,7 @@ export type Database = {
           total: number
           transaction_id?: string | null
           worker_id: string
+          worker_ref?: never
         }
         Update: {
           created_at?: string
@@ -6020,6 +6113,7 @@ export type Database = {
           total?: number
           transaction_id?: string | null
           worker_id?: string
+          worker_ref?: never
         }
         Relationships: [
           {
@@ -6112,10 +6206,11 @@ export type Database = {
           id: string
           name: string
           notes: string | null
+          reward_status_for: string | null
           space_id: string
           updated_at: string
           worker_id: string
-          reward_status_for: string | null
+          worker_ref: string | null
         }
         ComputedFields: "reward_status_for"
         Insert: {
@@ -6131,6 +6226,7 @@ export type Database = {
           space_id: string
           updated_at?: string
           worker_id: string
+          worker_ref?: never
         }
         Update: {
           active_from?: string | null
@@ -6145,6 +6241,7 @@ export type Database = {
           space_id?: string
           updated_at?: string
           worker_id?: string
+          worker_ref?: never
         }
         Relationships: [
           {
@@ -8294,6 +8391,49 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_guide_faq_delete: {
+        Args: { _id: string; _ip_hash?: string }
+        Returns: undefined
+      }
+      admin_guide_faq_list: {
+        Args: {
+          _from: string
+          _include_internal?: boolean
+          _limit?: number
+          _offset?: number
+          _section?: string
+          _to: string
+        }
+        Returns: {
+          answer: Json
+          asked: number
+          asked_period: number
+          cached_period: number
+          edited_answer: Json
+          edited_at: string
+          edited_question: string
+          helpful: number
+          id: string
+          internal_only: boolean
+          last_asked_at: string
+          locale: string
+          published: boolean
+          question: string
+          section: string
+          total: number
+          unhelpful: number
+        }[]
+      }
+      admin_guide_faq_save: {
+        Args: {
+          _answer: Json
+          _id: string
+          _ip_hash?: string
+          _published: boolean
+          _question: string
+        }
+        Returns: undefined
+      }
       admin_guide_top_questions: {
         Args: { _limit?: number; _since: string; _until: string }
         Returns: {
@@ -9138,6 +9278,10 @@ export type Database = {
           path: string
         }[]
       }
+      chat_typing_topic_allowed: {
+        Args: { _send: boolean; _topic: string }
+        Returns: boolean
+      }
       choose_path: { Args: { _path_key: string }; Returns: Json }
       company_can_edit_worker: {
         Args: { _worker_id: string }
@@ -9470,6 +9614,8 @@ export type Database = {
         }
         Returns: Json
       }
+      feedback_rules: { Args: Record<PropertyKey, never>; Returns: Json }
+      feedback_status: { Args: Record<PropertyKey, never>; Returns: Json }
       finance_daily_totals: {
         Args: { _from: string; _to: string }
         Returns: {
@@ -9597,6 +9743,14 @@ export type Database = {
           _worker_id: string
         }
         Returns: number
+      }
+      guide_faq_asked: {
+        Args: { _cached: boolean; _id: string; _internal: boolean }
+        Returns: undefined
+      }
+      guide_question_rate: {
+        Args: { _rating: number; _token: string }
+        Returns: boolean
       }
       has_permission: {
         Args: { _action: string; _owner: string; _section: string }
@@ -11026,6 +11180,7 @@ export type Database = {
         Args: { _max: number; _v: Json; _zero?: boolean }
         Returns: boolean
       }
+      reward_owner_has_plan: { Args: { _space: string }; Returns: boolean }
       reward_payout_create: {
         Args: {
           _entry_ids: string[]
@@ -11035,6 +11190,15 @@ export type Database = {
           _worker_id: string
         }
         Returns: string
+      }
+      reward_person: {
+        Args: { _worker: string }
+        Returns: {
+          account_id: string
+          is_owner: boolean
+          name: string
+          space_id: string
+        }[]
       }
       reward_plan_for: {
         Args: { _at: string; _worker: string }
@@ -11559,6 +11723,7 @@ export type Database = {
       valid_calendar_sync: { Args: { _value: Json }; Returns: boolean }
       valid_custom_theme_tokens: { Args: { _t: Json }; Returns: boolean }
       valid_error_alerts: { Args: { _value: Json }; Returns: boolean }
+      valid_feedback_rules: { Args: { _value: Json }; Returns: boolean }
       valid_grady_chat: { Args: { _value: Json }; Returns: boolean }
       valid_grady_models: { Args: { _value: Json }; Returns: boolean }
       valid_guide_seen: { Args: { _sections: string[] }; Returns: boolean }

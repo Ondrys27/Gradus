@@ -88,7 +88,7 @@ function ManagedRewards({ worker }: { worker: DashboardWorker }) {
 }
 
 /** This month's tasks and the open or won deals of the person, to hang a reward on. */
-function useLinkOptions(worker: DashboardWorker, enabled: boolean): LinkOption[] {
+export function useLinkOptions(worker: DashboardWorker, enabled: boolean): LinkOption[] {
   const settings = useFormatSettings();
   const range = horizonRange({ kind: "month" }, todayIsoDate(settings), settings);
   // The same queries as the work table below: read once.

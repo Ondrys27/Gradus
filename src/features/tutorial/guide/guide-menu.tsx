@@ -7,8 +7,9 @@ import { useTranslations } from "next-intl";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useIsPhone } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
-import type { GuideSection } from "../ui-map/types";
+import { isAdminGuideSection, type GuideSection } from "../ui-map/types";
 import { AskField } from "./ask-field";
+import { FaqList } from "./faq-list";
 import { guide, useGuide } from "./guide-store";
 import { GUIDE_MINUTES, type GuideDepth } from "./section-guide";
 
@@ -49,6 +50,7 @@ export function GuideMenu({ onStart }: { onStart: (depth: GuideDepth, section: G
   const body = (
     <div className="flex flex-col gap-4" data-testid="guide-menu">
       <AskField section={section} from="menu" autoFocus={!isPhone} />
+      {section && !isAdminGuideSection(section) && <FaqList section={section} />}
       {section ? (
         <div className="flex flex-col gap-1.5 border-t border-line pt-3">
           <Choice

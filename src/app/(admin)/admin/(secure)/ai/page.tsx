@@ -29,6 +29,8 @@ import { loadGradyRules } from "@/features/grady/server/rules";
 import { toGradyRulesForm } from "@/features/grady/rules";
 import { AdminViewLink } from "@/features/admin/ui/admin-view";
 import { TrashRetentionForm } from "@/features/admin/ui/trash-retention-form";
+import { FeedbackRulesForm } from "@/features/admin/ui/feedback-rules-form";
+import { DEFAULT_FEEDBACK_RULES, feedbackRulesSchema } from "@/features/dashboard/feedback-gate";
 import { GradyRulesForm } from "@/features/admin/ui/grady-rules-form";
 import { GradyChatSettingsForm } from "@/features/admin/ui/grady-chat-form";
 import { ChatCostsCard } from "@/features/admin/ui/chat-costs-card";
@@ -179,6 +181,9 @@ export default async function AdminAiPage({ searchParams }: Props) {
           </div>
           <Suspense fallback={<CardSkeleton height={160} />}>
             <TrashRetention readOnly={!adminCan(context, "editGradyRules")} />
+          </Suspense>
+          <Suspense fallback={<CardSkeleton height={220} />}>
+            <FeedbackRules readOnly={!adminCan(context, "editGradyRules")} />
           </Suspense>
         </div>
       </>
@@ -395,6 +400,26 @@ async function Rules({ readOnly, canTest }: { readOnly: boolean; canTest: boolea
           />
         )}
       </Show>
+      {changed && <p className="text-xs text-ink-muted">{t("changedBy", changed)}</p>}
+    </AdminCard>
+  );
+}
+
+/** When the app may ask someone for their opinion (32.3); the defaults until saved. */
+async function FeedbackRules({ readOnly }: { readOnly: boolean }) {
+  const [loaded, t, changed] = await Promise.all([
+    safe("feedback rules", async () => {
+      const { data, error } = await createAdminClient().rpc("feedback_rules");
+      if (error) throw error;
+      const parsed = feedbackRulesSchema.safeParse(data);
+      return parsed.success ? parsed.data : DEFAULT_FEEDBACK_RULES;
+    }),
+    getTranslations("admin.ai.feedback"),
+    lastSettingChange("feedback_rules"),
+  ]);
+  return (
+    <AdminCard title={t("title")} description={t("description")} id="zadosti-o-nazor-nastaveni">
+      <Show loaded={loaded}>{(rules) => <FeedbackRulesForm rules={rules} readOnly={readOnly} />}</Show>
       {changed && <p className="text-xs text-ink-muted">{t("changedBy", changed)}</p>}
     </AdminCard>
   );

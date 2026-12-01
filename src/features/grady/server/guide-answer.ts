@@ -20,12 +20,13 @@ import {
   type GuidePlan,
 } from "@/features/tutorial/guide/plan";
 import {
-  anonymousQuestion,
   hasPersonalData,
   normalizeQuestion,
   QUESTION_MAX,
 } from "@/features/tutorial/guide/question";
 import { relevantElements } from "@/features/tutorial/guide/relevant";
+import { bestMatch, scrubQuestion } from "@/features/tutorial/guide/similar";
+import { GUIDE_SECTIONS } from "@/features/tutorial/ui-map/types";
 import { parseModelJson } from "../model-json";
 import { neutralizeNoteText } from "../notes-context";
 import type { ChatErrorCode } from "../protocol";
@@ -98,8 +99,21 @@ export function catalogMapFor(audience: GuideAudience): ReadonlyMap<string, UiEl
   return map;
 }
 
+/** How a free answer was found (32.3): the same words, a reworded question, the FAQ's curated version. */
+export type GuideMatch = "exact" | "similar" | "faq";
+
 export type GuideResult =
-  | { ok: true; plan: GuidePlan; cached: boolean; escalated: boolean }
+  | {
+      ok: true;
+      plan: GuidePlan;
+      cached: boolean;
+      escalated: boolean;
+      match: GuideMatch | null;
+      /** The answer as the model (or the administrator) gave it, for the FAQ. */
+      answer: GuideModelAnswer;
+      /** The FAQ entry the question belongs to, when there is one already. */
+      faqId: string | null;
+    }
   | { ok: false; code: ChatErrorCode };
 
 const translators = new Map<string, ReturnType<typeof serverTranslator>>();
@@ -211,11 +225,78 @@ export function guideCacheKey(request: GuideRequest, elements: readonly UiElemen
     .digest("hex");
 }
 
-export type GuideCacheMeta = { section: string; role: GuideRole; locale: "cs" | "en" };
+/**
+ * Everything an answer depends on but the question (32.3): section, role,
+ * level, language, the catalog's version and the sections they have. A
+ * reworded question is matched against the questions of the same scope.
+ */
+export function guideScopeKey(request: GuideRequest): string {
+  const all: readonly GuideSection[] = request.audience.kind === "admin" ? ADMIN_GUIDE_SECTIONS : APP_GUIDE_SECTIONS;
+  const sections = all.filter((section) => sectionAllowed(section, request.audience)).join(",");
+  return createHash("sha256")
+    .update(
+      [
+        "scope",
+        request.section ?? "-",
+        guideRoleOf(request.audience),
+        request.audience.kind === "admin" ? request.audience.actor.level : "-",
+        request.locale,
+        UI_MAP_VERSION,
+        sections,
+      ].join("|"),
+    )
+    .digest("hex");
+}
+
+/** What of the elements an answer was made with the person has: "key:1,key:0". */
+export function rightsOf(elements: readonly UiElement[], audience: GuideAudience): string {
+  return elements
+    .map((element) => `${element.key}:${elementAllowed(element, audience) ? 1 : 0}`)
+    .sort()
+    .join(",");
+}
+
+/** Whether someone has exactly the rights an answer was made with (every key still in the catalog). */
+export function rightsMatch(
+  rights: string | null,
+  audience: GuideAudience,
+  catalog: ReadonlyMap<string, UiElement>,
+): boolean {
+  if (rights === null) return false;
+  if (rights === "") return true;
+  return rights.split(",").every((part) => {
+    const [key, has] = part.split(":");
+    const element = key ? catalog.get(key) : undefined;
+    return !!element && (elementAllowed(element, audience) ? "1" : "0") === has;
+  });
+}
+
+export type GuideCacheMeta = {
+  section: string;
+  role: GuideRole;
+  locale: "cs" | "en";
+  questionNorm: string;
+  scopeKey: string;
+  rights: string;
+};
+
+/** A kept answer of the same scope, for a reworded question. */
+export type GuideScopeRow = { key: string; question: string; rights: string | null; answer: GuideModelAnswer };
 
 export type GuideCache = {
   read: (key: string) => Promise<GuideModelAnswer | null>;
+  /** The kept answers of a scope, the most recently used first (32.3). */
+  scope?: (scopeKey: string) => Promise<GuideScopeRow[]>;
+  /** One more use of a kept answer found by a reworded question. */
+  hit?: (key: string) => void;
   write: (key: string, answer: GuideModelAnswer, meta: GuideCacheMeta) => Promise<void>;
+};
+
+/** A FAQ entry as the guide reads it (32.3): its normalised question and the version served to everyone. */
+export type GuideFaqEntry = { id: string; question: string; served: GuideModelAnswer | null };
+
+export type GuideFaq = {
+  entries: (section: string, locale: "cs" | "en") => Promise<GuideFaqEntry[]>;
 };
 
 /**
@@ -229,6 +310,8 @@ export async function runGuideAnswer(args: {
   userId: string;
   request: GuideRequest;
   cache: GuideCache | null;
+  /** The FAQ (32.3): its curated answers are served to everyone; null = none (the administration, e2e). */
+  faq?: GuideFaq | null;
   log: ModelCall["log"];
 }): Promise<GuideResult> {
   const { request } = args;
@@ -248,10 +331,43 @@ export async function runGuideAnswer(args: {
 
   // A question with an e-mail, a link or a phone number is neither read from
   // nor written to the shared cache: it would keep personal data for good.
-  const cache = hasPersonalData(request.question) ? null : args.cache;
+  const personal = hasPersonalData(request.question);
+  const cache = personal ? null : args.cache;
+  const faq = personal || request.audience.kind === "admin" ? null : (args.faq ?? null);
+  const served = (answer: GuideModelAnswer, match: GuideMatch, faqId: string | null): GuideResult => ({
+    ok: true,
+    plan: planOf(answer),
+    cached: true,
+    escalated: false,
+    match,
+    answer,
+    faqId,
+  });
+
+  // 1. The FAQ: the same question in other words in this section and language;
+  //    its corrected or published version goes to everyone (rights checked by planOf).
+  const entries = faq ? await faq.entries(request.section ?? "none", request.locale).catch(() => []) : [];
+  const entry = bestMatch(request.question, entries)?.item ?? null;
+  if (entry?.served) return served(entry.served, "faq", entry.id);
+
+  // 2. The same question (normalised) asked before in the same scope.
   const key = guideCacheKey(request, elements);
   const cached = cache ? await cache.read(key).catch(() => null) : null;
-  if (cached) return { ok: true, plan: planOf(cached), cached: true, escalated: false };
+  if (cached) return served(cached, "exact", entry?.id ?? null);
+
+  // 3. The same question in other words, made for the same rights.
+  const scopeKey = guideScopeKey(request);
+  if (cache?.scope) {
+    const rows = await cache.scope(scopeKey).catch(() => []);
+    const similar = bestMatch(
+      request.question,
+      rows.filter((row) => rightsMatch(row.rights, request.audience, catalog)),
+    );
+    if (similar) {
+      cache.hit?.(similar.item.key);
+      return served(similar.item.answer, "similar", entry?.id ?? null);
+    }
+  }
 
   const got = await args.client();
   if ("code" in got) return { ok: false, code: got.code };
@@ -283,13 +399,17 @@ export async function runGuideAnswer(args: {
     if (!("error" in second) && second.answer) answer = second.answer;
     else if (!answer) return { ok: false, code: "error" in second ? second.error : "unavailable" };
   }
-  const meta = {
+  const meta: GuideCacheMeta = {
     section: request.section ?? "none",
     role: guideRoleOf(request.audience),
     locale: request.locale,
+    questionNorm: normalizeQuestion(request.question) || "…",
+    scopeKey,
+    rights: rightsOf(elements, request.audience),
   };
-  if (cache) await cache.write(key, { ...answer, unclear: false }, meta).catch(() => undefined);
-  return { ok: true, plan: planOf(answer), cached: false, escalated };
+  const kept = { ...answer, unclear: false };
+  if (cache) await cache.write(key, kept, meta).catch(() => undefined);
+  return { ok: true, plan: planOf(answer), cached: false, escalated, match: null, answer: kept, faqId: entry?.id ?? null };
 }
 
 type Admin = SupabaseClient<Database>;
@@ -297,25 +417,48 @@ type Admin = SupabaseClient<Database>;
 /**
  * The answers kept in guide_answers (admin client: no client reads or
  * writes them). A row that cannot be read again (an older shape) is a miss.
- * Until the migration of 30.8 is applied the table is missing: every read
- * is a miss and nothing is written, the guide answers from the model.
+ * Rows of 32.3 also keep the normalised question, the scope and the rights,
+ * so a reworded question of the same scope finds them.
  */
 export function guideAnswerCache(admin: Admin): GuideCache {
-  // The generated types do not have the tables of 30.8 before db:types runs after the migration.
-  const table = () => (admin as unknown as SupabaseClient).from("guide_answers");
+  const table = () => admin.from("guide_answers");
+  const countHit = (key: string, hits: number) =>
+    void table()
+      .update({ hits: hits + 1, last_hit_at: new Date().toISOString() })
+      .eq("cache_key", key)
+      .then(({ error: hitError }) => {
+        if (hitError) console.error("guide cache hit not counted", hitError.message);
+      });
   return {
     async read(key) {
       const { data, error } = await table().select("answer, hits").eq("cache_key", key).maybeSingle();
       if (error || !data) return null;
-      const parsed = guideModelAnswerSchema.safeParse((data as { answer: unknown }).answer);
+      const parsed = guideModelAnswerSchema.safeParse(data.answer);
       if (!parsed.success) return null;
-      void table()
-        .update({ hits: ((data as { hits: number }).hits ?? 0) + 1, last_hit_at: new Date().toISOString() })
-        .eq("cache_key", key)
-        .then(({ error: hitError }) => {
-          if (hitError) console.error("guide cache hit not counted", hitError.message);
-        });
+      countHit(key, data.hits ?? 0);
       return parsed.data;
+    },
+    async scope(scopeKey) {
+      const { data, error } = await table()
+        .select("cache_key, question_norm, rights, answer")
+        .eq("scope_key", scopeKey)
+        .not("question_norm", "is", null)
+        .order("last_hit_at", { ascending: false })
+        .limit(SCOPE_ROWS);
+      if (error || !data) return [];
+      return data.flatMap((row) => {
+        const parsed = guideModelAnswerSchema.safeParse(row.answer);
+        return parsed.success && row.question_norm
+          ? [{ key: row.cache_key, question: row.question_norm, rights: row.rights, answer: parsed.data }]
+          : [];
+      });
+    },
+    hit(key) {
+      void table()
+        .select("hits")
+        .eq("cache_key", key)
+        .maybeSingle()
+        .then(({ data }) => countHit(key, data?.hits ?? 0));
     },
     async write(key, answer, meta) {
       const { error } = await table().upsert(
@@ -326,6 +469,9 @@ export function guideAnswerCache(admin: Admin): GuideCache {
           locale: meta.locale,
           map_version: UI_MAP_VERSION,
           answer,
+          question_norm: meta.questionNorm.slice(0, 300),
+          scope_key: meta.scopeKey,
+          rights: meta.rights.slice(0, 4000),
           last_hit_at: new Date().toISOString(),
         },
         { onConflict: "cache_key" },
@@ -333,6 +479,133 @@ export function guideAnswerCache(admin: Admin): GuideCache {
       if (error) console.error("guide answer not cached", error.message);
     },
   };
+}
+
+/** How many kept answers of a scope a reworded question is compared with. */
+const SCOPE_ROWS = 300;
+/** How many FAQ entries of a section and language a question is compared with. */
+const FAQ_ROWS = 500;
+
+/**
+ * The FAQ as the guide reads it (32.3): the entries of a section and
+ * language; the version served to everyone is the administrator's corrected
+ * one, or the original once published. Entries only internal accounts
+ * asked are served to internal accounts only (an e2e test never answers
+ * somebody else).
+ */
+export function guideFaq(admin: Admin, internal: boolean): GuideFaq {
+  return {
+    async entries(section, locale) {
+      let query = admin
+        .from("guide_faq")
+        .select("id, question_norm, answer, edited_answer, published, internal_only")
+        .eq("section", section)
+        .eq("locale", locale)
+        .order("last_asked_at", { ascending: false })
+        .limit(FAQ_ROWS);
+      if (!internal) query = query.eq("internal_only", false);
+      const { data, error } = await query;
+      if (error || !data) return [];
+      return data.map((row) => {
+        const version = row.edited_answer ?? (row.published ? row.answer : null);
+        const parsed = version ? guideModelAnswerSchema.safeParse(version) : null;
+        return { id: row.id, question: row.question_norm, served: parsed?.success ? parsed.data : null };
+      });
+    },
+  };
+}
+
+let keepWords: Set<string> | null = null;
+
+/**
+ * Words of the app that are never a name when written with a capital letter
+ * (the names of the sections and controls in both languages): the cleaning
+ * of a question for the FAQ keeps them.
+ */
+export function guideKeepWords(): ReadonlySet<string> {
+  if (keepWords) return keepWords;
+  const words = new Set<string>();
+  for (const locale of ["cs", "en"] as const) {
+    const t = translator(locale);
+    const add = (key: string) => {
+      if (!t.has(key as never)) return;
+      for (const word of normalizeQuestion(PLAIN(String(t(key as never, { appName: APP_NAME } as never)))).split(" ")) {
+        if (word) words.add(word);
+      }
+    };
+    for (const section of GUIDE_SECTIONS) add(`tutorial.guides.${section}.name`);
+    for (const element of UI_MAP) add(`tutorial.ui.${element.key}.name`);
+  }
+  keepWords = words;
+  return words;
+}
+
+/** An answer of the FAQ as one person gets it: only steps they may take (as any answer of the guide). */
+export function faqPlanFor(
+  answer: GuideModelAnswer,
+  request: { audience: GuideAudience; section: GuideSection | null; locale: "cs" | "en" },
+): GuidePlan {
+  return explainedPlan(
+    planFromAnswer(answer, {
+      elements: catalogMapFor(request.audience),
+      audience: request.audience,
+      section: request.section,
+    }),
+    answer,
+    request.locale,
+  );
+}
+
+/** Whether a question and its answer belong in the FAQ: about the app, of its users, nothing personal. */
+export function faqEligible(input: { question: string; audience: GuideAudience; kind: GuidePlan["kind"] | "failed" }) {
+  return input.audience.kind !== "admin" && input.kind !== "chat" && input.kind !== "failed" && !hasPersonalData(input.question);
+}
+
+/**
+ * Writes one asked question (32.3): into its FAQ entry (made with this
+ * answer when there is none yet), and into guide_questions with the entry
+ * and the token for the thumb. Never the account. A failure is only logged.
+ */
+export async function recordGuideAsk(
+  admin: Admin,
+  input: {
+    row: ReturnType<typeof questionRow>;
+    faqId: string | null;
+    answer: GuideModelAnswer | null;
+    eligible: boolean;
+    rateToken: string | null;
+  },
+): Promise<string | null> {
+  let faqId = input.faqId;
+  if (!faqId && input.eligible && input.answer && input.row.question !== "…") {
+    const { data, error } = await admin
+      .from("guide_faq")
+      .insert({
+        section: input.row.section,
+        locale: input.row.locale,
+        question: input.row.question,
+        question_norm: input.row.question_norm,
+        answer: { ...input.answer, unclear: false },
+        internal_only: input.row.internal,
+      })
+      .select("id")
+      .single();
+    if (error) console.error("guide faq entry not made", error.message);
+    faqId = data?.id ?? null;
+  }
+  if (faqId) {
+    const { error } = await admin.rpc("guide_faq_asked", {
+      _id: faqId,
+      _cached: input.row.cached,
+      _internal: input.row.internal,
+    });
+    if (error) console.error("guide faq ask not counted", error.message);
+  }
+  const { error } = await admin
+    .from("guide_questions")
+    .insert({ ...input.row, faq_id: faqId, rate_token: input.rateToken });
+  if (error) console.error("guide question not recorded", error.message);
+  return faqId;
 }
 
 /** Questions to the guide an account may ask in an hour, cached or not (each one is written down). */
@@ -357,12 +630,6 @@ export async function guideQuestionLimitReached(admin: Admin, userId: string, no
     return false;
   }
   return (count ?? 0) >= GUIDE_QUESTIONS_PER_HOUR;
-}
-
-/** Writes one asked question for "What people ask about"; a failure is only logged. */
-export async function recordGuideQuestion(admin: Admin, row: ReturnType<typeof questionRow>) {
-  const { error } = await (admin as unknown as SupabaseClient).from("guide_questions").insert(row);
-  if (error) console.error("guide question not recorded", error.message);
 }
 
 /**
@@ -390,7 +657,7 @@ export function questionRow(input: {
   cached: boolean;
   internal: boolean;
 }) {
-  const question = anonymousQuestion(input.question) || "…";
+  const question = scrubQuestion(input.question, guideKeepWords()) || "…";
   return {
     section: input.section ?? "none",
     role: input.role,

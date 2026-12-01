@@ -39,6 +39,8 @@ export type GuideAnswerState = {
   plan?: GuidePlan;
   /** Why there is no answer (the plan's limit, Grady paused…). */
   code?: string;
+  /** Gives the thumb on the answer once (32.3); none for a question of "People often ask". */
+  rateToken?: string | null;
 };
 
 type State = {
@@ -127,7 +129,7 @@ export const guide = {
     });
     return answerSeq;
   },
-  answerArrived(id: number, patch: Pick<GuideAnswerState, "status" | "plan" | "code">) {
+  answerArrived(id: number, patch: Pick<GuideAnswerState, "status" | "plan" | "code" | "rateToken">) {
     if (state.answer?.id !== id) return;
     set({ answer: { ...state.answer, ...patch } });
   },

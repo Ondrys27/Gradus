@@ -4193,7 +4193,8 @@
       "taxes": "Daně",
       "salaries": "Mzdy",
       "otherExpense": "Ostatní výdaje",
-      "rewards": "Odměny"
+      "rewards": "Odměny",
+      "ownerDraw": "Výběr majitele"
     },
     "transactions": {
       "category": "Kategorie",
@@ -6937,6 +6938,22 @@
         "saveFailed": "Pravidla se nepodařilo uložit. Zkus to znovu.",
         "discard": "Zahodit",
         "save": "{count, plural, one {Uložit # pravidlo} few {Uložit # pravidla} other {Uložit # pravidel}}"
+      },
+      "owner": {
+        "you": "Ty",
+        "title": "Tvoje odměny",
+        "close": "Zavřít",
+        "intro": "I ty si můžeš nastavit plán odměn stejnými pravidly jako pracovníci, třeba procento z obchodu nebo částku za schůzku, a přidat si odměnu ručně. Dokud plán nemáš, nic se ti nepočítá. Výplata se ve Financích zapíše jako Výběr majitele.",
+        "role": "Majitel",
+        "noPlanHint": "Bez plánu se ti nic nepočítá"
+      },
+      "dealSplit": {
+        "title": "Komu co z obchodu patří",
+        "you": "Ty",
+        "former": "Bývalý pracovník",
+        "planned": "v plánu",
+        "company": "Zbytek firmě",
+        "otherCurrency": "Odměny v jiné měně se od hodnoty obchodu neodečítají."
       }
     },
     "rewardPrice": {
@@ -7665,7 +7682,8 @@
       "privacy": "Soukromí",
       "contact": "Kontakt",
       "copyright": "© {year} {appName}",
-      "support": "Podpora"
+      "support": "Podpora",
+      "help": "Nápověda"
     },
     "waitlist": {
       "title": "Dáme ti vědět o spuštění",
@@ -7719,6 +7737,17 @@
       "failed": "Odeslat se nepodařilo. Zkontroluj e-mail a zkus to znovu.",
       "limited": "Za poslední hodinu přišlo odsud hodně zpráv. Zkus to prosím za chvíli.",
       "honeypotLabel": "Web"
+    },
+    "help": {
+      "title": "Nápověda",
+      "description": "Odpovědi na otázky, na které se lidé ptají v aplikaci {appName}.",
+      "intro": "Na co se lidé nejčastěji ptají v aplikaci {appName}, s odpověďmi krok za krokem. Kdo je přihlášený, zeptá se Gradyho přímo v aplikaci pod otazníkem.",
+      "search": "Hledat v nápovědě",
+      "searchPlaceholder": "Například faktura, úkol, pipeline…",
+      "empty": "Zatím tu nic není. První odpovědi přibudou brzy.",
+      "noResults": "Nic takového tu zatím není. Zkus jiné slovo.",
+      "steps": "Postup",
+      "general": "Obecné"
     }
   },
   "plans": {
@@ -8566,7 +8595,8 @@
         "errors": "Chyby",
         "help": "Nápověda",
         "integrations": "Integrace",
-        "notifications": "Upozornění"
+        "notifications": "Upozornění",
+        "questions": "Otázky uživatelů"
       },
       "soon": "Brzy",
       "groups": {
@@ -9307,6 +9337,24 @@
         "withFile": "s přílohou",
         "noCalls": "Tento týden žádné volání.",
         "unavailable": "Údaje teď nejdou načíst."
+      },
+      "feedback": {
+        "title": "Žádosti o názor",
+        "description": "Kdy se aplikace smí zeptat na názor: dotazník spokojenosti na Přehledu i dotazník po schůzce. Jen u lidí, kteří už v aplikaci opravdu pracují, nikdy v tutoriálu.",
+        "fields": {
+          "min_account_days": "Účet aspoň (dní)",
+          "min_active_days": "Dní s aktivitou za posledních 30 aspoň",
+          "min_records": "Vlastních záznamů aspoň (obchody, úkoly, kontakty, poznámky)",
+          "interval_days": "Odstup od předchozího dotazníku (dní)",
+          "settle_seconds": "Ne dřív než po otevření aplikace (sekund)"
+        },
+        "save": "Uložit",
+        "saved": "Uloženo",
+        "confirm": "Změnit, kdy se aplikace ptá na názor?",
+        "invalid": "Zkontroluj čísla: celé, dny účtu 0–365, aktivní dny 0–30, záznamy 0–100, odstup 1–365, sekundy 0–3600.",
+        "failed": "Nepodařilo se uložit. Zkus to znovu.",
+        "readOnly": "Měnit to může majitel nebo plný administrátor.",
+        "changedBy": "Naposledy změnil(a) {name}, {date}"
       }
     },
     "game": {
@@ -10551,7 +10599,8 @@
         "admins": "Kdo smí do administrace: pozvánky, úrovně a odebrání administrátorů.",
         "help": "Tahle stránka: co je kde, s odkazy rovnou na místo.",
         "integrations": "Kdo smí propojit Google a Apple kalendář: režim, datum a ručně přidané účty.",
-        "notifications": "Denní souhrn „Gradus včera“ e-mailem každému administrátorovi: zapnout, čas, pásmo a jen když je co hlásit."
+        "notifications": "Denní souhrn „Gradus včera“ e-mailem každému administrátorovi: zapnout, čas, pásmo a jen když je co hlásit.",
+        "questions": "Na co se lidé ptají Gradyho v nápovědě: oprava odpovědí a zveřejnění na webu."
       },
       "items": {
         "overviewNumbers": {
@@ -10821,6 +10870,22 @@
         "adminDigestOthers": {
           "title": "Souhrn ostatních administrátorů",
           "keywords": "administrátoři souhrn e-mail vypnout čas"
+        },
+        "guideQuestions": {
+          "title": "Otázky uživatelů podle četnosti",
+          "keywords": "otázky nápověda faq časté nejasné místo grady"
+        },
+        "guideFaqEdit": {
+          "title": "Opravit odpověď Gradyho na otázku",
+          "keywords": "oprava odpověď kroky faq nápověda"
+        },
+        "guideFaqPublish": {
+          "title": "Zveřejnit otázku v nápovědě na webu",
+          "keywords": "zveřejnit nápověda web faq napoveda"
+        },
+        "feedbackRules": {
+          "title": "Kdy se ptát na názor (dotazník spokojenosti)",
+          "keywords": "dotazník spokojenost nps názor průzkum zeptat"
         }
       }
     },
@@ -11505,6 +11570,85 @@
       },
       "instantHint": "Okamžité e-maily o chybách jsou vypnuté (chyby svítí na přehledu a ve zvonku); zapnout jde i režim „jen kritické“.",
       "instantLink": "E-maily o chybách"
+    },
+    "questions": {
+      "title": "Otázky uživatelů",
+      "description": "Na co se lidé ptají Gradyho v nápovědě, s odpověďmi. Odtud se plní nápověda na webu.",
+      "intro": "Každá otázka v nápovědě (otazník) se tu sejde s ostatními stejnými, i když je napsaná jinými slovy. Bez jmen, čísel a e-mailů a bez toho, kdo se ptal. Opravená odpověď se pak podává všem; na web jde jen to, co tu zveřejníš.",
+      "listTitle": "Podle četnosti",
+      "listDescription": "Kolikrát se na otázku za období ptali, kolik odpovědí bylo zdarma z paměti a jak je hodnotili.",
+      "empty": "Za tohle období se nikdo na nic neptal",
+      "emptyHint": "Zkus delší období nebo jinou sekci.",
+      "general": "Obecné",
+      "filters": {
+        "section": "Sekce",
+        "anySection": "Všechny sekce",
+        "submit": "Filtrovat",
+        "clear": "Zrušit filtr"
+      },
+      "pagination": "Stránky otázek",
+      "newer": "Předchozí",
+      "older": "Další",
+      "page": "Strana {page}",
+      "published": "v nápovědě",
+      "edited": "opraveno",
+      "internalOnly": "jen interní",
+      "frequent": "Častá otázka = nejasné místo",
+      "openSection": "Otevřít sekci",
+      "askedTitle": "Kolikrát se ptali za období",
+      "asked": "{count, plural, one {# dotaz} few {# dotazy} many {# dotazu} other {# dotazů}}",
+      "cachedTitle": "Podíl odpovědí bez volání modelu",
+      "cached": "{share} z paměti",
+      "thumbs": "Palec nahoru {up}, dolů {down}",
+      "errors": {
+        "forbidden": "Tohle může jen majitel nebo plný administrátor.",
+        "invalid": "Takhle to uložit nejde. Zkontroluj otázku a odpověď.",
+        "failed": "Nepodařilo se uložit. Zkus to znovu."
+      },
+      "draftErrors": {
+        "question": "Otázka musí mít 1 až 200 znaků.",
+        "answer": "Odpověď musí mít 1 až 600 znaků.",
+        "steps": "Kroků může být nejvýš 10.",
+        "stepKey": "Některý krok ukazuje na prvek, který aplikace nezná. Vyber ho ze seznamu.",
+        "stepSay": "Věta u kroku může mít nejvýš 160 znaků."
+      },
+      "form": {
+        "question": "Otázka",
+        "kind": "Druh odpovědi",
+        "answer": "Odpověď",
+        "steps": "Kroky na obrazovce",
+        "stepKey": "Prvek",
+        "stepAction": "Co udělat",
+        "stepSay": "Co Grady řekne",
+        "up": "Posunout výš",
+        "down": "Posunout níž",
+        "removeStep": "Odebrat krok",
+        "addStep": "Přidat krok",
+        "publish": "Zveřejnit v nápovědě",
+        "publishHint": "Otázka s odpovědí se ukáže na webu na /napoveda a v aplikaci pod polem pro otázku v části Lidé se často ptají.",
+        "save": "Uložit opravu",
+        "restore": "Vrátit původní odpověď",
+        "delete": "Smazat",
+        "saved": "Uloženo",
+        "cancel": "Zrušit",
+        "close": "Zavřít"
+      },
+      "kinds": {
+        "steps": "Kroky na obrazovce",
+        "words": "Jen slovy",
+        "noRight": "Nemá právo",
+        "missing": "Aplikace to neumí"
+      },
+      "actions": {
+        "go": "Přejít do sekce",
+        "open": "Otevřít",
+        "highlight": "Ukázat",
+        "click": "Kliknout",
+        "fill": "Vyplnit",
+        "wait": "Počkat"
+      },
+      "deleteTitle": "Smazat otázku?",
+      "deleteDescription": "Otázka zmizí z tabulky i z nápovědy. Když se na ni někdo zeptá znovu, objeví se tu jako nová."
     }
   },
   "invoices": {
@@ -12216,6 +12360,12 @@
       "notFound": "Konverzace už neexistuje.",
       "invalid": "Zpráva nebo příloha nejde poslat (typ nebo velikost).",
       "unknown": "Zprávu se nepodařilo odeslat."
+    },
+    "typing": {
+      "one": "{name} píše…",
+      "two": "{a} a {b} píšou…",
+      "many": "{a}, {b} a další ({count}) píšou…",
+      "alone": "píše…"
     }
   },
   "showcase": {
@@ -14979,7 +15129,16 @@
       },
       "search": "Zeptat se Gradyho a ukázat",
       "showOnScreen": "Ukázat na obrazovce",
-      "noRightAnswer": "Tohle v téhle firmě nemáš v právech ({sections}). Majitel ti přístup může dát, napiš mu."
+      "noRightAnswer": "Tohle v téhle firmě nemáš v právech ({sections}). Majitel ti přístup může dát, napiš mu.",
+      "faq": {
+        "title": "Lidé se často ptají"
+      },
+      "rate": {
+        "question": "Pomohlo to?",
+        "up": "Pomohlo",
+        "down": "Nepomohlo",
+        "thanks": "Díky, pomůže to dalším."
+      }
     }
   },
   "promo": {

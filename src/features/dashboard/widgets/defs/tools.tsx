@@ -21,10 +21,8 @@ import { useTranslations } from "next-intl";
 import { Grady } from "@/components/grady/grady";
 import { Button } from "@/components/ui/button";
 import { SatisfactionCard } from "@/features/dashboard/satisfaction-card";
-import {
-  SURVEY_FIRST_AFTER_DAYS,
-  SURVEY_INTERVAL_DAYS,
-} from "@/features/dashboard/satisfaction-trigger";
+import { DEFAULT_FEEDBACK_RULES } from "@/features/dashboard/feedback-gate";
+import { useFeedbackStatus } from "@/features/dashboard/feedback-queries";
 import { gradyOverlay } from "@/features/grady/overlay-store";
 import { useGradySuggestions } from "@/features/grady/queries";
 import type { Suggestion } from "@/features/grady/suggestions";
@@ -356,6 +354,7 @@ export const quickActionsWidget = defineWidget<true>({
 /** Between surveys: one calm line with a small face, never an icon alone in the middle. */
 function SatisfactionIdle({ size }: { size: WidgetSize }) {
   const t = useTranslations("dashboard.widgets.satisfaction");
+  const rules = useFeedbackStatus().data?.rules ?? DEFAULT_FEEDBACK_RULES;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
       <div className="flex items-center gap-2">
@@ -365,7 +364,7 @@ function SatisfactionIdle({ size }: { size: WidgetSize }) {
       <Sub lines={2}>{t("emptyHint")}</Sub>
       {size !== "M" && (
         <Sub lines={2} className="text-xs text-ink-muted">
-          {t("why", { first: SURVEY_FIRST_AFTER_DAYS, interval: SURVEY_INTERVAL_DAYS })}
+          {t("why", { first: rules.min_account_days, interval: rules.interval_days })}
         </Sub>
       )}
     </div>

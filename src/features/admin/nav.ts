@@ -22,6 +22,7 @@ export const ADMIN_SECTIONS = [
   { key: "game", group: "product", href: `${ADMIN_PATH}/hra`, ready: true },
   { key: "ai", group: "product", href: `${ADMIN_PATH}/ai`, ready: true },
   { key: "explorer", group: "product", href: `${ADMIN_PATH}/pruzkumnik`, ready: true },
+  { key: "questions", group: "product", href: `${ADMIN_PATH}/otazky`, ready: true },
   { key: "costs", group: "operations", href: `${ADMIN_PATH}/naklady`, ready: true },
   { key: "health", group: "operations", href: `${ADMIN_PATH}/zdravi`, ready: true },
   // The error log; the e-mails about errors are its second tab (step 27.2).

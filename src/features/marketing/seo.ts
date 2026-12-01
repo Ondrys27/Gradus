@@ -7,7 +7,7 @@ import { APP_NAME } from "@/lib/constants";
 import { LOCALIZED_PAGES, SITE_LOCALES, type SiteLocale } from "@/lib/routes";
 
 /** Public pages that belong in search results, in both languages. */
-export const INDEXED_PAGES = ["home", "pricing", "terms", "privacy"] as const;
+export const INDEXED_PAGES = ["home", "pricing", "help", "terms", "privacy"] as const;
 export type IndexedPage = (typeof INDEXED_PAGES)[number];
 
 const OG_LOCALE: Record<SiteLocale, string> = { cs: "cs_CZ", en: "en_US" };
@@ -70,8 +70,8 @@ export function sitemapEntries(lastModified: Date): MetadataRoute.Sitemap {
       url: absoluteUrl(LOCALIZED_PAGES[page][locale]),
       lastModified,
       changeFrequency:
-        page === "home" || page === "pricing" ? ("weekly" as const) : ("yearly" as const),
-      priority: page === "home" ? 1 : page === "pricing" ? 0.8 : 0.3,
+        page === "home" || page === "pricing" || page === "help" ? ("weekly" as const) : ("yearly" as const),
+      priority: page === "home" ? 1 : page === "pricing" ? 0.8 : page === "help" ? 0.6 : 0.3,
       alternates: {
         languages: Object.fromEntries(
           SITE_LOCALES.map((other) => [other, absoluteUrl(LOCALIZED_PAGES[page][other])]),

@@ -18,6 +18,7 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { PayoutDialog, type PayoutRequest } from "../rewards/entry-dialogs";
 import { PayoutHistory, useExportPayouts } from "../rewards/payouts-panel";
 import { useOpenEntries, useReviewEntries, useRewardTotals } from "../rewards/queries";
+import { OwnerRewardsDialog, useOwnerPerson } from "../rewards/owner-rewards";
 import { RewardsTiles } from "../rewards/rewards-tiles";
 import { payoutGroups, totalsByCurrency } from "../rewards/summary";
 import type { RewardTotals } from "../rewards/types";
@@ -52,7 +53,11 @@ export function CompanyRewards({
   const [requests, setRequests] = useState<PayoutRequest[]>([]);
   const [exportFailed, setExportFailed] = useState(false);
   const [showFormer, setShowFormer] = useState(false);
+  const [ownerOpen, setOwnerOpen] = useState(false);
   const canChange = !workspace.readOnly;
+  // The owner is a person of the rewards too (32.3), first in the list as "You".
+  const owner = useOwnerPerson();
+  const ownerRow = workspace.role === "owner" && !workspace.preview;
 
   const roster = useMemo(
     () =>
@@ -79,18 +84,32 @@ export function CompanyRewards({
     ],
     [roster, former],
   );
-  const names = useMemo(() => new Map((people ?? []).map((person) => [person.id, person.name])), [people]);
+  const names = useMemo(
+    () =>
+      new Map([
+        ...(people ?? []).map((person) => [person.id, person.name] as const),
+        ...(ownerRow ? [[owner.id, owner.name] as const] : []),
+      ]),
+    [people, ownerRow, owner.id, owner.name],
+  );
   const nameOf = (id: string) => names.get(id) ?? t("former");
   const byWorker = useMemo(() => {
     const map = new Map<string, RewardTotals[]>();
     for (const item of totals.data ?? []) map.set(item.workerId, [...(map.get(item.workerId) ?? []), item]);
     return map;
   }, [totals.data]);
-  const rosterIds = new Set(roster.map((person) => person.id));
+  const payees = useMemo(
+    () => [
+      ...(ownerRow ? [{ id: owner.id, name: owner.name }] : []),
+      ...roster.map((person) => ({ id: person.id, name: person.name })),
+    ],
+    [ownerRow, owner.id, owner.name, roster],
+  );
+  const rosterIds = new Set(payees.map((person) => person.id));
   const companyTotals = (totals.data ?? []).filter((item) => rosterIds.has(item.workerId));
   const mainCurrency = totalsByCurrency(companyTotals)[0]?.currency ?? settings.currency;
 
-  const chosen = roster.filter((person) => selected.has(person.id));
+  const chosen = payees.filter((person) => selected.has(person.id));
   const chosenEntries = (open.data ?? []).filter((entry) => selected.has(entry.worker_id));
   const pendingIds = chosenEntries.filter((entry) => entry.status === "pending" && !entry.corrects_id).map((entry) => entry.id);
   const payable: PayoutRequest[] = chosen.flatMap((person) =>
@@ -118,12 +137,12 @@ export function CompanyRewards({
       <GlowCard interactive={false} className="flex flex-col gap-4" data-tutorial="reward-team">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink-soft">
-            {canChange && roster.length > 0 && (
+            {canChange && payees.length > 0 && (
               <Checkbox
-                checked={roster.length > 0 && chosen.length === roster.length}
-                indeterminate={chosen.length > 0 && chosen.length < roster.length}
+                checked={payees.length > 0 && chosen.length === payees.length}
+                indeterminate={chosen.length > 0 && chosen.length < payees.length}
                 onCheckedChange={(on) =>
-                  setSelected(on === true ? new Set(roster.map((person) => person.id)) : new Set())
+                  setSelected(on === true ? new Set(payees.map((person) => person.id)) : new Set())
                 }
                 aria-label={t("selectAll")}
               />
@@ -168,7 +187,7 @@ export function CompanyRewards({
               <Skeleton key={key} className="h-14 w-full rounded-xl" />
             ))}
           </div>
-        ) : rows.length === 0 ? (
+        ) : rows.length === 0 && !ownerRow ? (
           <EmptyState icon={<CoinsIcon />} title={t("empty")} />
         ) : (
           <div className="-mx-2 overflow-x-auto">
@@ -184,6 +203,17 @@ export function CompanyRewards({
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/50">
+                {ownerRow && (
+                  <OwnerRow
+                    totals={byWorker.get(owner.id) ?? []}
+                    avatarUrl={owner.avatarUrl}
+                    name={owner.name}
+                    selectable={canChange}
+                    selected={selected.has(owner.id)}
+                    onSelect={(on) => toggle(owner.id, on)}
+                    onOpen={() => setOwnerOpen(true)}
+                  />
+                )}
                 {rows.map(({ person, former: isFormer }) => {
                   const own = byWorker.get(person.id) ?? [];
                   const cell = (pick: (item: RewardTotals) => number) =>
@@ -262,6 +292,7 @@ export function CompanyRewards({
         <PayoutHistory workerId={null} nameOf={nameOf} />
       </GlowCard>
 
+      {ownerRow && <OwnerRewardsDialog open={ownerOpen} onOpenChange={setOwnerOpen} />}
       <PayoutDialog
         requests={requests}
         from="company"
@@ -273,5 +304,66 @@ export function CompanyRewards({
         }}
       />
     </div>
+  );
+}
+
+/** The owner's own row (32.3): "You", the same columns, opens the owner's rewards. */
+function OwnerRow({
+  totals,
+  avatarUrl,
+  name,
+  selectable,
+  selected,
+  onSelect,
+  onOpen,
+}: {
+  totals: RewardTotals[];
+  avatarUrl: string | null;
+  name: string;
+  selectable: boolean;
+  selected: boolean;
+  onSelect: (on: boolean) => void;
+  onOpen: () => void;
+}) {
+  const t = useTranslations("workers.rewardPlan.company");
+  const tOwner = useTranslations("workers.rewardPlan.owner");
+  const settings = useFormatSettings();
+  const cell = (pick: (item: RewardTotals) => number) =>
+    totals
+      .filter((item) => pick(item) !== 0)
+      .map((item) => formatPrice(pick(item), item.currency, settings))
+      .join(" · ") || "—";
+  return (
+    <tr data-testid="company-rewards-owner">
+      <td className="px-2 py-2">
+        {selectable && (
+          <Checkbox
+            checked={selected}
+            onCheckedChange={(on) => onSelect(on === true)}
+            aria-label={t("select", { name })}
+          />
+        )}
+      </td>
+      <td className="px-2 py-2">
+        <button
+          type="button"
+          onClick={onOpen}
+          data-testid="company-rewards-owner-open"
+          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-violet/40"
+        >
+          <Avatar src={avatarUrl} name={name} className="size-8" />
+          <span className="flex flex-col">
+            <span className="font-medium text-ink">{name}</span>
+            <span className="text-xs text-ink-muted">
+              {totals.length === 0 ? tOwner("noPlanHint") : tOwner("role")}
+            </span>
+          </span>
+        </button>
+      </td>
+      <td className="px-2 py-2 text-right tabular-nums text-ink">{cell((item) => item.earned)}</td>
+      <td className="px-2 py-2 text-right tabular-nums text-violet">{cell((item) => item.pending)}</td>
+      <td className="px-2 py-2 text-right tabular-nums text-teal">{cell((item) => item.approved)}</td>
+      <td className="px-2 py-2 text-right tabular-nums text-ink-soft">{cell((item) => item.planned)}</td>
+    </tr>
   );
 }

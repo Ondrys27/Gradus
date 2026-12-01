@@ -420,6 +420,16 @@ export const EVENTS = {
     escalated: bool(),
     steps: count(20),
     dropped: count(40),
+    /** How a free answer was found (32.3): the same words, a reworded question, the FAQ's version. */
+    match: optional(oneOf(["exact", "similar", "faq"])),
+  }),
+  /** A thumb up or down on an answer of Grady's guide (32.3, written by /api/grady). */
+  guide_answer_rated: event("jarvis", "server", false, {
+    rating: oneOf(["up", "down"]),
+  }),
+  /** A question of "People often ask" opened under the guide's question field (32.3). */
+  guide_faq_opened: event("jarvis", "client", false, {
+    section: oneOf(GUIDE_SECTION_KEYS),
   }),
   /** "Suggest a feature" after Grady said the app has no such thing. */
   guide_idea_suggested: event("jarvis", "client", true, {
