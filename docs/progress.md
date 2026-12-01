@@ -182,7 +182,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] STOP | Konec fáze 31. Přečti docs/ai-naklady-chat.md (co chat zdražovalo a cena před/po) a s Vášou rozhodněte v administraci, jestli přílohy v chatu nechat. Pošli Vášovi, ať znovu projde aplikaci na telefonu. Vygeneruj 20 kontaktů a zkontroluj dohledané e-maily. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-01, zkontroluj ručně (.noc/zkontroluj.md)
 - [x] 32.1 | architect | 2026-12-01 Práva pracovníka srozumitelná napoprvé: sekce Vypnuto / Vše / Vybrané s popisem slovy, rozsah dat (vidí jen zvolené tabulky kontaktů a fáze pipeline), „Zobrazit jako…“, žádost o přístup přes zvonek a záložka Jeho prostředí s výchozím menu.
 - [x] 32.2 | designer | 2026-12-01 Menu po svém: v Nastavení → Vzhled → Menu volba Podle skupin (přeskládat a přejmenovat skupiny, připnout, skrýt) nebo Vlastní pořadí s pojmenovanými oddělovači, živý náhled lišty i telefonu a „Upravit menu“ z pravého kliknutí na menu.
-- [ ] 32.3 | architect | env: ANTHROPIC_API_KEY
+- [x] 32.3 | architect | env: ANTHROPIC_API_KEY 2026-12-01 Psaní ve Zprávách („píše…“), odměna majitele za vyhraný obchod, dotazník spokojenosti jen od usazených účtů a veřejné FAQ na /napoveda z otázek v průvodci.
 - [ ] 32.4 | architect |
 - [ ] 32.5 | architect |
 - [ ] K32 | reviewer |
