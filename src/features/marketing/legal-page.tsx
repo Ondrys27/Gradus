@@ -39,6 +39,7 @@ export const LEGAL_SECTIONS: Record<LegalKind, Record<string, readonly string[]>
   privacy: {
     controller: ["p1", "p2"],
     data: ["p1", "p2", "p3", "p4", "p5", "p6"],
+    sources: ["p1", "p2", "p3"],
     purpose: ["p1", "p2", "p3", "p4"],
     usage: ["p1", "p2", "p3"],
     ai: ["p1", "p2", "p3"],

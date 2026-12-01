@@ -211,7 +211,7 @@ async function ensureQuestion(
         kind: "question",
         type: "question",
         text: question.about,
-        action: action as unknown as Json,
+        action: action as unknown as NonNullable<Json>,
         payload: { question: question.key },
         dedupe_key: questionDedupeKey(question, today),
       },
@@ -491,7 +491,7 @@ export async function reactToProactive(args: {
       if (!question || !answer) return { ok: false, code: "invalid" };
       patch = {
         answered_at: nowIso,
-        payload: { ...payload, answer } as unknown as Json,
+        payload: { ...payload, answer } as unknown as NonNullable<Json>,
       };
       detail = { question: question.key };
       break;

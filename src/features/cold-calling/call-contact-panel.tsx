@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { WebEmailBadge } from "@/features/contacts/emails/ui";
 import {
   ArrowRightLeftIcon,
   BriefcaseBusinessIcon,
@@ -188,6 +189,7 @@ function PanelBody({
             <a href={`mailto:${data.email}`} className="min-w-0 truncate hover:text-ink">
               {data.email}
             </a>
+            <WebEmailBadge source={data.email_source} />
           </p>
         )}
         {address && (

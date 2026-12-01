@@ -300,7 +300,7 @@ async function completeTask(admin: Client, userId: string, task: OpenTask, reaso
         user_id: userId,
         type: "taskCompleted",
         text: reason.trim().slice(0, 1000) || task.title,
-        action: action as unknown as Json,
+        action: action as unknown as NonNullable<Json>,
         dedupe_key: dedupeKey,
       },
       { onConflict: "user_id,dedupe_key", ignoreDuplicates: true },
@@ -502,8 +502,8 @@ export async function applyWatchAnswer(args: {
         text: item.text.trim().slice(0, 1000),
         action: (proposal
           ? { kind: "open", href: `/app/milniky/${proposal.milestoneId}` }
-          : insightAction(item)) as unknown as Json,
-        payload: { ...proposal, people: item.people } as unknown as Json,
+          : insightAction(item)) as unknown as NonNullable<Json>,
+        payload: { ...proposal, people: item.people } as unknown as NonNullable<Json>,
       };
     });
   if (insights.length) {

@@ -67,7 +67,7 @@ export async function POST(request: Request) {
           rows.map((row) => ({
             user_id: user,
             event: row.event,
-            props: row.props as Json,
+            props: row.props as NonNullable<Json>,
             session_id: sessionId,
             device,
           })),

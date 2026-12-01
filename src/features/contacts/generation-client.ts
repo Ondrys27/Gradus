@@ -17,7 +17,7 @@ export function useGenerationUsage(enabled: boolean) {
     queryKey: generationKeys.usage(user.id),
     enabled,
     staleTime: 0,
-    queryFn: async (): Promise<{ usage: GenerationUsage; max: number }> => {
+    queryFn: async (): Promise<{ usage: GenerationUsage; max: number; findEmails?: boolean }> => {
       const response = await fetch(ENDPOINT, { cache: "no-store" });
       if (!response.ok) throw new Error(`usage ${response.status}`);
       return response.json();

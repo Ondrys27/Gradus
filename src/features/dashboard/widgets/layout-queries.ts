@@ -116,8 +116,8 @@ export function useDashboardContext() {
 }
 
 /** Items as stored: positions of the full grid filled in. */
-function toJson(items: readonly LayoutItem[]): Json {
-  return withPositions(items) as unknown as Json;
+function toJson(items: readonly LayoutItem[]): NonNullable<Json> {
+  return withPositions(items) as unknown as NonNullable<Json>;
 }
 
 type LayoutPatch =

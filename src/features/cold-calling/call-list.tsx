@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { BriefcaseBusinessIcon, GlobeIcon, PhoneIcon } from "lucide-react";
+import { BriefcaseBusinessIcon, GlobeIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useUserSettings } from "@/features/account/queries";
+import { WebEmailBadge } from "@/features/contacts/emails/ui";
 import { websiteHref } from "@/features/contacts/schemas";
 import {
   contactName,
@@ -52,6 +53,12 @@ export function CallList({ contacts, openId, onOpen, deals }: Props) {
               >
                 <span className="truncate font-medium text-ink">{name}</span>
                 {detail && <span className="truncate text-xs text-ink-muted">{detail}</span>}
+                {contact.email && (
+                  <span className="flex min-w-0 items-center gap-1.5 text-xs text-ink-soft">
+                    <span className="truncate">{contact.email}</span>
+                    <WebEmailBadge source={contact.email_source} />
+                  </span>
+                )}
               </button>
               {deal && (
                 <Link
@@ -73,6 +80,16 @@ export function CallList({ contacts, openId, onOpen, deals }: Props) {
                 >
                   <PhoneIcon aria-hidden className="size-4" />
                   <span className="hidden sm:inline">{formatPhone(contact.phone, country)}</span>
+                </a>
+              )}
+              {contact.email && (
+                <a
+                  href={`mailto:${contact.email}`}
+                  aria-label={t("email", { name })}
+                  title={contact.email}
+                  className="relative grid size-11 shrink-0 place-items-center rounded-full text-ink-soft outline-none hover:text-violet focus-visible:ring-3 focus-visible:ring-violet/40"
+                >
+                  <MailIcon aria-hidden className="size-4" />
                 </a>
               )}
               {contact.website && (

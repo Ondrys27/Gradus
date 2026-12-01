@@ -226,6 +226,9 @@ export function validatePlanCatalog(input: unknown): CatalogValidation {
         // Versions published before 24.3 have no scheduler limit: the default of the plan.
         if (limit === "scheduler_types" && value === undefined) {
           limits.scheduler_types = isPaidPlanKey(key) ? SCHEDULER_TYPES_DEFAULT[key] : null;
+          // Versions published before 31.3 have no limit of e-mail lookups: none.
+        } else if (limit === "email_lookups" && value === undefined) {
+          limits.email_lookups = null;
         } else if (value === null && OPTIONAL_LIMITS.includes(limit)) {
           (limits as Record<PlanLimitKey, number | null>)[limit] = null;
         } else if (typeof value !== "number" || !Number.isFinite(value)) {
@@ -361,6 +364,7 @@ const EMPTY_LIMITS: PlanLimits = {
   workers: null,
   storage_mb: null,
   scheduler_types: null,
+  email_lookups: null,
 };
 
 // ---------------------------------------------------------------------------

@@ -118,7 +118,7 @@ export async function seedStage(input: {
       tour_completed_at: iso(-60),
       notes_intro_seen_at: iso(-60),
       seen_level: levelForXp(seedXp()),
-      tutorial: startState("none", new Date(now.getTime() - 60 * 86_400_000)) as unknown as Json,
+      tutorial: startState("none", new Date(now.getTime() - 60 * 86_400_000)) as unknown as NonNullable<Json>,
       last_daily_brief_on: dayIn(data.timeZone),
     })
     .eq("id", userId);
@@ -279,7 +279,7 @@ export async function seedStage(input: {
     const moved = await client.rpc("move_contact", {
       _contact_id: contactIds[index]!,
       _to_table_id: target,
-      _answers: answers as Json,
+      _answers: answers as NonNullable<Json>,
     });
     check(moved.error, `move ${contact.company}`);
   }
@@ -351,7 +351,7 @@ export async function seedStage(input: {
       user_id: userId,
       space_id: userId,
       title: draft.title,
-      content: draft.content as unknown as Json,
+      content: draft.content as unknown as NonNullable<Json>,
       content_text: draft.content_text,
       kind: "text",
       pinned: note.pinned ?? false,
@@ -471,7 +471,7 @@ export async function seedStage(input: {
     location_kind: "video",
     active: true,
     // Name and e-mail only: a made-up guest has no phone to give.
-    questions: DEFAULT_QUESTIONS.filter((question) => question.key !== "phone") as unknown as Json,
+    questions: DEFAULT_QUESTIONS.filter((question) => question.key !== "phone") as unknown as NonNullable<Json>,
   });
   check(type.error, "event type");
 

@@ -3646,6 +3646,8 @@
       "locationPlaceholder": "např. Brno, Praha 7, Olomoucký kraj",
       "count": "Kolik nových kontaktů",
       "countHint": "Teď si můžeš říct nejvýš o {max}.",
+      "findEmails": "Hledat i e-maily",
+      "findEmailsHint": "U firem s webem dohledám e-mail na jejich stránkách, na pozadí.",
       "less": "Méně",
       "more": "Více",
       "limit": {
@@ -3670,7 +3672,8 @@
         "nothingNew": "Nic nového: všechny firmy z tohoto hledání už máš.",
         "duplicates": "{count, plural, one {# duplicita přeskočena.} few {# duplicity přeskočeny.} other {# duplicit přeskočeno.}}",
         "exhausted": "Google pro toto hledání víc firem nemá, zkus širší lokalitu nebo jiný obor.",
-        "show": "Zobrazit v Neoslovených"
+        "show": "Zobrazit v Neoslovených",
+        "emailsQueued": "E-maily hledám na pozadí u {count, plural, one {# kontaktu} other {# kontaktů}}."
       },
       "partial": "Než se to zastavilo, {count, plural, one {přibyl # kontakt} few {přibyly # kontakty} other {přibylo # kontaktů}}.",
       "googleSays": "Google píše: {message}",
@@ -3692,6 +3695,52 @@
         "saveFailed": "Firmy se našly, ale nepodařilo se je uložit. Zkus to znovu.",
         "unknown": "Při generování se něco pokazilo. Zkus to znovu."
       }
+    },
+    "emailLookup": {
+      "fromWeb": "z webu",
+      "fromWebTitle": "Nalezeno na webu firmy",
+      "source": "Nalezeno na webu firmy: <page>{name}</page>.",
+      "confidence": {
+        "high": "Firemní adresa z jejich webu.",
+        "medium": "Nejspíš správně, ale ověř si ji.",
+        "low": "Nejistá adresa, ověř si ji, než napíšeš."
+      },
+      "extra": "Další e-maily",
+      "find": "Zkusit najít e-mail",
+      "findTitle": "Podívám se na web firmy (úvodní stránku a kontakty) a e-mail doplním.",
+      "searching": "Hledám e-mail na webu firmy…",
+      "status": {
+        "none": "Na webu firmy jsem e-mail nenašel.",
+        "robots": "Web firmy si nepřeje, aby ho programy procházely, takže jsem nehledal.",
+        "failed": "Web firmy se nepodařilo otevřít. Zkus to později."
+      },
+      "progress": "Hledám e-maily na webech firem… {done} z {total}",
+      "progressLabel": "Hledání e-mailů",
+      "progressFound": "{found, plural, one {zatím # nalezený} few {zatím # nalezené} other {zatím # nalezených}}",
+      "finished": "Hotovo: e-mail jsem našel u {found} z {total} {total, plural, one {kontaktu} other {kontaktů}}.",
+      "dismiss": "Zavřít",
+      "limited": "{count, plural, one {# kontakt se nevešel} few {# kontakty se nevešly} other {# kontaktů se nevešlo}} do měsíčního limitu tarifu.",
+      "nothingToDo": "U vybraných kontaktů není co hledat: nemají web, mají e-mail, nebo už se hledá.",
+      "errors": {
+        "forbidden": "K tomu nemáš právo.",
+        "readOnly": "Zkušební období skončilo. Vyber si tarif a můžeš pokračovat.",
+        "invalid": "Tohle se nepovedlo odeslat. Zkus to znovu.",
+        "unknown": "Něco se pokazilo. Zkus to znovu."
+      },
+      "bulk": {
+        "open": "Najít e-maily…",
+        "title": "Najít e-maily na webech firem",
+        "description": "Kontakty s webem a bez e-mailu v tomto zobrazení. Vyber, u kterých mám e-mail hledat.",
+        "selectAll": "Vybrat vše",
+        "loading": "Načítám kontakty…",
+        "loadFailed": "Kontakty se nepodařilo načíst.",
+        "none": "Tady nejsou žádné kontakty s webem a bez e-mailu.",
+        "submit": "Hledat e-maily ({count})",
+        "cancel": "Zrušit",
+        "close": "Zavřít",
+        "more": "Zobrazuji prvních {count}. Další přijdou na řadu příště."
+      },
+      "legal": "Ukládám jen firemní kontaktní adresy, které firma zveřejnila na svém webu. Obchodní sdělení e-mailem se řídí pravidly země příjemce: v Česku je potřeba souhlas, u firemních kontaktů stačí oprávněný zájem. Nejde o právní radu."
     }
   },
   "coldCalling": {
@@ -3703,6 +3752,7 @@
       "searchPlaceholder": "Hledej podle jména nebo telefonu",
       "call": "Zavolat: {name}",
       "website": "Web: {name}",
+      "email": "E-mail: {name}",
       "moved": "Přesunuto do „{name}“. Další je otevřený.",
       "movedWithMeeting": "Přesunuto do „{name}“, schůzka je v kalendáři.",
       "loadFailed": "Seznam se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
@@ -7320,6 +7370,7 @@
         "privacy": {
           "controller": "Kdo údaje zpracovává",
           "data": "Jaké údaje zpracováváme",
+          "sources": "Údaje o firmách z veřejných zdrojů",
           "purpose": "Proč a na jakém základě",
           "usage": "Měření používání",
           "ai": "Umělá inteligence",
@@ -7425,6 +7476,11 @@
             "p4": "Hlášení problémů: tvůj popis, technické údaje o prohlížeči, poslední chybové hlášky aplikace a snímek obrazovky, pokud ho přiložíš.",
             "p5": "Předplatné a platby: tarif, období, fakturační údaje (jméno nebo firma, IČO, DIČ, adresa, e-mail pro doklady), částky a stav plateb. Číslo karty nikdy nevidíme, zpracovává ho Stripe.",
             "p6": "Souhlasy z registrace: kdy a kterou verzi podmínek a těchto zásad jsi odsouhlasil a zda chceš dostávat novinky e-mailem."
+          },
+          "sources": {
+            "p1": "Generování kontaktů hledá firmy v Google Maps a ukládá to, co firma na Mapách Google sama zveřejnila: název, telefon, adresu a web.",
+            "p2": "E-mail k takové firmě dohledáme na jejím vlastním webu (uživatel to může v generování vypnout): otevřeme úvodní stránku a nejvýš dvě další stránky s kontakty nebo informacemi o firmě, řídíme se pravidly robots.txt, posíláme nejvýš jeden požadavek za sekundu a představujeme se jako GradusBot. Ukládáme jen firemní kontaktní adresy, které firma na svém webu zveřejnila, s odkazem na stránku, kde byly. Jiné zdroje, nakoupené databáze ani umělou inteligenci k tomu nepoužíváme.",
+            "p3": "Správcem těchto údajů je uživatel, který kontakty vygeneroval; my je pro něj zpracováváme jako zpracovatel. Firma, která nechce, aby ji náš robot procházel, to nastaví v souboru robots.txt pro GradusBot. S výmazem se obrať na toho, kdo tě kontaktoval, nebo napiš na {email}."
           },
           "purpose": {
             "p1": "Abychom ti mohli aplikaci poskytovat podle podmínek (plnění smlouvy): účet a přihlášení, ukládání tvých dat, předplatné a platby, e-maily k účtu (třeba obnova hesla nebo doklad o platbě), Grady a generování kontaktů.",
@@ -10007,7 +10063,8 @@
         "ai_files": "Soubory do Gradyho měsíčně",
         "workers": "Pracovníci",
         "storage_mb": "Úložiště (MB)",
-        "scheduler_types": "Aktivní typy schůzek (Plánovač)"
+        "scheduler_types": "Aktivní typy schůzek (Plánovač)",
+        "email_lookups": "Dohledané e-maily měsíčně (z webu firmy)"
       },
       "errors": {
         "required": "Vyplň.",
@@ -14507,6 +14564,21 @@
         "name": "Další možnosti milníků",
         "purpose": "Pod třemi tečkami je import myšlenkové mapy jako nového milníku. Hlavní tlačítko vedle zakládá milník.",
         "keywords": "další možnosti import mapa tři tečky"
+      },
+      "generate-find-emails": {
+        "name": "Hledat i e-maily",
+        "purpose": "U vygenerovaných firem s webem dohledám e-mail na jejich stránkách, na pozadí.",
+        "keywords": "email e-mail web hledat dohledat kontakt generovat"
+      },
+      "contact-find-emails": {
+        "name": "Najít e-maily",
+        "purpose": "Vybraným kontaktům s webem a bez e-mailu dohledám e-mail na webu firmy.",
+        "keywords": "email e-mail web hledat dohledat hromadne vybrane"
+      },
+      "contact-find-email": {
+        "name": "Zkusit najít e-mail",
+        "purpose": "Podívám se na web firmy a e-mail ke kontaktu doplním, když ho tam najdu.",
+        "keywords": "email e-mail web najit dohledat chybi"
       }
     },
     "guides": {

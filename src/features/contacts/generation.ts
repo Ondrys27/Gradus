@@ -19,6 +19,8 @@ export const generateSchema = z.object({
   industry: z.string().trim().min(1, "industryRequired").max(INDUSTRY_MAX, "tooLong"),
   location: z.string().trim().min(1, "locationRequired").max(LOCATION_MAX, "tooLong"),
   count: z.number().int().min(1, "countInvalid").max(PER_REQUEST_MAX, "countInvalid"),
+  /** "Look for e-mails too" (31.3); remembered for the next generation. Missing = as saved. */
+  findEmails: z.boolean().optional(),
 });
 export type GenerateInput = z.infer<typeof generateSchema>;
 
@@ -73,6 +75,8 @@ export type GenerationEvent =
       /** Google had no more places for this search before the target was met. */
       exhausted: boolean;
       usage: GenerationUsage;
+      /** New contacts with a website whose e-mail is now being looked for (31.3). */
+      emailsQueued?: number;
     }
   | {
       type: "error";

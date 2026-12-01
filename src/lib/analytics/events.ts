@@ -168,6 +168,7 @@ const CRON_JOBS = [
   "exchange_rates",
   "calendar_subscriptions",
   "admin_digest",
+  "contact_emails",
 ] as const;
 const FILE_ERRORS = [
   "fileType",
@@ -760,6 +761,25 @@ export const EVENTS = {
     error_code: optional(key()),
     at_daily_cap: bool(),
     at_monthly_cap: bool(),
+    /** "Look for e-mails too" was on (31.3) and how many contacts went to the queue. */
+    find_emails: optional(bool()),
+    emails_queued: optional(count(1000)),
+  }),
+  /** Contacts sent to the e-mail lookup on their website (31.3); never addresses or sites. */
+  contact_emails_requested: event("generation", "server", true, {
+    origin: oneOf(["generate", "manual", "bulk"]),
+    requested: count(500),
+    queued: count(500),
+    limited: count(500),
+  }),
+  /** A round of the lookup: from the open list or the daily cron. */
+  contact_emails_processed: event("generation", "server", false, {
+    trigger: oneOf(["list", "cron"]),
+    claimed: count(100_000),
+    found: count(100_000),
+    none: count(100_000),
+    failed: count(100_000),
+    skipped: count(100_000),
   }),
 
   // --- cold calling ----------------------------------------------------------

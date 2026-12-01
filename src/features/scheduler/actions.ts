@@ -309,7 +309,7 @@ export async function addCalendarSubscription(input: {
         color: parsed.data.color,
         url_cipher: encryptSecret(normalized.url),
         url_hint: normalized.hint,
-        busy: read.busy as unknown as Json,
+        busy: read.busy as unknown as NonNullable<Json>,
         busy_until: new Date(busyWindow(now).to).toISOString(),
         last_fetched_at: new Date(now).toISOString(),
         last_status: "ok",

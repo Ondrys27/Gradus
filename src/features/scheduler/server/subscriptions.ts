@@ -78,7 +78,7 @@ export async function refreshSubscription(
   const stamp = new Date(now).toISOString();
   const update: Database["public"]["Tables"]["calendar_subscriptions"]["Update"] = result.ok
     ? {
-        busy: busy as unknown as Json,
+        busy: busy as unknown as NonNullable<Json>,
         busy_until: new Date(busyWindow(now).to).toISOString(),
         last_fetched_at: stamp,
         last_status: "ok",

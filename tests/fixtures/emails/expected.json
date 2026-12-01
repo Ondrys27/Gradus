@@ -1,0 +1,118 @@
+{
+  "01-mailto-general.html": {
+    "site": "https://www.kavarna-u-mostu.cz/",
+    "primary": "info@kavarna-u-mostu.cz",
+    "extras": [
+      "jan.mostecky@kavarna-u-mostu.cz"
+    ],
+    "confidence": "high"
+  },
+  "02-text-at-word.html": {
+    "site": "https://truhlarstvi-novak.cz",
+    "primary": "info@truhlarstvi-novak.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "03-zavinac-brackets.html": {
+    "site": "http://stavby-brno.cz/",
+    "primary": "obchod@stavby-brno.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "04-html-entities.html": {
+    "site": "https://www.pekarna-zlin.cz",
+    "primary": "kontakt@pekarna-zlin.cz",
+    "extras": [
+      "objednavky@pekarna-zlin.cz"
+    ],
+    "confidence": "high"
+  },
+  "05-cloudflare.html": {
+    "site": "https://advokat-plzen.cz",
+    "primary": "office@advokat-plzen.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "06-noreply-only.html": {
+    "site": "https://fitness-ostrava.cz",
+    "primary": null
+  },
+  "07-wix-sentry.html": {
+    "site": "https://www.salon-krasa.cz",
+    "primary": "rezervace@salon-krasa.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "08-image-names.html": {
+    "site": "https://kadernictvi-vlna.cz",
+    "primary": null
+  },
+  "09-freemail-mailto.html": {
+    "site": "https://malir-dvorak.cz",
+    "primary": "malir.dvorak@seznam.cz",
+    "extras": [],
+    "confidence": "medium"
+  },
+  "10-agency-footer.html": {
+    "site": "https://kvetinarstvi-lilie.cz",
+    "primary": "info@kvetinarstvi-lilie.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "11-other-domain-mailto.html": {
+    "site": "https://autoservis-hora.cz",
+    "primary": "servis@autohora-group.cz",
+    "extras": [],
+    "confidence": "low"
+  },
+  "12-other-domain-text.html": {
+    "site": "https://pension-lipa.cz",
+    "primary": null
+  },
+  "13-placeholders.html": {
+    "site": "https://restaurace-zahrada.cz",
+    "primary": null
+  },
+  "14-json-ld.html": {
+    "site": "https://www.hotel-slunce.cz",
+    "primary": "recepce@hotel-slunce.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "15-script-only.html": {
+    "site": "https://instalater-vodicka.cz",
+    "primary": null
+  },
+  "16-comment-only.html": {
+    "site": "https://zamecnictvi-praha.cz",
+    "primary": null
+  },
+  "17-multiple-recipients.html": {
+    "site": "https://firma-a.cz",
+    "primary": "info@firma-a.cz",
+    "extras": [
+      "obchod@firma-a.cz"
+    ],
+    "confidence": "high"
+  },
+  "18-percent-encoded.html": {
+    "site": "https://pila-jihlava.cz",
+    "primary": "info@pila-jihlava.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "19-uppercase-subdomain.html": {
+    "site": "https://eshop.zahradnictvi-rosa.cz/",
+    "primary": "info@zahradnictvi-rosa.cz",
+    "extras": [],
+    "confidence": "high"
+  },
+  "20-general-before-person.html": {
+    "site": "https://ucetni-kancelar.cz",
+    "primary": "kancelar@ucetni-kancelar.cz",
+    "extras": [
+      "petra.novakova@ucetni-kancelar.cz"
+    ],
+    "confidence": "high"
+  }
+}

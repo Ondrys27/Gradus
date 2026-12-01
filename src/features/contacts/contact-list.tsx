@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/format";
 import { useUserSettings } from "@/features/account/queries";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
 import { formatPhone, telHref } from "@/lib/phone";
+import { WebEmailBadge } from "./emails/ui";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import {
   contactName,
@@ -134,11 +135,17 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel }: Props) 
                     </a>
                   )}
                 </td>
-                <td className="truncate px-4 py-3 text-ink-soft">
+                <td className="px-4 py-3 text-ink-soft">
                   {contact.email && (
-                    <a href={`mailto:${contact.email}`} className="hover:text-ink hover:underline">
-                      {contact.email}
-                    </a>
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <a
+                        href={`mailto:${contact.email}`}
+                        className="min-w-0 truncate hover:text-ink hover:underline"
+                      >
+                        {contact.email}
+                      </a>
+                      <WebEmailBadge source={contact.email_source} />
+                    </span>
                   )}
                 </td>
                 <td className="px-4 py-3">
@@ -186,6 +193,7 @@ function ContactCard({ contact, tables, renderExtra }: Props & { contact: Contac
             <TablePill table={contact.table_id ? tables.get(contact.table_id) : undefined} />
           )}
           <DemoBadge show={contact.is_demo} />
+          {contact.email && <WebEmailBadge source={contact.email_source} />}
           <span>
             {t("lastContactShort")} <LastContact value={contact.last_contact_at} />
           </span>

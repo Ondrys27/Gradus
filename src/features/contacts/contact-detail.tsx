@@ -52,6 +52,8 @@ import { MeetingNotesButton } from "@/features/meeting-notes/meeting-notes-dialo
 import { emailSummary } from "@/features/email/types";
 import { MentionedInNotes } from "@/features/notes/mentioned-in-notes";
 import { ActivityPanel } from "./activity-panel";
+import { EmailLookupBanner, FindEmailButton, WebEmailBadge } from "./emails/ui";
+import { isWebEmail } from "./emails/types";
 import { TargetTasks } from "@/features/crm-tasks/target-tasks";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { byPosition, fieldOptions } from "./field-logic";
@@ -226,11 +228,14 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
         </FormAlert>
       )}
 
+      <EmailLookupBanner />
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="flex flex-col gap-6">
           <ContactInfo
             contact={contact}
             onWriteEmail={canEdit ? () => setComposing(true) : undefined}
+            canFindEmail={canEdit}
           />
           <CurrentTableCard contactId={contact.id} />
           <GlowCard interactive={false}>
@@ -274,6 +279,7 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
         onOpenChange={setComposing}
         contactId={contact.id}
         contactEmail={contact.email}
+        emailFromWeb={isWebEmail(contact.email_source)}
         onSent={setJustSent}
       />
       <MoveContactDialog
@@ -385,10 +391,13 @@ export function CurrentTableCard({ contactId }: { contactId: string }) {
 function ContactInfo({
   contact,
   onWriteEmail,
+  canFindEmail,
 }: {
   contact: Contact;
   /** Absent without the right to edit: sending writes to the contact's history. */
   onWriteEmail?: () => void;
+  /** "Try to find the e-mail" on the company's website (31.3), with the right to edit. */
+  canFindEmail: boolean;
 }) {
   const t = useTranslations("contacts");
   const country = useUserSettings().country_code;
@@ -417,7 +426,19 @@ function ContactInfo({
         </InfoRow>
       )}
       {contact.email && (
-        <InfoRow icon={<MailIcon />} label={t("fields.email")} value={contact.email}>
+        <InfoRow
+          icon={<MailIcon />}
+          label={t("fields.email")}
+          value={
+            <span className="flex flex-col gap-1">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <span className="break-all">{contact.email}</span>
+                <WebEmailBadge source={contact.email_source} />
+              </span>
+              <WebEmailSource contact={contact} />
+            </span>
+          }
+        >
           {onWriteEmail && (
             <Button
               variant="outline"
@@ -430,6 +451,32 @@ function ContactInfo({
             </Button>
           )}
         </InfoRow>
+      )}
+      {(contact.email_extra?.length ?? 0) > 0 && (
+        <InfoRow
+          icon={<MailIcon />}
+          label={t("emailLookup.extra")}
+          value={
+            <span className="flex flex-col">
+              {contact.email_extra!.map((address) => (
+                <a
+                  key={address}
+                  href={`mailto:${address}`}
+                  className="break-all hover:text-violet hover:underline"
+                >
+                  {address}
+                </a>
+              ))}
+            </span>
+          }
+        />
+      )}
+      {!contact.email?.trim() && contact.website && canFindEmail && (
+        <InfoRow
+          icon={<MailIcon />}
+          label={t("fields.email")}
+          value={<FindEmailButton contactId={contact.id} />}
+        />
       )}
       {contact.website && (
         <InfoRow
@@ -449,6 +496,39 @@ function ContactInfo({
       )}
       {address && <InfoRow icon={<MapPinIcon />} label={t("fields.address")} value={address} />}
     </GlowCard>
+  );
+}
+
+/** "Found on the company's website: firma.cz/kontakt" and how sure the address is. */
+function WebEmailSource({ contact }: { contact: Contact }) {
+  const t = useTranslations("contacts.emailLookup");
+  if (!isWebEmail(contact.email_source) || !contact.email_source_url) return null;
+  let page = contact.email_source_url;
+  try {
+    const url = new URL(contact.email_source_url);
+    page = `${url.hostname.replace(/^www\./, "")}${url.pathname === "/" ? "" : url.pathname}`;
+  } catch {
+    /* shown as saved */
+  }
+  const confidence = contact.email_confidence;
+  return (
+    <span className="text-xs text-ink-muted">
+      {t.rich("source", {
+        name: page,
+        page: (chunks) => (
+          <a
+            href={contact.email_source_url!}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="break-all text-violet underline-offset-4 hover:underline"
+          >
+            {chunks}
+          </a>
+        ),
+      })}
+      {(confidence === "high" || confidence === "medium" || confidence === "low") &&
+        ` ${t(`confidence.${confidence}`)}`}
+    </span>
   );
 }
 

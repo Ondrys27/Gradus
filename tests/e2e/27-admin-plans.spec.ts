@@ -159,7 +159,7 @@ test("27 · a price change waits in the draft, shows on the website once publish
       const republished = await db.from("plan_catalog_versions").insert({
         status: "published",
         published_at: new Date().toISOString(),
-        payload: before.published.payload as Json,
+        payload: before.published.payload as NonNullable<Json>,
       });
       if (republished.error) throw republished.error;
     }
@@ -168,11 +168,11 @@ test("27 · a price change waits in the draft, shows on the website once publish
       const draft = now.draft
         ? await db
             .from("plan_catalog_versions")
-            .update({ payload: before.draft.payload as Json })
+            .update({ payload: before.draft.payload as NonNullable<Json> })
             .eq("id", now.draft.id)
         : await db
             .from("plan_catalog_versions")
-            .insert({ status: "draft", payload: before.draft.payload as Json });
+            .insert({ status: "draft", payload: before.draft.payload as NonNullable<Json> });
       if (draft.error) throw draft.error;
     } else if (now.draft) {
       const removed = await db.from("plan_catalog_versions").delete().eq("id", now.draft.id);
@@ -329,7 +329,7 @@ test("27 · a full admin publishes a price; a limited admin sees no editor and i
       const republished = await db.from("plan_catalog_versions").insert({
         status: "published",
         published_at: new Date().toISOString(),
-        payload: before.published.payload as Json,
+        payload: before.published.payload as NonNullable<Json>,
       });
       if (republished.error) throw republished.error;
     }
@@ -337,11 +337,11 @@ test("27 · a full admin publishes a price; a limited admin sees no editor and i
       const draft = now.draft
         ? await db
             .from("plan_catalog_versions")
-            .update({ payload: before.draft.payload as Json })
+            .update({ payload: before.draft.payload as NonNullable<Json> })
             .eq("id", now.draft.id)
         : await db
             .from("plan_catalog_versions")
-            .insert({ status: "draft", payload: before.draft.payload as Json });
+            .insert({ status: "draft", payload: before.draft.payload as NonNullable<Json> });
       if (draft.error) throw draft.error;
     } else if (now.draft) {
       const removed = await db.from("plan_catalog_versions").delete().eq("id", now.draft.id);
