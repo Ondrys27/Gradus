@@ -10,6 +10,7 @@ import {
   type GrantSection,
   type PermissionGrants,
 } from "@/features/workers/permissions-catalog";
+import { FULL_SCOPE, type DataScope } from "@/features/workers/data-scope";
 import type { WorkerAccess, WorkerAccount } from "./types";
 
 /**
@@ -48,6 +49,20 @@ export type Workspace = {
   grants: PermissionGrants;
   /** The trial of the workspace ended: everything can be seen, nothing changed. */
   readOnly: boolean;
+  /** Which records a worker sees (32.1); everything for an owner. */
+  scope?: DataScope;
+  /**
+   * The owner looks at the app through a worker's eyes (32.1, "View as"):
+   * role, rights and scope are the worker's, nothing can be changed.
+   */
+  preview?: WorkspacePreview | null;
+};
+
+export type WorkspacePreview = {
+  workerId: string;
+  /** The worker's account, whose own records "only theirs" means; null before they accept. */
+  userId: string | null;
+  name: string;
 };
 
 export function isWorkspaceSection(value: string): value is WorkspaceSection {
@@ -93,6 +108,7 @@ export function workspaceFor(
   worker: Pick<WorkerAccount, "id" | "ownerId"> | null,
   grants?: PermissionGrants,
   readOnly = false,
+  scope: DataScope = FULL_SCOPE,
 ): Workspace {
   if (!worker) {
     return {
@@ -103,6 +119,8 @@ export function workspaceFor(
       permissions: {},
       grants: {},
       readOnly,
+      scope: FULL_SCOPE,
+      preview: null,
     };
   }
   const clean = cleanGrants(grants);
@@ -114,7 +132,32 @@ export function workspaceFor(
     permissions: permissionsFromGrants(clean),
     grants: clean,
     readOnly,
+    scope,
+    preview: null,
   };
+}
+
+/**
+ * The owner's own space seen as one of their workers (32.1): the worker's
+ * rights and scope, read only. The account stays the owner's; the database
+ * still answers as the owner, so screens that draw records narrow them with
+ * the scope themselves (visibleTables, visibleStages, recordsInSight).
+ */
+export function previewWorkspace(
+  ownerId: string,
+  preview: WorkspacePreview,
+  grants: PermissionGrants | undefined,
+  scope: DataScope | undefined,
+): Workspace {
+  return {
+    ...workspaceFor(ownerId, { id: preview.workerId, ownerId }, grants, true, scope ?? FULL_SCOPE),
+    preview,
+  };
+}
+
+/** The scope of the workspace (everything when none is known). */
+export function scopeOf(workspace: Workspace): DataScope {
+  return workspace.scope ?? FULL_SCOPE;
 }
 
 /**

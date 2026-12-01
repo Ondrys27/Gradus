@@ -3636,7 +3636,8 @@
         "create": "Create deal",
         "later": "Not now",
         "questionMeeting": "Create a deal for it right away? It goes to the pipeline with the meeting in its history."
-      }
+      },
+      "movedAway": "Moved. The contact is now in a table you don't see."
     },
     "generate": {
       "title": "Generate contacts",
@@ -3764,7 +3765,8 @@
       "deal": "Deal: {title}",
       "dealShort": "Deal",
       "dealCreated": "The deal “{title}” is in the pipeline.",
-      "emptyAction": "Open Contacts"
+      "emptyAction": "Open Contacts",
+      "movedOutOfSight": "You don't see that table, so it left your list."
     },
     "panel": {
       "title": "Contact",
@@ -5772,6 +5774,75 @@
         "all": "All they have data for",
         "loadFailed": "The list of widgets could not be loaded.",
         "saveFailed": "The list of widgets could not be saved."
+      },
+      "everything": {
+        "title": "Everything",
+        "description": "The whole app except your notes and settings."
+      },
+      "byTemplate": {
+        "title": "Choose by template",
+        "description": "Salesperson, Cold caller, Assistant or Accountant.",
+        "current": "Now by the {template} template."
+      },
+      "templateHints": {
+        "sales": "Contacts, calls, deals, their own tasks and meetings.",
+        "coldCaller": "Calls from the Unreached, No answer and Follow up tables, moves anywhere.",
+        "assistant": "Milestones, everyone's tasks and calendar, contacts.",
+        "accountant": "Finance and invoices, deals and contacts read only."
+      },
+      "mode": {
+        "off": "Off",
+        "all": "All",
+        "selected": "Selected",
+        "offHint": "Does not see the section",
+        "allHint": "Sees it and may do everything there",
+        "readOnlyHint": "Read only",
+        "narrowedHint": "All rights, only some records",
+        "selectedHint": "Selected rights · {count} of {total}"
+      },
+      "listScope": {
+        "shared": "Tables apply to Contacts and Cold Calling alike.",
+        "tables": {
+          "label": "Which tables they see",
+          "all": "All",
+          "some": "Selected",
+          "item": "Sees the table {name}",
+          "none": "Sees no table, so no contact either."
+        },
+        "moves": {
+          "label": "Where they may move contacts",
+          "all": "Anywhere",
+          "some": "Selected",
+          "item": "May move into {name}",
+          "none": "May not move contacts anywhere."
+        },
+        "stages": {
+          "label": "Which stages they see",
+          "all": "All",
+          "some": "Selected",
+          "item": "Sees the stage {name}",
+          "none": "Sees no stage, so no deal either."
+        }
+      },
+      "summary": {
+        "sees": "{name} will see:",
+        "seesNoName": "They will see:",
+        "hidden": "{name} won't see:",
+        "hiddenNoName": "They won't see:",
+        "item": "{section} ({what})",
+        "nothing": "only their dashboard, tasks, notes and Messages.",
+        "parts": {
+          "all": "all",
+          "own": "only their own",
+          "readOnly": "read only",
+          "someTables": "some tables",
+          "someStages": "some stages",
+          "some": "selected rights"
+        }
+      },
+      "preview": {
+        "as": "View as {name}",
+        "asWorker": "View as the worker"
       }
     },
     "invite": {
@@ -6265,7 +6336,8 @@
         "work": "Deals and tasks",
         "documents": "Documents",
         "team": "Team",
-        "rewards": "Rewards"
+        "rewards": "Rewards",
+        "environment": "Their environment"
       },
       "you": "you",
       "since": "In the company since {date}",
@@ -6348,6 +6420,15 @@
         "photoInvalid": "The photo could not be saved.",
         "assigneeOutside": "Deals cannot be handed to this person.",
         "saveFailed": "The change was not saved. Try again."
+      },
+      "environment": {
+        "dashboardTitle": "Dashboard",
+        "dashboardDescription": "The dashboard they start with. Once they change it themselves, theirs applies.",
+        "dashboardOpen": "Edit their dashboard",
+        "menuTitle": "Menu",
+        "menuDescription": "The order, pinned and hidden sections of the menu they start with. Only sections their rights open. Once they change their menu themselves, theirs applies.",
+        "loadFailed": "The menu could not be loaded. Try again in a moment.",
+        "saveFailed": "The menu change was not saved. Try again."
       }
     },
     "rewardPlan": {
@@ -6915,6 +6996,26 @@
           "mcp": "connect Claude and other apps"
         }
       }
+    },
+    "preview": {
+      "title": "This is how {name} sees Gradus.",
+      "hint": "A preview only: nothing here can be changed or sent.",
+      "end": "End preview"
+    },
+    "accessRequest": {
+      "title": "You don't have access to this part.",
+      "description": "If you need it, ask the owner of the company ({owner}). They can allow it with one click.",
+      "previewHint": "The worker does not see this part. In the preview no request is sent.",
+      "ask": "Ask for access",
+      "sent": "Request sent. Once {owner} allows it, you'll hear it in the bell.",
+      "already": "You already asked for this part today. {owner} has it in the bell.",
+      "failed": "The request could not be sent. Try again.",
+      "home": "Back to the dashboard",
+      "ownerFallback": "the owner",
+      "asks": "{name} asks for access to {section}.",
+      "allowed": "Done: {name} now sees {section} and may do everything there.",
+      "allow": "Allow",
+      "allowFailed": "Access could not be allowed. Try again."
     }
   },
   "game": {
@@ -14973,6 +15074,10 @@
     "booking": {
       "booking_scheduled": "{name} booked you a meeting with {guest} on {when}",
       "booking_scheduled_gone": "{name} booked you a meeting"
+    },
+    "access": {
+      "access_requested": "{name} asks for access to {section}",
+      "access_granted": "{company}: you now have access to {section}"
     }
   },
   "billing": {

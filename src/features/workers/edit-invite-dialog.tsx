@@ -15,7 +15,8 @@ import { useSetGroupMember } from "./dashboard/queries";
 import type { DashboardWorker } from "./dashboard/types";
 import { AccessFields, useSaveInviteExtras, type InviteAccess } from "./invite-access";
 import { sameGrants, templateOf } from "./permissions-catalog";
-import { useSaveWorkerGrants, useWorkerGrants } from "./queries";
+import { useSaveWorkerGrants, useWorkerGrants, useWorkerScope } from "./queries";
+import { sameScope } from "./data-scope";
 import { useRewardPlan } from "./rewards/queries";
 
 /**
@@ -52,20 +53,26 @@ export function EditInviteDialog({
 function EditInviteBody({ worker, onDone }: { worker: DashboardWorker; onDone: () => void }) {
   const t = useTranslations("workers.form.editInvite");
   const grants = useWorkerGrants(worker.id);
+  const scope = useWorkerScope(worker.id);
   const widgets = useWorkerWidgetList(worker.id, true);
   const defaults = useDashboardDefaults(true);
   const tree = useCompanyTree();
   const plan = useRewardPlan(worker.id);
   const person = tree.data?.find((entry) => entry.id === worker.id);
   const loaded =
-    grants.data !== undefined && widgets.data !== undefined && defaults.data !== undefined && tree.data !== undefined;
-  const failed = grants.isError || widgets.isError || defaults.isError || tree.isError;
+    grants.data !== undefined &&
+    scope.data !== undefined &&
+    widgets.data !== undefined &&
+    defaults.data !== undefined &&
+    tree.data !== undefined;
+  const failed = grants.isError || scope.isError || widgets.isError || defaults.isError || tree.isError;
 
   const initial = useMemo<InviteAccess | null>(() => {
     if (!loaded) return null;
     const own = defaults.data!.some((row) => targetMatches(row, { kind: "worker", workerId: worker.id }));
     return {
       grants: grants.data!,
+      scope: scope.data!,
       widgets: widgets.data!,
       managerId: worker.managerId ?? OWNER_ROOT,
       groupIds: new Set(person?.groupIds ?? []),
@@ -123,13 +130,15 @@ function EditInviteForm({
       }
       const widgets = JSON.stringify(access.widgets) !== JSON.stringify(initial.widgets);
       const dashboard = access.dashboard !== initial.dashboard;
-      if (widgets || dashboard || access.reward) {
+      const scope = !sameScope(access.scope, initial.scope);
+      if (widgets || dashboard || access.reward || scope) {
         await saveExtras(
           worker.id,
           {
-            widgets: access.widgets,
+            widgets: widgets ? access.widgets : initial.widgets,
             dashboard: dashboard ? access.dashboard : "keep",
             reward: access.reward,
+            ...(scope ? { scope: access.scope } : {}),
           },
           { editing: true },
         );

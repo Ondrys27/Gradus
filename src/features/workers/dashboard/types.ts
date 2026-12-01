@@ -4,6 +4,8 @@ import type { WorkerStatus } from "../types";
 export const DASHBOARD_TABS = [
   "overview",
   "rights",
+  // "Their environment" (32.1, owner only): the dashboard widgets and the default menu.
+  "environment",
   "work",
   "documents",
   "team",

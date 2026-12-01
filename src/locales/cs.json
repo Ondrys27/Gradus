@@ -3636,7 +3636,8 @@
         "create": "Založit obchod",
         "later": "Teď ne",
         "questionMeeting": "Založit k tomu rovnou obchod? Bude v pipeline i se schůzkou v historii."
-      }
+      },
+      "movedAway": "Přesunuto. Kontakt je teď v tabulce, kterou nevidíš."
     },
     "generate": {
       "title": "Generovat kontakty",
@@ -3764,7 +3765,8 @@
       "deal": "Obchod: {title}",
       "dealShort": "Obchod",
       "dealCreated": "Obchod „{title}“ je v pipeline.",
-      "emptyAction": "Otevřít Kontakty"
+      "emptyAction": "Otevřít Kontakty",
+      "movedOutOfSight": "Tuhle tabulku nevidíš, proto ze seznamu zmizel."
     },
     "panel": {
       "title": "Kontakt",
@@ -5772,6 +5774,75 @@
         "all": "Všechny, ke kterým má data",
         "loadFailed": "Seznam widgetů se nepodařilo načíst.",
         "saveFailed": "Seznam widgetů se nepodařilo uložit."
+      },
+      "everything": {
+        "title": "Všechno",
+        "description": "Celá aplikace kromě tvých poznámek a nastavení."
+      },
+      "byTemplate": {
+        "title": "Vybrat podle šablony",
+        "description": "Obchodník, Cold caller, Asistent nebo Účetní.",
+        "current": "Teď podle šablony {template}."
+      },
+      "templateHints": {
+        "sales": "Kontakty, volání, obchody, své úkoly a schůzky.",
+        "coldCaller": "Volá z tabulek Neoslovení, Nezvedá a Ozvat se, přesouvá kamkoli.",
+        "assistant": "Milníky, úkoly a kalendář všech, kontakty.",
+        "accountant": "Finance a faktury, obchody a kontakty jen číst."
+      },
+      "mode": {
+        "off": "Vypnuto",
+        "all": "Vše",
+        "selected": "Vybrané",
+        "offHint": "Sekci nevidí",
+        "allHint": "Vidí a může v ní všechno",
+        "readOnlyHint": "Jen číst",
+        "narrowedHint": "Všechna práva, jen vybrané záznamy",
+        "selectedHint": "Vybraná práva · {count} z {total}"
+      },
+      "listScope": {
+        "shared": "Tabulky platí pro Kontakty i Cold Calling.",
+        "tables": {
+          "label": "Které tabulky vidí",
+          "all": "Všechny",
+          "some": "Vybrané",
+          "item": "Vidí tabulku {name}",
+          "none": "Nevidí žádnou tabulku, takže ani žádný kontakt."
+        },
+        "moves": {
+          "label": "Kam smí přesouvat",
+          "all": "Kamkoli",
+          "some": "Vybrané",
+          "item": "Smí přesouvat do {name}",
+          "none": "Nesmí přesouvat nikam."
+        },
+        "stages": {
+          "label": "Které fáze vidí",
+          "all": "Všechny",
+          "some": "Vybrané",
+          "item": "Vidí fázi {name}",
+          "none": "Nevidí žádnou fázi, takže ani žádný obchod."
+        }
+      },
+      "summary": {
+        "sees": "{name} uvidí:",
+        "seesNoName": "Uvidí:",
+        "hidden": "{name} neuvidí:",
+        "hiddenNoName": "Neuvidí:",
+        "item": "{section} ({what})",
+        "nothing": "jen svůj přehled, úkoly, poznámky a Zprávy.",
+        "parts": {
+          "all": "vše",
+          "own": "jen své",
+          "readOnly": "jen číst",
+          "someTables": "vybrané tabulky",
+          "someStages": "vybrané fáze",
+          "some": "vybraná práva"
+        }
+      },
+      "preview": {
+        "as": "Zobrazit jako {name}",
+        "asWorker": "Zobrazit jako pracovník"
       }
     },
     "invite": {
@@ -6265,7 +6336,8 @@
         "work": "Obchody a úkoly",
         "documents": "Dokumenty",
         "team": "Tým",
-        "rewards": "Odměny"
+        "rewards": "Odměny",
+        "environment": "Jeho prostředí"
       },
       "you": "ty",
       "since": "Ve firmě od {date}",
@@ -6348,6 +6420,15 @@
         "photoInvalid": "Fotku se nepodařilo uložit.",
         "assigneeOutside": "Tomuhle člověku nejde obchody předat.",
         "saveFailed": "Změna se neuložila. Zkus to znovu."
+      },
+      "environment": {
+        "dashboardTitle": "Přehled",
+        "dashboardDescription": "S jakým přehledem začne. Jakmile si ho upraví sám, platí jeho.",
+        "dashboardOpen": "Upravit jeho přehled",
+        "menuTitle": "Menu",
+        "menuDescription": "Pořadí, připnuté a skryté sekce menu, se kterými začne. Jen sekce, které mu práva otevírají. Jakmile si menu změní sám, platí jeho.",
+        "loadFailed": "Menu se nepodařilo načíst. Zkus to za chvíli.",
+        "saveFailed": "Změna menu se neuložila. Zkus to znovu."
       }
     },
     "rewardPlan": {
@@ -6915,6 +6996,26 @@
           "mcp": "připojit Clauda a jiné aplikace"
         }
       }
+    },
+    "preview": {
+      "title": "Takhle Gradus vidí {name}.",
+      "hint": "Jen náhled: nic tu nezměníš ani neodešleš.",
+      "end": "Ukončit náhled"
+    },
+    "accessRequest": {
+      "title": "K téhle části nemáš přístup.",
+      "description": "Když ji potřebuješ, požádej o ni majitele firmy ({owner}). Povolí ti ji jedním klikem.",
+      "previewHint": "Tuhle část pracovník nevidí. V náhledu se žádost neodesílá.",
+      "ask": "Požádat o přístup",
+      "sent": "Žádost odešla. Až ti ji {owner} povolí, dáme ti vědět ve zvonečku.",
+      "already": "O tuhle část už jsi dnes požádal. {owner} to má ve zvonečku.",
+      "failed": "Žádost se nepodařilo odeslat. Zkus to znovu.",
+      "home": "Zpět na přehled",
+      "ownerFallback": "majitele",
+      "asks": "{name} žádá o přístup do sekce {section}.",
+      "allowed": "Hotovo: {name} teď vidí sekci {section} a může v ní všechno.",
+      "allow": "Povolit",
+      "allowFailed": "Přístup se nepodařilo povolit. Zkus to znovu."
     }
   },
   "game": {
@@ -14973,6 +15074,10 @@
     "booking": {
       "booking_scheduled": "{name} ti naplánoval(a) schůzku s {guest} na {when}",
       "booking_scheduled_gone": "{name} ti naplánoval(a) schůzku"
+    },
+    "access": {
+      "access_requested": "{name} žádá o přístup do sekce {section}",
+      "access_granted": "{company}: máš přístup do sekce {section}"
     }
   },
   "billing": {

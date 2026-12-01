@@ -12,7 +12,14 @@ import type { IsoDate } from "@/lib/format";
 import { track } from "@/lib/analytics/client";
 import { clientOps } from "@/lib/ops-client";
 import { createClient } from "@/lib/supabase/client";
-import { saveWorkerGrants } from "./ops";
+import { saveWorkerGrants, saveWorkerScope } from "./ops";
+import {
+  FULL_SCOPE,
+  sameScope,
+  scopeFromRow,
+  type AccessValue,
+  type DataScope,
+} from "./data-scope";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import {
   GRANT_ROWS_LIMIT,
@@ -58,6 +65,7 @@ export const workerKeys = {
   stats: (userId: string, month: IsoDate) => ["workers", userId, "stats", month] as const,
   detail: (userId: string, workerId: string) => ["workers", userId, "detail", workerId] as const,
   invite: (userId: string, workerId: string) => ["workers", userId, "invite", workerId] as const,
+  scope: (userId: string, workerId: string) => ["workers", userId, "scope", workerId] as const,
   permissions: (userId: string, workerId: string) =>
     ["workers", userId, "permissions", workerId] as const,
   tasks: (userId: string, workerId: string) => ["workers", userId, "tasks", workerId] as const,
@@ -210,6 +218,74 @@ export function useWorkerGrants(workerId: string, enabled = true) {
         .limit(GRANT_ROWS_LIMIT);
       if (error) throw error;
       return grantsFromRows(data);
+    },
+  });
+}
+
+/** Which records a worker sees (worker_data_scopes); no row = everything. */
+export function useWorkerScope(workerId: string, enabled = true) {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: workerKeys.scope(user.id, workerId),
+    enabled,
+    queryFn: async (): Promise<DataScope> => {
+      const { data, error } = await createClient()
+        .from("worker_data_scopes")
+        .select("contact_tables, move_tables, pipeline_stages")
+        .eq("worker_id", workerId)
+        .maybeSingle();
+      // Before the migration of 32.1 there is no scope: everything, as before.
+      if (error) return FULL_SCOPE;
+      return scopeFromRow(data);
+    },
+  });
+}
+
+/**
+ * Saves the rights and the scope together as they are switched (32.1): the
+ * screen shows the change at once and goes back if a save fails.
+ */
+export function useSaveWorkerAccess(workerId: string) {
+  const { user } = useSession();
+  const queryClient = useQueryClient();
+  const grantsKey = workerKeys.permissions(user.id, workerId);
+  const scopeKey = workerKeys.scope(user.id, workerId);
+  return useMutation({
+    mutationKey: ["workers", "permissions", workerId],
+    mutationFn: async ({
+      value,
+      template,
+      before,
+    }: {
+      value: AccessValue;
+      template?: PermissionTemplate;
+      before: AccessValue;
+    }) => {
+      await saveGrants(user.id, workerId, value.grants);
+      if (!sameScope(value.scope, before.scope)) {
+        await saveWorkerScope(clientOps(), { ownerId: user.id, workerId, scope: value.scope });
+      }
+      if (template) track("worker_permission_template_applied", { template });
+    },
+    onMutate: async ({ value }) => {
+      await queryClient.cancelQueries({ queryKey: grantsKey });
+      await queryClient.cancelQueries({ queryKey: scopeKey });
+      const previous = {
+        grants: queryClient.getQueryData<PermissionGrants>(grantsKey),
+        scope: queryClient.getQueryData<DataScope>(scopeKey),
+      };
+      queryClient.setQueryData<PermissionGrants>(grantsKey, value.grants);
+      queryClient.setQueryData<DataScope>(scopeKey, value.scope);
+      return { previous };
+    },
+    onError: (_error, _input, context) => {
+      if (context?.previous.grants) queryClient.setQueryData(grantsKey, context.previous.grants);
+      if (context?.previous.scope) queryClient.setQueryData(scopeKey, context.previous.scope);
+    },
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: ["workers", "permissions", workerId] }) > 1) return;
+      void queryClient.invalidateQueries({ queryKey: grantsKey });
+      void queryClient.invalidateQueries({ queryKey: scopeKey });
     },
   });
 }

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useSession } from "@/features/account/queries";
-import { canDo } from "@/features/account/workspace";
+import { canDo, type Workspace } from "@/features/account/workspace";
 import { grantAllows } from "@/features/workers/permissions-catalog";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { useLocale } from "next-intl";
@@ -29,21 +29,22 @@ export type NavItemState = NavItem & {
   badge: number;
 };
 
+/** What a workspace may open; null for an owner in their own. */
+export function navAccessOf(workspace: Workspace): WorkerNavAccess {
+  return workspace.role === "worker"
+    ? {
+        permissions: workspace.permissions,
+        company: canDo(workspace, "company", "view"),
+        // Seen also when read-only: their bookings stay readable.
+        scheduler: grantAllows(workspace.grants, "scheduler", "own"),
+      }
+    : null;
+}
+
 /** What the signed-in account may open; a worker's rights are live, so a change shows at once. */
 export function useNavAccess(): WorkerNavAccess {
   const workspace = useWorkspace();
-  return useMemo(
-    () =>
-      workspace.role === "worker"
-        ? {
-            permissions: workspace.permissions,
-            company: canDo(workspace, "company", "view"),
-            // Seen also when read-only: their bookings stay readable.
-            scheduler: grantAllows(workspace.grants, "scheduler", "own"),
-          }
-        : null,
-    [workspace],
-  );
+  return useMemo(() => navAccessOf(workspace), [workspace]);
 }
 
 /**
@@ -56,7 +57,10 @@ export function useNavAccess(): WorkerNavAccess {
  */
 export function useNavItems() {
   const access = useNavAccess();
-  const { worker } = useSession();
+  const session = useSession();
+  const { preview } = useWorkspace();
+  // Looking through a worker's eyes (32.1) shows the worker's menu: no game locks.
+  const worker = session.worker ?? preview ?? null;
   const game = useGameState();
   const locale = useLocale();
   const unread = useChatUnread();

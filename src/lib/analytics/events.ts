@@ -5,6 +5,21 @@ import { PROACTIVE_REACTIONS } from "@/features/grady/protocol";
 import { INDUSTRY_KEYS } from "@/features/onboarding/industries";
 import { XP_REASONS } from "@/features/game/rules";
 import { NOTE_TEMPLATE_KEYS } from "@/features/notes/templates";
+
+/** The sections of the Rights editor (GRANT_SECTIONS of the permission catalog). */
+export const RIGHTS_SECTIONS = [
+  "milestones",
+  "contacts",
+  "pipeline",
+  "tasks",
+  "cold_calling",
+  "calendar",
+  "scheduler",
+  "finance",
+  "invoices",
+  "company",
+  "integrations",
+] as const;
 import { NOTE_KINDS } from "@/features/notes/mindmap/map-doc";
 import { TUTORIAL_MODES } from "@/features/tutorial/types";
 import { GUIDE_SECTIONS } from "@/features/tutorial/ui-map/types";
@@ -1158,7 +1173,7 @@ export const EVENTS = {
   worker_group_deleted: event("workers", "client", true, { members: count(500) }),
   /** The dashboard of a person opened (who looks: the owner, the person, another worker). */
   worker_dashboard_opened: event("workers", "client", false, {
-    tab: oneOf(["overview", "rights", "work", "documents", "team", "rewards"]),
+    tab: oneOf(["overview", "rights", "environment", "work", "documents", "team", "rewards"]),
     viewer: oneOf(["owner", "self", "other"]),
   }),
   /** Details of a person changed in place; which kind of field, never its value. */
@@ -1177,6 +1192,34 @@ export const EVENTS = {
   }),
   worker_permission_template_applied: event("workers", "client", true, {
     template: oneOf(["sales", "coldCaller", "assistant", "accountant", "all"]),
+  }),
+  /** A section of the Rights editor set to off or all (32.1); "selected" comes from a finer switch. */
+  worker_section_mode_set: event("workers", "client", true, {
+    section: oneOf([...RIGHTS_SECTIONS]),
+    mode: oneOf(["off", "all"]),
+  }),
+  /** Which records a worker sees (32.1): whether tables, move targets or stages are narrowed. */
+  worker_scope_saved: event("workers", "client", true, {
+    tables: bool(),
+    moves: bool(),
+    stages: bool(),
+    full: bool(),
+  }),
+  /** "View as …": the owner looks at the app through a worker's eyes (32.1). */
+  worker_preview_started: event("workers", "client", true, {}),
+  worker_preview_ended: event("workers", "client", true, {}),
+  /** A worker asked for a section they do not have; the owner opened it with one click. */
+  section_access_requested: event("workers", "client", true, {
+    section: oneOf([...RIGHTS_SECTIONS]),
+  }),
+  section_access_approved: event("workers", "client", true, {
+    section: oneOf([...RIGHTS_SECTIONS]),
+  }),
+  /** The menu the owner set as a worker's default (32.1). */
+  worker_nav_default_saved: event("workers", "client", true, {
+    hidden: count(30),
+    pinned: count(30),
+    reset: bool(),
   }),
   worker_document_uploaded: event("workers", "client", true, {
     kind: oneOf(["pdf", "image", "office", "text"]),

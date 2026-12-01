@@ -16,7 +16,7 @@ import {
   EMPTY_NAV_PREFS,
   type NavPrefs,
 } from "@/components/layout/nav-prefs";
-import type { NavKey } from "@/components/layout/nav-items";
+import type { NavItem, NavKey } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,20 +26,46 @@ import { cn } from "@/lib/utils";
  * all. A hidden section stays reachable by its address and through search.
  */
 export function MenuSettings() {
-  const t = useTranslations("settings.menu");
-  const tNav = useTranslations("nav");
   const { all } = useNavItems();
   const prefs = useNavPrefs();
   const { mutate: save } = useSaveNavPrefs();
-  const groups = navEditorGroups(all, prefs);
+  return (
+    <div data-tutorial="settings-menu">
+      <MenuEditor items={all} prefs={prefs} onChange={save} />
+    </div>
+  );
+}
+
+/**
+ * The menu editor itself: the person's own in Settings, and the default an
+ * owner sets for a worker in the worker's "Their environment" (32.1).
+ */
+export function MenuEditor({
+  items,
+  prefs,
+  onChange,
+  disabled = false,
+  tutorial,
+}: {
+  items: readonly NavItem[];
+  prefs: NavPrefs;
+  onChange: (next: NavPrefs) => void;
+  disabled?: boolean;
+  /** The guide's name for this editor (`data-tutorial`), when it has one of its own. */
+  tutorial?: string;
+}) {
+  const t = useTranslations("settings.menu");
+  const tNav = useTranslations("nav");
+  const save = onChange;
+  const groups = navEditorGroups(items, prefs);
   const pinFull = prefs.pinned.length >= MAX_PINNED;
 
   const update = (next: NavPrefs) => {
-    if (next !== prefs) save(next);
+    if (next !== prefs && !disabled) save(next);
   };
 
   return (
-    <div className="flex flex-col gap-5" data-tutorial="settings-menu">
+    <div className="flex flex-col gap-5" data-tutorial={tutorial}>
       {groups.map((group) => {
         const neighbours: NavKey[] = group.items.map((item) => item.key);
         return (
@@ -117,7 +143,7 @@ export function MenuSettings() {
           variant="outline"
           size="sm"
           data-testid="menu-reset"
-          disabled={isDefaultNavPrefs(prefs)}
+          disabled={disabled || isDefaultNavPrefs(prefs)}
           onClick={() => save(EMPTY_NAV_PREFS)}
         >
           {t("reset")}

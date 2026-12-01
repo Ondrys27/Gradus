@@ -13,9 +13,17 @@ import {
   type PermissionGrants,
 } from "@/features/workers/permissions-catalog";
 import {
+  FULL_SCOPE,
+  sameScope,
+  scopeFromRow,
+  type DataScope,
+} from "@/features/workers/data-scope";
+import { usePreview } from "./preview";
+import {
   can,
   canAccessContacts,
   cleanGrants,
+  previewWorkspace,
   sameGrants,
   workspaceFor,
   type AccessLevel,
@@ -25,27 +33,42 @@ import {
 /** How often a worker's rights are read again when the live channel is quiet. */
 const ACCESS_REFRESH_MS = 30_000;
 
-export type WorkerAccessState = { active: boolean; grants: PermissionGrants };
+export type WorkerAccessState = { active: boolean; grants: PermissionGrants; scope: DataScope };
 
 export const workspaceKeys = {
   access: (userId: string, workerId: string) =>
     ["account", userId, "worker-access", workerId] as const,
+  preview: (userId: string, workerId: string) =>
+    ["account", userId, "preview-access", workerId] as const,
 };
 
-/** The worker's record and rights as they are right now; RLS returns only their own. */
+/**
+ * The worker's record, rights and scope as they are right now; RLS returns
+ * only their own (or, to the owner, their worker's for "View as").
+ */
 export async function fetchWorkerAccess(workerId: string): Promise<WorkerAccessState> {
   const supabase = createClient();
-  const [worker, grants] = await Promise.all([
+  const [worker, grants, scope] = await Promise.all([
     supabase.from("workers").select("status").eq("id", workerId).maybeSingle(),
     supabase
       .from("worker_permission_grants")
       .select("section, action, allowed")
       .eq("worker_id", workerId)
       .limit(GRANT_ROWS_LIMIT),
+    supabase
+      .from("worker_data_scopes")
+      .select("contact_tables, move_tables, pipeline_stages")
+      .eq("worker_id", workerId)
+      .maybeSingle(),
   ]);
   if (worker.error) throw worker.error;
   if (grants.error) throw grants.error;
-  return { active: worker.data?.status === "active", grants: grantsFromRows(grants.data) };
+  return {
+    active: worker.data?.status === "active",
+    grants: grantsFromRows(grants.data),
+    // Before the migration of 32.1 the table is missing: everything, as before. The database decides anyway.
+    scope: scope.error ? FULL_SCOPE : scopeFromRow(scope.data),
+  };
 }
 
 /**
@@ -60,7 +83,7 @@ function useWorkerAccess() {
     queryFn: () => fetchWorkerAccess(worker!.id),
     enabled: Boolean(worker),
     initialData: worker
-      ? { active: true, grants: cleanGrants(worker.grants) }
+      ? { active: true, grants: cleanGrants(worker.grants), scope: FULL_SCOPE }
       : undefined,
     initialDataUpdatedAt: 0,
     refetchInterval: ACCESS_REFRESH_MS,
@@ -78,10 +101,28 @@ export function useWorkspace(): Workspace {
   const access = useWorkerAccess();
   const { readOnly } = usePlan();
   const grants = access.data?.grants;
+  const scope = access.data?.scope;
+  // "View as" (32.1): only in the owner's own space.
+  const preview = usePreview(worker ? null : user.id);
+  const previewed = usePreviewAccess(preview?.workerId ?? null);
   return useMemo(
-    () => workspaceFor(user.id, worker, grants, readOnly),
-    [user.id, worker, grants, readOnly],
+    () =>
+      preview
+        ? previewWorkspace(user.id, preview, previewed.data?.grants, previewed.data?.scope)
+        : workspaceFor(user.id, worker, grants, readOnly, scope),
+    [user.id, worker, grants, readOnly, scope, preview, previewed.data],
   );
+}
+
+/** The rights and scope of the worker the owner looks through ("View as"). */
+function usePreviewAccess(workerId: string | null) {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: workspaceKeys.preview(user.id, workerId ?? ""),
+    queryFn: () => fetchWorkerAccess(workerId!),
+    enabled: Boolean(workerId),
+    refetchOnWindowFocus: true,
+  });
 }
 
 /** Shortcut for the id every shared query filters by. */
@@ -118,7 +159,7 @@ export function WorkspaceSync() {
   const { user, worker } = useSession();
   const queryClient = useQueryClient();
   const access = useWorkerAccess();
-  const previous = useRef<PermissionGrants | null>(null);
+  const previous = useRef<{ grants: PermissionGrants; scope: DataScope } | null>(null);
   const workerId = worker?.id;
 
   useEffect(() => {
@@ -153,7 +194,24 @@ export function WorkspaceSync() {
         { event: "UPDATE", schema: "public", table: "workers", filter: `id=eq.${workerId}` },
         refresh,
       );
-    return subscribeSignedIn(supabase, channel);
+    // The scope (32.1) on a channel of its own: a table the server does not know yet
+    // (before the migration) must not silence the rights above.
+    const scopes = supabase.channel(realtimeTopic(`worker-scope-${workerId}`)).on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "worker_data_scopes",
+        filter: `worker_id=eq.${workerId}`,
+      },
+      refresh,
+    );
+    const leaveRights = subscribeSignedIn(supabase, channel);
+    const leaveScope = subscribeSignedIn(supabase, scopes);
+    return () => {
+      leaveRights();
+      leaveScope();
+    };
   }, [queryClient, user.id, workerId]);
 
   const state = access.data;
@@ -163,13 +221,17 @@ export function WorkspaceSync() {
       window.location.reload();
       return;
     }
-    if (previous.current && !sameGrants(previous.current, state.grants)) {
+    if (
+      previous.current &&
+      (!sameGrants(previous.current.grants, state.grants) ||
+        !sameScope(previous.current.scope, state.scope))
+    ) {
       // Everything a section shows may have appeared or gone.
       void queryClient.invalidateQueries({
         predicate: (query) => query.queryKey[0] !== "account",
       });
     }
-    previous.current = state.grants;
+    previous.current = { grants: state.grants, scope: state.scope };
   }, [state, queryClient]);
 
   return null;

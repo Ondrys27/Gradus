@@ -6,9 +6,11 @@ import {
   canDo,
   cleanGrants,
   cleanPermissions,
+  previewWorkspace,
   samePermissions,
   workspaceFor,
 } from "./workspace";
+import { FULL_SCOPE } from "@/features/workers/data-scope";
 
 const OWNER = "00000000-0000-4000-8000-000000000001";
 const WORKER = "00000000-0000-4000-8000-000000000002";
@@ -24,7 +26,28 @@ describe("workspaceFor", () => {
       permissions: {},
       grants: {},
       readOnly: false,
+      scope: FULL_SCOPE,
+      preview: null,
     });
+  });
+
+  it("looks at the owner's space through a worker's eyes, read only (32.1)", () => {
+    const preview = { workerId: "w-1", userId: WORKER, name: "Honza" };
+    const scope = { ...FULL_SCOPE, contactTables: ["t-1"] };
+    const workspace = previewWorkspace(OWNER, preview, { contacts: ["view", "update"] }, scope);
+    expect(workspace).toMatchObject({
+      id: OWNER,
+      role: "worker",
+      userId: OWNER,
+      workerId: "w-1",
+      readOnly: true,
+      scope,
+      preview,
+    });
+    // Nothing can be changed in a preview, whatever the worker may do.
+    expect(canDo(workspace, "contacts", "update")).toBe(false);
+    expect(canDo(workspace, "contacts", "view")).toBe(true);
+    expect(canDo(workspace, "finance", "view")).toBe(false);
   });
 
   it("puts a worker in the space of the owner who invited them", () => {

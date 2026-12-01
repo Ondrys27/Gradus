@@ -11,6 +11,7 @@ import {
   CalendarPlusIcon,
   CalendarXIcon,
   FolderInputIcon,
+  KeyRoundIcon,
   LogOutIcon,
   MailPlusIcon,
   MailQuestionIcon,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  accessNotificationHref,
   bookingNotificationHref,
   calendarNotificationHref,
   inboxCount,
@@ -35,6 +37,8 @@ import { useCloseOnErrorScreen } from "@/features/errors/error-screen-state";
 import { formatDate, formatNumber, formatSlotMoment } from "@/lib/format";
 import { COMPANY_PATH, INVITES_PATH } from "@/lib/routes";
 import { useFormatSettings } from "@/lib/use-format-settings";
+import { sectionNavKey } from "@/features/workers/access-summary";
+import type { GrantSection } from "@/features/workers/permissions-catalog";
 import { cn } from "@/lib/utils";
 
 const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
@@ -50,6 +54,8 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   calendar_share_declined: CalendarXIcon,
   calendar_invite: CalendarPlusIcon,
   booking_scheduled: CalendarClockIcon,
+  access_requested: KeyRoundIcon,
+  access_granted: KeyRoundIcon,
 };
 
 const itemClass =
@@ -65,7 +71,15 @@ export function InboxBell({ className }: { className?: string }) {
   const tLevels = useTranslations("calendar.sharing.levels");
   const settings = useFormatSettings();
   const locale = useLocale();
-  const { spaceId } = useSession();
+  const { spaceId, spaces } = useSession();
+  const tNav = useTranslations("nav");
+  const tPermissions = useTranslations("workers.permissions");
+  const sectionName = (section: string | null | undefined) =>
+    !section
+      ? ""
+      : section === "invoices"
+        ? tPermissions("sections.invoices")
+        : tNav(sectionNavKey(section as GrantSection) as "dashboard");
   const inbox = useInbox();
   const markRead = useMarkInboxRead();
   const [open, setOpen] = useState(false);
@@ -147,7 +161,20 @@ export function InboxBell({ className }: { className?: string }) {
                   ? tLevels(note.shareLevel)
                   : "";
               const aboutBooking = note.kind === "booking_scheduled";
-              const text = aboutBooking
+              const aboutAccess =
+                note.kind === "access_requested" || note.kind === "access_granted";
+              const company =
+                spaces.find((space) => space.spaceId === note.spaceId)?.companyName ??
+                spaces.find((space) => space.spaceId === note.spaceId)?.ownerName ??
+                t("someone");
+              const text = aboutAccess
+                ? note.kind === "access_requested"
+                  ? t("access.access_requested", {
+                      name: note.workerName ?? t("someone"),
+                      section: sectionName(note.section),
+                    })
+                  : t("access.access_granted", { company, section: sectionName(note.section) })
+                : aboutBooking
                 ? note.title
                   ? t("booking.booking_scheduled", {
                       name: who,
@@ -187,7 +214,9 @@ export function InboxBell({ className }: { className?: string }) {
                   render={
                     <Link
                       href={
-                        aboutBooking
+                        aboutAccess
+                          ? accessNotificationHref(note, spaceId)
+                          : aboutBooking
                           ? bookingNotificationHref(note, spaceId)
                           : aboutCalendar
                             ? calendarNotificationHref(note, spaceId)
@@ -212,8 +241,12 @@ export function InboxBell({ className }: { className?: string }) {
                     aria-hidden
                     className={cn(
                       "mt-0.5 size-4 shrink-0",
-                      note.kind === "invite_accepted" || note.kind === "calendar_share_approved"
+                      note.kind === "invite_accepted" ||
+                        note.kind === "calendar_share_approved" ||
+                        note.kind === "access_granted"
                         ? "text-green"
+                        : note.kind === "access_requested"
+                          ? "text-gold"
                         : aboutNotes || aboutCalendar || aboutBooking
                           ? "text-teal"
                           : "text-ink-muted",

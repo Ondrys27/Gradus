@@ -12,6 +12,9 @@ import { Input, Textarea } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toneFill } from "@/components/ui/tone";
+import { useWorkspace } from "@/features/account/workspace-queries";
+import { scopeOf } from "@/features/account/workspace";
+import { moveTargets } from "@/features/workers/data-scope";
 import { useAwardXp } from "@/features/game/queries";
 import { offersDeal } from "@/features/pipeline/contact-deals";
 import { NewDealFromContactForm } from "@/features/pipeline/new-deal-from-contact";
@@ -80,6 +83,8 @@ export function MoveContactDialog({
 }: Props) {
   const t = useTranslations("contacts.move");
   const generation = useFreshOnOpen(open);
+  // A worker moves only into the tables the owner allowed (32.1); the database checks it again.
+  const scope = scopeOf(useWorkspace());
   // Booking a meeting needs the room of a week (30.4).
   const [wide, setWide] = useState(targetSystemKey === "meeting_scheduled");
   // A move that offers a deal is reported only when the dialog closes: in Cold
@@ -105,7 +110,7 @@ export function MoveContactDialog({
         contactId={contactId}
         from={tables.find((table) => table.id === currentTableId) ?? null}
         // Clients fill themselves from won deals; nobody moves there by hand.
-        targets={byPosition(tables).filter(
+        targets={byPosition(moveTargets(tables, scope)).filter(
           (table) => table.id !== currentTableId && table.system_key !== "clients",
         )}
         targetSystemKey={targetSystemKey}

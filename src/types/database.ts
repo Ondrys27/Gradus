@@ -74,6 +74,7 @@ export type Database = {
           kind: string
           note_id: string | null
           read_at: string | null
+          section: string | null
           share_level: string | null
           space_id: string | null
           user_id: string
@@ -92,6 +93,7 @@ export type Database = {
           kind: string
           note_id?: string | null
           read_at?: string | null
+          section?: string | null
           share_level?: string | null
           space_id?: string | null
           user_id: string
@@ -109,6 +111,7 @@ export type Database = {
           kind?: string
           note_id?: string | null
           read_at?: string | null
+          section?: string | null
           share_level?: string | null
           space_id?: string | null
           user_id?: string
@@ -7210,6 +7213,45 @@ export type Database = {
           },
         ]
       }
+      worker_data_scopes: {
+        Row: {
+          contact_tables: string[] | null
+          created_at: string
+          move_tables: string[] | null
+          owner_id: string
+          pipeline_stages: string[] | null
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_tables?: string[] | null
+          created_at?: string
+          move_tables?: string[] | null
+          owner_id?: string
+          pipeline_stages?: string[] | null
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          contact_tables?: string[] | null
+          created_at?: string
+          move_tables?: string[] | null
+          owner_id?: string
+          pipeline_stages?: string[] | null
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_data_scopes_worker_id_owner_id_fkey"
+            columns: ["worker_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
       worker_documents: {
         Row: {
           created_at: string
@@ -7517,6 +7559,39 @@ export type Database = {
           },
           {
             foreignKeyName: "worker_invites_worker_id_owner_id_fkey"
+            columns: ["worker_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      worker_nav_defaults: {
+        Row: {
+          created_at: string
+          owner_id: string
+          prefs: NonNullable<Json>
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_id?: string
+          prefs?: NonNullable<Json>
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+          prefs?: NonNullable<Json>
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_nav_defaults_worker_id_owner_id_fkey"
             columns: ["worker_id", "owner_id"]
             isOneToOne: false
             referencedRelation: "workers"
@@ -9202,6 +9277,10 @@ export type Database = {
       contact_email_lookups_limit_of: {
         Args: { _space: string }
         Returns: number
+      }
+      contact_in_scope: {
+        Args: { _contact: string; _created_by: string; _tables: string[] }
+        Returns: boolean
       }
       contact_tables_add_interested: {
         Args: { _cs: boolean; _ws: string }
@@ -11289,6 +11368,36 @@ export type Database = {
       scheduler_tone_ok: { Args: { _tone: string }; Returns: boolean }
       scheduler_types_limit: { Args: { _space: string }; Returns: number }
       scheduler_types_limit_of: { Args: { _space: string }; Returns: number }
+      scope_contact_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_contact_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_deal_visible: {
+        Args: {
+          _assignee: string
+          _deal: string
+          _space: string
+          _stage: string
+        }
+        Returns: boolean
+      }
+      scope_reachable_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_stage_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_stages: { Args: Record<PropertyKey, never>; Returns: string[] }
+      scope_table_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       search_doc: { Args: { _parts: string[] }; Returns: string }
       search_matches: {
         Args: {
@@ -11317,6 +11426,11 @@ export type Database = {
         Args: { _doc: string; _q: string; _title: string }
         Returns: number
       }
+      section_access_approve: {
+        Args: { _section: string; _worker: string }
+        Returns: boolean
+      }
+      section_access_request: { Args: { _section: string }; Returns: boolean }
       section_spaces: {
         Args: { _level: string; _section: string }
         Returns: string[]

@@ -300,6 +300,7 @@ for (const variant of VARIANTS) {
     await step("rights-live", workerPage, async () => {
       if (!workerRow) throw new Error("no worker record");
       await openApp(ownerPage, `/app/firma?worker=${workerRow.id}&wtab=rights`);
+      await ownerPage.getByTestId("rights-templates-open").click();
       await ownerPage.getByTestId("rights-template-sales").click();
       await openApp(workerPage, "/app");
       await expect(workerPage.getByRole("link", { name: t("nav.pipeline") }).first()).toBeVisible({ timeout: 40_000 });

@@ -6,7 +6,7 @@ import { finishTour, mainNav, openApp, waitForApp, toInviteAccess } from "./supp
 const L = "cs" as const;
 const t = (key: string, values?: Record<string, string | number>) => text(L, key, values);
 
-test("9 · a worker joins through the invite: with the contacts right sees contacts, never finance", async ({
+test("9 · a worker joins through the invite: with Contacts switched on has all of it, never finance", async ({
   page,
   browser,
   accounts,
@@ -43,19 +43,16 @@ test("9 · a worker joins through the invite: with the contacts right sees conta
   await toInviteAccess(form);
   const contactsName = t("nav.contacts");
   const financeName = t("nav.finance");
-  await form
-    .getByRole("switch", { name: t("workers.permissions.viewSection", { section: contactsName }) })
-    .click();
-  await expect(
-    form.getByRole("switch", {
-      name: t("workers.permissions.viewSection", { section: contactsName }),
-    }),
-  ).toBeChecked();
-  await expect(
-    form.getByRole("switch", {
-      name: t("workers.permissions.viewSection", { section: financeName }),
-    }),
-  ).not.toBeChecked();
+  // One click on the section is all of it (32.1): sees it and may do everything there.
+  const contactsRow = form.locator('[data-rights-section="contacts"]');
+  await contactsRow.getByRole("radio", { name: exact(L, "workers.permissions.mode.all") }).click();
+  await expect(contactsRow).toHaveAttribute("data-rights-mode", "all");
+  await expect(form.locator('[data-rights-section="finance"]')).toHaveAttribute(
+    "data-rights-mode",
+    "off",
+  );
+  await expect(form.getByTestId("rights-overview")).toContainText(contactsName);
+  await expect(form.getByTestId("rights-overview")).toContainText(financeName);
   await form.getByRole("button", { name: exact(L, "workers.form.create") }).click();
   const ready = page.getByRole("dialog", { name: t("workers.form.inviteReady") });
   const code = await ready
@@ -101,14 +98,14 @@ test("9 · a worker joins through the invite: with the contacts right sees conta
 
     await openApp(worker, "/app/kontakty");
     await expect(worker.locator("main").getByText("E2E Klient majitele").first()).toBeVisible();
-    // Viewing only: no new contact button.
+    // The whole section: a new contact too.
     await expect(
       worker.getByRole("button", { name: exact(L, "contacts.actions.newContact") }),
-    ).toHaveCount(0);
+    ).toBeVisible();
 
-    // Finance by its address: sent back home, nothing of the owner's money shown.
+    // Finance by its address: why it is closed and a way to ask, nothing of the owner's money.
     await worker.goto("/app/finance");
-    await expect(worker).toHaveURL(/\/app$/);
+    await expect(worker.getByTestId("no-access")).toBeVisible();
     await expect(worker.getByText("E2E Tajný příjem")).toHaveCount(0);
   } finally {
     await workerContext.close();

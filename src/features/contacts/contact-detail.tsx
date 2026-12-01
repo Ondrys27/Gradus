@@ -57,7 +57,10 @@ import { isWebEmail } from "./emails/types";
 import { TargetTasks } from "@/features/crm-tasks/target-tasks";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { byPosition, fieldOptions } from "./field-logic";
-import { useCan } from "@/features/account/workspace-queries";
+import { useCan, useWorkspace } from "@/features/account/workspace-queries";
+import { scopeOf } from "@/features/account/workspace";
+import { movedOutOfSight } from "@/features/workers/data-scope";
+import { MOVED_PARAM } from "./moved-param";
 import { MoveContactDialog, type MoveResult } from "./move-contact-dialog";
 import { ScheduleMeetingButton } from "@/features/scheduler/ui/schedule-meeting-dialog";
 import {
@@ -144,6 +147,7 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
   const canSeeDeals = useCan("pipeline", "view");
   const entry = useContactEntry(contact.id).data;
   const tables = useContactTables().data ?? [];
+  const scope = scopeOf(useWorkspace());
   const name = contactName(contact);
   const person = contactPerson(contact);
 
@@ -298,6 +302,11 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
             : undefined
         }
         onMoved={(result) => {
+          // Into a table the worker does not see (32.1): the contact leaves their sight, the list says so.
+          if (movedOutOfSight(result.table.id, scope)) {
+            router.replace(`/app/kontakty?${MOVED_PARAM}=1`);
+            return;
+          }
           setMoved(result);
           setJustSent(null);
           setMoveEmailPrefill(null);
