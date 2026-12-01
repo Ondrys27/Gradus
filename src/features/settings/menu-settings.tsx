@@ -253,7 +253,7 @@ function GroupsEditor({ items, prefs, inBar, disabled, onChange }: EditorProps) 
             data-menu-group={group.key}
             className="flex flex-col gap-1"
           >
-            <div className="flex min-h-9 items-center gap-1 px-1">
+            <div className="flex min-h-11 items-center md:min-h-9 gap-1 px-1">
               {group.home ? (
                 <GroupName
                   home={group.home}
@@ -622,7 +622,7 @@ function GroupName({
       aria-label={t("renameGroup", { name: shown })}
       title={t("renameGroup", { name: shown })}
       onClick={start}
-      className="group flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
+      className="group flex min-h-11 min-w-0 md:min-h-9 flex-1 cursor-pointer items-center gap-1.5 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
     >
       <span className={cn("micro-label truncate", name ? "text-ink" : "text-ink-muted/80")}>{shown}</span>
       <PencilLineIcon
