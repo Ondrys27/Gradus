@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { GlowCard } from "@/components/ui/glow-card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { navItemsFor } from "@/components/layout/nav-items";
+import { bottomNavKeysFor, navItemsFor } from "@/components/layout/nav-items";
 import { EMPTY_NAV_PREFS } from "@/components/layout/nav-prefs";
 import { navAccessOf } from "@/components/layout/use-nav";
 import { useSession } from "@/features/account/queries";
@@ -27,8 +27,9 @@ import { WorkerWidgetsCard } from "./widgets-card";
 /**
  * "Their environment" (32.1, owner only): how the person's app looks before
  * they change it themselves — the dashboard they start on (edited in Company
- * → Dashboards), the widgets they may use, and the menu: order, pins and
- * hidden sections, among the sections their rights open. Once the person
+ * → Dashboards), the widgets they may use, and the menu: by groups or in one
+ * order of the owner's making, pins and hidden sections, among the sections
+ * their rights open. Once the person
  * changes their own menu or dashboard, theirs wins.
  */
 export function EnvironmentTab({ worker }: { worker: DashboardWorker }) {
@@ -38,15 +39,14 @@ export function EnvironmentTab({ worker }: { worker: DashboardWorker }) {
   const nav = useWorkerNavDefault(worker.id);
   const saveNav = useSaveWorkerNavDefault(worker.id);
   const ended = worker.status === "inactive";
-  const items = useMemo(
+  const access = useMemo(
     () =>
       grants.data
-        ? navItemsFor(
-            navAccessOf(workspaceFor(user.id, { id: worker.id, ownerId: user.id }, grants.data)),
-          )
-        : [],
+        ? navAccessOf(workspaceFor(user.id, { id: worker.id, ownerId: user.id }, grants.data))
+        : null,
     [grants.data, user.id, worker.id],
   );
+  const items = useMemo(() => (grants.data && access ? navItemsFor(access) : []), [grants.data, access]);
 
   return (
     <div className="flex flex-col gap-4" data-testid="worker-environment">
@@ -83,6 +83,7 @@ export function EnvironmentTab({ worker }: { worker: DashboardWorker }) {
           <MenuEditor
             items={items}
             prefs={nav.data ?? EMPTY_NAV_PREFS}
+            barDefaults={bottomNavKeysFor(access)}
             onChange={(next) => saveNav.mutate(next)}
             disabled={ended}
             tutorial="worker-environment-menu"

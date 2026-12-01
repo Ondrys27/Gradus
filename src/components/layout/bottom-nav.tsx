@@ -28,6 +28,9 @@ import { useNavItems, type NavItemState } from "./use-nav";
 import { LockedSectionPopover } from "./lock-hint";
 import { NavBadge } from "./nav-badge";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { EditMenuContext } from "./edit-menu-context";
+import { navGroupHeading } from "./nav-group-heading";
+
 const accountItems = [
   { key: "profile", href: "/app/nastaveni/ucet", icon: UserRoundIcon },
   { key: "settings", href: "/app/nastaveni", icon: SettingsIcon },
@@ -36,8 +39,8 @@ const accountItems = [
 /**
  * Floating glass bar for phones. It stops short of the right edge:
  * the bottom-right corner belongs to Grady. Its slots follow the sidebar
- * (30.9): pinned sections first, then the defaults; "More" holds the rest in
- * the same groups as the sidebar.
+ * (30.9, 32.2): the first four sections of the menu, "More" holds the rest
+ * in the same groups as the sidebar. A long press on the bar offers "Edit menu".
  */
 export function BottomNav() {
   const t = useTranslations("nav");
@@ -58,9 +61,10 @@ export function BottomNav() {
 
   return (
     <>
+      <EditMenuContext>
       <nav
         aria-label={t("label")}
-        className="fixed right-[calc(max(16px,env(safe-area-inset-right))+64px+8px)] bottom-[calc(12px+env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] z-nav flex h-16 items-stretch justify-around rounded-2xl border border-line/70 bg-surface/60 px-0.5 shadow-popover backdrop-blur-xl md:hidden"
+        className="fixed right-[calc(max(16px,env(safe-area-inset-right))+64px+8px)] bottom-[calc(12px+env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] z-nav flex h-16 items-stretch justify-around rounded-2xl border border-line/70 bg-surface/60 px-0.5 shadow-popover backdrop-blur-xl select-none md:hidden"
       >
         {primaryItems.map((item) =>
           item.locked ? (
@@ -73,7 +77,7 @@ export function BottomNav() {
               icon={item.icon}
               label={t(item.key)}
               active={isActivePath(pathname, item.href)}
-              fresh={item.fresh}
+              fresh={item.fresh || item.granted}
               badge={item.badge}
             />
           ),
@@ -83,9 +87,11 @@ export function BottomNav() {
           label={t("more")}
           active={moreActive}
           badge={moreItems.reduce((sum, item) => sum + item.badge, 0)}
+          dot={moreItems.some((item) => item.granted)}
           onClick={() => setMoreOpen(true)}
         />
       </nav>
+      </EditMenuContext>
 
       <BottomSheet
         open={moreOpen}
@@ -95,16 +101,16 @@ export function BottomNav() {
         className="md:hidden"
       >
         <SpaceList />
-        {moreGroups.map((group) => (
+        {moreGroups.map((group) => {
+          const heading = navGroupHeading(group, t);
+          return (
           <section
             key={group.key}
-            aria-label={t(`groups.${group.key}`)}
+            aria-label={heading ?? undefined}
             data-nav-group={group.key}
             className="mt-4 flex flex-col gap-2 first:mt-0"
           >
-            {group.key !== "pinned" && (
-              <h3 className="micro-label px-1 text-ink-muted/80">{t(`groups.${group.key}`)}</h3>
-            )}
+            {heading && <h3 className="micro-label px-1 text-ink-muted/80">{heading}</h3>}
             <ul className="grid grid-cols-2 gap-3">
               {group.items.map((item) => {
                 const active = isActivePath(pathname, item.href);
@@ -147,7 +153,7 @@ export function BottomNav() {
                       <span className="relative inline-block">
                         <item.icon aria-hidden className={cn("size-5", active && "text-violet")} />
                         <NavBadge count={item.badge} />
-                        {item.fresh && (
+                        {(item.fresh || item.granted) && (
                           <span
                             aria-hidden
                             className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-teal shadow-[0_0_8px_var(--color-teal)] motion-safe:animate-pulse"
@@ -156,13 +162,17 @@ export function BottomNav() {
                       </span>
                       {t(item.key)}
                       {item.fresh && <span className="sr-only">{t("justUnlocked")}</span>}
+                      {!item.fresh && item.granted && (
+                        <span className="sr-only">{t("newlyAvailable")}</span>
+                      )}
                     </NavLink>
                   </li>
                 );
               })}
             </ul>
           </section>
-        ))}
+          );
+        })}
 
         <ul className="mt-4 flex flex-col gap-1 border-t border-line pt-3">
           {accountItems.map(({ key, href, icon: Icon }) => {
@@ -230,10 +240,12 @@ type ItemProps = {
   label: string;
   active: boolean;
   fresh?: boolean;
+  /** A quiet dot only (More: something new waits inside). */
+  dot?: boolean;
   badge?: number;
 };
 
-function ItemBody({ icon: Icon, label, active, fresh, badge = 0 }: ItemProps) {
+function ItemBody({ icon: Icon, label, active, fresh, dot, badge = 0 }: ItemProps) {
   const reduceMotion = useReducedMotionSafe();
   return (
     <>
@@ -255,7 +267,7 @@ function ItemBody({ icon: Icon, label, active, fresh, badge = 0 }: ItemProps) {
       <span className="relative inline-block">
         <Icon aria-hidden className={cn("size-5", active ? "text-violet" : undefined)} />
         <NavBadge count={badge} />
-        {fresh && (
+        {(fresh || dot) && (
           <span
             aria-hidden
             className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-teal shadow-[0_0_8px_var(--color-teal)] motion-safe:animate-pulse"

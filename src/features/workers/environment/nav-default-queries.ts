@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/features/account/queries";
 import {
+  compactNavPrefs,
   isDefaultNavPrefs,
   parseNavPrefs,
   type NavPrefs,
@@ -52,9 +53,13 @@ export function useSaveWorkerNavDefault(workerId: string) {
       const prefs = parseNavPrefs(next);
       const { error } = await createClient()
         .from("worker_nav_defaults")
-        .upsert({ worker_id: workerId, owner_id: user.id, prefs }, { onConflict: "worker_id" });
+        .upsert(
+          { worker_id: workerId, owner_id: user.id, prefs: compactNavPrefs(prefs) },
+          { onConflict: "worker_id" },
+        );
       if (error) throw error;
       track("worker_nav_default_saved", {
+        mode: prefs.mode,
         hidden: prefs.hidden.length,
         pinned: prefs.pinned.length,
         reset: isDefaultNavPrefs(prefs),

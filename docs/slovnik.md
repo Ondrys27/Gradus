@@ -43,6 +43,8 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Majitel prostoru | **majitel** | **owner** | admin, šéf, správce, manager |
 | Nadřízený pracovníka | **nadřízený** | **manager** | vedoucí, supervisor, boss |
 | Skupina pracovníků | **skupina** | **group** | tým, oddělení, team, department |
+| Skupina sekcí v menu (Dnes, Obchod…) | **skupina** | **group** | kategorie, sekce, category |
+| Vlastní nadpis v menu ve vlastním pořadí | **oddělovač** | **divider** | separátor, hlavička, separator, header |
 | Sekce Pracovníci | **Správa firmy** | **Company** | Pracovníci, Tým, Workers, Team |
 | Prostor účtu | **firma** (Moje firma / cizí firma) | **company** | workspace, prostor (jen v kódu), space |
 | Člen konverzace ve Zprávách | **člen** | **member** | účastník, participant, user |

@@ -19,6 +19,8 @@ import { FoldingLogo } from "./logo";
 import { isSidebarShortcut, isTypingTarget } from "./sidebar-shortcut";
 import { useIsMac } from "@/lib/use-is-mac";
 import { useIsWide, useReducedMotionSafe, WIDE_QUERY } from "@/lib/use-media-query";
+import { EditMenuContext } from "./edit-menu-context";
+import { navGroupHeading } from "./nav-group-heading";
 
 /**
  * Icon rail from 768 px, hidden on phones. From 1024 px the full 240 px menu
@@ -27,7 +29,9 @@ import { useIsWide, useReducedMotionSafe, WIDE_QUERY } from "@/lib/use-media-que
  * The width itself is --app-sidebar-width on the shell (globals.css).
  * The sections stand in groups (30.9, nav-prefs.ts): a small heading over
  * each in the wide menu, a hairline between them in the rail; pinned
- * sections first, hidden ones left out (Settings → Appearance → Menu).
+ * sections first, hidden ones left out (Settings → Appearance → Menu). In
+ * the person's own arrangement (32.2) the groups are the segments of their
+ * list, headed by their dividers. Right-click leads to "Edit menu".
  */
 export function Sidebar() {
   const t = useTranslations("nav");
@@ -55,14 +59,17 @@ export function Sidebar() {
       </NavLink>
 
       <Tooltip.Provider delay={250}>
+        <EditMenuContext>
         <nav
           aria-label={t("label")}
           className="flex flex-1 flex-col overflow-x-hidden overflow-y-auto px-3 py-2"
         >
-          {groups.map((group, index) => (
+          {groups.map((group, index) => {
+            const heading = navGroupHeading(group, t);
+            return (
             <section
               key={group.key}
-              aria-label={t(`groups.${group.key}`)}
+              aria-label={heading ?? undefined}
               data-nav-group={group.key}
               className={cn(
                 "flex flex-col gap-1",
@@ -70,15 +77,15 @@ export function Sidebar() {
                 index > 0 && "mt-2 border-t border-line/60 pt-2",
               )}
             >
-              {group.key !== "pinned" && (
+              {heading && (
                 <span
                   aria-hidden
                   className={cn(
-                    "micro-label hidden h-6 items-center px-3 text-ink-muted/80",
+                    "micro-label hidden h-6 items-center truncate px-3 text-ink-muted/80",
                     !collapsed && "lg:flex",
                   )}
                 >
-                  {t(`groups.${group.key}`)}
+                  {heading}
                 </span>
               )}
               {group.items.map((item) => {
@@ -123,20 +130,25 @@ export function Sidebar() {
                           aria-hidden
                           className={cn("size-5", active ? "text-violet" : undefined)}
                         />
-                        {item.fresh && <FreshDot />}
+                        {(item.fresh || item.granted) && <FreshDot />}
                         <NavBadge count={item.badge} />
                       </span>
                       <span className={cn("relative hidden truncate", !collapsed && "lg:inline")}>
                         {t(item.key)}
                       </span>
                       {item.fresh && <span className="sr-only">{t("justUnlocked")}</span>}
+                      {!item.fresh && item.granted && (
+                        <span className="sr-only">{t("newlyAvailable")}</span>
+                      )}
                     </NavLink>
                   </NavTooltip>
                 );
               })}
             </section>
-          ))}
+            );
+          })}
         </nav>
+        </EditMenuContext>
 
         <div className="hidden shrink-0 px-3 pt-2 pb-4 lg:block">
           <CollapseToggle collapsed={collapsed} onToggle={toggle} />

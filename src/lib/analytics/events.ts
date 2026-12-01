@@ -1217,6 +1217,7 @@ export const EVENTS = {
   }),
   /** The menu the owner set as a worker's default (32.1). */
   worker_nav_default_saved: event("workers", "client", true, {
+    mode: optional(oneOf(["groups", "custom"])),
     hidden: count(30),
     pinned: count(30),
     reset: bool(),

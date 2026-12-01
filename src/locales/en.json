@@ -247,7 +247,9 @@
       "business": "Business",
       "company": "Company"
     },
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "editMenu": "Edit menu",
+    "newlyAvailable": "Newly available"
   },
   "topBar": {
     "home": "Go to dashboard",
@@ -2061,17 +2063,42 @@
     },
     "menu": {
       "title": "Menu",
-      "description": "What sits at the top of the menu and in the phone bar. A hidden section is still there through search (⌘K) and links; addresses do not change.",
+      "description": "How the menu is arranged: by groups, or in your own order with your own dividers. The phone bar takes the first four sections. A hidden section is still there through search (⌘K) and links; addresses do not change.",
+      "mode": {
+        "label": "Arrangement",
+        "groups": {
+          "title": "By groups",
+          "description": "Today, Sales, Business, Company. Reorder inside, rename, pin."
+        },
+        "custom": {
+          "title": "My own order",
+          "description": "One list, dragged into place. Dividers of your own if you want them."
+        }
+      },
       "pin": "Pin to the top: {name}",
       "unpin": "Unpin: {name}",
       "hide": "Hide from the menu: {name}",
       "show": "Show in the menu: {name}",
-      "up": "Move up: {name}",
-      "down": "Move down: {name}",
-      "reset": "Default menu",
-      "pinnedHint": "Pinned sections come first in the menu and in the phone bar (up to {max}).",
+      "groupUp": "Move the group up: {name}",
+      "groupDown": "Move the group down: {name}",
+      "renameGroup": "Rename the group: {name}",
+      "groupName": "Name of the group {name}",
+      "addDivider": "Add a divider",
+      "dividerDefault": "Group",
+      "dividerName": "Name of the divider",
+      "dividerPlaceholder": "Name",
+      "removeDivider": "Remove the divider: {name}",
+      "reset": "Restore default",
+      "barHint": "The phone bar shows the first four sections, then More.",
+      "pinnedHint": "Pinned sections come first in the menu (up to {max}).",
       "homeHint": "The dashboard is home and stays in the menu.",
-      "hiddenBadge": "hidden"
+      "hiddenBadge": "hidden",
+      "inBar": "in the bar",
+      "inBarTitle": "One of the four sections in the phone bar",
+      "preview": {
+        "sidebar": "Menu",
+        "phoneBar": "Phone bar"
+      }
     }
   },
   "milestones": {
@@ -6426,7 +6453,7 @@
         "dashboardDescription": "The dashboard they start with. Once they change it themselves, theirs applies.",
         "dashboardOpen": "Edit their dashboard",
         "menuTitle": "Menu",
-        "menuDescription": "The order, pinned and hidden sections of the menu they start with. Only sections their rights open. Once they change their menu themselves, theirs applies.",
+        "menuDescription": "How the menu they start with is arranged: by groups or in one order, with pinned and hidden sections. Only sections their rights open. Once they change their menu themselves, theirs applies.",
         "loadFailed": "The menu could not be loaded. Try again in a moment.",
         "saveFailed": "The menu change was not saved. Try again."
       }

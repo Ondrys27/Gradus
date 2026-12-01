@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { usePathname } from "next/navigation";
 import { useSession } from "@/features/account/queries";
 import { canDo, type Workspace } from "@/features/account/workspace";
 import { grantAllows } from "@/features/workers/permissions-catalog";
@@ -9,7 +10,14 @@ import { useLocale } from "next-intl";
 import { useChatUnread } from "@/features/chat/queries";
 import { useGameState } from "@/features/game/queries";
 import { localized, lockSectionOf, SECTION_UNLOCK_KEYS } from "@/features/game/types";
-import { bottomNavKeysFor, navItemsFor, type NavItem, type WorkerNavAccess } from "./nav-items";
+import {
+  bottomNavKeysFor,
+  isActivePath,
+  navItemsFor,
+  type NavItem,
+  type WorkerNavAccess,
+} from "./nav-items";
+import { useNewlyGranted } from "./nav-known";
 import { bottomBarKeys, groupNavItems, type NavGroup } from "./nav-prefs";
 import { useNavPrefs } from "./use-nav-prefs";
 
@@ -24,6 +32,8 @@ export type NavItemState = NavItem & {
   locked: boolean;
   /** Unlocked but not opened yet: glows in the sidebar until the section is visited. */
   fresh: boolean;
+  /** A worker's section the owner just opened to them (32.2): a dot until they open it. */
+  granted: boolean;
   lockHint: LockHint | null;
   /** Unread messages (Messages only); 0 shows nothing. */
   badge: number;
@@ -54,25 +64,34 @@ export function useNavAccess(): WorkerNavAccess {
  * a worker's access is entirely decided by what the owner already granted.
  * `all` is every section the account has, hidden ones included (what
  * Settings → Menu edits); `groups` and `primary` are what the menus draw.
+ * A worker's section that just arrived (32.2) carries a dot until opened.
  */
 export function useNavItems() {
   const access = useNavAccess();
   const session = useSession();
-  const { preview } = useWorkspace();
+  const workspace = useWorkspace();
+  const { preview } = workspace;
   // Looking through a worker's eyes (32.1) shows the worker's menu: no game locks.
   const worker = session.worker ?? preview ?? null;
   const game = useGameState();
   const locale = useLocale();
   const unread = useChatUnread();
   const prefs = useNavPrefs();
+  const pathname = usePathname();
+
+  const items = useMemo(() => navItemsFor(access), [access]);
+  const itemKeys = useMemo(() => items.map((item) => item.key), [items]);
+  // Only a worker in a company receives sections; an owner's own menu and a preview never dot.
+  const granted = useNewlyGranted(session.user.id, workspace.id, itemKeys, !!session.worker && !preview);
+  const { fresh: newKeys, markSeen } = granted;
+  useEffect(() => {
+    for (const item of items) {
+      if (newKeys.has(item.key) && isActivePath(pathname, item.href)) markSeen(item.key);
+    }
+  }, [items, newKeys, markSeen, pathname]);
 
   return useMemo(() => {
-    const items = navItemsFor(access);
-    const bottomKeys = bottomBarKeys(
-      bottomNavKeysFor(access),
-      prefs,
-      items.map((item) => item.key),
-    );
+    const bottomKeys = bottomBarKeys(bottomNavKeysFor(access), prefs, itemKeys);
     const playing = game.data?.mode === "game";
     const withState: NavItemState[] = items.map((item) => {
       const lockSection = lockSectionOf(item.key);
@@ -84,7 +103,10 @@ export function useNavItems() {
       // Unknown while loading reads as unlocked, matching the app's rule that
       // page chrome never waits on a network read.
       const badge = item.key === "messages" ? unread : 0;
-      if (!section) return { ...item, locked: false, fresh: false, lockHint: null, badge };
+      const grantedNow = newKeys.has(item.key);
+      if (!section) {
+        return { ...item, locked: false, fresh: false, granted: grantedNow, lockHint: null, badge };
+      }
       const title = section.milestone?.title ?? localized(section.templateTitle, locale);
       const lockHint: LockHint = title
         ? { kind: "milestone", title, milestoneId: section.milestone?.id ?? null }
@@ -95,6 +117,7 @@ export function useNavItems() {
         ...item,
         locked: !section.unlocked,
         fresh: section.unlocked && !!section.unlockedAt && !section.seenAt,
+        granted: grantedNow,
         lockHint: section.unlocked ? null : lockHint,
         badge: section.unlocked ? badge : 0,
       };
@@ -115,5 +138,5 @@ export function useNavItems() {
         .map((group) => ({ ...group, items: group.items.filter((item) => !bottomKeys.includes(item.key)) }))
         .filter((group) => group.items.length > 0),
     };
-  }, [access, worker, game.data, locale, unread, prefs]);
+  }, [access, items, itemKeys, worker, game.data, locale, unread, prefs, newKeys]);
 }
