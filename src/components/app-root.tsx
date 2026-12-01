@@ -6,13 +6,16 @@ import { IntlProvider } from "@/components/intl-provider";
 import { Providers } from "@/components/providers";
 import { RootDocument } from "@/components/root-document";
 import type { AppearanceView } from "@/features/appearance/custom-tokens";
+import { pwaMetadata } from "@/features/pwa/metadata";
+import { PwaRuntime } from "@/features/pwa/pwa-runtime";
 import { APP_NAME } from "@/lib/constants";
 import { DEFAULT_THEME, isThemeKey, THEME_COOKIE } from "@/lib/themes";
 
-/** Title template and description of the app and the sign-in pages. */
+/** Title template and description of the app and the sign-in pages, and the installed app (32.5). */
 export async function appRootMetadata(): Promise<Metadata> {
-  const t = await getTranslations("meta");
+  const [t, locale] = await Promise.all([getTranslations("meta"), getLocale()]);
   return {
+    ...pwaMetadata(locale),
     title: { default: APP_NAME, template: t("titleTemplate", { appName: APP_NAME }) },
     description: t("description", { appName: APP_NAME }),
   };
@@ -56,6 +59,7 @@ export async function AppRoot({
     >
       <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
         <Providers>{children}</Providers>
+        <PwaRuntime />
       </IntlProvider>
     </RootDocument>
   );

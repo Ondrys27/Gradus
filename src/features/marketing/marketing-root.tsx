@@ -5,6 +5,8 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { IntlProvider } from "@/components/intl-provider";
 import { RootDocument } from "@/components/root-document";
 import { pickMessages } from "@/i18n/pick-messages";
+import { pwaMetadata } from "@/features/pwa/metadata";
+import { PwaRuntime } from "@/features/pwa/pwa-runtime";
 import { APP_NAME } from "@/lib/constants";
 import type { SiteLocale } from "@/lib/routes";
 import { isPublicSignupEnabled } from "@/lib/signup";
@@ -48,11 +50,13 @@ const CLIENT_MESSAGES = [
   "topBar.account",
   "errorPage",
   "feedback.attachments",
+  "pwa",
 ] as const;
 
 export async function marketingRootMetadata(locale: SiteLocale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
+    ...pwaMetadata(locale),
     metadataBase: new URL(siteUrl()),
     title: { default: APP_NAME, template: t("titleTemplate", { appName: APP_NAME }) },
     description: t("description", { appName: APP_NAME }),
@@ -96,6 +100,7 @@ export async function MarketingRoot({
             <SiteFooter />
           </div>
         </MarketingProviders>
+        <PwaRuntime />
       </IntlProvider>
     </RootDocument>
   );

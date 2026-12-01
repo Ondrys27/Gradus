@@ -28,6 +28,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
     navigationTimeout: 60_000,
     actionTimeout: 20_000,
+    // The app registers a service worker (32.5) that answers page loads; tests
+    // mock and watch the network themselves, so only tests/e2e/86-pwa lets it run.
+    serviceWorkers: "block",
   },
   projects: [
     {

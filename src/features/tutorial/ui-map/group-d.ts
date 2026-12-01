@@ -20,6 +20,7 @@ const APPEARANCE = "/app/nastaveni/vzhled";
 const WORK = "/app/nastaveni/prace";
 const CALENDAR = "/app/nastaveni/kalendar";
 const PRIVACY = "/app/nastaveni/soukromi";
+const INSTALL = "/app/nastaveni/aplikace";
 const APPS = "/app/nastaveni/integrace";
 const COMPANY = "/app/firma";
 
@@ -127,6 +128,9 @@ export const GROUP_D_ELEMENTS: readonly UiElement[] = [
   // Calendar
   { key: "settings-calendar-add", section: "settings", path: CALENDAR, input: true },
   { key: "settings-calendar-feed", section: "settings", path: CALENDAR },
+  // Gradus as an app (32.5)
+  { key: "settings-install-app", section: "settings", path: INSTALL },
+  { key: "settings-phone-notifications", section: "settings", path: INSTALL },
   // Privacy and data
   { key: "settings-show-online", section: "settings", path: PRIVACY },
   { key: "settings-export", section: "settings", path: PRIVACY },
@@ -306,6 +310,8 @@ export const GROUP_D_GUIDES: readonly SectionGuideDef[] = [
       { el: "settings-cold-calling-stage" },
       { el: "settings-calendar-add" },
       { el: "settings-calendar-feed" },
+      { el: "settings-install-app" },
+      { el: "settings-phone-notifications" },
       { el: "settings-show-online" },
       { el: "settings-export" },
       { el: "settings-delete-account" },

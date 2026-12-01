@@ -53,6 +53,7 @@ import { MEETING_TARGETS } from "@/features/meeting-notes/logic";
 import { MCP_LEVELS } from "@/features/mcp/levels";
 import { TRASH_KINDS } from "@/features/trash/trash";
 import { THEME_BASES } from "@/features/appearance/custom-tokens";
+import { DETECTED_PLATFORMS } from "@/features/pwa/platform";
 import { DAY_PERIODS, SCHEDULE_MODES } from "@/features/appearance/schedule";
 import { Constants } from "@/types/database";
 import { field, isSafeField, isScrubbedTextField } from "./fields";
@@ -1503,6 +1504,24 @@ export const EVENTS = {
     /** Files attached beside the screenshot (kept after the server's check). */
     attachments: optional(count(5)),
     console_errors: optional(count(20)),
+  }),
+  /**
+   * The bar "Add Gradus to your home screen" came on screen (32.5), at most
+   * once a day: the guide it offers and whether the browser's own install
+   * button can be pressed from it.
+   */
+  pwa_prompt_shown: event("platform", "client", false, {
+    platform: oneOf(DETECTED_PLATFORMS),
+    can_install: bool(),
+  }),
+  /**
+   * Gradus was installed (32.5): from the bar, the guide (Settings, the
+   * website), the browser's own button, or seen as the first start of the
+   * installed app on a device that says nothing about installing (iOS).
+   */
+  pwa_installed: event("platform", "client", false, {
+    platform: oneOf(DETECTED_PLATFORMS),
+    via: oneOf(["prompt", "guide", "browser", "launch"]),
   }),
   /** The "Report a problem" dialog opened, and from where. */
   bug_report_opened: event("platform", "client", false, {

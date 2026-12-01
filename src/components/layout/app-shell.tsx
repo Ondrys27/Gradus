@@ -12,6 +12,7 @@ import { OnboardingGate } from "@/features/onboarding/onboarding-gate";
 import { PresenceProvider } from "@/features/presence/presence-provider";
 import { TrialNotice } from "@/features/plan/trial-notice";
 import { PastDueNotice } from "@/features/subscription/past-due-notice";
+import { InstallBar, PwaInstallTracker } from "@/features/pwa/install-bar";
 import { TutorialHost } from "@/features/tutorial/tutorial-host";
 import { AppGuide } from "@/features/tutorial/guide/app-guide";
 import { useStage } from "@/features/tutorial/showcase/stage-store";
@@ -74,6 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <TrialNotice />
                 <PastDueNotice />
+                {!errorShown && <InstallBar />}
                 <SectionGuard>{children}</SectionGuard>
               </main>
             </div>
@@ -91,6 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {stage && <ShowcaseHost />}
             <AnalyticsProvider />
             <ChatSync />
+            <PwaInstallTracker />
             <PageLockGuard />
           </div>
         </ReportProvider>

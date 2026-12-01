@@ -32,6 +32,7 @@ import {
   todayIsoDate,
   type FormatSettings,
 } from "@/lib/format";
+import { APP_NAME } from "@/lib/constants";
 import { formatPhone } from "@/lib/phone";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useCan } from "@/features/account/workspace-queries";
@@ -367,7 +368,7 @@ export function useSearchRows({ query, hits, history, expanded }: Args): RowGrou
           : t(`settingsItems.${entry.id}.label`);
         // "Settings › Appearance and formats", so the hit says where it leads.
         const where = inSettings
-          ? `${t("context.settings")} › ${tSettings(`groups.${entry.item.group}.title`)}`
+          ? `${t("context.settings")} › ${tSettings(`groups.${entry.item.group}.title`, { appName: APP_NAME })}`
           : tNav("contacts");
         const keywords = inSettings
           ? tSettings(`items.${entry.id}.keywords`)

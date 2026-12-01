@@ -174,6 +174,7 @@ function appScreens(locale: Locale, ids: Awaited<ReturnType<typeof seedData>>, b
     { name: "settings-work", path: "/app/nastaveni/prace" },
     { name: "settings-calendar", path: "/app/nastaveni/kalendar" },
     { name: "settings-integrations", path: "/app/nastaveni/integrace" },
+    { name: "settings-install", path: "/app/nastaveni/aplikace" },
     { name: "settings-privacy", path: "/app/nastaveni/soukromi" },
   ];
 }
@@ -211,6 +212,7 @@ function publicScreens(locale: Locale): Screen[] {
         { name: "pricing", path: "/en/pricing" },
         { name: "terms", path: "/en/terms" },
         { name: "support", path: "/en/support" },
+        { name: "install", path: "/en/install" },
         { name: "login", path: "/en/login" },
         { name: "register", path: "/en/register" },
         { name: "forgot-password", path: "/en/forgot-password" },
@@ -221,6 +223,7 @@ function publicScreens(locale: Locale): Screen[] {
         { name: "terms", path: "/podminky" },
         { name: "privacy", path: "/soukromi" },
         { name: "support", path: "/podpora" },
+        { name: "install", path: "/aplikace" },
         { name: "waitlist", path: "/cekaci-listina" },
         { name: "login", path: "/prihlaseni" },
         { name: "register", path: "/registrace" },

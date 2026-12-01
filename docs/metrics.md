@@ -42,6 +42,7 @@ Závazný seznam toho, co se měří a jak. Každá metrika odsud musí mít def
 - Aktivní dny v týdnu — rozdělení 1 až 7
 - Kdy aplikaci používají — heatmapa den v týdnu × hodina
 - Návraty vyvolané Gradyho bublinou nebo e-mailem
+- Gradus na ploše (32.5): kolikrát se ukázal pruh „Přidej si Gradus na plochu“ (`pwa_prompt_shown`: návod podle zařízení, zda šlo nainstalovat tlačítkem) a instalace (`pwa_installed`: zařízení, odkud: pruh / návod / prohlížeč / první spuštění nainstalované aplikace na iOS)
 
 ## 4. Funkce
 

@@ -32,6 +32,8 @@ export const LOCALIZED_PAGES = {
   support: { cs: "/podpora", en: "/en/support" },
   /** The questions to Grady's guide an administrator published (32.3). */
   help: { cs: "/napoveda", en: "/en/help" },
+  /** How to put Gradus on the home screen or in the dock (32.5). */
+  install: { cs: "/aplikace", en: "/en/install" },
   login: { cs: "/prihlaseni", en: "/en/login" },
   register: { cs: "/registrace", en: "/en/register" },
   forgotPassword: { cs: "/zapomenute-heslo", en: "/en/forgot-password" },
@@ -70,6 +72,7 @@ export const MARKETING_PAGES = [
   "privacy",
   "support",
   "help",
+  "install",
   "waitlistConfirmed",
 ] as const satisfies readonly LocalizedPage[];
 

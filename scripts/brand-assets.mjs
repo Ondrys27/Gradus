@@ -2,6 +2,8 @@
 //   src/components/brand/logo-geometry.ts  the shapes the <Logo> component draws
 //   public/brand/*.svg, *.png              the logo for the web, press and social
 //   src/app/icon.svg, favicon.ico, apple-icon.png  the browser and home-screen icons
+//   public/pwa/*.png                       the installed app (32.5): icons in every size,
+//                                          maskable icons, shortcut icons, iOS start screens
 //
 // Run: bun run brand:assets  (node, because sharp hangs under bun)
 //
@@ -13,7 +15,7 @@
 // on the lockup it overlaps the raster at 95 % IoU.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +28,8 @@ const fontkit = require("fontkit");
 // ---------------------------------------------------------------- geometry
 
 const COLORS = { violet: "#705afc", teal: "#29cbc3", night: "#0b0f1a", white: "#ffffff" };
+/** The default theme's canvas (--color-canvas in globals.css; PWA_COLORS keeps the same, tested). */
+const CANVAS = "#070b1f";
 
 const BAR = { width: 330, height: 132, radius: 39.5 };
 const MARK = { width: 660, height: 456 };
@@ -200,5 +204,63 @@ write(
 );
 // iOS rounds the corners itself: a full square like the approved icon.
 write("src/app/apple-icon.png", await png(iconSvg({}), 180, 180));
+
+// ---------------------------------------------------------------- installed app (32.5)
+
+// Icons for the manifest: the approved icon with rounded corners ("any": a
+// computer's dock or start menu shows it as it is) …
+const appIcon = iconSvg({ radius: 225 });
+for (const size of [48, 72, 96, 128, 144, 152, 192, 256, 384, 512]) {
+  write(`public/pwa/icon-${size}.png`, await png(appIcon, size, size));
+}
+// … and full-bleed squares with the mark inside the circle of 80 % Android
+// keeps whatever shape the launcher cuts ("maskable").
+const maskable = iconSvg({ markShare: 0.6 });
+for (const size of [192, 512]) write(`public/pwa/maskable-${size}.png`, await png(maskable, size, size));
+
+// The shortcuts of the long press (lucide-react glyphs, ISC): a night tile with a white glyph.
+const SHORTCUT_GLYPHS = {
+  task: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+  contact:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+  calendar:
+    '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  grady:
+    '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+};
+for (const [key, glyph] of Object.entries(SHORTCUT_GLYPHS)) {
+  const stroke = key === "grady" ? COLORS.teal : COLORS.white;
+  const tile = `<rect width="96" height="96" rx="22" fill="${COLORS.night}"/><g transform="translate(24 24) scale(2)" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>`;
+  write(`public/pwa/shortcut-${key}.png`, await png(svg(96, 96, tile, NAME), 96, 96));
+}
+
+// iOS start screens: the canvas with the logo and the name in the middle,
+// one per screen size (src/features/pwa/splash-screens.json), iPads also lying.
+const splashScreens = JSON.parse(
+  readFileSync(path.join(root, "src/features/pwa/splash-screens.json"), "utf8"),
+);
+const splash = (width, height) => {
+  const logoWidth = Math.min(width, height) * 0.42;
+  const scale = logoWidth / lockupWidth;
+  const x = (width - logoWidth) / 2;
+  const y = (height - MARK.height * scale) / 2;
+  const wordmarkPath = `<path fill="${COLORS.white}" transform="translate(${round(x)} ${round(y)}) scale(${scale.toFixed(5)})" d="${name.d}"/>`;
+  return svg(
+    width,
+    height,
+    `<rect width="${width}" height="${height}" fill="${CANVAS}"/>` +
+      markShapes({ id: "g", offsetX: x, offsetY: y, scale }) +
+      wordmarkPath,
+    NAME,
+  );
+};
+const splashPng = (svgText, width, height) =>
+  sharp(Buffer.from(svgText)).resize(width, height).png({ compressionLevel: 9, palette: true }).toBuffer();
+for (const screen of splashScreens) {
+  const w = screen.width * screen.ratio;
+  const h = screen.height * screen.ratio;
+  write(`public/pwa/splash/splash-${w}x${h}.png`, await splashPng(splash(w, h), w, h));
+  if (screen.landscape) write(`public/pwa/splash/splash-${h}x${w}.png`, await splashPng(splash(h, w), h, w));
+}
 
 console.log("lockup width", lockupWidth.toFixed(2));

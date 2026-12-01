@@ -205,7 +205,8 @@ function redirectKeepingCookies(request: NextRequest, from: NextResponse, target
 
 export const config = {
   matcher: [
-    // Everything except Next.js internals and static files.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|txt|xml)$).*)",
+    // Everything except Next.js internals, static files and the installed app's
+    // own files (the service worker, the manifests, the offline page: no session needed).
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|offline$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|txt|xml|webmanifest)$).*)",
   ],
 };

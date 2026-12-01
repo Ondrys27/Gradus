@@ -4,6 +4,7 @@ import {
   PaletteIcon,
   PlugZapIcon,
   ShieldIcon,
+  SmartphoneIcon,
   SparklesIcon,
   UserRoundIcon,
   WrenchIcon,
@@ -22,6 +23,7 @@ export const SETTINGS_GROUPS = [
   "work",
   "calendar",
   "integrations",
+  "install",
   "privacy",
 ] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
@@ -50,6 +52,8 @@ export const SETTINGS_GROUP_DEFS: readonly SettingsGroupDef[] = [
   { key: "calendar", href: `${SETTINGS_PATH}/kalendar`, icon: CalendarDaysIcon, who: "all" },
   // Connected apps (MCP, 28.8): Claude and other clients, and the trash of what they deleted.
   { key: "integrations", href: `${SETTINGS_PATH}/integrace`, icon: PlugZapIcon, who: "all" },
+  // Gradus on the home screen or in the dock, and the place for phone notifications (32.5).
+  { key: "install", href: `${SETTINGS_PATH}/aplikace`, icon: SmartphoneIcon, who: "all" },
   { key: "privacy", href: `${SETTINGS_PATH}/soukromi`, icon: ShieldIcon, who: "all" },
 ];
 
@@ -138,6 +142,13 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
   { id: "mcpAddress", group: "integrations", target: "settings-mcp-address", who: "all" },
   { id: "connectedApps", group: "integrations", target: "settings-connected-apps", who: "all" },
   { id: "trash", group: "integrations", target: "settings-trash", who: "all" },
+  { id: "installApp", group: "install", target: "settings-install-app", who: "all" },
+  {
+    id: "phoneNotifications",
+    group: "install",
+    target: "settings-phone-notifications",
+    who: "all",
+  },
   { id: "showOnline", group: "privacy", target: "settings-show-online", who: "all" },
   { id: "export", group: "privacy", target: "settings-account-export", who: "all" },
   { id: "legal", group: "privacy", target: "settings-legal", who: "all" },

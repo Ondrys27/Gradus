@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import { GradyButton } from "@/components/layout/grady-button";
@@ -10,6 +10,7 @@ import { useGradySuggestions } from "@/features/grady/queries";
 import { useGradyChat } from "@/features/grady/use-grady-chat";
 import { track } from "@/lib/analytics/client";
 import { whenIdle } from "@/lib/idle";
+import { useUrlIntent } from "@/lib/use-url-intent";
 import { AutoActionNotice } from "./auto-action-notice";
 import { NotesIntro } from "./notes-intro";
 import { DaySummary } from "./day-summary";
@@ -84,10 +85,21 @@ export function GradyDock() {
         attention={unseen}
         onClick={() => setOpen((value) => !value)}
       />
+      <Suspense>
+        <OpenFromAddress onOpen={() => setOpen(true)} />
+      </Suspense>
       <AnimatePresence>{open && <GradyPanel chat={chat} onClose={close} />}</AnimatePresence>
       <DaySummary panelOpen={open} />
       <ProactiveGrady panelOpen={open} onAsk={ask} />
       <NotesIntro panelOpen={open} />
     </>
   );
+}
+
+/** `?grady=open` (the installed app's shortcut, 32.5) opens the panel once. */
+function OpenFromAddress({ onOpen }: { onOpen: () => void }) {
+  useUrlIntent("grady", (value) => {
+    if (value === "open") onOpen();
+  });
+  return null;
 }
