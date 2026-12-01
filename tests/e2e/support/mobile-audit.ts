@@ -42,8 +42,13 @@ type Rect = { x: number; y: number; w: number; h: number };
  * Runs in the browser. Everything it needs is passed in; nothing from the
  * test's scope is visible here.
  */
-function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "bottom" }): Finding[] {
-  const { targetPx, phase } = args;
+function auditInPage(args: {
+  targetPx: number;
+  phase: "static" | "viewport" | "bottom";
+  /** The phone's width; a page wider than it zooms out on a real phone. */
+  width: number;
+}): Finding[] {
+  const { targetPx, phase, width } = args;
   const findings: Finding[] = [];
   const seen = new Set<string>();
   const vw = window.innerWidth;
@@ -54,6 +59,32 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   };
   const fmt = (r: Rect) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.w)}×${Math.round(r.h)}`;
+
+  /**
+   * The stacking layer the element is in: the z-index of its outermost fixed
+   * or sticky ancestor (0 = none; the page). A higher layer over a lower one
+   * (a sheet over the bottom bar) is how layers work, not a finding.
+   */
+  const layerOf = (el: Element): { fixed: boolean; z: number } => {
+    let fixed = false;
+    let z = 0;
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.position === "fixed" || style.position === "sticky") {
+        fixed = true;
+        const value = Number.parseInt(style.zIndex, 10);
+        z = Number.isNaN(value) ? z : value;
+      }
+    }
+    return { fixed, z };
+  };
+  const isFixed = (el: Element) => layerOf(el).fixed;
+  /** Whether `over` legitimately sits above `under`: a higher fixed layer. */
+  const layered = (over: Element, under: Element) => {
+    const a = layerOf(over);
+    const b = layerOf(under);
+    return a.fixed && (!b.fixed || a.z > b.z);
+  };
 
   const okFor = (el: Element, flag: string) => {
     const marked = el.closest("[data-mobile-ok]");
@@ -81,11 +112,23 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
     findings.push({ kind, what, detail });
   };
 
-  // An open modal scopes the audit: the page under it is covered on purpose.
-  const modals = [...document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')].filter(
-    (el) => el.checkVisibility(),
+  // An open dialog or sheet scopes the audit: the page under it is covered on
+  // purpose. Base UI sets no `aria-modal`, so a portalled dialog (one with a
+  // fixed ancestor) counts as modal.
+  const modals = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]')].filter(
+    (el) =>
+      el.checkVisibility() &&
+      (el.getAttribute("aria-modal") === "true" || isFixed(el)),
   );
   const root: Element = modals.length ? modals[modals.length - 1]! : document.body;
+
+  /** Clipped to nothing for sighted people (`sr-only`): a screen reader's text. */
+  const visuallyHidden = (el: Element): boolean => {
+    const style = getComputedStyle(el);
+    if (style.clip !== "auto" || style.clipPath !== "none") return true;
+    const r = rectOf(el);
+    return r.w <= 1 && r.h <= 1 && style.overflow === "hidden";
+  };
 
   const skipped = (el: Element): boolean => {
     for (let node: Element | null = el; node && node !== root; node = node.parentElement) {
@@ -93,6 +136,7 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
       if (node.hasAttribute("data-mobile-skip")) return true;
       const tag = node.tagName;
       if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") return true;
+      if (visuallyHidden(node)) return true;
     }
     return false;
   };
@@ -107,20 +151,49 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
   const all = [...root.querySelectorAll<HTMLElement>("*")].filter((el) => !skipped(el) && visible(el));
 
   if (phase === "static") {
-    // 1. The page is wider than the window.
-    const docWidth = document.documentElement.scrollWidth;
-    if (!modals.length && docWidth > vw + 1) {
-      const culprits = all
-        .filter((el) => {
-          const r = rectOf(el);
-          return r.x + r.w > vw + 1 && getComputedStyle(el).position !== "fixed";
-        })
+    // 1. The page is wider than the phone: it scrolls sideways, or (as a real
+    // phone does with a wide page) the window itself has grown past `width`.
+    const docWidth = Math.max(document.documentElement.scrollWidth, vw);
+    if (docWidth > width + 1) {
+      /**
+       * Whether a sideways scroller clips the element. An absolutely placed
+       * element is clipped only when its containing block is inside the
+       * scroller: `sr-only` text in a table cell anchors to the page when the
+       * scroller is not `relative`, and 24 such cells push the page wide.
+       */
+      const inScroller = (el: Element) => {
+        const absolute = getComputedStyle(el).position === "absolute";
+        const start = absolute ? ((el as HTMLElement).offsetParent ?? document.body) : el.parentElement;
+        for (let node = start; node && node !== document.body; node = node.parentElement) {
+          const overflow = getComputedStyle(node).overflowX;
+          if (overflow === "auto" || overflow === "scroll") return true;
+        }
+        return false;
+      };
+      // Hidden-for-sighted text (`sr-only`) is skipped everywhere else, but it
+      // takes up layout room, so here it is a candidate as well.
+      const candidates = [...root.querySelectorAll<HTMLElement>("*")].filter((el) => {
+        if (el.closest('[aria-hidden="true"], [inert], script, style, noscript, template')) return false;
+        if (!(el instanceof HTMLElement)) return false;
+        const r = rectOf(el);
+        return r.w > 0 && r.h > 0;
+      });
+      const past = candidates.filter((el) => {
+        const r = rectOf(el);
+        return r.x + r.w > width + 1 && r.w < width * 3 && !isFixed(el) && !el.closest("svg");
+      });
+      // What is outside a sideways scroller first; the scrollers' content otherwise.
+      const strict = past.filter((el) => !inScroller(el));
+      const culprits = (strict.length ? strict : past)
         .sort((a, b) => rectOf(b).x + rectOf(b).w - (rectOf(a).x + rectOf(a).w))
-        .slice(0, 3);
+        .slice(0, 4);
+      const note = strict.some((el) => visuallyHidden(el))
+        ? "; a screen-reader-only text anchored outside its scroller (make the scroller `relative`)"
+        : "";
       add(
         "overflow",
         document.body,
-        `page ${docWidth} px in a ${vw} px window; widest: ${culprits.map(describe).join(" | ") || "?"}`,
+        `page ${docWidth} px on a ${width} px phone; widest: ${culprits.map((el) => `${describe(el)} (${fmt(rectOf(el))})`).join(" | ") || "?"}${note}`,
       );
     }
 
@@ -136,9 +209,27 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
       if (style.overflowX === "auto" || style.overflowX === "scroll") continue;
       if (el.clientWidth === 0 && style.display === "inline") continue;
       if (okFor(el, "cut")) continue;
-      const wide = el.scrollWidth - el.clientWidth;
-      if (el.clientWidth > 0 && wide > 1) {
-        add("cut", el, `text ${el.scrollWidth} px in ${el.clientWidth} px (${fmt(rectOf(el))})`);
+      // The text's own boxes against the element's: an absolutely placed child
+      // (a switch's ::after) widens scrollWidth without cutting anything.
+      const box = el.getBoundingClientRect();
+      const right = box.right - Number.parseFloat(style.paddingRight) - Number.parseFloat(style.borderRightWidth);
+      const left = box.left + Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.borderLeftWidth);
+      let textRight = -Infinity;
+      let textLeft = Infinity;
+      for (const node of el.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? "").trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) {
+          if (r.width === 0) continue;
+          textRight = Math.max(textRight, r.right);
+          textLeft = Math.min(textLeft, r.left);
+        }
+      }
+      const ellipsis = style.textOverflow === "ellipsis" && style.overflowX !== "visible";
+      const clipped = ellipsis ? el.scrollWidth - el.clientWidth > 1 : textRight > right + 1 || textLeft < left - 1;
+      if (el.clientWidth > 0 && clipped) {
+        add("cut", el, `text ${Math.round(Math.max(el.scrollWidth, textRight - textLeft))} px in ${el.clientWidth} px (${fmt(rectOf(el))})`);
         continue;
       }
       const clamp = style.getPropertyValue("-webkit-line-clamp");
@@ -152,13 +243,42 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
     'a[href], button, [role="button"], [role="menuitem"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [role="option"], input:not([type="hidden"]), select, textarea, summary';
   const clickables = all.filter((el) => el.matches(clickableSelector) && !el.matches(":disabled"));
 
-  /** The rect a finger aims at: a bare checkbox or radio counts with its label. */
+  /**
+   * The rect a finger aims at: a bare checkbox or radio counts with its label,
+   * and a `::before` / `::after` placed around the element (`after:-inset-3`)
+   * widens it, as it does for the finger.
+   */
   const targetRect = (el: HTMLElement): Rect => {
-    if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+    if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio" || el.type === "file")) {
       const label = el.closest("label") ?? (el.id ? document.querySelector(`label[for="${el.id}"]`) : null);
       if (label) return rectOf(label);
     }
-    return rectOf(el);
+    let r = rectOf(el);
+    // An absolute pseudo is placed against the nearest positioned ancestor.
+    let block: Element | null = el;
+    while (block && getComputedStyle(block).position === "static") block = block.parentElement;
+    const base = block ? rectOf(block) : { x: 0, y: 0, w: vw, h: vh };
+    for (const pseudo of ["::before", "::after"]) {
+      const style = getComputedStyle(el, pseudo);
+      if (style.content === "none" || style.position !== "absolute") continue;
+      const px = (value: string) => (value.endsWith("px") ? Number.parseFloat(value) : Number.NaN);
+      const top = px(style.top);
+      const right = px(style.right);
+      const bottom = px(style.bottom);
+      const left = px(style.left);
+      if ([top, right, bottom, left].some(Number.isNaN)) continue;
+      const area = { x: base.x + left, y: base.y + top, w: base.w - left - right, h: base.h - top - bottom };
+      // The finger gets the union of the element and its pseudo.
+      const x = Math.min(r.x, area.x);
+      const y = Math.min(r.y, area.y);
+      r = {
+        x,
+        y,
+        w: Math.max(r.x + r.w, area.x + area.w) - x,
+        h: Math.max(r.y + r.h, area.y + area.h) - y,
+      };
+    }
+    return r;
   };
 
   if (phase === "static") {
@@ -176,22 +296,16 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
     }
 
     // 4. Two clickable elements over each other.
-    const fixed = (el: Element) => {
-      for (let node: Element | null = el; node; node = node.parentElement) {
-        const position = getComputedStyle(node).position;
-        if (position === "fixed" || position === "sticky") return true;
-      }
-      return false;
-    };
-    const rects = clickables.map((el) => ({ el, r: rectOf(el), fixed: fixed(el) }));
+    const rects = clickables.map((el) => ({ el, r: rectOf(el), fixed: isFixed(el) }));
     for (let i = 0; i < rects.length; i += 1) {
       for (let j = i + 1; j < rects.length; j += 1) {
         const a = rects[i]!;
         const b = rects[j]!;
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
         // A bar fixed over the page meets scrolling content all the time; the
-        // bottom of the page (`underBar`) is where that must not happen.
-        if (a.fixed !== b.fixed) continue;
+        // bottom of the page (`underBar`) is where that must not happen. A
+        // sheet or panel over the bar is a higher layer on purpose.
+        if (a.fixed !== b.fixed || layered(a.el, b.el) || layered(b.el, a.el)) continue;
         if (okFor(a.el, "overlap") || okFor(b.el, "overlap")) continue;
         const ox = Math.min(a.r.x + a.r.w, b.r.x + b.r.w) - Math.max(a.r.x, b.r.x);
         const oy = Math.min(a.r.y + a.r.h, b.r.y + b.r.h) - Math.max(a.r.y, b.r.y);
@@ -217,6 +331,12 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
       if (okFor(el, "overlap") || okFor(hit, "overlap")) continue;
       // A tooltip or a toast passing by is not a layout.
       if (hit.closest('[role="tooltip"], [role="status"], [data-sonner-toaster]')) continue;
+      // The dev overlay of Next.js is not part of the app.
+      if (hit.closest("nextjs-portal")) continue;
+      // Content scrolling under the top bar or the bottom bar is how a page
+      // scrolls; the end of the page (`underBar`) is where it must be clear.
+      // A panel over the bars (the note editor, a sheet) is a higher layer.
+      if (layered(hit, el)) continue;
       add("covered", el, `at ${fmt(r)} covered by ${describe(hit)}`);
     }
   }
@@ -227,13 +347,13 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
       ...document.querySelectorAll<HTMLElement>('nav[aria-label] [data-tour^="nav-"], [data-tour="grady"]'),
     ]
       .map((el) => (el.matches('[data-tour="grady"]') ? el : el.closest("nav")) as HTMLElement | null)
-      .filter((el): el is HTMLElement => Boolean(el && el.checkVisibility()))
+      .filter((el): el is HTMLElement => Boolean(el && el.checkVisibility() && isFixed(el)))
       .filter((el, index, list) => list.indexOf(el) === index);
     if (bars.length && !modals.length) {
       const barRects = bars.map((bar) => ({ bar, r: rectOf(bar) }));
       for (const el of all) {
         if (bars.some((bar) => bar.contains(el) || el.contains(bar))) continue;
-        if (getComputedStyle(el).position === "fixed") continue;
+        if (isFixed(el)) continue;
         const isText = [...el.childNodes].some(
           (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim().length > 0,
         );
@@ -244,7 +364,7 @@ function auditInPage(args: { targetPx: number; phase: "static" | "viewport" | "b
           const ox = Math.min(r.x + r.w, b.x + b.w) - Math.max(r.x, b.x);
           const oy = Math.min(r.y + r.h, b.y + b.h) - Math.max(r.y, b.y);
           if (ox > 4 && oy > 4 && !okFor(el, "overlap")) {
-            add("underBar", el, `at ${fmt(r)} under ${describe(bar)}`);
+            add("underBar", el, `at ${fmt(r)} under ${describe(bar)} (${fmt(b)})`);
           }
         }
       }
@@ -269,6 +389,7 @@ async function settle(page: Page) {
  * back to the top afterwards.
  */
 export async function auditMobilePage(page: Page): Promise<Finding[]> {
+  const width = page.viewportSize()?.width ?? MOBILE_WIDTHS[1];
   const findings: Finding[] = [];
   const push = (list: Finding[]) => {
     for (const finding of list) {
@@ -276,7 +397,7 @@ export async function auditMobilePage(page: Page): Promise<Finding[]> {
     }
   };
   await settle(page);
-  push(await page.evaluate(auditInPage, { targetPx: TARGET_PX, phase: "static" as const }));
+  push(await page.evaluate(auditInPage, { targetPx: TARGET_PX, phase: "static" as const, width }));
 
   // Sweep the page screen by screen for the hit test, then the bottom.
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -285,13 +406,22 @@ export async function auditMobilePage(page: Page): Promise<Finding[]> {
   for (let step = 0; step < 40; step += 1) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
     await settle(page);
-    push(await page.evaluate(auditInPage, { targetPx: TARGET_PX, phase: "viewport" as const }));
+    push(await page.evaluate(auditInPage, { targetPx: TARGET_PX, phase: "viewport" as const, width }));
     if (y + vh >= height) break;
     y += Math.floor(vh * 0.8);
   }
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await settle(page);
-  push(await page.evaluate(auditInPage, { targetPx: TARGET_PX, phase: "bottom" as const }));
+  // The end of the page: a list or a board that loads late makes the page
+  // taller after the first scroll, so scroll again until it stays put.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await settle(page);
+    const atEnd = await page.evaluate(
+      () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
+    );
+    if (atEnd) break;
+    await page.waitForTimeout(200);
+  }
+  push(await page.evaluate(auditInPage, { targetPx: TARGET_PX, phase: "bottom" as const, width }));
   await page.evaluate(() => window.scrollTo(0, 0));
   return findings;
 }

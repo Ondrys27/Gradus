@@ -371,6 +371,10 @@ export const WidgetFrame = memo(
                   aria-haspopup="dialog"
                   aria-label={name}
                   onClick={onOpen}
+                  // A finger opens the widget by tapping anywhere on the card
+                  // (the frame's onClick); this button is the keyboard's and
+                  // the screen reader's way in, so its own size is not the target.
+                  data-mobile-ok="size"
                   className="micro-label min-w-0 cursor-pointer text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40"
                 >
                   <WidgetTitle name={name} shortName={shortName} />
@@ -415,6 +419,7 @@ export const WidgetFrame = memo(
                 aria-label={t("remove", { name })}
                 data-testid="widget-remove"
                 data-tutorial="dashboard-widget-remove"
+                data-mobile-ok="overlap"
                 className={cn(editButton, "-top-2.5 -left-2.5 hover:bg-pink hover:text-canvas")}
               >
                 <XIcon aria-hidden className="size-4" />
@@ -427,6 +432,7 @@ export const WidgetFrame = memo(
                 aria-label={t("settings", { name })}
                 data-testid="widget-settings"
                 data-tutorial="dashboard-widget-settings"
+                data-mobile-ok="overlap"
                 className={cn(editButton, "-top-2.5 -right-2.5 hover:text-violet")}
               >
                 <SettingsIcon aria-hidden className="size-4" />
@@ -438,6 +444,7 @@ export const WidgetFrame = memo(
                   aria-label={t("resize", { name })}
                   data-testid="widget-resize"
                   data-tutorial="dashboard-widget-resize"
+                  data-mobile-ok="overlap"
                   className={cn(editButton, "-right-2.5 -bottom-2.5 hover:text-violet")}
                 >
                   <Maximize2Icon aria-hidden className="size-3.5" />
@@ -498,6 +505,8 @@ function WidgetTitle({ name, shortName }: { name: string; shortName?: string }) 
   );
 }
 
+// The corner buttons of a widget in editing sit on the card on purpose
+// (`data-mobile-ok="overlap"` for the phone audit, 31.2).
 const editButton =
   "absolute z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-line-strong bg-surface-hover text-ink shadow-popover outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:size-8";
 

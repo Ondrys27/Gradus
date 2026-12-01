@@ -78,6 +78,7 @@ import {
   type NoteScope,
 } from "./sharing/logic";
 import { NoteAccessBar } from "./sharing/note-access-bar";
+import type { NoteMenuGroup } from "./mindmap/note-menu";
 import { NotesNav } from "./sharing/notes-nav";
 import {
   fetchVersion,
@@ -484,6 +485,42 @@ export function NotesView() {
   const menuItem =
     "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-[15px] text-ink-soft outline-none select-none data-highlighted:bg-surface-hover data-highlighted:text-ink mouse:min-h-9 [&_svg]:size-4";
 
+  // The phone's header has room for back, "…", share and move; versions, pin
+  // and delete go into the "…" menu there (31.2), the buttons stay from md on.
+  const phoneMenu: NoteMenuGroup[] = detail
+    ? [
+        {
+          items: [
+            {
+              key: "versions",
+              label: t("versions.open"),
+              icon: <HistoryIcon aria-hidden />,
+              onSelect: () => setVersionsOpen(true),
+              testId: "note-versions-open-menu",
+            },
+            ...(own && !readOnly
+              ? [
+                  {
+                    key: "pin",
+                    label: detail.pinned ? t("unpin") : t("pin"),
+                    icon: detail.pinned ? <PinOffIcon aria-hidden /> : <PinIcon aria-hidden />,
+                    onSelect: () => pinNote.mutate({ id: detail.id, pinned: !detail.pinned }),
+                    testId: "note-pin-menu",
+                  },
+                  {
+                    key: "delete",
+                    label: t("delete"),
+                    icon: <Trash2Icon aria-hidden />,
+                    onSelect: () => remove(detail, "editor"),
+                    testId: "note-delete-menu",
+                  },
+                ]
+              : []),
+          ],
+        },
+      ]
+    : [];
+
   const actions = detail ? (
     <>
       <NoteAccessBar
@@ -513,6 +550,7 @@ export function NotesView() {
         data-testid="note-versions-open"
         data-tutorial="note-versions"
         onClick={() => setVersionsOpen(true)}
+        className="max-md:hidden"
       >
         <HistoryIcon />
       </Button>
@@ -570,7 +608,7 @@ export function NotesView() {
             aria-pressed={detail.pinned}
             data-tutorial="note-pin"
             onClick={() => pinNote.mutate({ id: detail.id, pinned: !detail.pinned })}
-            className={cn(detail.pinned && "text-gold")}
+            className={cn("max-md:hidden", detail.pinned && "text-gold")}
           >
             {detail.pinned ? <PinOffIcon /> : <PinIcon />}
           </Button>
@@ -582,6 +620,7 @@ export function NotesView() {
             data-testid="note-delete"
             data-tutorial="note-delete"
             onClick={() => remove(detail, "editor")}
+            className="max-md:hidden"
           >
             <Trash2Icon />
           </Button>
@@ -641,6 +680,7 @@ export function NotesView() {
           isPhone={isPhone}
           actions={actions}
           back={back}
+          phoneMenu={phoneMenu}
           onConvert={(draft, how) => convertNote(detail.id, draft, how)}
         />
       ) : (
@@ -652,6 +692,7 @@ export function NotesView() {
           isPhone={isPhone}
           actions={actions}
           back={back}
+          phoneMenu={phoneMenu}
           onConvert={(draft, how) => convertNote(detail.id, draft, how)}
         />
       )}
@@ -787,7 +828,7 @@ export function NotesView() {
           title={t("newKind.label")}
           data-testid="note-new-menu"
           data-tutorial="note-new-menu"
-          className="grid h-11 w-10 cursor-pointer place-items-center rounded-r-xl border-l border-canvas/30 bg-primary text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-10 mouse:w-9"
+          className="grid h-11 w-11 cursor-pointer place-items-center rounded-r-xl border-l border-canvas/30 bg-primary text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-10 mouse:w-9"
         >
           <ChevronDownIcon aria-hidden className="size-4" />
         </Menu.Trigger>

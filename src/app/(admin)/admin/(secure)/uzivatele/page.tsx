@@ -159,7 +159,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
                     href={`${ADMIN_PATH}/uzivatele/${row.userId}${kept.size ? `?${kept}` : ""}`}
                     prefetch={false}
                     data-tutorial="admin-users-row"
-                    className="max-w-64 truncate font-medium text-ink underline-offset-2 hover:text-violet hover:underline"
+                    className="inline-flex min-h-11 max-w-64 min-w-11 items-center truncate font-medium text-ink underline-offset-2 hover:text-violet hover:underline mouse:min-h-0"
                   >
                     {nameOf(row.userId)}
                   </Link>

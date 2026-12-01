@@ -13,7 +13,11 @@ type Props<T extends string> = {
   "data-tutorial"?: string;
 };
 
-/** Tabs as a pill row; 44 px tall targets on touch screens. */
+/**
+ * Tabs as a pill row; 44 px tall targets on touch screens. On a phone five
+ * tabs do not fit side by side, so the row scrolls sideways (no scrollbar)
+ * rather than pushing the page wider (31.2).
+ */
 export function Segmented<T extends string>({
   label,
   value,
@@ -27,7 +31,7 @@ export function Segmented<T extends string>({
       role="tablist"
       data-tutorial={tutorial}
       aria-label={label}
-      className="flex w-full rounded-full border border-line p-0.5 sm:w-fit"
+      className="flex w-full overflow-x-auto rounded-full border border-line p-0.5 [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden"
     >
       {options.map((option) => (
         <button
@@ -39,7 +43,7 @@ export function Segmented<T extends string>({
           aria-controls={panelId?.(option.value)}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-11 flex-1 cursor-pointer rounded-full px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-violet/40 sm:flex-none mouse:h-9",
+            "h-11 min-w-fit flex-1 cursor-pointer rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 sm:flex-none mouse:h-9",
             value === option.value ? "bg-violet/20 text-ink" : "text-ink-soft hover:text-ink",
           )}
         >

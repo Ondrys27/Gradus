@@ -156,7 +156,9 @@ export function TimerCard() {
       )}
 
       {canRun && (
-        <div className="grid grid-cols-2 gap-2">
+        // Side by side when both fit ("Pozastavit" with its icon needs 152 px),
+        // one under the other on the narrowest phones (31.2).
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2">
           <Button
             size="lg"
             data-tutorial="call-timer-start"

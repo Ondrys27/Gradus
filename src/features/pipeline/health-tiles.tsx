@@ -126,7 +126,7 @@ export function HealthTiles({
               )}
             >
               <span className="flex items-start justify-between gap-2">
-                <span className="line-clamp-2 text-xs leading-snug font-medium text-ink-soft md:text-sm">
+                <span className="line-clamp-3 text-xs leading-snug font-medium text-ink-soft md:line-clamp-2 md:text-sm">
                   {label}
                 </span>
                 {linksToPipeline ? (

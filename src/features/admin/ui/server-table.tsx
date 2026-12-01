@@ -50,7 +50,7 @@ export function ServerTable({
                     <AdminViewLink
                       href={column.sortHref}
                       className={cn(
-                        "inline-flex h-9 items-center gap-1 rounded-md outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50",
+                        "inline-flex h-11 items-center gap-1 rounded-md outline-none mouse:h-9 hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50",
                         right && "flex-row-reverse",
                         column.sorted && "text-ink",
                       )}

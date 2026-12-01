@@ -301,9 +301,10 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
     >
       <header className="flex items-center gap-3 border-b border-line px-4 py-2">
         <Grady variant="head" size={40} state={busy ? "thinking" : "idle"} />
-        <div className="min-w-0 flex-1">
+        <div className="@container min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-ink">{t("title")}</h2>
-          <p className="truncate text-xs text-ink-muted">
+          {/* On the narrowest phones the buttons leave no room for a subtitle. */}
+          <p className="line-clamp-2 text-xs break-words text-ink-muted @max-[88px]:hidden">
             {usage
               ? t("usage", {
                   used: formatNumber(usage.used, {}, settings),

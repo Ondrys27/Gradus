@@ -283,7 +283,7 @@ function Help() {
   const t = useTranslations("settings.calendar.help");
   return (
     <details className="group rounded-2xl border border-line px-4 py-3">
-      <summary className="cursor-pointer text-sm font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:min-h-0">
         {t("title")}
       </summary>
       <div className="mt-3 flex flex-col gap-4">

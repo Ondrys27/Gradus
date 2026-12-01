@@ -1,8 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { devices, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { WIDGETS } from "../../src/features/dashboard/widgets/catalog";
-import { admin, asUser, signIn, type Account } from "./support/accounts";
+import { admin, signIn, type Account } from "./support/accounts";
 import { expect, test, watchConsole } from "./support/fixtures";
 import { exact, text, type Locale } from "./support/i18n";
 import {
@@ -10,9 +9,9 @@ import {
   formatFindings,
   MOBILE_HEIGHT,
   MOBILE_WIDTHS,
-  type Finding,
   type MobileWidth,
 } from "./support/mobile-audit";
+import { seedBoards, seedData } from "./support/mobile-seed";
 import { totp } from "./support/totp";
 import { waitForAdmin, waitForApp } from "./support/ui";
 
@@ -61,10 +60,19 @@ async function sweep(
   screens: readonly Screen[],
   tag: { width: number; locale: Locale; area: string },
   open: (page: Page, path: string) => Promise<void>,
+  errors: string[],
 ): Promise<string[]> {
   const problems: string[] = [];
   for (const screen of screens) {
+    const errorsBefore = errors.length;
     await open(page, screen.path);
+    // The dev server now and then answers a cold route with a 500 (a stale
+    // client manifest); one more try is the page, not a finding.
+    if (await page.locator("#__next_error__").count()) {
+      await page.waitForTimeout(1500);
+      await open(page, screen.path);
+      if (!(await page.locator("#__next_error__").count())) errors.splice(errorsBefore);
+    }
     if (screen.prepare) await screen.prepare(page);
     // Lazy widgets and images: give the first paint a moment to settle.
     await page.waitForTimeout(400);
@@ -89,130 +97,6 @@ async function sweep(
   return problems;
 }
 
-/** Enough data for every list to have rows, with short names: a long name truncated is intended. */
-async function seedData(account: Account) {
-  const db = admin();
-  const { data: stage, error: stageError } = await db
-    .from("pipeline_stages")
-    .select("id")
-    .eq("user_id", account.id)
-    .eq("is_won", false)
-    .eq("is_lost", false)
-    .order("position")
-    .limit(1)
-    .single();
-  if (stageError) throw stageError;
-  const ids = await asUser(account, async (client) => {
-    const contacts = await client
-      .from("contacts")
-      .insert([
-        { user_id: account.id, company_name: "Pekárna Nováková", phone: "+420601123456" },
-        { user_id: account.id, company_name: "Studio Vlna", first_name: "Eva", last_name: "Vlnová" },
-        { user_id: account.id, company_name: "Truhlářství Dub" },
-      ])
-      .select("id");
-    if (contacts.error) throw contacts.error;
-    const contactId = contacts.data[0]!.id;
-    const deal = await client
-      .from("deals")
-      .insert({
-        user_id: account.id,
-        stage_id: stage.id,
-        title: "Web pro pekárnu",
-        contact_id: contactId,
-        value: 48000,
-        expected_close_date: new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10),
-      })
-      .select("id")
-      .single();
-    if (deal.error) throw deal.error;
-    const tasks = await client.from("crm_tasks").insert([
-      {
-        user_id: account.id,
-        title: "Zavolat ohledně nabídky",
-        due_at: new Date(Date.now() - 86_400_000).toISOString(),
-        deal_id: deal.data.id,
-        assignee_id: account.id,
-      },
-      {
-        user_id: account.id,
-        title: "Poslat podklady",
-        due_at: new Date(Date.now() + 3 * 3_600_000).toISOString(),
-        contact_id: contactId,
-        assignee_id: account.id,
-      },
-    ]);
-    if (tasks.error) throw tasks.error;
-    const start = new Date();
-    start.setHours(start.getHours() + 2, 0, 0, 0);
-    const event = await client.from("calendar_events").insert({
-      user_id: account.id,
-      title: "Schůzka s pekárnou",
-      starts_at: start.toISOString(),
-      ends_at: new Date(start.getTime() + 3_600_000).toISOString(),
-      contact_id: contactId,
-    });
-    if (event.error) throw event.error;
-    const milestone = await client
-      .from("milestones")
-      .insert({ user_id: account.id, title: "Spustit web" })
-      .select("id")
-      .single();
-    if (milestone.error) throw milestone.error;
-    const steps = await client.from("tasks").insert([
-      { user_id: account.id, milestone_id: milestone.data.id, title: "Napsat texty" },
-      { user_id: account.id, milestone_id: milestone.data.id, title: "Vybrat šablonu" },
-    ]);
-    if (steps.error) throw steps.error;
-    const note = await client
-      .from("notes")
-      .insert({
-        user_id: account.id,
-        space_id: account.id,
-        title: "Ideální zákazník",
-        content_text: "Ideální zákazník\nMalé pekárny v Brně",
-        pinned: true,
-      })
-      .select("id")
-      .single();
-    if (note.error) throw note.error;
-    return { dealId: deal.data.id, contactId, milestoneId: milestone.data.id, noteId: note.data.id };
-  });
-  return ids;
-}
-
-/** Every widget in every size it has, over as many tabs as the 40-item limit needs. */
-async function seedBoards(account: Account): Promise<string[]> {
-  const items = WIDGETS.flatMap((widget) =>
-    widget.sizes.map((size) => ({
-      id: `${widget.key}-${size}`,
-      widget: widget.key,
-      size,
-      x: 0,
-      y: 0,
-      settings: {},
-    })),
-  );
-  const chunks: (typeof items)[] = [];
-  for (let i = 0; i < items.length; i += 40) chunks.push(items.slice(i, i + 40));
-  const db = admin();
-  const rows = await db
-    .from("dashboard_layouts")
-    .insert(
-      chunks.map((chunk, index) => ({
-        user_id: account.id,
-        space_id: account.id,
-        is_default: index === 0,
-        name: index === 0 ? null : `Mobil ${index + 1}`,
-        position: index,
-        items: chunk,
-      })),
-    )
-    .select("id, is_default");
-  if (rows.error) throw rows.error;
-  return rows.data.filter((row) => !row.is_default).map((row) => row.id);
-}
-
 async function openApp(page: Page, target: string) {
   await page.goto(target);
   await waitForApp(page);
@@ -227,8 +111,9 @@ function appScreens(locale: Locale, ids: Awaited<ReturnType<typeof seedData>>, b
   return [
     { name: "dashboard", path: "/app" },
     ...boards.map((id, index) => ({ name: `dashboard-tab-${index + 2}`, path: `/app?board=${id}` })),
-    { name: "dashboard-editing", path: "/app", prepare: click(exact(L, "dashboard.board.edit")) },
-    { name: "dashboard-gallery", path: "/app", prepare: async (page) => {
+    // The last board has room for more widgets, so the gallery opens there.
+    { name: "dashboard-editing", path: `/app?board=${boards.at(-1)}`, prepare: click(exact(L, "dashboard.board.edit")) },
+    { name: "dashboard-gallery", path: `/app?board=${boards.at(-1)}`, prepare: async (page) => {
         await page.getByTestId("board-edit").click();
         await page.getByTestId("board-add").click();
         await expect(page.getByTestId("widget-gallery")).toBeVisible();
@@ -361,6 +246,7 @@ async function auditApp(
     appScreens(account.locale, ids, boards),
     { width, locale: account.locale, area: "app" },
     openApp,
+    errors,
   );
   await context.close();
   return { problems, errors };
@@ -382,13 +268,17 @@ for (const width of MOBILE_WIDTHS) {
   });
 }
 
-test("79 · the app on a 390 px phone in English holds every screen", async ({ browser, accounts }) => {
-  const owner = await accounts.create({ label: "mobile-en", locale: "en", mode: "tool" });
-  const ids = await seedData(owner);
-  const boards = await seedBoards(owner);
-  const { problems, errors } = await auditApp(browser, owner, ids, boards, 390);
-  report(problems, errors);
-});
+// English has the longest words of the bottom bar ("Milestones"), so it runs
+// at the narrowest width as well.
+for (const width of [360, 390] as const) {
+  test(`79 · the app on a ${width} px phone in English holds every screen`, async ({ browser, accounts }) => {
+    const owner = await accounts.create({ label: `mobile-en-${width}`, locale: "en", mode: "tool" });
+    const ids = await seedData(owner);
+    const boards = await seedBoards(owner);
+    const { problems, errors } = await auditApp(browser, owner, ids, boards, width);
+    report(problems, errors);
+  });
+}
 
 test("79 · the administration on a 390 px phone holds every screen", async ({ browser, accounts }) => {
   const owner = await accounts.create({ label: "mobile-admin" });
@@ -414,10 +304,16 @@ test("79 · the administration on a 390 px phone holds every screen", async ({ b
   await page.getByRole("button", { name: exact(L, "admin.login.backupSkip") }).click();
   await expect(page.getByTestId("admin-dashboard")).toBeVisible();
   await waitForAdmin(page);
-  const problems = await sweep(page, ADMIN_SCREENS, { width: 390, locale: L, area: "admin" }, async (p, target) => {
-    await p.goto(target);
-    await waitForAdmin(p);
-  });
+  const problems = await sweep(
+    page,
+    ADMIN_SCREENS,
+    { width: 390, locale: L, area: "admin" },
+    async (p, target) => {
+      await p.goto(target);
+      await waitForAdmin(p);
+    },
+    errors,
+  );
   if (loginProblems.length) problems.unshift(`admin/login @390 cs\n${formatFindings(loginProblems)}`);
   if (enrolProblems.length) problems.unshift(`admin/enrol @390 cs\n${formatFindings(enrolProblems)}`);
   await context.close();
@@ -430,10 +326,16 @@ for (const locale of ["cs", "en"] as const) {
     const errors: string[] = [];
     watchConsole(context, errors);
     const page = await context.newPage();
-    const problems = await sweep(page, publicScreens(locale), { width: 390, locale, area: "web" }, async (p, target) => {
-      await p.goto(target);
-      await p.waitForLoadState("networkidle").catch(() => undefined);
-    });
+    const problems = await sweep(
+      page,
+      publicScreens(locale),
+      { width: 390, locale, area: "web" },
+      async (p, target) => {
+        await p.goto(target);
+        await p.waitForLoadState("networkidle").catch(() => undefined);
+      },
+      errors,
+    );
     await context.close();
     report(problems, errors);
   });

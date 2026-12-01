@@ -60,7 +60,7 @@ export function MenuSettings() {
                     )}
                   >
                     <item.icon aria-hidden className={cn("size-5 shrink-0", hidden ? "opacity-50" : "text-ink-soft")} />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    <span className="line-clamp-2 min-w-0 flex-1 text-sm font-medium break-words">
                       {name}
                       {hidden && (
                         <span className="ml-2 text-xs font-normal text-ink-muted">{t("hiddenBadge")}</span>

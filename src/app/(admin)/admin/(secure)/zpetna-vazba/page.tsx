@@ -135,7 +135,7 @@ export default async function AdminFeedbackPage({ searchParams }: Props) {
             }`}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
+              "flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
               active
                 ? "border-violet font-medium text-ink"
                 : "border-transparent text-ink-soft hover:text-ink",

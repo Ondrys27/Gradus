@@ -238,7 +238,12 @@ export function MilestoneDetail({ id }: { id: string }) {
               : t("card.noTasks")}
           </p>
 
-          <dl className="grid grid-cols-3 gap-3">
+          {/*
+            On a phone three tiles side by side would cut "Rozpracováno", so
+            the counts stack as rows (label left, number right) and become
+            tiles from sm on (31.2).
+          */}
+          <dl className="grid gap-2 sm:grid-cols-3 sm:gap-3">
             {(
               [
                 ["done", counts.done, "text-green"],
@@ -246,9 +251,12 @@ export function MilestoneDetail({ id }: { id: string }) {
                 ["todo", counts.total - counts.done - counts.inProgress, "text-ink"],
               ] as const
             ).map(([key, value, color]) => (
-              <div key={key} className="rounded-xl border border-line bg-canvas-deep/40 p-3">
+              <div
+                key={key}
+                className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas-deep/40 px-3 py-2 sm:block sm:p-3"
+              >
                 <dt className="micro-label">{t(`detail.stats.${key}`)}</dt>
-                <dd className={cn("mt-1 text-2xl font-bold tabular-nums", color)}>
+                <dd className={cn("text-xl font-bold tabular-nums sm:mt-1 sm:text-2xl", color)}>
                   {formatNumber(value, {}, settings)}
                 </dd>
               </div>

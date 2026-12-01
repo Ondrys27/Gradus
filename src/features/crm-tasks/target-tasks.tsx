@@ -129,7 +129,7 @@ export function TargetTasks({ kind, id, target, className }: Props) {
           {actions.reopenFailed && <FormAlert>{t("reopenFailed")}</FormAlert>}
           <Link
             href={`${TASKS_PATH}?${kind}=${id}`}
-            className="self-start text-xs text-ink-muted underline-offset-4 outline-none hover:text-ink hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
+            className="inline-flex min-h-11 items-center self-start text-xs text-ink-muted underline-offset-4 outline-none hover:text-ink hover:underline focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-0"
           >
             {t("showInTasks")}
           </Link>

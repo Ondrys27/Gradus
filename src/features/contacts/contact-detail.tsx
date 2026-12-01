@@ -161,7 +161,7 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
         <div className="flex min-w-0 items-center gap-4">
           <Avatar name={name} className="size-14 text-lg" />
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="page-title truncate">{name}</h1>
+            <h1 className="page-title line-clamp-2 break-words">{name}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
               {person && <span>{person}</span>}
               <CurrentTable contactId={contact.id} />

@@ -262,7 +262,7 @@ function ItemBody({ icon: Icon, label, active, fresh, badge = 0 }: ItemProps) {
           />
         )}
       </span>
-      <span className="relative max-w-full truncate text-[10px] leading-none font-medium tracking-tight">
+      <span className="relative max-w-full truncate text-[9px] leading-none font-medium tracking-tighter min-[440px]:text-[10px] min-[440px]:tracking-tight">
         {label}
       </span>
     </>
@@ -284,7 +284,7 @@ function LockedBottomNavItem({ item }: { item: NavItemState }) {
           className="relative flex min-w-11 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-ink-muted/60 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <LockIcon aria-hidden className="size-5" />
-          <span className="max-w-full truncate text-[10px] leading-none font-medium tracking-tight">
+          <span className="max-w-full truncate text-[9px] leading-none font-medium tracking-tighter min-[440px]:text-[10px] min-[440px]:tracking-tight">
             {t(item.key)}
           </span>
         </button>

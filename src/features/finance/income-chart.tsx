@@ -259,8 +259,9 @@ export function IncomeChart({ today }: { today: IsoDate }) {
         aria-labelledby={`tab-${kind}`}
         className="flex flex-col gap-4"
       >
-        <div className="grid grid-cols-3 gap-3">
-          <div className="flex flex-col gap-1 rounded-xl border border-line p-3">
+        {/* Rows on a phone (three tiles would cut the labels), tiles from sm (31.2). */}
+        <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 sm:flex-col sm:items-start sm:gap-1 sm:p-3">
             <span className="micro-label">{t("income")}</span>
             {totals.data ? (
               <span className="stat-number text-lg text-teal">{money(totals.data.income)}</span>
@@ -268,7 +269,7 @@ export function IncomeChart({ today }: { today: IsoDate }) {
               <Skeleton className="h-7 w-2/3" />
             )}
           </div>
-          <div className="flex flex-col gap-1 rounded-xl border border-line p-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 sm:flex-col sm:items-start sm:gap-1 sm:p-3">
             <span className="micro-label">{t("expense")}</span>
             {totals.data ? (
               <span className="stat-number text-lg text-pink">{money(totals.data.expense)}</span>
@@ -276,7 +277,7 @@ export function IncomeChart({ today }: { today: IsoDate }) {
               <Skeleton className="h-7 w-2/3" />
             )}
           </div>
-          <div className="flex flex-col gap-1 rounded-xl border border-line p-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 sm:flex-col sm:items-start sm:gap-1 sm:p-3">
             <span className="micro-label">{t("balance")}</span>
             {totals.data ? (
               <span className="stat-number text-lg text-ink">{money(balanceOf(totals.data))}</span>

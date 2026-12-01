@@ -894,7 +894,7 @@ function WeekView({ size, data, tone }: { size: string; data: WeekData; tone: To
             <Sub>{t("thisWeek", { count: total })}</Sub>
             <Link
               href={actions[0].href}
-              className="self-start text-sm font-medium text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
+              className="inline-flex min-h-11 items-center self-start text-sm font-medium text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-0"
             >
               {actions[0].label}
             </Link>

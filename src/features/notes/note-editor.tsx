@@ -25,7 +25,7 @@ import { useCollabSession } from "./collab/use-collab";
 import { ConvertDialog } from "./mindmap/convert-dialog";
 import { mapToMindTree, textDocToMap } from "./mindmap/convert";
 import { mapDraft } from "./mindmap/map-doc";
-import { downloadTree, NoteMenu, TEXT_EXPORTS, type TextExport } from "./mindmap/note-menu";
+import { downloadTree, NoteMenu, TEXT_EXPORTS, type NoteMenuGroup, type TextExport } from "./mindmap/note-menu";
 import { EditorToolbar, LINK_SHORTCUT_EVENT } from "./editor-toolbar";
 import { useNoteBacklinks } from "./link-queries";
 import { createRecordMention, MentionMenuBridge, MentionTargetsContext } from "./mention-extension";
@@ -65,6 +65,8 @@ type Props = {
   actions: React.ReactNode;
   /** The phone's way back to the list. */
   back: React.ReactNode;
+  /** Actions the phone's header has no room for; they join the "…" menu (31.2). */
+  phoneMenu?: NoteMenuGroup[];
   /** The note as a mind map: in place (it becomes a map) or as a new note. */
   onConvert?: (draft: NoteDraft, how: "replace" | "new") => void;
 };
@@ -115,7 +117,7 @@ function refreshMentionLabels(editor: Editor, targets: ReadonlyMap<string, Menti
   editor.view.dispatch(tr);
 }
 
-export function NoteEditor({ note, readOnly, autoFocus, isPhone, actions, back, onConvert }: Props) {
+export function NoteEditor({ note, readOnly, autoFocus, isPhone, actions, back, phoneMenu, onConvert }: Props) {
   const t = useTranslations("notes");
   const tMap = useTranslations("notes.map");
   const tio = useTranslations("milestones.mapIo");
@@ -281,6 +283,7 @@ export function NoteEditor({ note, readOnly, autoFocus, isPhone, actions, back, 
             testId: `note-export-${format}`,
           })),
         },
+        ...(isPhone ? (phoneMenu ?? []) : []),
       ]}
     />
   );

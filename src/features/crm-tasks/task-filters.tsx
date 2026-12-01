@@ -65,7 +65,7 @@ function activeKeys(filters: TaskFilters): FilterKey[] {
 }
 
 const segmentedItem =
-  "h-11 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8";
+  "h-11 min-w-11 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8";
 
 /**
  * The quick switches (Vše · Otevřené · Po termínu · Dnes), the filters panel
@@ -309,7 +309,7 @@ export function TaskFilterBar({
                     type="button"
                     onClick={() => onChange(cleared(filters, key))}
                     aria-label={t("remove", { filter: text })}
-                    className="flex h-10 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-violet/40 bg-violet/12 px-2.5 text-xs text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7"
+                    className="flex h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-violet/40 bg-violet/12 px-2.5 text-xs text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7"
                   >
                     <span className="text-ink-soft">{name}:</span>
                     <span className="truncate">{value}</span>

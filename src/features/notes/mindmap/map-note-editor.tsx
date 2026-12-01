@@ -75,7 +75,7 @@ import {
   type SuggestedBranch,
 } from "./map-ops";
 import { NodeDialog } from "./node-dialog";
-import { downloadTree, NoteMenu, TEXT_EXPORTS, type TextExport } from "./note-menu";
+import { downloadTree, NoteMenu, TEXT_EXPORTS, type NoteMenuGroup, type TextExport } from "./note-menu";
 import { SuggestDialog } from "./suggest-dialog";
 
 type Props = {
@@ -86,6 +86,8 @@ type Props = {
   isPhone: boolean;
   actions: ReactNode;
   back: ReactNode;
+  /** Actions the phone's header has no room for; they join the "…" menu (31.2). */
+  phoneMenu?: NoteMenuGroup[];
   /** The map as a text note: in place (the note becomes text) or as a new note. */
   onConvert: (draft: NoteDraft, how: "replace" | "new") => void;
 };
@@ -201,6 +203,7 @@ function LiveMapEditor({
   isPhone,
   actions,
   back,
+  phoneMenu,
   onConvert,
   session,
   snapshot,
@@ -739,6 +742,7 @@ function LiveMapEditor({
                 ],
               },
             ]),
+        ...(isPhone ? (phoneMenu ?? []) : []),
       ]}
     />
   );
