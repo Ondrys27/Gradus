@@ -8569,14 +8569,16 @@
         "emailTaken": "An account with this e-mail already exists. Switch to \"I have an account\" and sign in.",
         "passwordTooShort": "The password needs at least 8 characters.",
         "passwordTooLong": "The password can have at most 72 characters."
-      }
+      },
+      "trustDevice": "Trust this device for {days} days",
+      "trustDeviceHint": "You will still enter the password, but not the code here for {days} days. Only on your own computer or phone."
     },
     "shell": {
       "title": "Administration",
       "signOut": "Sign out",
       "nav": {
         "overview": "Overview",
-        "audit": "Audit",
+        "audit": "Changes",
         "growth": "Growth",
         "activation": "Activation",
         "retention": "Retention",
@@ -8596,7 +8598,9 @@
         "help": "Help",
         "integrations": "Integrations",
         "notifications": "Notifications",
-        "questions": "What people ask"
+        "questions": "What people ask",
+        "models": "AI models",
+        "security": "Security"
       },
       "soon": "Soon",
       "groups": {
@@ -8625,18 +8629,20 @@
       "signupWithoutConfirmation": "Public sign-up is on (PUBLIC_SIGNUP_ENABLED), but Supabase does not ask new accounts to confirm their e-mail. Turn on Confirm email in Supabase → Authentication → Sign In / Providers (only with your own SMTP through Resend), or anyone can register with someone else's address."
     },
     "audit": {
-      "title": "Audit",
-      "description": "Every sign-in, view and export of the administration, newest first.",
-      "export": "Export CSV",
-      "emptyTitle": "Nothing recorded yet",
-      "emptyDescription": "Sign-ins, views and exports appear here.",
+      "title": "Changes",
+      "description": "Who changed what: administrators, code deployments with their commits, database migrations and the system. Newest first.",
+      "export": "Export changes (CSV)",
+      "emptyTitle": "No changes",
+      "emptyDescription": "Nothing changed in this period with these filters.",
       "columns": {
         "time": "Time",
         "who": "Who",
         "kind": "Action",
         "target": "View or export",
         "ip": "IP fingerprint",
-        "detail": "Change"
+        "detail": "Details",
+        "source": "Source",
+        "what": "What"
       },
       "kinds": {
         "login": "Sign-in",
@@ -8644,12 +8650,61 @@
         "export": "Export",
         "update": "Change"
       },
-      "pagination": "Audit pages",
+      "pagination": "Pages of changes",
       "newer": "Newer",
       "older": "Older",
       "page": "Page {page}",
       "emptyValue": "none",
-      "exportHint": "The whole audit as CSV, with names and e-mails. The export itself is written to the audit."
+      "exportHint": "The changes by the filters, or the administrators' whole audit, with names. The export is written to the audit too.",
+      "exportAudit": "Administrators' whole audit (CSV)",
+      "source": {
+        "admin": "Administrator",
+        "deploy": "Code deployment",
+        "migration": "Database migration",
+        "system": "System"
+      },
+      "filters": {
+        "source": "Source",
+        "anySource": "All sources",
+        "who": "Who",
+        "anyone": "Anyone",
+        "search": "Search",
+        "searchPlaceholder": "Commit, version, migration, job…",
+        "submit": "Search",
+        "clear": "Clear filters"
+      },
+      "claude": "Claude Code",
+      "claudeCount": "Claude Code · {count}",
+      "moreAuthors": "and {count} more",
+      "systemWho": "System",
+      "ip": "IP fingerprint {ip}",
+      "newest": "Newest",
+      "deploy": {
+        "title": "Deployment {version}",
+        "summary": "{at} · {commits, plural, one {# commit} other {# commits}} · {files, plural, one {# file changed} other {# files changed}}",
+        "row": "Deployment {version} · {commits, plural, one {# commit} other {# commits}} · {files, plural, one {# file} other {# files}}",
+        "newErrors": "New errors after it: {count}",
+        "files": "{count, plural, one {# file} other {# files}}",
+        "noCommits": "The commits of this deployment are not available.",
+        "truncated": "The list is incomplete: the build did not reach the previous deployment.",
+        "missing": "This deployment is not in the records (they are kept from step 32.4 on).",
+        "migrations": "Migrations that came with it"
+      },
+      "migration": {
+        "applied": "ran",
+        "pending": "waiting to run",
+        "with": "with deployment {version}"
+      },
+      "systemRow": {
+        "cron": "Scheduled job {job}",
+        "ok": "fine",
+        "failed": "failed",
+        "duration": "{ms} ms",
+        "processed": "{count} processed",
+        "aiEconomy": "Grady switched to economy mode",
+        "aiPaused": "Grady paused: the cap is used up",
+        "aiNearLimit": "AI spend is close to the monthly cap"
+      }
     },
     "loginEmail": {
       "subject": "New sign-in to the {appName} administration",
@@ -10592,7 +10647,7 @@
         "costs": "Cost per user, plan margins and payments for the period.",
         "health": "How running it goes: server latency, scheduled jobs and the exchange-rate sources.",
         "errors": "Every caught error grouped by fingerprint, with a state and its occurrences. The second tab says where the e-mails about errors go.",
-        "audit": "Who saw and changed what in the administration, newest first.",
+        "audit": "One list of changes: administrators' actions, every code deployment with its commits (Claude Code labelled), database migrations and the system (scheduled jobs, AI economy mode). Filter by source, person, period and search, CSV export.",
         "plans": "The plan catalog: the draft, publishing, prices in currencies, add-ons and the history of versions.",
         "promoCodes": "Partners' codes, their sign-ups, paying accounts and commission payouts.",
         "showcase": "The app showing itself off for marketing videos: the switch and the scenarios.",
@@ -10600,7 +10655,9 @@
         "help": "This page: what is where, with links straight to the place.",
         "integrations": "Who may connect a Google and Apple calendar: the mode, the date and accounts added by hand.",
         "notifications": "The daily summary \"Gradus yesterday\" by e-mail to each administrator: on, time, zone and only when there is news.",
-        "questions": "What people ask Grady in the help: correcting answers and publishing them on the website."
+        "questions": "What people ask Grady in the help: correcting answers and publishing them on the website.",
+        "models": "Which AI model each of Grady's jobs runs on, the presets Economy / Balanced / Quality, economy mode and comparing models. A change applies within a minute.",
+        "security": "Trusted devices: the owner switches on that a remembered browser skips the code from the app for 7 days. Everyone sees and removes their own devices here."
       },
       "items": {
         "overviewNumbers": {
@@ -10748,8 +10805,8 @@
           "keywords": "e-mail change colleague switch off notice"
         },
         "auditLog": {
-          "title": "Who did what",
-          "keywords": "audit history changes"
+          "title": "Changes: who did what",
+          "keywords": "audit history changes log who did what administrator"
         },
         "auditExport": {
           "title": "Export the audit",
@@ -10804,8 +10861,8 @@
           "keywords": "search help shortcut"
         },
         "gradyModels": {
-          "title": "Grady's models",
-          "keywords": "model ai haiku sonnet opus fable job preset economy balanced quality automatic price"
+          "title": "AI models: change a job's model",
+          "keywords": "model ai model change model ai models haiku sonnet opus fable job automatic price"
         },
         "gradyChat": {
           "title": "Chat with Grady: files and caps",
@@ -10886,6 +10943,34 @@
         "feedbackRules": {
           "title": "When to ask for opinions (satisfaction survey)",
           "keywords": "survey satisfaction nps opinion feedback ask"
+        },
+        "modelsPresets": {
+          "title": "Model presets",
+          "keywords": "model economy balanced quality preset ai model change model"
+        },
+        "modelPrices": {
+          "title": "Model prices",
+          "keywords": "model price list tokens model ai"
+        },
+        "changesDeployments": {
+          "title": "Code deployments and commits",
+          "keywords": "deployment deploy commit version claude code migration git"
+        },
+        "changesSystem": {
+          "title": "System changes",
+          "keywords": "cron scheduled jobs economy mode exchange rates system"
+        },
+        "errorOrigin": {
+          "title": "Who an error happened to",
+          "keywords": "error origin user internal development e2e signed out system show development"
+        },
+        "trustedDevicesSwitch": {
+          "title": "Switch trusted devices on",
+          "keywords": "trust device 7 days code totp two-factor sign-in security"
+        },
+        "trustedDevices": {
+          "title": "Trusted devices",
+          "keywords": "device remove trusted sign-in code security"
         }
       }
     },
@@ -10903,7 +10988,10 @@
         "anyStatus": "Any state",
         "latest": "Only since the last deployment",
         "submit": "Search",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "origin": "Origin",
+        "anyOrigin": "Anyone",
+        "dev": "Show development ones too"
       },
       "status": {
         "new": "New",
@@ -10928,7 +11016,9 @@
         "users": "Users",
         "seen": "Last · first",
         "version": "Version",
-        "status": "State"
+        "status": "State",
+        "origin": "Who it happened to",
+        "deploy": "After deployment"
       },
       "lastAt": "{at}",
       "firstAt": "first {at}",
@@ -10958,7 +11048,10 @@
         "mock": "test, not sent",
         "reports": "Users' reports with the same code",
         "noReports": "Nobody reported this error.",
-        "note": "Note:"
+        "note": "Note:",
+        "people": "Who it happened to",
+        "unknownCountry": "unknown country",
+        "personCount": "{count, plural, one {# occurrence} other {# occurrences}}"
       },
       "peer": {
         "title": "E-mails about changes",
@@ -10966,6 +11059,28 @@
         "label": "E-mail me about changes of plans and AI caps",
         "hint": "Applies to you only.",
         "failed": "The setting could not be saved. Try again."
+      },
+      "origin": {
+        "user": "User",
+        "internal": "Internal account",
+        "dev": "Claude Code / development",
+        "anonymous": "Signed-out visitor",
+        "system": "System"
+      },
+      "environment": {
+        "preview": "preview",
+        "development": "development",
+        "test": "test"
+      },
+      "firstNote": "only errors first seen with deployment {version}",
+      "devHidden": "development errors hidden",
+      "person": {
+        "you": "you",
+        "others": "and {count, plural, one {# other} other {# others}}"
+      },
+      "deploy": {
+        "link": "{version}",
+        "claude": "Claude Code"
       }
     },
     "peerNotice": {
@@ -11227,9 +11342,9 @@
           "description": "Average and spread of the survey's answers."
         },
         "audit": {
-          "name": "Audit",
-          "shortName": "Audit",
-          "description": "The latest actions of administrators."
+          "name": "Latest changes",
+          "shortName": "Changes",
+          "description": "Administrators, code deployments, migrations and the system, newest first."
         },
         "waiting": {
           "name": "Waiting for me",
@@ -11250,6 +11365,11 @@
           "name": "What people ask about",
           "shortName": "Questions",
           "description": "The most asked how-to questions to Grady, by section. Anonymous, a pointer to what is not clear."
+        },
+        "aiModels": {
+          "name": "AI models",
+          "shortName": "AI models",
+          "description": "How many of Grady's jobs run on which model and what they cost. Edit in one click."
         }
       },
       "errors": {
@@ -11539,6 +11659,22 @@
         },
         "top": "Most asked",
         "noSection": "no section"
+      },
+      "audit": {
+        "latest": "Newest",
+        "deploy": "Deployment {version} · {commits, plural, one {# commit} other {# commits}}",
+        "withClaude": "Claude Code · {count} {authors}",
+        "migration": "Migration with deployment {version}"
+      },
+      "aiModels": {
+        "figures": {
+          "spend": "spend in 30 days",
+          "features": "jobs"
+        },
+        "auto": "Automatic",
+        "jobs": "{count, plural, one {# job} other {# jobs}}",
+        "edit": "Edit models",
+        "perModel": "By model"
       }
     },
     "digest": {
@@ -11649,6 +11785,50 @@
       },
       "deleteTitle": "Delete the question?",
       "deleteDescription": "The question disappears from the table and the help. When someone asks it again, it shows up here as a new one."
+    },
+    "models": {
+      "title": "AI models",
+      "description": "Which AI model each of Grady's jobs runs on. Pick a model per job or use a preset; a change applies within a minute."
+    },
+    "security": {
+      "title": "Security",
+      "description": "The sign-in to the administration: a password and the code from the authenticator app. Here the browser can be allowed to remember the code for a few days.",
+      "switchTitle": "Trust a device for {days} days",
+      "switchDescription": "Entering the code offers \"Trust this device for {days} days\". The password is still asked for; on such a device the code is not, for {days} days. Off by default.",
+      "switch": "Offer trusted devices",
+      "on": "On: the sign-in can remember a device.",
+      "off": "Off: the code from the app is always asked for.",
+      "ownerOnly": "Only the owner can switch it on or off.",
+      "sensitive": "Administrators, publishing plans, partner payouts and this setting always want the code, even on a trusted device.",
+      "offTitle": "Switch trusted devices off?",
+      "offDescription": "Every remembered device is removed at once and the next sign-in will ask for the code.",
+      "offConfirm": "Switch off",
+      "cancel": "Cancel",
+      "listTitle": "Your trusted devices",
+      "listTitleAll": "Trusted devices",
+      "listDescription": "Browsers that sign in to the administration without the code now. A removed device asks for the code on its next step.",
+      "empty": "No trusted devices.",
+      "unknownDevice": "Unknown device",
+      "thisDevice": "this device",
+      "dates": "added {created} · valid until {expires} · last used {used}",
+      "remove": "Remove device {device}",
+      "removeShort": "Remove",
+      "removeTitle": "Remove the trusted device?",
+      "removeDescription": "{device} will ask for the code from the app from its next step on.",
+      "removeConfirm": "Remove",
+      "errors": {
+        "denied": "Only the owner can do this.",
+        "codeRequired": "Enter the code from the app first.",
+        "failed": "Could not save it. Try again."
+      },
+      "stepUp": {
+        "title": "This needs the code from the app",
+        "submit": "Verify code",
+        "reason": "Security settings want the code even on a trusted device.",
+        "admins": "Managing administrators wants the code from the app even on a trusted device.",
+        "plans": "Editing and publishing plans want the code from the app even on a trusted device.",
+        "payouts": "Partner payouts want the code from the app even on a trusted device."
+      }
     }
   },
   "invoices": {

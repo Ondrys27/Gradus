@@ -107,7 +107,9 @@ const PAGE_LOADERS: Record<AdminSectionKey, Loader[]> = {
   ],
   explorer: [(q) => explorerChart(q, { event: "app_opened", calc: "count", prop: null, grain: "day" })],
   users: [(q) => loadUsers({ view: q.view, query: "", sort: "activity", page: 0 })],
+  // Changes (32.4) read tables, not functions: their period is checked in changes-data.test.ts.
   audit: [],
+  models: [],
   plans: [],
   promoCodes: [],
   showcase: [],
@@ -123,6 +125,7 @@ const PAGE_LOADERS: Record<AdminSectionKey, Loader[]> = {
     (q) => import("./guide-faq-data").then((m) => m.loadGuideFaq(q, { section: null, page: 0 })),
   ],
   admins: [],
+  security: [],
   help: [],
 };
 

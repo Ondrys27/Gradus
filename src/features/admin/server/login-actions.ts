@@ -16,6 +16,7 @@ import { currentLock, failure, findOpenInvite, keysFor, recordAttempt, type Admi
 import { logAdminAction } from "./audit";
 import { closeBackupOffer, openBackupOffer } from "./backup-offer";
 import { adminAccess, isAdminAccount } from "./guard";
+import { openTrustedSession, trustedDevicesEnabled, trustThisDevice } from "./trusted-devices";
 import { sendAdminLoginEmail } from "./login-email";
 import { fingerprint, requestInfo } from "./request-info";
 
@@ -42,7 +43,10 @@ export type AdminLoginError =
   | "passwordTooLong";
 export type AdminSignInState =
   | { ok: false; error?: AdminLoginError; minutes?: number; email?: string }
-  | { ok: true; next: "enroll" | "verify" };
+  /** `trust`: the code step may offer "Trust this device for 7 days" (the owner switched it on). */
+  | { ok: true; next: "enroll" | "verify"; trust?: boolean }
+  /** A trusted device: in without the code (step 32.4). */
+  | { ok: true; next: "trusted" };
 export type EnrollResult =
   | { ok: true; factorId: string; qrCode: string; secret: string }
   | { ok: false; error: AdminLoginError };
@@ -90,6 +94,7 @@ function statelessClient() {
 async function continueWith(
   session: { access_token: string; refresh_token: string; user: { id: string } },
   email: string,
+  options: { trusted?: boolean } = {},
 ): Promise<AdminSignInState> {
   const supabase = await createClient();
   const { error: sessionError } = await supabase.auth.setSession({
@@ -102,7 +107,13 @@ async function continueWith(
   }
   try {
     const factors = await totpFactors(createAdminClient(), session.user.id);
-    return { ok: true, next: factors.some((f) => f.status === "verified") ? "verify" : "enroll" };
+    const verified = factors.some((f) => f.status === "verified");
+    // A trusted device skips the code (the first authenticator is always set up with one).
+    if (verified && options.trusted && (await openTrustedSession(session.user.id, session.access_token))) {
+      return finishTrustedSignIn(session.user.id, email);
+    }
+    const trust = await trustedDevicesEnabled();
+    return verified ? { ok: true, next: "verify", trust } : { ok: true, next: "enroll", trust };
   } catch (listError) {
     console.error("[admin] listing factors failed", listError);
     return { ok: false, error: "generic", email };
@@ -144,7 +155,19 @@ export async function adminSignIn(
     await failure(admin, keys, "password", "invalid");
     notFound();
   }
-  return continueWith(session, email);
+  return continueWith(session, email, { trusted: true });
+}
+
+/** The sign-in from a trusted device is complete: counted, audited and e-mailed like one with the code. */
+async function finishTrustedSignIn(userId: string, email: string): Promise<AdminSignInState> {
+  const admin = createAdminClient();
+  const keys = await keysFor(email);
+  await recordAttempt(admin, keys, "password", true);
+  await logAdminAction({ userId }, "login", "sign_in_trusted");
+  const { userAgent } = await requestInfo();
+  await sendAdminLoginEmail({ userId, email, userAgent, ipHash: keys.ip });
+  await closeBackupOffer();
+  return { ok: true, next: "trusted" };
 }
 
 const inviteFormSchema = z.object({
@@ -286,6 +309,8 @@ export async function verifyAdminCode(input: {
   code: string;
   factorId?: string;
   invite?: string;
+  /** "Trust this device for 7 days" was ticked (only offered while the owner's switch is on). */
+  trust?: boolean;
 }): Promise<VerifyResult> {
   const invite = input.mode === "backup" ? undefined : input.invite;
   const context = await signInSession(input.mode === "backup" ? "totp" : "password", invite);
@@ -345,6 +370,9 @@ export async function verifyAdminCode(input: {
   if (input.mode !== "backup") {
     const { userAgent } = await requestInfo();
     await logAdminAction({ userId }, "login", "sign_in");
+    if (input.trust === true && invite === undefined) {
+      await trustThisDevice({ userId, userAgent, ipHash: keys.ip });
+    }
     if (claims.email) {
       await sendAdminLoginEmail({ userId, email: claims.email, userAgent, ipHash: keys.ip });
     }
@@ -372,4 +400,41 @@ export async function endAdminSession(): Promise<void> {
 export async function adminHeartbeat(): Promise<{ ok: boolean; expiresAt?: string }> {
   const context = await adminAccess(true);
   return context ? { ok: true, expiresAt: context.expiresAt } : { ok: false };
+}
+
+/**
+ * The code on a trusted device (step 32.4): the sensitive actions (the
+ * Administrators section, publishing plans, payouts, the security switch)
+ * want it. Verifies it like the sign-in does, which lifts this session to
+ * aal2; the page then reloads with everything open.
+ */
+export async function stepUpAdminCode(input: { code: string }): Promise<VerifyResult> {
+  const context = await adminAccess(true);
+  if (!context) return { ok: false, error: "restart" };
+  const code = codeSchema.safeParse(String(input.code ?? "").replace(/\s/g, ""));
+  if (!code.success) return { ok: false, error: "invalidCode" };
+  const supabase = await createClient();
+  const admin = createAdminClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims as AdminClaims | undefined;
+  const keys = await keysFor(claims?.email);
+  const lock = await currentLock(admin, keys);
+  if (lock === "error") return { ok: false, error: "generic" };
+  if (lock) return { ok: false, error: "locked", minutes: minutesLeft(lock) };
+  let candidates: string[];
+  try {
+    candidates = (await totpFactors(admin, context.userId)).filter((f) => f.status === "verified").map((f) => f.id);
+  } catch (error) {
+    console.error("[admin] listing factors failed", error);
+    return { ok: false, error: "generic" };
+  }
+  for (const factorId of candidates) {
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.data });
+    if (!error) {
+      await recordAttempt(admin, keys, "totp", true);
+      await logAdminAction(context, "login", "step_up");
+      return { ok: true, next: "admin" };
+    }
+  }
+  return { ok: false, ...(await failure(admin, keys, "totp", "invalidCode" as const)) };
 }

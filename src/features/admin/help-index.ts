@@ -28,13 +28,14 @@ const P = ADMIN_PATH;
 const USERS = `${P}/uzivatele`;
 const AI = `${P}/ai`;
 const RULES = `${P}/ai?tab=rules`;
-const MODELS = `${P}/ai?tab=models`;
+const MODELS = `${P}/modely`;
 const CHAT = `${P}/ai?tab=chat`;
 const ERRORS = `${P}/chyby`;
 const ALERTS = `${P}/chyby?tab=alerts`;
 const PLANS = `${P}/tarify`;
 const PROMO = `${P}/promo-kody`;
 const ADMINS = `${P}/administratori`;
+const SECURITY = `${P}/zabezpeceni`;
 
 export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
   // The overview is a board of widgets (29.2): ⌘K opens a widget's detail (`?widget=`).
@@ -73,17 +74,22 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "aiCaps", href: AI, anchor: "stropy" },
     { key: "aiTopUsers", href: AI, anchor: "ai-top-users" },
     { key: "aiConnection", href: AI, anchor: "ai-connection", power: "testGrady" },
-    { key: "gradyModels", href: MODELS, anchor: "modely" },
     { key: "gradyChat", href: CHAT, anchor: "chat-nastaveni" },
     { key: "chatCosts", href: CHAT, anchor: "ai-chat-costs" },
-    { key: "gradyEconomy", href: MODELS, anchor: "usporny-rezim" },
-    { key: "gradySavings", href: MODELS, anchor: "kde-usetrit" },
-    { key: "gradyCompare", href: MODELS, anchor: "modely", power: "compareModels" },
     { key: "aiCostPerUser", href: AI, anchor: "ai-cena-uzivatel" },
     { key: "gradyRules", href: RULES, anchor: "pravidla" },
     { key: "gradyInstructions", href: RULES, anchor: "pravidla" },
     { key: "trashRetention", href: RULES, anchor: "kos-nastaveni" },
     { key: "feedbackRules", href: RULES, anchor: "zadosti-o-nazor-nastaveni" },
+  ],
+  // Modely AI (32.4): ⌘K finds it by "model", "AI model", "změnit model".
+  models: [
+    { key: "gradyModels", href: MODELS, anchor: "modely" },
+    { key: "modelsPresets", href: MODELS, anchor: "modely" },
+    { key: "gradyEconomy", href: MODELS, anchor: "usporny-rezim" },
+    { key: "gradySavings", href: MODELS, anchor: "kde-usetrit" },
+    { key: "gradyCompare", href: MODELS, anchor: "modely", power: "compareModels" },
+    { key: "modelPrices", href: MODELS, anchor: "cenik-modelu" },
   ],
   explorer: [{ key: "explorerEvents", href: `${P}/pruzkumnik` }],
   questions: [
@@ -103,12 +109,15 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "errorLog", href: ERRORS, anchor: "error-log" },
     { key: "errorSearch", href: ERRORS, anchor: "error-search" },
     { key: "errorStatus", href: ERRORS, anchor: "error-log" },
+    { key: "errorOrigin", href: ERRORS, anchor: "error-search" },
     { key: "errorAlerts", href: ALERTS, anchor: "error-alerts" },
     { key: "errorAlertsTest", href: ALERTS, anchor: "error-alerts", power: "editErrorAlerts" },
     { key: "peerNotices", href: ALERTS, anchor: "peer-notices", power: "peerNotices" },
   ],
   audit: [
     { key: "auditLog", href: `${P}/audit` },
+    { key: "changesDeployments", href: `${P}/audit?source=deploy`, anchor: "changes" },
+    { key: "changesSystem", href: `${P}/audit?source=system`, anchor: "changes" },
     { key: "auditExport", href: `${P}/audit`, anchor: "audit-export", power: "exportPersonalData" },
   ],
   plans: [
@@ -139,6 +148,10 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "adminsInvite", href: ADMINS, anchor: "admins-invite", power: "manageAdmins" },
     { key: "adminsLevel", href: ADMINS, anchor: "admins-members", power: "manageAdmins" },
     { key: "adminsRemove", href: ADMINS, anchor: "admins-members", power: "manageAdmins" },
+  ],
+  security: [
+    { key: "trustedDevicesSwitch", href: SECURITY, anchor: "duveryhodna-zarizeni", power: "editAdminSecurity" },
+    { key: "trustedDevices", href: SECURITY, anchor: "duveryhodna-zarizeni" },
   ],
   help: [{ key: "helpSearch", href: `${P}/napoveda` }],
 };

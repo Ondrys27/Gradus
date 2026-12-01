@@ -8,9 +8,10 @@ import { waitForAdmin } from "./support/ui";
 /**
  * The administration's overview of widgets (step 29.2):
  *
- * 1. An error caused on purpose (/app/test-chyby, a tag of its own) shows up
- *    without a reload, within a minute, in the red badge at Operations →
- *    Errors and among the new errors of the Errors widget, and no e-mail is
+ * 1. An error caused on purpose (/app/test-chyby, a tag of its own) by an
+ *    end-to-end account is a development error since step 32.4: stored with
+ *    origin dev, left out of the Errors widget, hidden in the log until
+ *    "Show development ones" (or its code is searched), and no e-mail is
  *    decided for it (the alerts are off).
  * 2. A changed board and a second tab (the ready Operations set) are kept
  *    across signing out and in again.
@@ -86,7 +87,7 @@ function dropExpectedCrashErrors(errors: string[]) {
   }
 }
 
-test("71 · a caused error lights up in the Errors widget and the badge within a minute, and no e-mail goes", async ({
+test("71 · an error of a test account is development: out of the badge and the widget, in the log on request, and no e-mail goes", async ({
   page,
   browser,
   accounts,
@@ -109,12 +110,9 @@ test("71 · a caused error lights up in the Errors widget and the badge within a
   const tag = randomTag();
   let code = "";
   try {
-    // The overview is open first: what follows must reach it without a reload.
     await signInToAdmin(adminPage, watcher);
     const errorsWidget = adminPage.getByTestId("widget-grid").locator('[data-widget="errors"]').first();
     await expect(errorsWidget).toBeVisible();
-    const badge = adminPage.getByTestId("admin-sidebar").getByTestId("admin-error-badge");
-    const before = Number((await badge.textContent({ timeout: 5_000 }).catch(() => "0"))?.replace("+", "") || 0);
 
     await signIn(page, user);
     await page.goto(`${CRASH_PATH}?tag=${tag}`);
@@ -122,34 +120,37 @@ test("71 · a caused error lights up in the Errors widget and the badge within a
     code = (await page.getByTestId("error-code").textContent())?.trim() ?? "";
     expect(code).toMatch(/^GR-[A-Z0-9]{6}$/);
 
-    // Within a minute (the overview asks every 60 s): the badge counts it …
-    await expect
-      .poll(async () => Number((await badge.textContent().catch(() => "0"))?.replace("+", "") || 0), {
-        timeout: 75_000,
-        intervals: [2_000],
-      })
-      .toBeGreaterThan(Math.min(before, 98));
-    // … and the widget's detail lists it among the new errors, with a link into the log.
+    // Step 32.4: the end-to-end tests' account (@gradus.local) makes it a development error.
     await expect
       .poll(
         async () => {
-          await errorsWidget.getByRole("button").first().click();
-          const detail = adminPage.getByTestId("widget-detail");
-          await expect(detail).toBeVisible();
-          const found = await detail.locator(`[data-testid="errors-widget-group"][data-code="${code}"]`).count();
-          await adminPage.keyboard.press("Escape");
-          await expect(detail).toBeHidden();
-          return found;
+          const { data } = await admin().from("error_events").select("origin, environment").eq("code", code).maybeSingle();
+          return data ? `${data.origin}/${data.environment}` : null;
         },
-        { timeout: 75_000, intervals: [10_000] },
+        { timeout: 30_000 },
       )
-      .toBeGreaterThan(0);
+      .toBe("dev/test");
+
+    // The log hides it by default, shows it with "Show development ones" and finds it by its code.
+    const message = `${CRASH_MESSAGE} ${tag}`;
+    await adminPage.goto("/admin/chyby");
+    await expect(adminPage.getByTestId("error-log")).toBeVisible();
+    await expect(adminPage.getByTestId("error-log")).not.toContainText(message);
+    await adminPage.goto("/admin/chyby?dev=1");
+    await expect(adminPage.getByTestId("error-log")).toContainText(message);
+    await adminPage.goto(`/admin/chyby?code=${code}`);
+    const log = adminPage.getByTestId("error-log");
+    await expect(log).toContainText(message);
+    await expect(log.getByTestId("error-origin").first()).toContainText(text(L, "admin.errors.origin.dev"));
+
+    // The Errors widget does not list it among the new errors.
+    await adminPage.goto("/admin");
+    await expect(errorsWidget).toBeVisible();
     await errorsWidget.getByRole("button").first().click();
-    const link = adminPage
-      .getByTestId("widget-detail")
-      .locator(`[data-testid="errors-widget-group"][data-code="${code}"]`)
-      .getByTestId("errors-widget-link");
-    await expect(link).toHaveAttribute("href", /\/admin\/chyby\?group=[0-9a-f]+/);
+    const detail = adminPage.getByTestId("widget-detail");
+    await expect(detail).toBeVisible();
+    await expect(detail.locator(`[data-testid="errors-widget-group"][data-code="${code}"]`)).toHaveCount(0);
+    await adminPage.keyboard.press("Escape");
 
     // No e-mail: the alerts are off, nothing was decided to be sent.
     const { data: event } = await admin().from("error_events").select("id, alert").eq("code", code).single();

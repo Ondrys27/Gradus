@@ -1,4 +1,5 @@
 import {
+  CpuIcon,
   ActivityIcon,
   BanknoteIcon,
   BellRingIcon,
@@ -70,6 +71,7 @@ export const ADMIN_WIDGET_APPEARANCE: Record<AdminWidgetKey, { icon: LucideIcon;
   aiPerUser: { icon: CoinsIcon, tone: "gold" },
   aiTopUsers: { icon: TrendingUpIcon, tone: "gold" },
   aiByFeature: { icon: LayersIcon, tone: "gold" },
+  aiModels: { icon: CpuIcon, tone: "gold" },
   aiEconomy: { icon: LeafIcon, tone: "gold" },
   aiSavings: { icon: CoinsIcon, tone: "gold" },
   topFeatures: { icon: ActivityIcon, tone: "violet" },

@@ -98,7 +98,9 @@ test("60 · a caught error is in the log, is resolved, and comes back as new whe
     await expect(detail).toBeVisible();
     await expect(detail.getByTestId("error-occurrence")).toHaveCount(1);
     await expect(detail.getByTestId("error-occurrence").first()).toContainText(first);
-    await expect(detail.getByTestId("user-detail-link")).toHaveAttribute("href", `/admin/uzivatele/${user.id}`);
+    // The person it happened to (32.4: in "Who it happened to" and at the occurrence), linked to the account.
+    await expect(detail.getByTestId("error-people")).toContainText(text(L, "admin.errors.origin.dev"));
+    await expect(detail.getByTestId("user-detail-link").first()).toHaveAttribute("href", `/admin/uzivatele/${user.id}`);
     await detail
       .getByTestId("error-status")
       .getByRole("button", { name: exact(L, "admin.errors.status.resolved") })

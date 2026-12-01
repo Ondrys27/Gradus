@@ -4,6 +4,8 @@ Do administrace (`/admin`) smí **majitel** (`owner`, právě jeden) a **adminis
 
 **Úrovně administrátora** (27.2, `user_roles.level`, `admin_invites.level`): **plný** smí všechno jako majitel kromě sekce Administrátoři (zvát, měnit úroveň, odebírat) a čehokoli, co by majitele odebralo nebo převedlo vlastnictví; **omezený** je dnešní chování (vidí všechno, nastavení jen čte, osobní údaje neexportuje). Úroveň volí majitel při pozvání a mění ji v sekci Administrátoři (`admin_set_level`); platí od dalšího požadavku, brána ji čte z DB pokaždé. Řádek admin bez úrovně = omezený, majitel je vždy plný. Stávající admin (Váša) je plný od migrace `20261120090000_admin_levels_error_log.sql`.
 
+**Důvěryhodná zařízení** (32.4, Nastavení → Zabezpečení, `/admin/zabezpeceni`): výchozí **vypnuto**, zapíná a vypíná jen majitel (`admin_set_trusted_devices`, s kódem z aplikace; vypnutí hned odebere všechna zařízení). Se zapnutým přepínačem nabídne krok s kódem „Důvěřovat tomuto zařízení 7 dní“ (výchozí nezaškrtnuto). Prohlížeč pak drží httpOnly cookie `gradus-admin-device` (`<id>.<32bajtový token>`, jen pod `/admin`, 7 dní), v DB je jen SHA-256 tokenu (`admin_trusted_devices`, nejvýš 10 živých na člověka). Na takovém zařízení se **heslo zadává dál**, kód 7 dní ne: server po hesle ověří cookie a otevře relaci administrace pro tuto (aal1) relaci (`admin_trusted_session_open`), brána `admin_session_touch` ji pustí, jen dokud je přepínač zapnutý a zařízení neodebrané a nevypršelé (`factor = trusted`); přihlášení se počítá, auditují (`login` `sign_in_trusted`) a e-mailují stejně. Zařízení odebírá každý své, majitel i cizí (s kódem); odebrané zařízení chce kód hned od dalšího požadavku. **Citlivé akce chtějí kód vždy** (`CODE_POWERS` v `roles.ts`, `adminCanNow`): sekce Administrátoři, Zabezpečení, úpravy a zveřejnění tarifů, výplaty partnerům. Stránka místo nich ukáže „Tady je potřeba kód z aplikace“ (`StepUpCard`, `stepUpAdminCode` zvedne relaci na aal2, audit `login` `step_up`), server akce vrací `forbidden` a DB to hlídá taky: `admin_require_sole_owner()` chce aal2 (`code_required`), triggery `plan_catalog_versions_publish_code` a `partner_payouts_status_code` odmítnou zveřejnění tarifů a změnu výplaty bez aal2.
+
 Co kdo nesmí, se mu **neukáže** (ne zašedne): sekce Administrátoři chybí v menu i v Nápovědě a ⌘K a vrací 404, formuláře nastavení u omezeného ukazují hodnoty jen ke čtení, tlačítka exportů s osobními údaji chybí. Server a databáze to vynucují i tak.
 
 Pravidla v kódu: `src/features/admin/roles.ts` (`adminCan(actor, power)`, `mayExport`, `PERSONAL_DATA_EXPORTS`, mocnosti `AdminPower`; jen `manageAdmins` zůstává majiteli), stráž `requireAdminPower` / `adminAccessFor` v `server/guard.ts`, v databázi `admin_require_owner()` (= majitel **nebo plný admin**, jméno zůstalo, volají ho všechny zapisující funkce) a `admin_require_sole_owner()` (= jen majitel, sekce Administrátoři). **Nová akce nebo funkce administrace = nový řádek tady** a výchozí volba „majitel a plný admin“; jen majiteli patří jen správa administrátorů a vlastnictví.
@@ -47,8 +49,12 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `export-actions.recordExport` (grafy, tabulky čísel) | ✓ | ✓ | ✓ | souhrnná čísla |
 | `export-actions.recordExport` (`table.ai.top_users.csv`, `table.ai.top_spaces.csv`) | ✓ | ✓ | – | jména a id lidí / majitelů prostorů |
 | `GET /admin/audit/export` | ✓ | ✓ | – | jména a id lidí v auditu; omezenému 404 |
+| `GET /admin/audit/export?scope=changes` (Provoz → Změny, 32.4) | ✓ | ✓ | – | změny podle filtrů stránky (nejvýš 2 000 řádků) se jmény administrátorů a autorů commitů (`changes` v `PERSONAL_DATA_EXPORTS`), audit `export` `changes` před souborem |
+| `security-actions.setTrustedDevices` (Nastavení → Zabezpečení, 32.4) | ✓ | – | – | `editAdminSecurity` (jen majitel) a vždy s kódem; DB `admin_set_trusted_devices` přes `admin_require_sole_owner()`, audit `settings.admin_trusted_devices` z → na a počet odebraných zařízení |
+| `security-actions.revokeTrustedDevice` | ✓ | ✓ | ✓ | vlastní zařízení každý (i z důvěryhodného zařízení), cizí jen majitel s kódem (`admin_trusted_device_revoke`), audit `security.trusted_devices` |
+| `login-actions.stepUpAdminCode` | ✓ | ✓ | ✓ | kód z aplikace na důvěryhodném zařízení před citlivou akcí; stejný limit pokusů jako přihlášení, audit `login` `step_up` |
 | `admins-actions.createAdminInvite` (s úrovní), `sendAdminInviteEmail`, `revokeAdminInvite`, `setAdminLevel`, `removeAdmin` | ✓ | – | – | sekce Administrátoři; plný admin ani přes RPC (`admin_require_sole_owner`) |
-| `login-actions.adminSignIn`, `startAdminEnrollment`, `verifyAdminCode`, `endAdminSession`, `adminHeartbeat` | ✓ | ✓ | ✓ | přihlášení a relace |
+| `login-actions.adminSignIn`, `startAdminEnrollment`, `verifyAdminCode`, `endAdminSession`, `adminHeartbeat` | ✓ | ✓ | ✓ | přihlášení a relace; `adminSignIn` s cookie živého důvěryhodného zařízení otevře relaci bez kódu, `verifyAdminCode` s `trust` zařízení zapamatuje (jen se zapnutým přepínačem, ne u pozvánky) |
 | `login-actions.adminInviteSignIn` (+ `startAdminEnrollment` / `verifyAdminCode` s pozvánkou) | držitel platné pozvánky | | | přijetí pozvánky |
 | zápis pohledů do `admin_audit` (`logAdminAction`) | ✓ | ✓ | ✓ | každý pohled a export; audit ukazuje jméno toho, kdo akci udělal, nikdy roli |
 | `GET /api/admin/widgets/<key>` (data widgetů přehledu, 29.2) | ✓ | ✓ | ✓ / – | widgety Peníze (tržby, platící podle tarifu, předplatné, neúspěšné platby, promo kódy a provize, náklady vs. tržby) jen M a P (`viewMoney`), omezenému 404 a v galerii chybí; stejné serverové dotazy jako sekce, nepočítá se jako aktivita relace, bez `admin_audit` (pohled přehledu se zapíše jednou při otevření stránky) |
@@ -62,15 +68,16 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 
 | Stránka | M | P | O | Poznámka |
 |---|---|---|---|---|
-| Přehled, Růst, Aktivace, Retence, Funkce, Hra, Náklady, Zdraví, Zpětná vazba, Uživatelé, Průzkumník, Audit, Nápověda (`/admin/napoveda`) | ✓ | ✓ | ✓ | Nápověda a ⌘K ukazují jen to, co dotyčný smí (`helpFor`) |
+| Přehled, Růst, Aktivace, Retence, Funkce, Hra, Náklady, Zdraví, Zpětná vazba, Uživatelé, Průzkumník, Změny, Nápověda (`/admin/napoveda`) | ✓ | ✓ | ✓ | Nápověda a ⌘K ukazují jen to, co dotyčný smí (`helpFor`) |
+| Provoz → Změny (`/admin/audit`, 32.4) | ✓ | ✓ | ✓ | jeden přehled: administrátoři (`admin_audit`), nasazení kódu s commity (Claude Code se štítkem, jinak jméno autora; odkazy na commity jen u veřejného repozitáře), migrace s nasazením a jestli proběhly, systém (plánované úlohy, úsporný režim a pauza AI); filtr zdroje, člověka, období a hledání; u nasazení „Nové chyby po něm: n“; export jen M a P; widget Poslední změny vidí všichni |
 | Přehled (`/admin`, plocha widgetů, 29.2) | ✓ | ✓ | ✓ | každý si skládá vlastní záložky; widgety Peníze jen M a P (`viewMoney`), omezený je nemá ani ve výchozím rozložení; „Výchozí pro nové administrátory“ jen M a P; widget Rychlé akce ukazuje Zveřejnit tarify jen s `editPlans`, Čeká na mě výplaty provizí jen s `managePayouts` a koncept tarifů jen s `editPlans` |
-| Provoz → Chyby (`/admin/chyby`, log) | ✓ | ✓ | ✓ | seznam, detail s výskyty, e-maily a hlášeními, změna stavu; jen technická data |
+| Provoz → Chyby (`/admin/chyby`, log) | ✓ | ✓ | ✓ | seznam, detail s výskyty, e-maily a hlášeními, změna stavu; jen technická data. Od 32.4 původ u každé chyby (uživatel se jménem, e-mailem a firmou, interní účet, Claude Code / vývoj, nepřihlášený návštěvník se zemí a zařízením, systém s úlohou), v detailu všichni zasažení s počty, sloupec Po nasazení s odkazem na nasazení; vývojové chyby skryté, přepínač „Zobrazit i vývojové“ |
 | Provoz → Chyby → Upozornění e-mailem (`?tab=alerts`, dřív `/admin/upozorneni`, přesměruje) | ✓ | ✓ | čte | adresy, režim, zkušební e-mail; karta E-maily o změnách jen M a P |
 | AI a Grady — karta stropů | ✓ | ✓ | čte | pod kartou „Naposledy změnil(a) jméno, datum“ |
 | AI a Grady — karta Vyzkoušet připojení | ✓ | ✓ | – | |
 | AI a Grady → Pravidla (`/admin/ai?tab=rules`) | ✓ | ✓ | čte | „Vyzkoušet“ jen M a P |
 | AI a Grady → Chat (`/admin/ai?tab=chat`, 31.1) | ✓ | ✓ | čte | nastavení chatu mění jen M a P (`editGradyChat`); karta Kolik stojí zpráva chatu (průměrná a nejdražší zpráva, podíl cache, 10 nejdražších volání týdne se jmény uživatelů) vidí všichni, bez exportu; tatáž karta je na Přehledu AI a v detailu uživatele |
-| AI a Grady → Modely (`/admin/ai?tab=models`) | ✓ | ✓ | čte | tabulka funkcí s útratou a odhady vidí všichni, výběr modelů, přednastavení a přepínače jen M a P; karta Kde ušetřit vidí všichni, Použít jen M a P; Porovnat modely jen M a P (`compareModels`) |
+| Produkt → Modely AI (`/admin/modely`, 32.4; dřív `/admin/ai?tab=models`, přesměruje) | ✓ | ✓ | čte | tabulka funkcí s útratou a odhady vidí všichni, výběr modelů, přednastavení a přepínače jen M a P; karta Kde ušetřit vidí všichni, Použít jen M a P; Porovnat modely jen M a P (`compareModels`); widget Modely AI vidí všichni |
 | AI a Grady — karta Cena Gradyho na uživatele (28.9) | ✓ | ✓ | ✓ | `admin_ai_efficiency()` za období z horní lišty, jen čísla |
 | AI a Grady — export nejnákladnějších uživatelů a prostorů | ✓ | ✓ | – | |
 | Detail uživatele — karta Účet a Hlášení | ✓ | ✓ | ✓ | akce podpory podle tabulky výše (Změnit e-mail jen M a P), jinak věta, kdo účet spravuje |
@@ -82,8 +89,9 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | Promo kódy (`/admin/promo-kody`, detail) | ✓ | ✓ | ✓ / čte | kódy zakládají, upravují a deaktivují všichni; výplaty schvaluje, označuje a exportuje jen M a P |
 | Zpětná vazba — karta Záznam chyby (hledání podle kódu) | ✓ | ✓ | ✓ | |
 | Zpětná vazba → Hlášení (seznam, filtry, detail, změna stavu, „Obnovit · N nových“) | ✓ | ✓ | ✓ | všichni vidí totéž; snímek obrazovky v detailu jen M a P (`viewScreenshots`), omezený vidí, že je přiložen |
-| Administrátoři (`/admin/administratori`) | ✓ | – | – | plnému i omezenému 404, v menu chybí |
-| Modely AI (27.3), Jazyky | ✓ | ✓ | čte / – | až vzniknou: zápis přes `admin_require_owner()` a `adminCan` jako ostatní nastavení |
+| Administrátoři (`/admin/administratori`) | ✓ | – | – | plnému i omezenému 404, v menu chybí; na důvěryhodném zařízení nejdřív kód |
+| Nastavení → Zabezpečení (`/admin/zabezpeceni`, 32.4) | ✓ | ✓ / čte | ✓ / čte | přepínač důvěryhodných zařízení jen M (s kódem), ostatní vidí stav; seznam: M všech, ostatní svých, každý odebírá svá |
+| Jazyky | ✓ | ✓ | čte / – | až vzniknou: zápis přes `admin_require_owner()` a `adminCan` jako ostatní nastavení |
 | Ukázkový režim (`/admin/ukazka`, 27.4) | ✓ | ✓ | čte | přepínač `app_settings.showcase_mode` mění M a P (`editShowcase`, `admin_set_app_setting` s aal2), omezený vidí stav; se zapnutým režimem mají ukázku v aplikaci (`/app/ukazka`, karta v tutoriálu) majitel i admin obou úrovní |
 | Integrace (`/admin/integrace`, 28.10) | ✓ | ✓ | čte | `app_settings.calendar_sync` mění M a P (`editCalendarSync`, `admin_set_app_setting` s aal2), omezený vidí stav bez ovládání; Zdraví má kartu Proměnné prostředí (jen jestli jsou nastavené, nikdy hodnoty) |
 | Koš Gradyho a připojených aplikací (AI a Grady → Pravidla, 28.8) | ✓ | ✓ | čte | `app_settings.trash_retention` (1–90 dní, výchozí 7) mění M a P (`editGradyRules`, `admin_set_app_setting` s aal2), omezený vidí hodnotu |
@@ -95,10 +103,16 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 
 | Funkce | M | P | O | Poznámka |
 |---|---|---|---|---|
-| `admin_session_touch` | ✓ | ✓ | ✓ | (aal2) vrací `role` a `level` (majitel `full`, admin bez úrovně `limited`) |
+| `admin_session_touch` | ✓ | ✓ | ✓ | aal2, nebo aal1 relace otevřená serverem pro živé důvěryhodné zařízení se zapnutým přepínačem (32.4); vrací `role`, `level` (majitel `full`, admin bez úrovně `limited`) a `factor` (`totp` / `trusted`) |
 | `admin_session_end` | ✓ | ✓ | ✓ | jen vlastní relace |
 | `admin_require_owner` | | | | jen uvnitř funkcí: propustí M a P s živou relací a aal2; bez práva EXECUTE pro klienty |
-| `admin_require_sole_owner` | | | | jen uvnitř funkcí sekce Administrátoři: jen M; bez EXECUTE pro klienty |
+| `admin_require_sole_owner` | | | | jen uvnitř funkcí sekce Administrátoři a Zabezpečení: jen M a vždy s kódem (`code_required` z důvěryhodného zařízení); bez EXECUTE pro klienty |
+| `admin_set_trusted_devices` | ✓ | – | – | přepínač důvěryhodných zařízení (`app_settings.admin_trusted_devices`, `admin_set_app_setting` ho nezapíše); vypnutí odebere všechna zařízení; audit |
+| `admin_trusted_device_revoke` | ✓ | ✓ | ✓ | vlastní zařízení; cizí přes `admin_require_sole_owner()`; audit `security.trusted_devices` |
+| `admin_trusted_device_add`, `admin_trusted_session_open`, `admin_trusted_devices_enabled` | | | | jen service role (server po ověřeném kódu, resp. hesle a cookie zařízení) |
+| `admin_sensitive_requires_code` (triggery `plan_catalog_versions_publish_code`, `partner_payouts_status_code`) | | | | zveřejnění tarifů a změna výplaty od přihlášeného volajícího jen s aal2 |
+| `deployment_record`, `admin_applied_migrations`, `admin_deployment_new_errors` | | | | jen service role: nasazení zapíše první start verze, Změny čtou migrace a nové chyby po nasazení (32.4) |
+| `error_origin_of`, `admin_error_group_people` | | | | jen service role: původ chyby a zasažení lidé v logu chyb (32.4) |
 | `admin_set_app_setting` | ✓ | ✓ | – | `admin_require_owner()`; klíče `ai_caps`, `error_alerts` (audit bez adres; režimy off · critical · digest · every, výchozí off), `jarvis_rules`, `grady_models`, `grady_chat`, `showcase_mode`, `trash_retention`, `calendar_sync`, `admin_dashboard_default` (audit jen počty widgetů) |
 | `admin_set_ai_user_cap` | ✓ | ✓ | – | totéž |
 | `admin_invite_create` (`_level` full / limited, výchozí limited) | ✓ | – | – | ukládá jen SHA-256 tokenu, audit `admins.invite` s úrovní |
@@ -129,7 +143,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `bug_report_create`, `bug_report_support` | | | | jen service role (server) |
 | `app_overview` | | | | v aplikaci, ne v administraci; beze změny |
 
-Tabulky jen pro server (bez pravidel a grantů): `admin_dashboard_layouts` (záložky přehledu administrátora, 29.2), `admin_invites`, `admin_notify_prefs` (přepínač e-mailů o změnách), `error_groups` (stav chyby v logu), `error_events`, `error_alert_sends` (nově `to_emails`: komu e-mail o chybě šel, adresy z nastavení upozornění).
+Tabulky jen pro server (bez pravidel a grantů): `deployments` (nasazení s commity, 32.4), `admin_trusted_devices` (důvěryhodná zařízení, jen SHA-256 tokenu), `admin_dashboard_layouts` (záložky přehledu administrátora, 29.2), `admin_invites`, `admin_notify_prefs` (přepínač e-mailů o změnách), `error_groups` (stav chyby v logu), `error_events`, `error_alert_sends` (nově `to_emails`: komu e-mail o chybě šel, adresy z nastavení upozornění).
 
 ## E-mail „X změnil…“
 

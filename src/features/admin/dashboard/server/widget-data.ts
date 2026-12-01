@@ -17,7 +17,10 @@ import { adminCan } from "../../roles";
 import type { AdminContext } from "../../server/guard";
 import { loadAiCapsOverview, loadPeriodSpend } from "../../server/ai-caps-data";
 import { loadModelsOverview } from "../../server/ai-models-data";
-import { loadAuditPage } from "../../server/audit-data";
+import { AI_MODELS } from "@/config/costs";
+import { modelSpread } from "@/features/grady/model-settings";
+import { loadChanges } from "../../server/changes-data";
+import { commitPeople } from "../../deployments";
 import { autoTile } from "../../server/auto-metrics";
 import { loadErrorGroups } from "../../server/error-log-data";
 import {
@@ -969,6 +972,32 @@ const aiEconomy: Loader = async () => {
   };
 };
 
+/** Modely AI (32.4): the jobs per model and their spend over the models' usage window, and "Edit". */
+const aiModels: Loader = async () => {
+  const models = await loadModelsOverview();
+  const spread = modelSpread(models.settings, (feature) => models.usage.features[feature]?.costUsd ?? 0);
+  const name = (choice: string) => AI_MODELS.find((model) => model.key === choice)?.name;
+  return {
+    figures: [
+      figure("aiModels", "spend", models.usage.total.costUsd, "usd"),
+      figure("aiModels", "features", sum(spread.map((row) => row.features))),
+    ],
+    rows: [
+      ...spread.map((row) => ({
+        id: row.choice,
+        ...(name(row.choice) ? { text: name(row.choice) } : { label: "admin.widgets.aiModels.auto" }),
+        subLabel: "admin.widgets.aiModels.jobs",
+        subValues: { count: row.features },
+        value: row.costUsd,
+        unit: "usd" as const,
+        href: `${P}/modely#modely`,
+      })),
+      { id: "edit", label: "admin.widgets.aiModels.edit", href: `${P}/modely#modely` },
+    ],
+    rowsTitle: "admin.widgets.aiModels.perModel",
+  };
+};
+
 const aiSavings: Loader = async () => {
   const models = await loadModelsOverview();
   const recommendations = models.recommendations.slice(0, 6);
@@ -981,7 +1010,7 @@ const aiSavings: Loader = async () => {
       subLabel: `admin.widgets.aiSavings.kinds.${row.kind}`,
       value: row.monthlyUsd,
       unit: "usd",
-      href: `${P}/ai?tab=models#kde-usetrit`,
+      href: `${P}/modely#kde-usetrit`,
     })),
   };
 };
@@ -1139,18 +1168,59 @@ const guideQuestions: Loader = async (q) => {
 
 // --- Management --------------------------------------------------------------------
 
-const audit: Loader = async (_q, context) => {
-  const { rows } = await loadAuditPage(context, 0, "–");
-  return {
-    figures: [],
-    rows: rows.slice(0, 8).map((row) => ({
-      id: String(row.id),
-      text: row.who || "–",
-      sub: `${row.time} · ${row.target}`,
-      subLabel: undefined,
-      href: `${P}/audit`,
-    })),
-  };
+/**
+ * "Latest changes" (32.4, the audit before): the newest rows of Operations →
+ * Changes over 30 days, every source (administrators, deployments with their
+ * commits, migrations, the system).
+ */
+const audit: Loader = async (q) => {
+  const { items } = await loadChanges(within(q, lastDays(q, 30)), {
+    source: null,
+    who: null,
+    q: "",
+    before: null,
+    deploy: null,
+  }, 8);
+  const nameOf = await peopleNamer(items.flatMap((item) => (item.source === "admin" ? [item.userId] : [])));
+  const rows = items.slice(0, 8).map((item): WidgetRow => {
+    const base = { id: item.key, at: item.at, href: `${P}/audit` };
+    switch (item.source) {
+      case "admin":
+        return { ...base, text: item.userId ? nameOf(item.userId) : "–", sub: item.target };
+      case "deploy": {
+        const people = commitPeople(item.commits);
+        const authors = people.authors.slice(0, 2).join(", ");
+        return {
+          ...base,
+          label: "admin.widgets.audit.deploy",
+          labelValues: { version: item.version, commits: item.commits.length },
+          ...(people.claude > 0
+            ? { subLabel: "admin.widgets.audit.withClaude", subValues: { count: people.claude, authors } }
+            : { sub: authors }),
+          href: `${P}/audit?deploy=${item.version}`,
+        };
+      }
+      case "migration":
+        return {
+          ...base,
+          label: "admin.widgets.audit.migration",
+          labelValues: { version: item.version },
+          sub: item.name,
+          href: `${P}/audit?deploy=${item.version}`,
+        };
+      case "system":
+        return item.kind === "cron"
+          ? {
+              ...base,
+              label: "admin.audit.systemRow.cron",
+              labelValues: { job: item.job ?? "–" },
+              ...(item.ok === false ? { status: "bad" as const } : {}),
+              href: `${P}/audit?source=system`,
+            }
+          : { ...base, label: `admin.audit.systemRow.${item.kind}`, href: `${P}/audit?source=system` };
+    }
+  });
+  return { figures: [], rows, rowsTitle: "admin.widgets.audit.latest" };
 };
 
 const waiting: Loader = async (q, context) => {
@@ -1208,6 +1278,7 @@ const LOADERS: Record<Exclude<AdminWidgetKey, "quickActions">, Loader> = {
   aiPerUser,
   aiTopUsers: aiTopUsersWidget,
   aiByFeature: aiByFeatureWidget,
+  aiModels,
   aiEconomy,
   aiSavings,
   topFeatures,

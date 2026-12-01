@@ -45,6 +45,6 @@ export async function saveGradyModels(input: GradyModelsForm): Promise<ModelsAct
     return { ok: false, error: "failed" };
   }
   clearGradyModelsCache();
-  revalidatePath(`${ADMIN_PATH}/ai`);
+  revalidatePath(`${ADMIN_PATH}/modely`);
   return { ok: true };
 }

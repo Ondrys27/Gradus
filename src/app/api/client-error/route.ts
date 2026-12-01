@@ -7,7 +7,11 @@ import {
   clientErrorSchema,
 } from "@/features/errors/alerts/client-error";
 import { runInBackground } from "@/features/errors/alerts/server/background";
-import { recordError } from "@/features/errors/alerts/server/capture";
+import {
+  errorEnvironment,
+  hasE2eHeader,
+  recordError,
+} from "@/features/errors/alerts/server/capture";
 import { dispatchErrorAlert } from "@/features/errors/alerts/server/dispatch";
 import { noiseRuleOf } from "@/features/errors/alerts/noise";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -80,6 +84,8 @@ export async function POST(request: Request) {
         viewport: body.viewport ?? null,
         locale: body.locale ?? null,
         version: body.version ?? null,
+        environment: errorEnvironment({ email, e2e: hasE2eHeader(request.headers.keys()) }),
+        country: request.headers.get("x-vercel-ip-country"),
         limits: { user: CLIENT_ERROR_LIMIT_USER, anonymous: CLIENT_ERROR_LIMIT_ANONYMOUS },
       },
       admin,

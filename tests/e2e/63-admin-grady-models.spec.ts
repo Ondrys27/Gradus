@@ -73,7 +73,7 @@ test("63 · the chat on Haiku answers on Haiku, and the Economy preset puts ever
 
   try {
     await signInToAdmin(page, boss);
-    await page.goto("/admin/ai?tab=models");
+    await page.goto("/admin/modely");
     const form = page.getByTestId("grady-models-form");
     await expect(form).toBeVisible();
     await expect(page.getByTestId("models-prices")).toContainText("claude-haiku-5-5");
@@ -130,7 +130,7 @@ test("63 · the chat on Haiku answers on Haiku, and the Economy preset puts ever
       .toEqual({ model: "claude-haiku-5-5", routed_from: null });
 
     // The Economy preset: every job on its minimum (Haiku wherever it may).
-    await page.goto("/admin/ai?tab=models");
+    await page.goto("/admin/modely");
     const economy = page.getByTestId("models-preset-economy");
     await economy.click();
     await expect(economy).toHaveAttribute("aria-pressed", "true");

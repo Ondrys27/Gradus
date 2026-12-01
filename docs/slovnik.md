@@ -49,6 +49,10 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Prostor účtu | **firma** (Moje firma / cizí firma) | **company** | workspace, prostor (jen v kódu), space |
 | Člen konverzace ve Zprávách | **člen** | **member** | účastník, participant, user |
 | Účet v administraci | **uživatel** | **user** | účet (jen „Účet“ jako sekce), account |
+| Přehled akcí v administraci (32.4) | **Změny** | **Changes** | audit (jen v kódu a exportu), log, historie |
+| Vydání kódu na produkci (32.4) | **nasazení** | **deployment** | deploy, release, vydání |
+| Prohlížeč, který si pamatuje kód z aplikace (32.4) | **důvěryhodné zařízení** | **trusted device** | zapamatované zařízení, remembered device |
+| Původ chyby z vývoje a testů (32.4) | **Claude Code / vývoj** | **Claude Code / development** | dev, e2e, test (jen v kódu) |
 | Ten, kdo rezervuje přes plánovač | **host** | **guest** | klient, zákazník, invitee |
 | Odměna pracovníka | **odměna** | **reward** | bonus, provize (jen partnerům), commission |
 | Výplata odměny majiteli ve Financích (32.3) | **výběr majitele** | **owner's draw** | plat majitele, dividenda, salary |

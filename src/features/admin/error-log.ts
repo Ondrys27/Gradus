@@ -10,6 +10,22 @@ export const ERROR_GROUP_STATUSES = ["new", "in_progress", "resolved", "ignored"
 export type ErrorGroupStatus = (typeof ERROR_GROUP_STATUSES)[number];
 
 export const ERROR_LOG_TABS = ["log", "alerts"] as const;
+
+/**
+ * Who an error happened to (step 32.4, error_events.origin): a user, an
+ * internal account (the owner, administrators, accounts marked internal),
+ * development (the local dev server, the end-to-end tests, @gradus.local),
+ * a visitor nobody signed in, or the system (a cron job, the webhook).
+ * Development errors are hidden unless "Show development ones" is on.
+ */
+export const ERROR_ORIGINS = ["user", "internal", "dev", "anonymous", "system"] as const;
+export type ErrorOrigin = (typeof ERROR_ORIGINS)[number];
+
+export function isErrorOrigin(value: unknown): value is ErrorOrigin {
+  return typeof value === "string" && (ERROR_ORIGINS as readonly string[]).includes(value);
+}
+
+const VERSION = /^[A-Za-z0-9._-]{1,40}$/;
 export type ErrorLogTab = (typeof ERROR_LOG_TABS)[number];
 
 export const ERROR_LOG_PAGE_SIZE = 50;
@@ -35,6 +51,12 @@ export type ErrorLogFilters = {
   rawCode: string;
   /** Only the occurrences of the version running now. */
   latest: boolean;
+  /** One origin only. */
+  origin: ErrorOrigin | null;
+  /** Development errors shown too (hidden by default). */
+  dev: boolean;
+  /** Only the groups first seen in this deployment (`?first=<version>`). */
+  first: string | null;
   /** The open group (its fingerprint). */
   group: string | null;
   page: number;
@@ -47,6 +69,8 @@ export function parseErrorLogFilters(params: Record<string, string | string[] | 
   const rawCode = (first(params.code) ?? "").slice(0, 20);
   const status = first(params.status);
   const group = first(params.group);
+  const origin = first(params.origin);
+  const firstVersion = first(params.first);
   const page = Number.parseInt(first(params.page) ?? "0", 10);
   return {
     tab: first(params.tab) === "alerts" ? "alerts" : "log",
@@ -54,6 +78,10 @@ export function parseErrorLogFilters(params: Record<string, string | string[] | 
     code: normalizeErrorCodeQuery(rawCode),
     rawCode,
     latest: first(params.latest) === "1",
+    origin: isErrorOrigin(origin) ? origin : null,
+    // Asking for development errors shows them, whatever the switch says.
+    dev: first(params.dev) === "1" || origin === "dev",
+    first: firstVersion && VERSION.test(firstVersion) ? firstVersion : null,
     group: isFingerprint(group) ? group : null,
     page: Number.isFinite(page) ? Math.min(1000, Math.max(0, page)) : 0,
   };
@@ -69,6 +97,9 @@ export function errorLogSearch(
   if (filters.status) parts.set("status", filters.status);
   if (filters.rawCode) parts.set("code", filters.rawCode);
   if (filters.latest) parts.set("latest", "1");
+  if (filters.origin) parts.set("origin", filters.origin);
+  if (filters.dev) parts.set("dev", "1");
+  if (filters.first) parts.set("first", filters.first);
   if (filters.group) parts.set("group", filters.group);
   if (filters.page) parts.set("page", String(filters.page));
   for (const [key, value] of new URLSearchParams(kept.replace(/^\?/, ""))) {
@@ -105,4 +136,18 @@ export function stackHead(stack: string | null, lines = 10): string | null {
   if (!stack) return null;
   const head = stack.split("\n").filter((line) => line.trim()).slice(0, lines);
   return head.length ? head.join("\n") : null;
+}
+
+/**
+ * The person the list shows for a group at a glance: the one it hit most,
+ * and how many others; null when nobody signed in was hit.
+ */
+export function groupPersonSummary(users: number, topUser: string | null): { userId: string; others: number } | null {
+  return topUser ? { userId: topUser, others: Math.max(0, users - 1) } : null;
+}
+
+/** The origin a group is labelled with: the most telling of its origins (a user before an internal account…). */
+export function leadingOrigin(origins: readonly string[]): ErrorOrigin {
+  for (const origin of ERROR_ORIGINS) if (origins.includes(origin)) return origin;
+  return "user";
 }

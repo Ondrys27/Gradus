@@ -77,7 +77,7 @@ async function loadRecipients(onlyUserId?: string): Promise<Recipient[]> {
 
 /** The owner's view for the loaders that depend on powers; who sees what is decided per e-mail. */
 function ownerContext(): AdminContext {
-  return { userId: "", role: "owner", level: "full", expiresAt: new Date().toISOString() };
+  return { userId: "", role: "owner", level: "full", expiresAt: new Date().toISOString(), factor: "totp" };
 }
 
 export type DigestRun = { day: IsoDate; scheduled: number; sent: number; skipped: number; failed: number };

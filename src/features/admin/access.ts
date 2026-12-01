@@ -5,7 +5,13 @@
  */
 
 import { safeNextPath, type NextPathScope } from "@/lib/auth/routes";
-import { parseAdminLevel, parseAdminRole, type AdminLevel, type AdminRole } from "./roles";
+import {
+  parseAdminLevel,
+  parseAdminRole,
+  type AdminFactor,
+  type AdminLevel,
+  type AdminRole,
+} from "./roles";
 
 export const ADMIN_PATH = "/admin";
 export const ADMIN_LOGIN_PATH = "/admin/prihlaseni";
@@ -98,11 +104,58 @@ function methodAge(claims: AdminClaims, method: string, nowSeconds: number): num
 }
 
 /**
- * The token alone can already say no: no user, or no second factor. Saves the
- * database call for nearly every stranger; a yes still goes to the database.
+ * The token alone can already say no: no user, or no second factor and no
+ * trusted device's cookie (step 32.4). Saves the database call for nearly
+ * every stranger; a yes still goes to the database, which decides whether a
+ * session without the code was opened for a live trusted device.
  */
-export function claimsMayEnterAdmin(claims: AdminClaims | null | undefined): boolean {
-  return Boolean(claims?.sub) && claims?.aal === "aal2" && Boolean(claims?.session_id);
+export function claimsMayEnterAdmin(
+  claims: AdminClaims | null | undefined,
+  options: { trustedDevice?: boolean } = {},
+): boolean {
+  if (!claims?.sub || !claims?.session_id) return false;
+  return claims.aal === "aal2" || Boolean(options.trustedDevice);
+}
+
+/**
+ * Trusted devices (step 32.4): the browser keeps `<device id>.<token>` for 7
+ * days (httpOnly, only under /admin); the database has the token's SHA-256.
+ * The password is still asked for; the code is not, while the owner's switch
+ * is on and the device is live.
+ */
+export const ADMIN_DEVICE_COOKIE = "gradus-admin-device";
+export const TRUSTED_DEVICE_DAYS = 7;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function trustedDeviceCookieValue(deviceId: string, token: string): string {
+  return `${deviceId}.${token}`;
+}
+
+/** The device and token of the cookie, or null for anything else. */
+export function parseTrustedDeviceCookie(value: string | null | undefined): { deviceId: string; token: string } | null {
+  if (!value) return null;
+  const dot = value.indexOf(".");
+  if (dot < 0) return null;
+  const deviceId = value.slice(0, dot);
+  const token = value.slice(dot + 1);
+  if (!UUID.test(deviceId) || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  return { deviceId: deviceId.toLowerCase(), token };
+}
+
+/** The session id inside an access token (its middle part), or null. */
+export function sessionIdOfToken(accessToken: string): string | null {
+  const payload = accessToken.split(".")[1];
+  if (!payload) return null;
+  try {
+    // atob, not Buffer: the middleware (edge runtime) imports this file too.
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payload.length / 4) * 4, "=");
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const json = JSON.parse(new TextDecoder().decode(bytes)) as { session_id?: unknown };
+    return typeof json.session_id === "string" && UUID.test(json.session_id) ? json.session_id : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The password was entered on the admin sign-in page a moment ago, in this session. */
@@ -244,6 +297,8 @@ export function parseSessionStatus(data: unknown): {
   role: AdminRole | null;
   /** The owner is always full; an administrator without a level is limited. */
   level: AdminLevel;
+  /** The code, or a trusted device (step 32.4); a session without the field had the code. */
+  factor: AdminFactor;
   expiresAt: string | null;
 } {
   const value = (data ?? {}) as {
@@ -251,6 +306,7 @@ export function parseSessionStatus(data: unknown): {
     user_id?: unknown;
     role?: unknown;
     level?: unknown;
+    factor?: unknown;
     expires_at?: unknown;
   };
   const status = (["ok", "idle", "expired", "ended"] as const).find((s) => s === value.status);
@@ -260,6 +316,7 @@ export function parseSessionStatus(data: unknown): {
     userId: typeof value.user_id === "string" ? value.user_id : null,
     role,
     level: parseAdminLevel(role, value.level),
+    factor: value.factor === "trusted" ? "trusted" : "totp",
     expiresAt: typeof value.expires_at === "string" ? value.expires_at : null,
   };
 }
