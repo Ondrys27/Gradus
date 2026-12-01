@@ -539,3 +539,93 @@ describe("the owner's default menu of a worker", () => {
     ).not.toBe("ok");
   });
 });
+
+describe("the scope past the row policies (K32)", () => {
+  it("lets a worker trash only a contact in sight", async () => {
+    await setScope(callerWorker, { contact_tables: [tables.unreached!, tables.no_answer!] });
+    const inside = await addContact("Scope Koš Uvnitř", "no_answer");
+    const outside = await addContact("Scope Koš Venku", "failed");
+    expect(await attempt(caller, `select trash_record('contact', $1)`, [outside])).toContain(
+      "not_allowed",
+    );
+    const kept = await one<{ deleted_at: string | null }>(
+      `select deleted_at from contacts where id = $1`,
+      [outside],
+    );
+    expect(kept.deleted_at).toBeNull();
+    expect(await attempt(caller, `select trash_record('contact', $1)`, [inside])).toBe("ok");
+  });
+
+  it("lets a worker trash only a deal of a stage they see", async () => {
+    const stages = await rows<{ id: string }>(
+      `select id from pipeline_stages where user_id = $1 order by position`,
+      [owner],
+    );
+    const hidden = await one<{ id: string }>(
+      `insert into deals (user_id, stage_id, title) values ($1, $2, 'Scope koš obchod') returning id`,
+      [owner, stages[1]!.id],
+    );
+    await as(owner, () =>
+      db.query(
+        `update worker_permission_grants set allowed = true
+         where worker_id = $1 and section = 'pipeline' and action = 'delete'`,
+        [sellerWorker],
+      ),
+    );
+    await setScope(sellerWorker, { pipeline_stages: [stages[0]!.id] });
+    expect(await attempt(seller, `select trash_record('deal', $1)`, [hidden.id])).toContain(
+      "not_allowed",
+    );
+    await setScope(sellerWorker, { pipeline_stages: null });
+  });
+
+  it("finds a contact in sight even when more out of sight match better", async () => {
+    await setScope(callerWorker, { contact_tables: [tables.unreached!, tables.no_answer!] });
+    const outside: string[] = [];
+    for (let i = 0; i < 8; i += 1) outside.push(await addContact(`Kvasnicovka ${i}`, "failed"));
+    const inside = await addContact("Kvasnicovka uvnitř seznamu", "no_answer");
+    const found = await as(caller, () =>
+      rows<{ id: string }>(
+        `select id from global_search('Kvasnicovka', '{}', null, array['contact'], 6) where kind = 'contact'`,
+      ),
+    );
+    expect(found.map((r) => r.id)).toContain(inside);
+    expect(found.some((r) => outside.includes(r.id))).toBe(false);
+    // The owner still finds them all (up to the limit).
+    const all = await as(owner, () =>
+      rows(`select id from global_search('Kvasnicovka', '{}', null, array['contact'], 6)`),
+    );
+    expect(all).toHaveLength(6);
+  });
+
+  it("leaves the names of contacts out of sight out of the company's timeline", async () => {
+    await setScope(callerWorker, { contact_tables: [tables.unreached!, tables.no_answer!] });
+    const inside = await addContact("Scope Feed Uvnitř", "no_answer");
+    const outside = await addContact("Scope Feed Venku", "failed");
+    await db.query(
+      `insert into activity_log (space_id, actor_id, verb, object_kind, object_id, summary)
+       values ($1, $2, 'created', 'contact', $3, '{"title":"Scope Feed Uvnitř"}'),
+              ($1, $2, 'created', 'contact', $4, '{"title":"Scope Feed Venku"}')`,
+      [owner, caller, inside, outside],
+    );
+    const feed = await as(caller, () =>
+      rows<{ object_id: string; summary: Record<string, unknown> }>(
+        `select object_id, summary from activity_feed($1, now() - interval '1 hour', now() + interval '1 hour')
+         where object_id = any ($2)`,
+        [owner, [inside, outside]],
+      ),
+    );
+    const titleOf = (id: string) => feed.find((row) => row.object_id === id)?.summary.title;
+    expect(titleOf(inside)).toBe("Scope Feed Uvnitř");
+    expect(feed.some((row) => row.object_id === outside)).toBe(true);
+    expect(titleOf(outside)).toBeUndefined();
+    const owners = await as(owner, () =>
+      rows<{ summary: Record<string, unknown> }>(
+        `select summary from activity_feed($1, now() - interval '1 hour', now() + interval '1 hour')
+         where object_id = $2`,
+        [owner, outside],
+      ),
+    );
+    expect(owners[0]?.summary.title).toBe("Scope Feed Venku");
+  });
+});

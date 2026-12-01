@@ -104,7 +104,14 @@ function commitsOf(range, limit) {
           return { status: parts[0] ?? "", file: parts[parts.length - 1] ?? "" };
         })
         .filter((change) => change.file);
-      const coAuthors = [...body.matchAll(/^co-authored-by:\s*(.+)$/gim)].map((m) => m[1].trim()).slice(0, 10);
+      // Only the trailer's name, and Anthropic's address (it marks Claude Code); nobody else's e-mail is kept.
+      const coAuthors = [...body.matchAll(/^co-authored-by:\s*(.+)$/gim)]
+        .map((m) => {
+          const value = m[1].trim();
+          return /<[^>]*@anthropic\.com>\s*$/i.test(value) ? value : value.replace(/\s*<[^>]*>\s*$/, "").trim();
+        })
+        .filter(Boolean)
+        .slice(0, 10);
       return { sha, author, authorEmail, subject, coAuthors, changes };
     })
     .filter((commit) => SHA.test(commit.sha));

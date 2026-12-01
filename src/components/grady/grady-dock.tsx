@@ -4,6 +4,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import { GradyButton } from "@/components/layout/grady-button";
+import { usePreview } from "@/features/account/preview";
+import { useSession } from "@/features/account/queries";
 import { useCloseOnErrorScreen } from "@/features/errors/error-screen-state";
 import { useGradyOverlay } from "@/features/grady/overlay-store";
 import { useGradySuggestions } from "@/features/grady/queries";
@@ -30,8 +32,12 @@ const GradyPanel = dynamic(() => loadPanel().then((module) => module.GradyPanel)
  * is announced next to the button with Undo, never silently. Now and then
  * Grady also flies in on his own (bottom left) when he has something to say.
  * While the error page is on screen, none of it shows and the panel closes.
+ * Neither during "View as" (32.1): Grady would answer and act as the owner,
+ * with the owner's data, and a preview changes nothing.
  */
 export function GradyDock() {
+  const { user, worker } = useSession();
+  const preview = usePreview(worker ? null : user.id);
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   // Not on the error page; the chat keeps its state for when the page is back.
@@ -66,7 +72,7 @@ export function GradyDock() {
   const unseen = list.filter((item) => !item.seen).length;
   const autoActions = list.filter((item) => item.type === "taskCompleted" && !item.seen);
 
-  if (errorShown) return null;
+  if (errorShown || preview) return null;
 
   return (
     <>
