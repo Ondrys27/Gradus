@@ -11,6 +11,11 @@ export const ADMIN_GROUPS = ["overview", "people", "product", "operations", "set
 export type AdminGroupKey = (typeof ADMIN_GROUPS)[number];
 
 /** The sections of the administration in menu order, each in its group. */
+/** Modely AI (step 32.4). */
+export const MODELS_PATH = `${ADMIN_PATH}/modely`;
+/** Security of the administration: trusted devices (step 32.4). */
+export const SECURITY_PATH = `${ADMIN_PATH}/zabezpeceni`;
+
 export const ADMIN_SECTIONS = [
   { key: "overview", group: "overview", href: ADMIN_PATH, ready: true },
   { key: "growth", group: "people", href: `${ADMIN_PATH}/rust`, ready: true },
@@ -21,6 +26,8 @@ export const ADMIN_SECTIONS = [
   { key: "features", group: "product", href: `${ADMIN_PATH}/funkce`, ready: true },
   { key: "game", group: "product", href: `${ADMIN_PATH}/hra`, ready: true },
   { key: "ai", group: "product", href: `${ADMIN_PATH}/ai`, ready: true },
+  // The model of every AI job, before a tab of AI and Grady (step 32.4).
+  { key: "models", group: "product", href: `${ADMIN_PATH}/modely`, ready: true },
   { key: "explorer", group: "product", href: `${ADMIN_PATH}/pruzkumnik`, ready: true },
   { key: "questions", group: "product", href: `${ADMIN_PATH}/otazky`, ready: true },
   { key: "costs", group: "operations", href: `${ADMIN_PATH}/naklady`, ready: true },
@@ -43,6 +50,8 @@ export const ADMIN_SECTIONS = [
     ready: true,
     ownerOnly: true,
   },
+  // Trusted devices of the sign-in (step 32.4): the owner's switch, everyone's own devices.
+  { key: "security", group: "settings", href: `${ADMIN_PATH}/zabezpeceni`, ready: true },
   // What is where, from help-index.ts.
   { key: "help", group: "settings", href: `${ADMIN_PATH}/napoveda`, ready: true },
 ] as const;

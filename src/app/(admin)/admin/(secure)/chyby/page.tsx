@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { StatusPill } from "@/components/ui/status-pill";
 import type { Tone } from "@/components/ui/tone";
 import { ADMIN_PATH } from "@/features/admin/access";
@@ -10,16 +10,27 @@ import {
   ERROR_GROUP_STATUSES,
   ERROR_LOG_PAGE_SIZE,
   ERROR_LOG_TABS,
+  ERROR_ORIGINS,
   errorLogSearch,
+  groupPersonSummary,
+  leadingOrigin,
   parseErrorLogFilters,
   type ErrorGroupStatus,
   type ErrorLogFilters,
+  type ErrorOrigin,
 } from "@/features/admin/error-log";
+import { commitPeople } from "@/features/admin/deployments";
+import { loadDeploymentsByVersion } from "@/features/admin/server/changes-data";
 import { ADMIN_FORMAT_SETTINGS } from "@/features/admin/format-metric";
 import { adminCan, type AdminActor } from "@/features/admin/roles";
 import { logAdminAction } from "@/features/admin/server/audit";
 import { loadErrorAlerts } from "@/features/admin/server/error-alerts-data";
-import { loadErrorGroup, loadErrorGroups } from "@/features/admin/server/error-log-data";
+import {
+  loadErrorGroup,
+  loadErrorGroups,
+  loadErrorPeople,
+  type ErrorPerson,
+} from "@/features/admin/server/error-log-data";
 import { requireAdmin } from "@/features/admin/server/guard";
 import { adminQuery, safe, type AdminQuery } from "@/features/admin/server/metrics-data";
 import { peopleNamer } from "@/features/admin/server/people";
@@ -36,7 +47,7 @@ import {
   ERROR_ALERT_LIMITS,
   MAX_ALERT_EMAILS,
 } from "@/features/errors/alerts/settings";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { countryName, formatDateTime, formatNumber } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +61,14 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 const PATH = `${ADMIN_PATH}/chyby`;
 const when = (iso: string | null) => (iso ? formatDateTime(new Date(iso), ADMIN_FORMAT_SETTINGS) : "–");
 const count = (value: number) => formatNumber(value, {}, ADMIN_FORMAT_SETTINGS);
+
+const ORIGIN_TONE: Record<ErrorOrigin, Tone> = {
+  user: "pink",
+  internal: "violet",
+  dev: "neutral",
+  anonymous: "gold",
+  system: "teal",
+};
 
 const STATUS_TONE: Record<ErrorGroupStatus, Tone> = {
   new: "pink",
@@ -112,12 +131,17 @@ export default async function AdminErrorsPage({ searchParams }: Props) {
           </div>
           {filters.group && (
             <Suspense fallback={<CardSkeleton height={320} />}>
-              <GroupDetail fingerprint={filters.group} />
+              <GroupDetail
+                fingerprint={filters.group}
+                // A code search finds an error whatever its origin, development ones too.
+                includeDev={filters.dev || filters.code !== null}
+                viewer={context.userId}
+              />
             </Suspense>
           )}
           <div data-tutorial="admin-errors-list">
             <Suspense fallback={<CardSkeleton height={420} />}>
-              <GroupList q={q} filters={filters} kept={kept} />
+              <GroupList q={q} filters={filters} kept={kept} viewer={context.userId} />
             </Suspense>
           </div>
         </div>
@@ -163,6 +187,29 @@ async function SearchForm({ filters, kept }: { filters: ErrorLogFilters; kept: s
           ))}
         </select>
       </label>
+      <label className="flex flex-col gap-1 text-xs text-ink-muted">
+        {t("filters.origin")}
+        <select name="origin" defaultValue={filters.origin ?? ""} className={selectClass} data-testid="error-origin-filter">
+          <option value="">{t("filters.anyOrigin")}</option>
+          {ERROR_ORIGINS.map((origin) => (
+            <option key={origin} value={origin}>
+              {t(`origin.${origin}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {filters.first && <input type="hidden" name="first" value={filters.first} />}
+      <label className="flex min-h-11 items-center gap-2 text-sm text-ink-soft mouse:min-h-9">
+        <input
+          type="checkbox"
+          name="dev"
+          value="1"
+          defaultChecked={filters.dev}
+          className="size-4 accent-violet"
+          data-testid="error-dev-switch"
+        />
+        {t("filters.dev")}
+      </label>
       <label className="flex min-h-11 items-center gap-2 text-sm text-ink-soft mouse:min-h-9">
         <input
           type="checkbox"
@@ -179,7 +226,7 @@ async function SearchForm({ filters, kept }: { filters: ErrorLogFilters; kept: s
       >
         {t("filters.submit")}
       </button>
-      {(filters.rawCode || filters.status || filters.latest) && (
+      {(filters.rawCode || filters.status || filters.latest || filters.origin || filters.dev || filters.first) && (
         <Link
           href={`${PATH}${kept}`}
           prefetch={false}
@@ -192,10 +239,31 @@ async function SearchForm({ filters, kept }: { filters: ErrorLogFilters; kept: s
   );
 }
 
-async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLogFilters; kept: string }) {
+async function GroupList({
+  q,
+  filters,
+  kept,
+  viewer,
+}: {
+  q: AdminQuery;
+  filters: ErrorLogFilters;
+  kept: string;
+  viewer: string;
+}) {
   const invalid = Boolean(filters.rawCode.trim()) && !filters.code;
   const [loaded, t, tFeedback] = await Promise.all([
-    invalid ? null : safe("error groups", () => loadErrorGroups(q, filters)),
+    invalid
+      ? null
+      : safe("error groups", async () => {
+          const groups = await loadErrorGroups(q, filters);
+          const [people, deploys] = await Promise.all([
+            loadErrorPeople(groups.rows.map((row) => row.topUser)),
+            loadDeploymentsByVersion(groups.rows.flatMap((row) => (row.firstVersion ? [row.firstVersion] : []))).catch(
+              () => new Map(),
+            ),
+          ]);
+          return { ...groups, people, deploys };
+        }),
     getTranslations("admin.errors"),
     getTranslations("admin.feedback"),
   ]);
@@ -204,7 +272,7 @@ async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLo
   }
   return (
     <Show loaded={loaded!}>
-      {({ rows, total, version }) => {
+      {({ rows, total, version, people, deploys }) => {
         const href = (extra: Partial<ErrorLogFilters>) =>
           `${PATH}${errorLogSearch({ ...filters, ...extra }, kept)}`;
         return (
@@ -213,6 +281,8 @@ async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLo
               {t("summary", { count: total })}
               {filters.latest ? ` · ${t("versionNote", { version })}` : ""}
               {filters.code ? ` · ${t("codeNote")}` : ""}
+              {filters.first ? ` · ${t("firstNote", { version: filters.first })}` : ""}
+              {filters.dev || filters.code ? "" : ` · ${t("devHidden")}`}
             </p>
             {rows.length === 0 ? (
               <AdminEmpty title={t("emptyTitle")} hint={t("emptyHint")} />
@@ -224,10 +294,10 @@ async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLo
                   { key: "code", label: t("columns.code") },
                   { key: "message", label: t("columns.message") },
                   { key: "where", label: t("columns.where") },
+                  { key: "origin", label: t("columns.origin") },
                   { key: "count", label: t("columns.count"), align: "right" },
-                  { key: "users", label: t("columns.users"), align: "right" },
                   { key: "seen", label: t("columns.seen") },
-                  { key: "version", label: t("columns.version") },
+                  { key: "deploy", label: t("columns.deploy") },
                   { key: "status", label: t("columns.status") },
                 ]}
                 rows={rows.map((row) => {
@@ -254,19 +324,27 @@ async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLo
                         <span className="font-mono text-ink-soft">{row.page}</span>
                         <span className="text-ink-muted">{[source, row.action].filter(Boolean).join(" · ")}</span>
                       </span>,
+                      <GroupOrigin
+                        key="origin"
+                        origin={leadingOrigin(row.origins)}
+                        summary={groupPersonSummary(row.users, row.topUser)}
+                        person={row.topUser ? (people.get(row.topUser) ?? null) : null}
+                        viewer={viewer}
+                        source={row.source}
+                        action={row.action}
+                      />,
                       <span key="count" className="tabular-nums">
                         {count(row.occurrences)}
-                      </span>,
-                      <span key="users" className="tabular-nums">
-                        {count(row.users)}
                       </span>,
                       <span key="seen" className="flex flex-col text-xs tabular-nums">
                         <span className="text-ink">{t("lastAt", { at: when(row.lastAt) })}</span>
                         <span className="text-ink-muted">{t("firstAt", { at: when(row.firstAt) })}</span>
                       </span>,
-                      <span key="version" className="font-mono text-xs text-ink-soft">
-                        {row.lastVersion ?? "–"}
-                      </span>,
+                      <AfterDeployment
+                        key="deploy"
+                        version={row.firstVersion}
+                        deploy={row.firstVersion ? (deploys.get(row.firstVersion) ?? null) : null}
+                      />,
                       <span key="status" className="flex flex-wrap gap-1">
                         <StatusPill tone={STATUS_TONE[row.status]}>{t(`status.${row.status}`)}</StatusPill>
                         {cameBack(row.status, row.returnedAt) && (
@@ -297,9 +375,17 @@ async function GroupList({ q, filters, kept }: { q: AdminQuery; filters: ErrorLo
 }
 
 /** One error: its state, its occurrences, the e-mails about it and the reports filed with its codes. */
-async function GroupDetail({ fingerprint }: { fingerprint: string }) {
+async function GroupDetail({
+  fingerprint,
+  includeDev,
+  viewer,
+}: {
+  fingerprint: string;
+  includeDev: boolean;
+  viewer: string;
+}) {
   const [loaded, t, tFeedback, tControls] = await Promise.all([
-    safe("error group", () => loadErrorGroup(fingerprint)),
+    safe("error group", () => loadErrorGroup(fingerprint, includeDev)),
     getTranslations("admin.errors"),
     getTranslations("admin.feedback"),
     getTranslations("admin.controls"),
@@ -323,6 +409,8 @@ async function GroupDetail({ fingerprint }: { fingerprint: string }) {
     value && tFeedback.has(`browser.${value}`) ? tFeedback(`browser.${value}`) : value;
   const device = (value: string | null) =>
     value && tControls.has(`segmentValues.device.${value}`) ? tControls(`segmentValues.device.${value}`) : null;
+  const locale = await getLocale();
+  const countryLabel = (code: string) => countryName(code, locale);
 
   return (
     <AdminCard
@@ -348,6 +436,37 @@ async function GroupDetail({ fingerprint }: { fingerprint: string }) {
           </p>
         )}
 
+        <section className="flex flex-col gap-2" data-testid="error-people">
+          <h3 className="text-xs font-semibold text-ink-muted">{t("detail.people")}</h3>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
+            {group.people.map((entry) => {
+              const person = entry.userId ? group.directory.get(entry.userId) : undefined;
+              return (
+                <li
+                  key={`${entry.userId ?? "anon"}-${entry.origin}-${entry.country ?? ""}-${entry.device ?? ""}`}
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 text-sm"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <StatusPill tone={ORIGIN_TONE[entry.origin]}>{t(`origin.${entry.origin}`)}</StatusPill>
+                    {entry.userId && person ? (
+                      <PersonLine userId={entry.userId} person={person} viewer={viewer} />
+                    ) : (
+                      <span className="text-ink-soft">
+                        {[entry.country ? countryLabel(entry.country) : t("detail.unknownCountry"), device(entry.device)]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-xs text-ink-muted tabular-nums">
+                    {t("detail.personCount", { count: entry.occurrences })} · {when(entry.lastAt)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-semibold text-ink-muted">
             {t("detail.occurrences", { count: group.occurrences.length })}
@@ -360,8 +479,18 @@ async function GroupDetail({ fingerprint }: { fingerprint: string }) {
                     <span className="text-ink tabular-nums">{when(occurrence.createdAt)}</span>
                     <span className="font-mono text-xs text-ink-soft">{occurrence.code}</span>
                   </span>
-                  <span className="text-xs text-ink-muted">
-                    {[browser(occurrence.browser), device(occurrence.device), occurrence.viewport, occurrence.version]
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                    <StatusPill tone={ORIGIN_TONE[occurrence.origin]}>{t(`origin.${occurrence.origin}`)}</StatusPill>
+                    {[
+                      occurrence.environment && occurrence.environment !== "production"
+                        ? t(`environment.${occurrence.environment}`)
+                        : null,
+                      browser(occurrence.browser),
+                      device(occurrence.device),
+                      occurrence.country ? countryLabel(occurrence.country) : null,
+                      occurrence.viewport,
+                      occurrence.version,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
@@ -506,5 +635,86 @@ async function AlertsTab({ actor, userId }: { actor: AdminActor; userId: string 
         </AdminCard>
       )}
     </div>
+  );
+}
+
+/** A person an error hit: name, e-mail and company, internal labelled, "you" for the viewer, a link to the account. */
+async function PersonLine({ userId, person, viewer }: { userId: string; person: ErrorPerson; viewer: string }) {
+  const t = await getTranslations("admin.errors");
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm">
+      <span className="text-ink">{person.name}</span>
+      {userId === viewer && <StatusPill tone="violet">{t("person.you")}</StatusPill>}
+      {person.email && <span className="text-xs text-ink-soft [overflow-wrap:anywhere]">{person.email}</span>}
+      {person.company && <span className="text-xs text-ink-muted">{person.company}</span>}
+      <UserDetailLink userId={userId} label={t("detail.openUser")} />
+    </span>
+  );
+}
+
+/** The origin column: who it happened to at a glance, or which job or webhook. */
+async function GroupOrigin({
+  origin,
+  summary,
+  person,
+  viewer,
+  source,
+  action,
+}: {
+  origin: ErrorOrigin;
+  summary: { userId: string; others: number } | null;
+  person: ErrorPerson | null;
+  viewer: string;
+  source: string;
+  action: string | null;
+}) {
+  const t = await getTranslations("admin.errors");
+  return (
+    <span className="flex min-w-56 flex-col gap-1" data-testid="error-origin">
+      <span className="flex flex-wrap items-center gap-1">
+        <StatusPill tone={ORIGIN_TONE[origin]}>{t(`origin.${origin}`)}</StatusPill>
+        {origin === "system" && <span className="font-mono text-xs text-ink-soft">{action ?? source}</span>}
+      </span>
+      {summary && person && (
+        <span className="flex flex-col text-xs">
+          <PersonLine userId={summary.userId} person={person} viewer={viewer} />
+          {summary.others > 0 && (
+            <span className="text-ink-muted">{t("person.others", { count: summary.others })}</span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** The deployment its first occurrence ran, with who made it: the likely cause. */
+async function AfterDeployment({
+  version,
+  deploy,
+}: {
+  version: string | null;
+  deploy: { version: string; commits: { claude: boolean; author: string; subject: string; sha: string; files: number }[] } | null;
+}) {
+  const t = await getTranslations("admin.errors");
+  if (!version) return <span className="text-xs text-ink-muted">–</span>;
+  const people = deploy ? commitPeople(deploy.commits) : null;
+  return (
+    <span className="flex flex-col text-xs" data-testid="error-after-deploy">
+      {deploy ? (
+        <AdminViewLink
+          href={`${ADMIN_PATH}/audit?deploy=${deploy.version}`}
+          className="font-mono text-violet underline-offset-4 hover:underline"
+        >
+          {t("deploy.link", { version: deploy.version })}
+        </AdminViewLink>
+      ) : (
+        <span className="font-mono text-ink-soft">{version}</span>
+      )}
+      {people && (
+        <span className="text-ink-muted">
+          {[people.claude > 0 ? t("deploy.claude") : null, ...people.authors.slice(0, 2)].filter(Boolean).join(", ")}
+        </span>
+      )}
+    </span>
   );
 }

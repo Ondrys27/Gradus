@@ -30,6 +30,8 @@ export const PAGE_FILTERS: Record<AdminSectionKey, readonly AdminFilter[]> = {
   retention: METRIC_PAGE,
   features: METRIC_PAGE,
   ai: METRIC_PAGE,
+  // The model of each job, with use over its own 30 days: no period, no segments.
+  models: [],
   game: METRIC_PAGE,
   costs: METRIC_PAGE,
   // Errors, server calls and scheduled jobs belong to no account.
@@ -41,7 +43,8 @@ export const PAGE_FILTERS: Record<AdminSectionKey, readonly AdminFilter[]> = {
   questions: ["period", "internal"],
   // The accounts as they are now: no period.
   users: ["internal", ...ACCOUNT_SEGMENTS],
-  audit: [],
+  // Changes (32.4): the period only; administrators, deployments and jobs belong to no account.
+  audit: ["period"],
   // The catalog in force and its history: no period, no segments.
   plans: [],
   // The ledger of partner codes: every account, its own 30-day summary.
@@ -54,6 +57,8 @@ export const PAGE_FILTERS: Record<AdminSectionKey, readonly AdminFilter[]> = {
   // Errors belong to no account: the period only (a code search ignores it).
   errors: ["period"],
   admins: [],
+  // Trusted devices: one switch and a list.
+  security: [],
   help: [],
 };
 

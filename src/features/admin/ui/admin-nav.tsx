@@ -13,8 +13,10 @@ import {
   CoinsIcon,
   CompassIcon,
   CornerDownRightIcon,
+  CpuIcon,
   GamepadIcon,
   HeartPulseIcon,
+  KeyRoundIcon,
   MailIcon,
   LayoutDashboardIcon,
   LifeBuoyIcon,
@@ -65,6 +67,7 @@ const SECTION_ICONS: Record<AdminSectionKey, LucideIcon> = {
   retention: RepeatIcon,
   features: ActivityIcon,
   ai: BotIcon,
+  models: CpuIcon,
   game: GamepadIcon,
   costs: CoinsIcon,
   health: HeartPulseIcon,
@@ -80,6 +83,7 @@ const SECTION_ICONS: Record<AdminSectionKey, LucideIcon> = {
   integrations: PlugIcon,
   errors: BugIcon,
   admins: ShieldCheckIcon,
+  security: KeyRoundIcon,
   help: LifeBuoyIcon,
 };
 

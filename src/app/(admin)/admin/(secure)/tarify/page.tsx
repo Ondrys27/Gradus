@@ -8,7 +8,8 @@ import { loadPlanUserCounts, type PlanUserCount } from "@/features/admin/server/
 import { ADMIN_FORMAT_SETTINGS } from "@/features/admin/format-metric";
 import { getExchangeRates } from "@/features/currency/server/rates";
 import { formatNumber } from "@/lib/format";
-import { adminCan } from "@/features/admin/roles";
+import { adminCan, adminCanNow } from "@/features/admin/roles";
+import { StepUpCard } from "@/features/admin/ui/step-up-card";
 import { AdminCard } from "@/features/admin/ui/blocks";
 import { AdminPageBar } from "@/features/admin/ui/page-bar";
 import { PlansEditor } from "@/features/admin/ui/plans-editor";
@@ -36,7 +37,9 @@ const PREVIEW_MESSAGES: PreviewMessages = {
 export default async function AdminPlansPage() {
   const context = await requireAdmin();
   await logAdminAction(context, "view", "plans");
-  const canEdit = adminCan(context, "editPlans");
+  // On a trusted device (step 32.4) the catalog wants the code first.
+  const canEdit = adminCanNow(context, "editPlans");
+  const needsCode = adminCan(context, "editPlans") && !canEdit;
 
   const [versions, counts, rates, t, tControls] = await Promise.all([
     loadCatalogVersions(),
@@ -45,6 +48,7 @@ export default async function AdminPlansPage() {
     getTranslations("admin.plans"),
     getTranslations("admin.controls"),
   ]);
+  const tSecurity = await getTranslations("admin.security.stepUp");
   const nameOf = await peopleNamer(
     [versions.published, ...versions.history].map((version) => version.publishedBy),
   );
@@ -60,6 +64,7 @@ export default async function AdminPlansPage() {
     <>
       <AdminPageBar title={t("title")} description={t("description")} />
       <div className="flex flex-col gap-4">
+        {needsCode && <StepUpCard reason={tSecurity("plans")} />}
         {canEdit ? (
           <div data-tutorial="admin-plans-editor">
             <PlansEditor

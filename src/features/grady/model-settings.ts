@@ -450,3 +450,29 @@ export function chooseModel(
   }
   return { model: model(atLeast(choice, spec.minimum)), routedFrom: null };
 }
+
+/**
+ * How the jobs the administration lists spread over the models (step 32.4,
+ * the "Modely AI" widget): per choice (a model or the chat's "auto"), the
+ * jobs on it and what they cost in the usage window. Economy mode puts every
+ * job on its minimum. Ordered as the models are, "auto" first.
+ */
+export function modelSpread(
+  settings: Pick<GradyModelSettings, "features" | "economy">,
+  costOf: (feature: GradyFeature) => number = () => 0,
+  features: readonly GradyFeature[] = SHOWN_FEATURES,
+): { choice: FeatureChoice; features: number; costUsd: number }[] {
+  const order: FeatureChoice[] = [AUTO, ...AI_MODELS.map((model) => model.key)];
+  const rows = new Map<FeatureChoice, { features: number; costUsd: number }>();
+  for (const feature of features) {
+    const choice = settings.economy ? FEATURE_MODELS[feature].minimum : settings.features[feature];
+    const row = rows.get(choice) ?? { features: 0, costUsd: 0 };
+    row.features += 1;
+    row.costUsd += costOf(feature);
+    rows.set(choice, row);
+  }
+  return order.flatMap((choice) => {
+    const row = rows.get(choice);
+    return row ? [{ choice, ...row }] : [];
+  });
+}

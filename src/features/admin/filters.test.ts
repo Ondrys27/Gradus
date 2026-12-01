@@ -27,7 +27,9 @@ describe("filters per page", () => {
     expect(sectionOf("/admin/uzivatele")).toBe("users");
     expect(sectionOf("/admin/uzivatele/0b3c")).toBeNull();
     expect(filtersFor("/admin/uzivatele/0b3c")).toEqual([]);
-    expect(filtersFor("/admin/audit")).toEqual([]);
+    // Changes (32.4) follow the period of the bar.
+    expect(filtersFor("/admin/audit")).toEqual(["period"]);
+    expect(filtersFor("/admin/tarify")).toEqual([]);
     expect(filtersFor("/admin/administratori")).toEqual([]);
   });
 
@@ -78,7 +80,7 @@ describe("active filters", () => {
       { kind: "segment", key: "country", value: "CZ" },
     ]);
     expect(activeFilters(FULL, PAGE_FILTERS.users)).toHaveLength(3);
-    expect(activeFilters(FULL, PAGE_FILTERS.audit)).toEqual([]);
+    expect(activeFilters(FULL, PAGE_FILTERS.plans)).toEqual([]);
   });
 
   it("removes one filter back to its default", () => {

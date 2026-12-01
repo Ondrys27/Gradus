@@ -188,7 +188,7 @@ const ADMIN_SCREENS: Screen[] = [
   { name: "features", path: "/admin/funkce" },
   { name: "game", path: "/admin/hra" },
   { name: "ai", path: "/admin/ai" },
-  { name: "ai-models", path: "/admin/ai?tab=models" },
+  { name: "ai-models", path: "/admin/modely" },
   { name: "explorer", path: "/admin/pruzkumnik" },
   { name: "costs", path: "/admin/naklady" },
   { name: "health", path: "/admin/zdravi" },

@@ -43,7 +43,13 @@ export type ErrorRecordInput = {
   version?: string | null;
   /** For browsers: records per hour of one account / of one address anonymously. */
   limits?: { user: number; anonymous: number };
+  /** Where the code ran (errorEnvironment); production when not given. */
+  environment?: ErrorEnvironment;
+  /** The visitor's country from Vercel's header (two letters). */
+  country?: string | null;
 };
+
+export type ErrorEnvironment = "production" | "preview" | "development" | "test";
 
 const E2E_EMAIL = /^e2e-[a-z0-9-]+@gradus\.local$/i;
 
@@ -57,6 +63,40 @@ export function alertTransport(
 ): "resend" | "mock" {
   return vercelEnv !== "production" && !!email && E2E_EMAIL.test(email) ? "mock" : "resend";
 }
+
+/**
+ * Where an error happened (step 32.4). The local dev server and the
+ * end-to-end tests write to the same database as production: Vercel's
+ * environment says production or preview, a run without it is development,
+ * and the tests' accounts or headers make it a test. The database turns
+ * everything but production into the origin "dev" (error_origin_of).
+ */
+export function errorEnvironment(
+  context: { email?: string | null; e2e?: boolean } = {},
+  env: { vercelEnv?: string; nodeEnv?: string } = {
+    vercelEnv: process.env.VERCEL_ENV,
+    nodeEnv: process.env.NODE_ENV,
+  },
+): ErrorEnvironment {
+  if (context.e2e || (context.email && E2E_EMAIL.test(context.email)) || env.nodeEnv === "test") {
+    return "test";
+  }
+  if (env.vercelEnv === "production" || env.vercelEnv === "preview") return env.vercelEnv;
+  return "development";
+}
+
+/** Requests of the end-to-end tests carry one of their own headers (x-gradus-e2e-…). */
+export function hasE2eHeader(names: Iterable<string>): boolean {
+  for (const name of names) if (name.toLowerCase().startsWith("x-gradus-e2e")) return true;
+  return false;
+}
+
+/** A cron job or the payment webhook: nobody's own request, the system's. */
+export function isSystemPlace(source: string, page: string): boolean {
+  return source === "cron" || page.startsWith("/api/cron/") || page.startsWith("/api/stripe/webhook");
+}
+
+const COUNTRY = /^[A-Z]{2}$/;
 
 const DIGEST = /^[A-Za-z0-9_@-]{1,64}$/;
 const VERSION = /^[A-Za-z0-9._-]{1,40}$/;
@@ -92,6 +132,9 @@ export function prepareErrorRecord(input: ErrorRecordInput) {
     _transport: alertTransport(input.email),
     _limit_user: input.limits?.user,
     _limit_anonymous: input.limits?.anonymous,
+    _environment: input.environment ?? errorEnvironment({ email: input.email }),
+    _origin_hint: isSystemPlace(input.source, page) ? "system" : undefined,
+    _country: input.country && COUNTRY.test(input.country) ? input.country : undefined,
   };
 }
 
@@ -143,6 +186,7 @@ export function captureServerError(
         email: context.email ?? null,
         userAgent: context.userAgent ?? null,
         ip: context.ip ?? null,
+        environment: errorEnvironment({ email: context.email ?? null }),
       },
       admin,
     );
@@ -246,6 +290,8 @@ export function captureRequestError(
         email,
         userAgent: header(request.headers, "user-agent"),
         ip: forwarded || header(request.headers, "x-real-ip"),
+        environment: errorEnvironment({ email, e2e: hasE2eHeader(Object.keys(request.headers)) }),
+        country: header(request.headers, "x-vercel-ip-country"),
       },
       admin,
     );

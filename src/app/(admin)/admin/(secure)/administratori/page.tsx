@@ -6,6 +6,8 @@ import { ADMIN_FORMAT_SETTINGS } from "@/features/admin/format-metric";
 import { loadAdminMembers, loadOpenInvites } from "@/features/admin/server/admins-data";
 import { logAdminAction } from "@/features/admin/server/audit";
 import { requireAdminPower } from "@/features/admin/server/guard";
+import { adminCanNow } from "@/features/admin/roles";
+import { StepUpCard } from "@/features/admin/ui/step-up-card";
 import { loadPeople } from "@/features/admin/server/people";
 import { displayName } from "@/features/admin/display-name";
 import {
@@ -35,6 +37,17 @@ const when = (iso: string | null, empty: string) =>
 export default async function AdminAdminsPage() {
   const context = await requireAdminPower("manageAdmins");
   await logAdminAction(context, "view", "admins");
+  if (!adminCanNow(context, "manageAdmins")) {
+    // A trusted device (step 32.4): this section always wants the code.
+    const tSecurity = await getTranslations("admin.security.stepUp");
+    const tAdmins = await getTranslations("admin.admins");
+    return (
+      <>
+        <AdminPageBar title={tAdmins("title")} description={tAdmins("description")} />
+        <StepUpCard reason={tSecurity("admins")} />
+      </>
+    );
+  }
 
   const [members, invites, t, tBrowser, tDevice, tPeople] = await Promise.all([
     loadAdminMembers(),

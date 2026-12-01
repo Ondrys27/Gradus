@@ -206,7 +206,7 @@ export const GROUP_D_ELEMENTS: readonly UiElement[] = [
   { key: "admin-ai-tabs", section: "adminProduct", path: AI, safe: true },
   { key: "admin-ai-budget", section: "adminProduct", path: AI },
   { key: "admin-ai-caps", section: "adminProduct", path: AI },
-  { key: "admin-ai-models", section: "adminProduct", path: `${AI}?tab=models` },
+  { key: "admin-ai-models", section: "adminProduct", path: `${ADMIN}/modely` },
   { key: "admin-ai-chat", section: "adminProduct", path: `${AI}?tab=chat` },
   { key: "admin-ai-rules", section: "adminProduct", path: `${AI}?tab=rules` },
 

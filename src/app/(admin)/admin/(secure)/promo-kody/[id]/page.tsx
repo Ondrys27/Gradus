@@ -8,7 +8,8 @@ import { z } from "zod";
 import { StatusPill } from "@/components/ui/status-pill";
 import { ADMIN_PATH } from "@/features/admin/access";
 import { ADMIN_FORMAT_SETTINGS } from "@/features/admin/format-metric";
-import { adminCan, mayExport } from "@/features/admin/roles";
+import { adminCan, adminCanNow, mayExport } from "@/features/admin/roles";
+import { StepUpCard } from "@/features/admin/ui/step-up-card";
 import { logAdminAction } from "@/features/admin/server/audit";
 import { requireAdmin } from "@/features/admin/server/guard";
 import { peopleNamer } from "@/features/admin/server/people";
@@ -76,7 +77,10 @@ export default async function AdminPromoCodePage({ params, searchParams }: Props
     ...users.map((u) => u.userId),
     ...payouts.map((p) => p.userId),
   ]);
-  const canPay = adminCan(context, "managePayouts");
+  // On a trusted device (step 32.4) payouts want the code first.
+  const canPay = adminCanNow(context, "managePayouts");
+  const payNeedsCode = adminCan(context, "managePayouts") && !canPay;
+  const tSecurity = await getTranslations("admin.security.stepUp");
   const canExport = mayExport(context, "promo_payouts");
   const date = (value: string) => formatDate(new Date(value), ADMIN_FORMAT_SETTINGS);
   const money = (value: number, currency: string) =>
@@ -113,6 +117,7 @@ export default async function AdminPromoCodePage({ params, searchParams }: Props
         {t("detail.back")}
       </Link>
       <div className="flex flex-col gap-4">
+        {payNeedsCode && <StepUpCard reason={tSecurity("payouts")} />}
         <AdminCard title={t("detail.overview")} actions={<PromoStatePill code={code} />}>
           <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <Fact label={t("detail.partner")}>

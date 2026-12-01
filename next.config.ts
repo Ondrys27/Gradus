@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { LEGACY_REDIRECTS } from "./src/lib/routes";
@@ -19,10 +20,25 @@ function supabaseStoragePattern() {
   ];
 }
 
+/**
+ * What scripts/deploy-manifest.mjs wrote before the build (the commits since
+ * the previous deployment, step 32.4), for the server code that records the
+ * deployment on its first start. Empty without the file (dev, tests).
+ */
+function deployManifest(): string {
+  try {
+    return existsSync("deploy-manifest.json") ? readFileSync("deploy-manifest.json", "utf8").trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 const nextConfig: NextConfig = {
-  // The deployment's short commit for bug reports (src/lib/app-version.ts).
+  // The deployment's short commit for bug reports (src/lib/app-version.ts),
+  // and its commits for the administration's list of changes (server only).
   env: {
     NEXT_PUBLIC_APP_VERSION: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "dev",
+    GRADUS_DEPLOY_MANIFEST: deployManifest(),
   },
   // A production build next to a running dev server (bun run e2e against a
   // build) needs its own folder; everything else keeps the default .next.

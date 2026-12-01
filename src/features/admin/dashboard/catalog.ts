@@ -84,9 +84,11 @@ export const ADMIN_WIDGETS = [
   { key: "aiSpend", category: "ai", sizes: ["S", "M", "L"], defaultSize: "M", href: `${P}/ai`, ...noSettings },
   { key: "aiPerUser", category: "ai", sizes: ["S", "M"], defaultSize: "S", href: `${P}/ai`, ...withPeriod },
   { key: "aiTopUsers", category: "ai", sizes: ["M", "L"], defaultSize: "L", href: `${P}/ai`, ...withPeriod },
-  { key: "aiByFeature", category: "ai", sizes: ["M", "L"], defaultSize: "L", href: `${P}/ai?tab=models`, ...withPeriod },
-  { key: "aiEconomy", category: "ai", sizes: ["S", "M"], defaultSize: "S", href: `${P}/ai?tab=models`, ...noSettings },
-  { key: "aiSavings", category: "ai", sizes: ["M", "L"], defaultSize: "M", href: `${P}/ai?tab=models`, ...noSettings },
+  { key: "aiByFeature", category: "ai", sizes: ["M", "L"], defaultSize: "L", href: `${P}/modely`, ...withPeriod },
+  // Modely AI (32.4): how many jobs run on which model, the spend, a way to change it.
+  { key: "aiModels", category: "ai", sizes: ["S", "M", "L"], defaultSize: "M", href: `${P}/modely`, ...noSettings },
+  { key: "aiEconomy", category: "ai", sizes: ["S", "M"], defaultSize: "S", href: `${P}/modely`, ...noSettings },
+  { key: "aiSavings", category: "ai", sizes: ["M", "L"], defaultSize: "M", href: `${P}/modely`, ...noSettings },
   // --- Product --------------------------------------------------------------
   { key: "topFeatures", category: "product", sizes: ["M", "L"], defaultSize: "L", href: `${P}/funkce`, ...withPeriod },
   { key: "tutorial", category: "product", sizes: ["S", "M", "L"], defaultSize: "M", href: `${P}/aktivace`, ...withPeriod },

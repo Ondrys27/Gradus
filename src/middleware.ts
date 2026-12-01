@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import {
   ADMIN_PATH_HEADER,
   adminLoginUrl,
+  ADMIN_DEVICE_COOKIE,
   claimsMayEnterAdmin,
   isAdminPath,
   isAdminPublicPath,
@@ -105,7 +106,7 @@ async function route(request: NextRequest) {
   // token.
   if (isAdminPath(pathname) && !isAdminPublicPath(pathname)) {
     let allowed = false;
-    if (claimsMayEnterAdmin(data?.claims)) {
+    if (claimsMayEnterAdmin(data?.claims, { trustedDevice: request.cookies.has(ADMIN_DEVICE_COOKIE) })) {
       const touched = await supabase.rpc("admin_session_touch", { _activity: true });
       allowed = !touched.error && parseSessionStatus(touched.data).status === "ok";
     }

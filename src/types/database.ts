@@ -447,6 +447,7 @@ export type Database = {
           last_seen_at: string
           session_id: string
           started_at: string
+          trusted_device_id: string | null
           user_id: string
         }
         ComputedFields: never
@@ -455,6 +456,7 @@ export type Database = {
           last_seen_at?: string
           session_id: string
           started_at: string
+          trusted_device_id?: string | null
           user_id: string
         }
         Update: {
@@ -462,6 +464,52 @@ export type Database = {
           last_seen_at?: string
           session_id?: string
           started_at?: string
+          trusted_device_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_sessions_trusted_device_id_fkey"
+            columns: ["trusted_device_id"]
+            isOneToOne: false
+            referencedRelation: "admin_trusted_devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_trusted_devices: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          ip_hash: string | null
+          label: string | null
+          last_used_at: string | null
+          revoked_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          ip_hash?: string | null
+          label?: string | null
+          last_used_at?: string | null
+          revoked_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          ip_hash?: string | null
+          label?: string | null
+          last_used_at?: string | null
+          revoked_at?: string | null
+          token_hash?: string
           user_id?: string
         }
         Relationships: []
@@ -2794,6 +2842,55 @@ export type Database = {
         }
         Relationships: []
       }
+      deployments: {
+        Row: {
+          base_sha: string | null
+          branch: string | null
+          built_at: string | null
+          commits: Json
+          deployed_at: string
+          environment: string
+          files_changed: number
+          id: string
+          migrations: string[]
+          repo_url: string | null
+          sha: string
+          truncated: boolean
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_sha?: string | null
+          branch?: string | null
+          built_at?: string | null
+          commits?: Json
+          deployed_at?: string
+          environment: string
+          files_changed?: number
+          id?: string
+          migrations?: string[]
+          repo_url?: string | null
+          sha: string
+          truncated?: boolean
+          version: string
+        }
+        Update: {
+          base_sha?: string | null
+          branch?: string | null
+          built_at?: string | null
+          commits?: Json
+          deployed_at?: string
+          environment?: string
+          files_changed?: number
+          id?: string
+          migrations?: string[]
+          repo_url?: string | null
+          sha?: string
+          truncated?: boolean
+          version?: string
+        }
+        Relationships: []
+      }
       deal_assignees: {
         Row: {
           assignee_id: string
@@ -3175,14 +3272,17 @@ export type Database = {
           app_version: string | null
           browser: string | null
           code: string
+          country: string | null
           created_at: string
           device: string | null
           digest: string | null
+          environment: string | null
           fingerprint: string
           id: string
           ip_hash: string | null
           locale: string | null
           message: string
+          origin: string | null
           page: string
           source: string
           stack: string | null
@@ -3197,14 +3297,17 @@ export type Database = {
           app_version?: string | null
           browser?: string | null
           code: string
+          country?: string | null
           created_at?: string
           device?: string | null
           digest?: string | null
+          environment?: string | null
           fingerprint: string
           id?: string
           ip_hash?: string | null
           locale?: string | null
           message: string
+          origin?: string | null
           page: string
           source: string
           stack?: string | null
@@ -3218,14 +3321,17 @@ export type Database = {
           app_version?: string | null
           browser?: string | null
           code?: string
+          country?: string | null
           created_at?: string
           device?: string | null
           digest?: string | null
+          environment?: string | null
           fingerprint?: string
           id?: string
           ip_hash?: string | null
           locale?: string | null
           message?: string
+          origin?: string | null
           page?: string
           source?: string
           stack?: string | null
@@ -8335,6 +8441,20 @@ export type Database = {
           with_files: number
         }[]
       }
+      admin_applied_migrations: {
+        Args: { _names: string[] }
+        Returns: {
+          applied: boolean
+          name: string
+        }[]
+      }
+      admin_deployment_new_errors: {
+        Args: { _versions: string[] }
+        Returns: {
+          groups: number
+          version: string
+        }[]
+      }
       admin_digest_facts: { Args: { _day: string }; Returns: Json }
       admin_email_taken: { Args: { _email: string }; Returns: boolean }
       admin_email_usage: { Args: { _tz?: string }; Returns: Json }
@@ -8351,12 +8471,26 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_error_group_people: {
+        Args: { _fingerprint: string; _include_dev?: boolean }
+        Returns: {
+          country: string
+          device: string
+          last_at: string
+          occurrences: number
+          origin: string
+          user_id: string
+        }[]
+      }
       admin_error_groups: {
         Args: {
           _code?: string
+          _first_version?: string
           _from: string
+          _include_dev?: boolean
           _limit?: number
           _offset?: number
+          _origin?: string
           _status?: string
           _to: string
           _version?: string
@@ -8365,15 +8499,18 @@ export type Database = {
           action: string
           fingerprint: string
           first_at: string
+          first_version: string
           last_at: string
           last_code: string
           last_version: string
           message: string
           occurrences: number
+          origins: string[]
           page: string
           returned_at: string
           source: string
           status: string
+          top_user: string
           total: number
           users: number
         }[]
@@ -8644,6 +8781,36 @@ export type Database = {
       admin_set_app_setting: {
         Args: { _ip_hash?: string; _key: string; _value: Json }
         Returns: Json
+      }
+      admin_set_trusted_devices: {
+        Args: { _enabled: boolean; _ip_hash?: string }
+        Returns: boolean
+      }
+      admin_trusted_device_add: {
+        Args: {
+          _ip_hash?: string
+          _label?: string
+          _token_hash: string
+          _user_id: string
+        }
+        Returns: string
+      }
+      admin_trusted_device_revoke: {
+        Args: { _id: string; _ip_hash?: string }
+        Returns: boolean
+      }
+      admin_trusted_devices_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      admin_trusted_session_open: {
+        Args: {
+          _device_id: string
+          _session_id: string
+          _token_hash: string
+          _user_id: string
+        }
+        Returns: boolean
       }
       admin_set_level: {
         Args: { _ip_hash?: string; _level: string; _user_id: string }
@@ -9582,20 +9749,32 @@ export type Database = {
         }[]
       }
       error_alerts_audit: { Args: { _value: Json }; Returns: Json }
+      error_origin_of: {
+        Args: {
+          _environment: string
+          _hint?: string
+          _transport?: string
+          _user_id: string
+        }
+        Returns: string
+      }
       error_event_record: {
         Args: {
           _action?: string
           _app_version?: string
           _browser?: string
           _code: string
+          _country?: string
           _device?: string
           _digest?: string
+          _environment?: string
           _fingerprint: string
           _ip_hash?: string
           _limit_anonymous?: number
           _limit_user?: number
           _locale?: string
           _message: string
+          _origin_hint?: string
           _page: string
           _source: string
           _stack?: string
@@ -9607,6 +9786,22 @@ export type Database = {
           event_id: string
           outcome: string
         }[]
+      }
+      deployment_record: {
+        Args: {
+          _base_sha?: string
+          _branch?: string
+          _built_at?: string
+          _commits?: Json
+          _environment: string
+          _files_changed?: number
+          _migrations?: string[]
+          _repo_url?: string
+          _sha: string
+          _truncated?: boolean
+          _version: string
+        }
+        Returns: boolean
       }
       evaluate_achievements: { Args: Record<PropertyKey, never>; Returns: Json }
       fakturoid_apply_invoice: {

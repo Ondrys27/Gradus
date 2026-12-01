@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cameBack, errorLogSearch, parseErrorLogFilters, stackHead, statusChange } from "./error-log";
+import {
+  cameBack,
+  errorLogSearch,
+  groupPersonSummary,
+  leadingOrigin,
+  parseErrorLogFilters,
+  stackHead,
+  statusChange,
+} from "./error-log";
 
 const FP = "0123456789abcdef0123456789abcdef";
 
@@ -13,6 +21,9 @@ describe("parseErrorLogFilters", () => {
       code: "GR-AB12",
       rawCode: " gr-ab12 ",
       latest: true,
+      origin: null,
+      dev: false,
+      first: null,
       group: FP,
       page: 2,
     });
@@ -23,6 +34,35 @@ describe("parseErrorLogFilters", () => {
       page: 0,
       code: null,
     });
+  });
+});
+
+describe("the origin of errors (32.4)", () => {
+  it("reads the origin, the development switch and the deployment", () => {
+    expect(parseErrorLogFilters({ origin: "internal", dev: "1", first: "abc1234" })).toMatchObject({
+      origin: "internal",
+      dev: true,
+      first: "abc1234",
+    });
+    // Asking for development errors shows them without the switch; nonsense is dropped.
+    expect(parseErrorLogFilters({ origin: "dev" })).toMatchObject({ origin: "dev", dev: true });
+    expect(parseErrorLogFilters({ origin: "robot", first: "a b" })).toMatchObject({
+      origin: null,
+      dev: false,
+      first: null,
+    });
+    expect(errorLogSearch({ origin: "system", dev: true, first: "abc1234" })).toBe(
+      "?origin=system&dev=1&first=abc1234",
+    );
+  });
+
+  it("labels a group by its most telling origin and names the person it hit most", () => {
+    expect(leadingOrigin(["dev", "user"])).toBe("user");
+    expect(leadingOrigin(["anonymous", "internal"])).toBe("internal");
+    expect(leadingOrigin(["system"])).toBe("system");
+    expect(leadingOrigin([])).toBe("user");
+    expect(groupPersonSummary(3, "u1")).toEqual({ userId: "u1", others: 2 });
+    expect(groupPersonSummary(0, null)).toBeNull();
   });
 });
 

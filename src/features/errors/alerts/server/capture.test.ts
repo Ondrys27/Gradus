@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { alertTransport, isFrameworkSignal, prepareErrorRecord } = await import("./capture");
+const { alertTransport, errorEnvironment, hasE2eHeader, isFrameworkSignal, isSystemPlace, prepareErrorRecord } =
+  await import("./capture");
 
 beforeAll(() => {
   process.env.SUPABASE_SECRET_KEY ??= "test-secret";
@@ -62,6 +63,41 @@ describe("prepareErrorRecord", () => {
       _limit_user: 30,
       _limit_anonymous: 10,
     });
+  });
+});
+
+describe("where an error happened (32.4)", () => {
+  it("is production or preview on Vercel, development elsewhere, a test for the tests", () => {
+    expect(errorEnvironment({}, { vercelEnv: "production" })).toBe("production");
+    expect(errorEnvironment({}, { vercelEnv: "preview" })).toBe("preview");
+    expect(errorEnvironment({}, { vercelEnv: undefined, nodeEnv: "development" })).toBe("development");
+    expect(errorEnvironment({}, { vercelEnv: "development" })).toBe("development");
+    expect(errorEnvironment({ email: "e2e-x-1@gradus.local" }, { vercelEnv: "production" })).toBe("test");
+    expect(errorEnvironment({ e2e: true }, { vercelEnv: undefined })).toBe("test");
+    expect(errorEnvironment({}, { nodeEnv: "test" })).toBe("test");
+  });
+
+  it("knows the tests' headers, cron jobs and the webhook", () => {
+    expect(hasE2eHeader(["accept", "x-gradus-e2e-model"])).toBe(true);
+    expect(hasE2eHeader(["accept", "x-gradus-space"])).toBe(false);
+    expect(isSystemPlace("cron", "/api/cron/x")).toBe(true);
+    expect(isSystemPlace("route", "/api/stripe/webhook")).toBe(true);
+    expect(isSystemPlace("route", "/api/grady")).toBe(false);
+  });
+
+  it("passes the environment, the system hint and a valid country", () => {
+    const args = prepareErrorRecord({
+      ...INPUT,
+      source: "cron",
+      page: "/api/cron/exchange-rates",
+      environment: "production",
+      country: "CZ",
+    });
+    expect(args).toMatchObject({ _environment: "production", _origin_hint: "system", _country: "CZ" });
+    const other = prepareErrorRecord({ ...INPUT, environment: "development", country: "cz" });
+    expect(other._origin_hint).toBeUndefined();
+    expect(other._country).toBeUndefined();
+    expect(other._environment).toBe("development");
   });
 });
 

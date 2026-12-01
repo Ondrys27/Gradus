@@ -284,3 +284,34 @@ describe("step 28.9: the comparison runs on the model it names", () => {
     expect(SETTABLE_FEATURES).toContain("compare_judge");
   });
 });
+
+describe("Modely AI (32.4)", () => {
+  it("lists every job people use, the newer ones too, with a choice of model", async () => {
+    const { SHOWN_FEATURES, SETTABLE_FEATURES } = await import("./model-settings");
+    for (const feature of ["guide_answer", "meeting_notes", "reward_setup", "summary", "chat", "briefing"] as const) {
+      expect(SHOWN_FEATURES).toContain(feature);
+      expect(SETTABLE_FEATURES).toContain(feature);
+    }
+  });
+
+  it("spreads the jobs over the models, economy mode on their minimum", async () => {
+    const { modelSpread, DEFAULT_GRADY_MODELS } = await import("./model-settings");
+    const spread = modelSpread(DEFAULT_GRADY_MODELS, (feature) => (feature === "chat" ? 2 : 0.5), [
+      "chat",
+      "summary",
+      "meeting_notes",
+      "analysis",
+    ]);
+    expect(spread).toEqual([
+      { choice: "auto", features: 1, costUsd: 2 },
+      { choice: "haiku", features: 1, costUsd: 0.5 },
+      { choice: "sonnet", features: 1, costUsd: 0.5 },
+      { choice: "opus", features: 1, costUsd: 0.5 },
+    ]);
+    const economy = modelSpread({ ...DEFAULT_GRADY_MODELS, economy: true }, undefined, ["chat", "meeting_notes"]);
+    expect(economy).toEqual([
+      { choice: "haiku", features: 1, costUsd: 0 },
+      { choice: "sonnet", features: 1, costUsd: 0 },
+    ]);
+  });
+});

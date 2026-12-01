@@ -1,16 +1,24 @@
 import "server-only";
 import { cache } from "react";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect, RedirectType } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
+  ADMIN_DEVICE_COOKIE,
   ADMIN_PATH_HEADER,
   adminLoginUrl,
   claimsMayEnterAdmin,
   parseSessionStatus,
 } from "../access";
-import { adminCan, type AdminLevel, type AdminPower, type AdminRole } from "../roles";
+import {
+  adminCan,
+  adminCanNow,
+  type AdminFactor,
+  type AdminLevel,
+  type AdminPower,
+  type AdminRole,
+} from "../roles";
 
 export type AdminContext = {
   userId: string;
@@ -20,6 +28,11 @@ export type AdminContext = {
   level: AdminLevel;
   /** When the 8-hour limit ends the admin session, ISO. */
   expiresAt: string;
+  /**
+   * How the session was opened (step 32.4): with the code, or on a trusted
+   * device with the password only. The sensitive powers (CODE_POWERS) want the code.
+   */
+  factor: AdminFactor;
 };
 
 /**
@@ -32,7 +45,8 @@ export const adminAccess = cache(
       const supabase = await createClient();
       const { data } = await supabase.auth.getClaims();
       const claims = data?.claims;
-      if (!claimsMayEnterAdmin(claims)) return null;
+      const trustedDevice = (await cookies()).has(ADMIN_DEVICE_COOKIE);
+      if (!claimsMayEnterAdmin(claims, { trustedDevice })) return null;
       const { data: touched, error } = await supabase.rpc("admin_session_touch", {
         _activity: activity,
       });
@@ -54,6 +68,7 @@ export const adminAccess = cache(
         role: session.role,
         level: session.level,
         expiresAt: session.expiresAt,
+        factor: session.factor,
       };
     } catch (error) {
       console.error("[admin] session check threw", error);
@@ -87,10 +102,13 @@ export async function requireAdminPower(what: AdminPower, activity = false): Pro
   return context;
 }
 
-/** For server actions: the context only when the role and level may do `what`. */
+/**
+ * For server actions: the context only when the role and level may do `what`
+ * now (the sensitive powers not from a trusted device without the code).
+ */
 export async function adminAccessFor(what: AdminPower): Promise<AdminContext | null> {
   const context = await adminAccess(true);
-  return context && adminCan(context, what) ? context : null;
+  return context && adminCanNow(context, what) ? context : null;
 }
 
 /** For route handlers: the same 404 as an unknown address. */

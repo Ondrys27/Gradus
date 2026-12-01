@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/features/auth/submit-button";
 import { APP_NAME } from "@/lib/constants";
-import { safeAdminNextPath } from "./access";
+import { safeAdminNextPath, TRUSTED_DEVICE_DAYS } from "./access";
 import {
   adminInviteSignIn,
   adminSignIn,
@@ -45,6 +45,8 @@ export function AdminLogin({ next, invite }: { next?: string; invite?: string })
   const t = useTranslations("admin.login");
   const [step, setStep] = useState<Step>("password");
   const [restarted, setRestarted] = useState(false);
+  // Whether the owner switched trusted devices on (the code step may remember this browser).
+  const [trustOffered, setTrustOffered] = useState(false);
 
   // Stable, so the steps' effects run once per step.
   const restart = useCallback(() => {
@@ -57,10 +59,16 @@ export function AdminLogin({ next, invite }: { next?: string; invite?: string })
   const skipBackup = useCallback(() => {
     void skipAdminBackup().catch(() => undefined).finally(enter);
   }, [enter]);
-  const afterPassword = useCallback((next: "enroll" | "verify") => {
-    setRestarted(false);
-    setStep(next);
-  }, []);
+  const afterPassword = useCallback(
+    (next: "enroll" | "verify" | "trusted", trust?: boolean) => {
+      setRestarted(false);
+      // A trusted device: the password was enough (step 32.4).
+      if (next === "trusted") return enter();
+      setTrustOffered(Boolean(trust) && !invite);
+      setStep(next);
+    },
+    [enter, invite],
+  );
 
   return (
     <GlowCard interactive={false} className="flex flex-col gap-6 p-6 md:p-8">
@@ -75,13 +83,20 @@ export function AdminLogin({ next, invite }: { next?: string; invite?: string })
           title={t("verifyTitle")}
           description={t("verifyDescription")}
           submitLabel={t("verifySubmit")}
-          onSubmit={(code) => verifyAdminCode({ mode: "login", code, invite })}
+          trustOffered={trustOffered}
+          onSubmit={(code, trust) => verifyAdminCode({ mode: "login", code, invite, trust })}
           onDone={enter}
           onRestart={restart}
         />
       )}
       {step === "enroll" && (
-        <EnrollStep kind="primary" invite={invite} onDone={toBackup} onRestart={restart} />
+        <EnrollStep
+          kind="primary"
+          invite={invite}
+          trustOffered={trustOffered}
+          onDone={toBackup}
+          onRestart={restart}
+        />
       )}
       {step === "backup" && (
         <div className="flex flex-col gap-5">
@@ -142,14 +157,14 @@ function PasswordStep({
   onNext,
 }: {
   restarted: boolean;
-  onNext: (next: "enroll" | "verify") => void;
+  onNext: (next: "enroll" | "verify" | "trusted", trust?: boolean) => void;
 }) {
   const t = useTranslations("admin.login");
   const tAuth = useTranslations("auth.fields");
   const [state, action] = useActionState<AdminSignInState, FormData>(adminSignIn, { ok: false });
 
   useEffect(() => {
-    if (state.ok) onNext(state.next);
+    if (state.ok) onNext(state.next, "trust" in state ? state.trust : false);
   }, [state, onNext]);
 
   const problem: Problem =
@@ -201,7 +216,7 @@ function InvitePasswordStep({
 }: {
   invite: string;
   restarted: boolean;
-  onNext: (next: "enroll" | "verify") => void;
+  onNext: (next: "enroll" | "verify" | "trusted", trust?: boolean) => void;
 }) {
   const t = useTranslations("admin.invite");
   const tAuth = useTranslations("auth.fields");
@@ -280,10 +295,11 @@ function InvitePasswordStep({
   );
 }
 
-function CodeStep({
+export function CodeStep({
   title,
   description,
   submitLabel,
+  trustOffered = false,
   onSubmit,
   onDone,
   onRestart,
@@ -292,20 +308,23 @@ function CodeStep({
   title?: string;
   description?: string;
   submitLabel: string;
-  onSubmit: (code: string) => ReturnType<typeof verifyAdminCode>;
+  /** "Trust this device for 7 days" under the code (step 32.4), unticked by default. */
+  trustOffered?: boolean;
+  onSubmit: (code: string, trust: boolean) => ReturnType<typeof verifyAdminCode>;
   onDone: (next: "backup" | "admin") => void;
   onRestart: () => void;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("admin.login");
   const [code, setCode] = useState("");
+  const [trust, setTrust] = useState(false);
   const [problem, setProblem] = useState<Problem>(null);
   const [pending, startTransition] = useTransition();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     startTransition(async () => {
-      const result = await onSubmit(code).catch(() => ({
+      const result = await onSubmit(code, trustOffered && trust).catch(() => ({
         ok: false as const,
         error: "generic" as const,
       }));
@@ -338,6 +357,22 @@ function CodeStep({
           className="text-center font-mono text-2xl tracking-[0.4em] tabular-nums"
         />
       </FormField>
+      {trustOffered && (
+        <label className="flex min-h-11 items-start gap-3 text-sm text-ink-soft mouse:min-h-9">
+          <input
+            type="checkbox"
+            name="trust"
+            checked={trust}
+            onChange={(event) => setTrust(event.target.checked)}
+            className="mt-0.5 size-4 accent-violet"
+            data-testid="admin-trust-device"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-ink">{t("trustDevice", { days: TRUSTED_DEVICE_DAYS })}</span>
+            <span className="text-xs text-ink-muted">{t("trustDeviceHint", { days: TRUSTED_DEVICE_DAYS })}</span>
+          </span>
+        </label>
+      )}
       <ProblemAlert problem={problem} />
       <Button type="submit" size="lg" className="w-full" disabled={pending || code.length !== 6}>
         {pending && (
@@ -352,11 +387,13 @@ function CodeStep({
 function EnrollStep({
   kind,
   invite,
+  trustOffered = false,
   onDone,
   onRestart,
 }: {
   kind: "primary" | "backup";
   invite?: string;
+  trustOffered?: boolean;
   onDone: () => void;
   onRestart: () => void;
 }) {
@@ -413,12 +450,14 @@ function EnrollStep({
       title={title}
       description={description}
       submitLabel={t("enrollSubmit")}
-      onSubmit={(code) =>
+      trustOffered={kind === "primary" && trustOffered}
+      onSubmit={(code, trust) =>
         verifyAdminCode({
           mode: kind === "primary" ? "enroll" : "backup",
           code,
           factorId: factor.factorId,
           invite,
+          trust,
         })
       }
       onDone={onDone}

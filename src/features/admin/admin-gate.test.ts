@@ -75,6 +75,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@supabase/ssr", () => ({ createServerClient: () => userClient() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => userClient() }));
 vi.mock("next/headers", () => ({
+  cookies: async () => ({ has: () => false, get: () => undefined }),
   headers: async () => {
     const headers = new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" });
     if (state.adminPathHeader) headers.set("x-gradus-admin-path", state.adminPathHeader);
@@ -287,6 +288,7 @@ describe("requireAdmin", () => {
       role: "owner",
       level: "full",
       expiresAt: "2026-10-08T20:00:00Z",
+      factor: "totp",
     });
   });
 });
@@ -294,15 +296,15 @@ describe("requireAdmin", () => {
 describe("audit export", () => {
   it("is a 404 for a regular user and the owner without aal2, and writes nothing", async () => {
     signIn(USER, "aal2");
-    expect((await exportAudit()).status).toBe(404);
+    expect((await exportAudit(new Request("https://gradus.test/admin/audit/export"))).status).toBe(404);
     signIn(OWNER, "aal1");
-    expect((await exportAudit()).status).toBe(404);
+    expect((await exportAudit(new Request("https://gradus.test/admin/audit/export"))).status).toBe(404);
     expect(state.audit).toEqual([]);
   });
 
   it("is written to the audit with the owner and an IP fingerprint", async () => {
     signIn(OWNER, "aal2");
-    const response = await exportAudit();
+    const response = await exportAudit(new Request("https://gradus.test/admin/audit/export"));
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toContain("text/csv");
     const csv = await response.text();
@@ -322,7 +324,7 @@ describe("audit export", () => {
   it("exports nothing when the audit cannot be written", async () => {
     signIn(OWNER, "aal2");
     state.auditError = { message: "down" };
-    expect((await exportAudit()).status).toBe(503);
+    expect((await exportAudit(new Request("https://gradus.test/admin/audit/export"))).status).toBe(503);
   });
 });
 
@@ -354,7 +356,7 @@ describe("the admin role", () => {
 
   it("cannot export the audit or rows that name people, but exports numbers", async () => {
     signIn(ADMIN, "aal2");
-    expect((await exportAudit()).status).toBe(404);
+    expect((await exportAudit(new Request("https://gradus.test/admin/audit/export"))).status).toBe(404);
     expect(await recordExport("table.ai.top_users.csv")).toEqual({ ok: false });
     expect(state.audit).toEqual([]);
     expect(await recordExport("chart.ai.cost.csv")).toEqual({ ok: true });

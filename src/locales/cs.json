@@ -8569,14 +8569,16 @@
         "emailTaken": "S tímto e-mailem už účet existuje. Přepni na „Mám účet“ a přihlas se.",
         "passwordTooShort": "Heslo musí mít aspoň 8 znaků.",
         "passwordTooLong": "Heslo může mít nejvýš 72 znaků."
-      }
+      },
+      "trustDevice": "Důvěřovat tomuto zařízení {days} dní",
+      "trustDeviceHint": "Heslo zadáš dál, kód z aplikace tady {days} dní ne. Jen na vlastním počítači nebo telefonu."
     },
     "shell": {
       "title": "Administrace",
       "signOut": "Odhlásit",
       "nav": {
         "overview": "Přehled",
-        "audit": "Audit",
+        "audit": "Změny",
         "growth": "Růst",
         "activation": "Aktivace",
         "retention": "Retence",
@@ -8596,7 +8598,9 @@
         "help": "Nápověda",
         "integrations": "Integrace",
         "notifications": "Upozornění",
-        "questions": "Otázky uživatelů"
+        "questions": "Otázky uživatelů",
+        "models": "Modely AI",
+        "security": "Zabezpečení"
       },
       "soon": "Brzy",
       "groups": {
@@ -8625,18 +8629,20 @@
       "signupWithoutConfirmation": "Veřejná registrace je zapnutá (PUBLIC_SIGNUP_ENABLED), ale Supabase nežádá potvrzení e-mailu. Zapni v Supabase → Authentication → Sign In / Providers volbu Confirm email (až s vlastním SMTP přes Resend), jinak se dá zaregistrovat i s cizí adresou."
     },
     "audit": {
-      "title": "Audit",
-      "description": "Každé přihlášení, zobrazení a export administrace, nejnovější nahoře.",
-      "export": "Export CSV",
-      "emptyTitle": "Zatím nic zapsaného",
-      "emptyDescription": "Tady se objeví přihlášení, zobrazení a exporty.",
+      "title": "Změny",
+      "description": "Kdo co změnil: administrátoři, nasazení kódu s commity, migrace databáze a systém. Nejnovější nahoře.",
+      "export": "Export změn (CSV)",
+      "emptyTitle": "Žádná změna",
+      "emptyDescription": "V tomhle období a s těmito filtry se nic nezměnilo.",
       "columns": {
         "time": "Čas",
         "who": "Kdo",
         "kind": "Akce",
         "target": "Pohled nebo export",
         "ip": "Otisk IP",
-        "detail": "Změna"
+        "detail": "Podrobnosti",
+        "source": "Zdroj",
+        "what": "Co"
       },
       "kinds": {
         "login": "Přihlášení",
@@ -8644,12 +8650,61 @@
         "export": "Export",
         "update": "Změna"
       },
-      "pagination": "Stránky auditu",
+      "pagination": "Stránky změn",
       "newer": "Novější",
       "older": "Starší",
       "page": "Strana {page}",
       "emptyValue": "nic",
-      "exportHint": "Celý audit jako CSV, se jmény a e-maily. I tenhle export se zapíše do auditu."
+      "exportHint": "Změny podle filtrů, nebo celý audit administrátorů, se jmény. I export se zapíše do auditu.",
+      "exportAudit": "Celý audit administrátorů (CSV)",
+      "source": {
+        "admin": "Administrátor",
+        "deploy": "Nasazení kódu",
+        "migration": "Migrace databáze",
+        "system": "Systém"
+      },
+      "filters": {
+        "source": "Zdroj",
+        "anySource": "Všechny zdroje",
+        "who": "Kdo",
+        "anyone": "Kdokoli",
+        "search": "Hledat",
+        "searchPlaceholder": "Commit, verze, migrace, úloha…",
+        "submit": "Hledat",
+        "clear": "Zrušit filtry"
+      },
+      "claude": "Claude Code",
+      "claudeCount": "Claude Code · {count}",
+      "moreAuthors": "a {count} další",
+      "systemWho": "Systém",
+      "ip": "otisk IP {ip}",
+      "newest": "Nejnovější",
+      "deploy": {
+        "title": "Nasazení {version}",
+        "summary": "{at} · {commits, plural, one {# commit} few {# commity} other {# commitů}} · {files, plural, one {# změněný soubor} few {# změněné soubory} other {# změněných souborů}}",
+        "row": "Nasazení {version} · {commits, plural, one {# commit} few {# commity} other {# commitů}} · {files, plural, one {# soubor} few {# soubory} other {# souborů}}",
+        "newErrors": "Nové chyby po něm: {count}",
+        "files": "{count, plural, one {# soubor} few {# soubory} other {# souborů}}",
+        "noCommits": "Seznam commitů tohohle nasazení není k dispozici.",
+        "truncated": "Seznam je neúplný: build nedosáhl na předchozí nasazení.",
+        "missing": "Tohle nasazení v záznamech není (zapisují se od kroku 32.4).",
+        "migrations": "Migrace, které s ním přišly"
+      },
+      "migration": {
+        "applied": "proběhla",
+        "pending": "čeká na spuštění",
+        "with": "s nasazením {version}"
+      },
+      "systemRow": {
+        "cron": "Plánovaná úloha {job}",
+        "ok": "v pořádku",
+        "failed": "selhala",
+        "duration": "{ms} ms",
+        "processed": "{count} zpracováno",
+        "aiEconomy": "Grady přešel do úsporného režimu",
+        "aiPaused": "Grady si dal pauzu: vyčerpaný strop",
+        "aiNearLimit": "Útrata AI se blíží měsíčnímu stropu"
+      }
     },
     "loginEmail": {
       "subject": "Nové přihlášení do administrace {appName}",
@@ -10592,7 +10647,7 @@
         "costs": "Náklady na uživatele, marže tarifů a platby za období.",
         "health": "Zdraví provozu: odezva serveru, plánované úlohy a zdroje kurzů měn.",
         "errors": "Všechny zachycené chyby seskupené podle otisku, se stavem a výskyty. Druhá záložka říká, kam chodí e-maily o chybách.",
-        "audit": "Kdo v administraci co viděl a změnil, nejnovější nahoře.",
+        "audit": "Jeden přehled změn: akce administrátorů, každé nasazení kódu s commity (Claude Code zvlášť), migrace databáze a systém (plánované úlohy, úsporný režim AI). Filtr podle zdroje, člověka, období a hledání, export CSV.",
         "plans": "Katalog tarifů: koncept, zveřejnění, ceny v měnách, doplňky a historie verzí.",
         "promoCodes": "Kódy partnerů, jejich registrace, platící a výplaty provizí.",
         "showcase": "Aplikace, která se předvede sama, pro marketingová videa: přepínač a scénáře.",
@@ -10600,7 +10655,9 @@
         "help": "Tahle stránka: co je kde, s odkazy rovnou na místo.",
         "integrations": "Kdo smí propojit Google a Apple kalendář: režim, datum a ručně přidané účty.",
         "notifications": "Denní souhrn „Gradus včera“ e-mailem každému administrátorovi: zapnout, čas, pásmo a jen když je co hlásit.",
-        "questions": "Na co se lidé ptají Gradyho v nápovědě: oprava odpovědí a zveřejnění na webu."
+        "questions": "Na co se lidé ptají Gradyho v nápovědě: oprava odpovědí a zveřejnění na webu.",
+        "models": "Na jakém AI modelu běží každá funkce Gradyho, přednastavení Úsporné / Vyvážené / Kvalitní, úsporný režim a porovnání modelů. Změna platí do minuty.",
+        "security": "Důvěryhodná zařízení: majitel zapíná, aby se kód z aplikace na zapamatovaném prohlížeči 7 dní nezadával. Každý tu vidí a odebírá svá zařízení."
       },
       "items": {
         "overviewNumbers": {
@@ -10748,8 +10805,8 @@
           "keywords": "e-mail změna kolega vypnout upozornění"
         },
         "auditLog": {
-          "title": "Kdo co udělal",
-          "keywords": "audit historie změny"
+          "title": "Změny: kdo co udělal",
+          "keywords": "audit historie změny log kdo co udělal administrátor"
         },
         "auditExport": {
           "title": "Export auditu",
@@ -10804,8 +10861,8 @@
           "keywords": "hledat nápověda zkratka"
         },
         "gradyModels": {
-          "title": "Modely Gradyho",
-          "keywords": "model ai haiku sonnet opus fable funkce přednastavení úsporné vyvážené kvalitní automaticky cena"
+          "title": "Modely AI: změnit model funkce",
+          "keywords": "model ai model změnit model modely ai haiku sonnet opus fable funkce automaticky cena"
         },
         "gradyChat": {
           "title": "Chat s Gradym: přílohy a stropy",
@@ -10886,6 +10943,34 @@
         "feedbackRules": {
           "title": "Kdy se ptát na názor (dotazník spokojenosti)",
           "keywords": "dotazník spokojenost nps názor průzkum zeptat"
+        },
+        "modelsPresets": {
+          "title": "Přednastavení modelů",
+          "keywords": "model úsporné vyvážené kvalitní přednastavení ai model změnit model"
+        },
+        "modelPrices": {
+          "title": "Ceník modelů",
+          "keywords": "cena modelu ceník tokeny model ai"
+        },
+        "changesDeployments": {
+          "title": "Nasazení kódu a commity",
+          "keywords": "nasazení deploy commit verze claude code migrace git"
+        },
+        "changesSystem": {
+          "title": "Systémové změny",
+          "keywords": "cron plánované úlohy úsporný režim kurzy systém"
+        },
+        "errorOrigin": {
+          "title": "Komu se chyba stala",
+          "keywords": "původ chyby uživatel interní vývoj e2e nepřihlášený systém zobrazit i vývojové"
+        },
+        "trustedDevicesSwitch": {
+          "title": "Důvěryhodná zařízení zapnout",
+          "keywords": "důvěřovat zařízení 7 dní kód totp dvoufázové přihlášení zabezpečení"
+        },
+        "trustedDevices": {
+          "title": "Důvěryhodná zařízení",
+          "keywords": "zařízení odebrat důvěryhodné přihlášení kód zabezpečení"
         }
       }
     },
@@ -10903,7 +10988,10 @@
         "anyStatus": "Všechny stavy",
         "latest": "Jen po posledním nasazení",
         "submit": "Hledat",
-        "clear": "Zrušit filtry"
+        "clear": "Zrušit filtry",
+        "origin": "Původ",
+        "anyOrigin": "Kdokoli",
+        "dev": "Zobrazit i vývojové"
       },
       "status": {
         "new": "Nová",
@@ -10928,7 +11016,9 @@
         "users": "Uživatelů",
         "seen": "Naposledy · poprvé",
         "version": "Verze",
-        "status": "Stav"
+        "status": "Stav",
+        "origin": "Komu se to stalo",
+        "deploy": "Po nasazení"
       },
       "lastAt": "{at}",
       "firstAt": "poprvé {at}",
@@ -10958,7 +11048,10 @@
         "mock": "test, neodešlo",
         "reports": "Hlášení uživatelů se stejným kódem",
         "noReports": "Nikdo tuhle chybu nenahlásil.",
-        "note": "Poznámka:"
+        "note": "Poznámka:",
+        "people": "Komu se to stalo",
+        "unknownCountry": "neznámá země",
+        "personCount": "{count, plural, one {# výskyt} few {# výskyty} other {# výskytů}}"
       },
       "peer": {
         "title": "E-maily o změnách",
@@ -10966,6 +11059,28 @@
         "label": "Posílat mi e-mail o změnách tarifů a stropů AI",
         "hint": "Platí jen pro tebe.",
         "failed": "Nastavení se nepodařilo uložit. Zkus to znovu."
+      },
+      "origin": {
+        "user": "Uživatel",
+        "internal": "Interní účet",
+        "dev": "Claude Code / vývoj",
+        "anonymous": "Nepřihlášený návštěvník",
+        "system": "Systém"
+      },
+      "environment": {
+        "preview": "náhled",
+        "development": "vývoj",
+        "test": "test"
+      },
+      "firstNote": "jen chyby, které poprvé přišly s nasazením {version}",
+      "devHidden": "vývojové chyby skryté",
+      "person": {
+        "you": "ty",
+        "others": "a {count, plural, one {# další} few {# další} other {# dalších}}"
+      },
+      "deploy": {
+        "link": "{version}",
+        "claude": "Claude Code"
       }
     },
     "peerNotice": {
@@ -11227,9 +11342,9 @@
           "description": "Průměr a rozdělení odpovědí z dotazníku."
         },
         "audit": {
-          "name": "Audit",
-          "shortName": "Audit",
-          "description": "Poslední akce administrátorů."
+          "name": "Poslední změny",
+          "shortName": "Změny",
+          "description": "Administrátoři, nasazení kódu, migrace a systém, nejnovější nahoře."
         },
         "waiting": {
           "name": "Čeká na mě",
@@ -11250,6 +11365,11 @@
           "name": "Na co se lidé ptají",
           "shortName": "Otázky",
           "description": "Nejčastější otázky Gradymu, jak něco v aplikaci udělat, podle sekce. Bez jmen, podklad pro to, co není jasné."
+        },
+        "aiModels": {
+          "name": "Modely AI",
+          "shortName": "Modely AI",
+          "description": "Kolik funkcí Gradyho běží na kterém modelu a co stály. Upravit jedním klikem."
         }
       },
       "errors": {
@@ -11539,6 +11659,22 @@
         },
         "top": "Nejčastější otázky",
         "noSection": "mimo sekci"
+      },
+      "audit": {
+        "latest": "Nejnovější",
+        "deploy": "Nasazení {version} · {commits, plural, one {# commit} few {# commity} other {# commitů}}",
+        "withClaude": "Claude Code · {count} {authors}",
+        "migration": "Migrace s nasazením {version}"
+      },
+      "aiModels": {
+        "figures": {
+          "spend": "útrata za 30 dní",
+          "features": "funkcí"
+        },
+        "auto": "Automaticky",
+        "jobs": "{count, plural, one {# funkce} few {# funkce} other {# funkcí}}",
+        "edit": "Upravit modely",
+        "perModel": "Podle modelu"
       }
     },
     "digest": {
@@ -11649,6 +11785,50 @@
       },
       "deleteTitle": "Smazat otázku?",
       "deleteDescription": "Otázka zmizí z tabulky i z nápovědy. Když se na ni někdo zeptá znovu, objeví se tu jako nová."
+    },
+    "models": {
+      "title": "Modely AI",
+      "description": "Na jakém AI modelu běží každá funkce Gradyho. Vyber model u funkce nebo použij přednastavení, změna platí do minuty."
+    },
+    "security": {
+      "title": "Zabezpečení",
+      "description": "Přihlášení do administrace: heslo a kód z aplikace. Tady jde zapnout, aby si prohlížeč pamatoval kód na pár dní.",
+      "switchTitle": "Důvěřovat zařízení {days} dní",
+      "switchDescription": "Při zadání kódu z aplikace se nabídne „Důvěřovat tomuto zařízení {days} dní“. Heslo se zadává dál, kód na takovém zařízení {days} dní ne. Výchozí je vypnuto.",
+      "switch": "Nabízet důvěryhodná zařízení",
+      "on": "Zapnuto: při přihlášení jde zařízení zapamatovat.",
+      "off": "Vypnuto: kód z aplikace se zadává vždy.",
+      "ownerOnly": "Zapnout nebo vypnout to může jen majitel.",
+      "sensitive": "Administrátoři, zveřejnění tarifů, výplaty partnerům a tohle nastavení chtějí kód vždy, i na důvěryhodném zařízení.",
+      "offTitle": "Vypnout důvěryhodná zařízení?",
+      "offDescription": "Všechna zapamatovaná zařízení se hned odeberou a při dalším přihlášení bude potřeba kód z aplikace.",
+      "offConfirm": "Vypnout",
+      "cancel": "Zrušit",
+      "listTitle": "Tvoje důvěryhodná zařízení",
+      "listTitleAll": "Důvěryhodná zařízení",
+      "listDescription": "Prohlížeče, ve kterých se teď do administrace přihlašuje bez kódu. Odebrané zařízení bude při dalším kroku chtít kód.",
+      "empty": "Žádné důvěryhodné zařízení.",
+      "unknownDevice": "Neznámé zařízení",
+      "thisDevice": "toto zařízení",
+      "dates": "přidáno {created} · platí do {expires} · naposledy {used}",
+      "remove": "Odebrat zařízení {device}",
+      "removeShort": "Odebrat",
+      "removeTitle": "Odebrat důvěryhodné zařízení?",
+      "removeDescription": "{device} bude od dalšího kroku chtít kód z aplikace.",
+      "removeConfirm": "Odebrat",
+      "errors": {
+        "denied": "Tohle může jen majitel.",
+        "codeRequired": "Nejdřív zadej kód z aplikace.",
+        "failed": "Nepodařilo se to uložit. Zkus to znovu."
+      },
+      "stepUp": {
+        "title": "Tady je potřeba kód z aplikace",
+        "submit": "Ověřit kód",
+        "reason": "Nastavení zabezpečení chce kód i na důvěryhodném zařízení.",
+        "admins": "Správa administrátorů chce kód z aplikace i na důvěryhodném zařízení.",
+        "plans": "Úpravy a zveřejnění tarifů chtějí kód z aplikace i na důvěryhodném zařízení.",
+        "payouts": "Výplaty partnerům chtějí kód z aplikace i na důvěryhodném zařízení."
+      }
     }
   },
   "invoices": {

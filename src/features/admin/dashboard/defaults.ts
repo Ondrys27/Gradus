@@ -36,6 +36,9 @@ export const ADMIN_DEFAULT_ENTRIES: readonly Entry[] = [
   ["waiting", "M"],
   ["trialsEnding", "S"],
   ["failedPayments", "S"],
+  // Step 32.4: the latest changes (administrators, deployments, migrations, the system) and the models.
+  ["audit", "L"],
+  ["aiModels", "M"],
 ];
 
 export function adminSystemDefault(): LayoutItem[] {
@@ -68,6 +71,7 @@ const TEMPLATE_ENTRIES: Record<AdminTemplate, readonly Entry[]> = {
     ["aiByFeature", "L"],
     ["aiTopUsers", "L"],
     ["aiPerUser", "S"],
+    ["aiModels", "M"],
     ["aiEconomy", "S"],
     ["aiSavings", "M"],
   ],

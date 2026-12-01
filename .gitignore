@@ -22,5 +22,8 @@ test-results/
 next-env.d.ts
 .noc/
 
+# Written by scripts/deploy-manifest.mjs before every build (step 32.4)
+deploy-manifest.json
+
 # Marketing videos from bun run demo:record
 marketing/videa/

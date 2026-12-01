@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { redirect, RedirectType } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { cacheHitRate } from "@/lib/analytics/metrics";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { ADMIN_PATH } from "@/features/admin/access";
+import { MODELS_PATH } from "@/features/admin/nav";
 import { logAdminAction } from "@/features/admin/server/audit";
 import { requireAdmin } from "@/features/admin/server/guard";
 import { adminCan, mayExport } from "@/features/admin/roles";
@@ -37,13 +39,7 @@ import { ChatCostsCard } from "@/features/admin/ui/chat-costs-card";
 import { loadGradyChat } from "@/features/grady/server/chat-settings";
 import { loadGradyModels } from "@/features/grady/server/model-settings";
 import { toGradyChatForm } from "@/features/grady/chat-settings";
-import { GradyModelsForm, ModelPriceList } from "@/features/admin/ui/grady-models-form";
-import { loadModelsOverview } from "@/features/admin/server/ai-models-data";
 import { efficiencyChart, loadAiEfficiency } from "@/features/admin/server/ai-efficiency-data";
-import { SHOWN_FEATURES, toGradyModelsForm } from "@/features/grady/model-settings";
-import { compareCatalog } from "@/features/admin/server/ai-compare-data";
-import { perThousandCalls } from "@/features/grady/model-usage";
-import { AI_MODELS } from "@/config/costs";
 import { viewQuery, parseAdminView } from "@/features/admin/view-state";
 import { cn } from "@/lib/utils";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -80,12 +76,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 const count = (value: number | null) => formatNumber(value ?? 0, {}, ADMIN_FORMAT_SETTINGS);
 
-const AI_TABS = ["overview", "models", "chat", "rules"] as const;
+// The models moved to their own section, Modely AI (step 32.4); ?tab=models redirects there.
+const AI_TABS = ["overview", "chat", "rules"] as const;
 type AiTab = (typeof AI_TABS)[number];
 
 const AUDIT_TARGET: Record<AiTab, string> = {
   overview: "ai",
-  models: "ai.models",
   chat: "ai.chat",
   rules: "ai.rules",
 };
@@ -96,6 +92,11 @@ export default async function AdminAiPage({ searchParams }: Props) {
   const context = await requireAdmin();
   const params = await searchParams;
   const asked = first(params.tab);
+  if (asked === "models") {
+    // The old address of the models (before step 32.4), with the view it carried.
+    const kept = viewQuery(parseAdminView(params));
+    redirect(`${MODELS_PATH}${kept}`, RedirectType.replace);
+  }
   const tab: AiTab = AI_TABS.find((value) => value === asked && value !== "overview") ?? "overview";
   await logAdminAction(context, "view", AUDIT_TARGET[tab]);
   const q = adminQuery(params, "ai");
@@ -128,25 +129,6 @@ export default async function AdminAiPage({ searchParams }: Props) {
       })}
     </nav>
   );
-
-  if (tab === "models") {
-    return (
-      <>
-        <AdminPageHeader section="ai" q={q} extra={tabs} />
-        <div className="flex flex-col gap-6">
-          <div data-tutorial="admin-ai-models">
-            <Suspense fallback={<CardSkeleton height={640} />}>
-              <Models
-                readOnly={!adminCan(context, "editGradyModels")}
-                canCompare={adminCan(context, "compareModels")}
-              />
-            </Suspense>
-          </div>
-          <PriceList />
-        </div>
-      </>
-    );
-  }
 
   if (tab === "chat") {
     return (
@@ -472,93 +454,6 @@ async function TrashRetention({ readOnly }: { readOnly: boolean }) {
         {(days) => <TrashRetentionForm days={days} readOnly={readOnly} />}
       </Show>
       {changed && <p className="text-xs text-ink-muted">{t("changedBy", changed)}</p>}
-    </AdminCard>
-  );
-}
-
-/**
- * The model of each of Grady's jobs (step 27.3) with what it cost over 30
- * days and what it would cost elsewhere, the presets, economy mode and the
- * savings of the chat's automatic choice. Read fresh here; the app reads the
- * settings with a 30-second cache.
- */
-async function Models({ readOnly, canCompare }: { readOnly: boolean; canCompare: boolean }) {
-  const [loaded, t, changed] = await Promise.all([
-    safe("grady models", () => loadModelsOverview()),
-    getTranslations("admin.ai.models"),
-    lastSettingChange("grady_models"),
-  ]);
-  const percent = (share: number) =>
-    formatNumber(share, { style: "percent" }, ADMIN_FORMAT_SETTINGS);
-  return (
-    <AdminCard title={t("title")} description={t("description")} id="modely">
-      <Show loaded={loaded}>
-        {({ settings, usage, economyByBudget, warnShare, recommendations, signals }) => {
-          const routing = usage.routing;
-          return (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5 text-sm" id="usporny-rezim">
-                <p className="text-ink" data-testid="models-economy-status">
-                  {economyByBudget
-                    ? t("status.budget", { percent: percent(warnShare) })
-                    : settings.economy
-                      ? t("status.manual")
-                      : t("status.off", { percent: percent(warnShare) })}
-                </p>
-                <p className="text-ink-soft" data-testid="models-total">
-                  {t("total", {
-                    calls: count(usage.total.calls),
-                    cost: formatUsd(usage.total.costUsd, ADMIN_FORMAT_SETTINGS),
-                  })}{" "}
-                  {AI_MODELS.map((model) =>
-                    t("totalOn", {
-                      model: model.name,
-                      cost: formatUsd(usage.total.estimates[model.key], ADMIN_FORMAT_SETTINGS),
-                    }),
-                  ).join(" · ")}
-                </p>
-                <p className="text-ink-soft" data-testid="models-routing">
-                  {routing.calls > 0
-                    ? t("routing", {
-                        calls: count(routing.calls),
-                        saved: formatUsd(routing.savedUsd, ADMIN_FORMAT_SETTINGS),
-                        route: formatUsd(routing.routeCostUsd, ADMIN_FORMAT_SETTINGS),
-                      })
-                    : t("routingNone")}
-                </p>
-              </div>
-              <GradyModelsForm
-                saved={toGradyModelsForm(settings)}
-                fromDefaults={settings.source === "default"}
-                readOnly={readOnly}
-                rows={SHOWN_FEATURES.map((feature) => {
-                  const row = usage.features[feature];
-                  return {
-                    feature,
-                    calls: row.calls,
-                    costUsd: row.costUsd,
-                    perThousandUsd: perThousandCalls(row),
-                    estimates: row.estimates,
-                  };
-                })}
-                recommendations={recommendations}
-                signalsLoaded={signals !== null}
-                compare={canCompare ? compareCatalog(usage, settings) : null}
-              />
-            </div>
-          );
-        }}
-      </Show>
-      {changed && <p className="text-xs text-ink-muted">{t("changedBy", changed)}</p>}
-    </AdminCard>
-  );
-}
-
-async function PriceList() {
-  const t = await getTranslations("admin.ai.models.prices");
-  return (
-    <AdminCard title={t("title")} description={t("description")} id="cenik-modelu">
-      <ModelPriceList />
     </AdminCard>
   );
 }

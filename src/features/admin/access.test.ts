@@ -17,8 +17,11 @@ import {
   lockedUntil,
   minutesLeft,
   parseSessionStatus,
+  parseTrustedDeviceCookie,
   safeAdminNextPath,
+  sessionIdOfToken,
   toCsv,
+  trustedDeviceCookieValue,
 } from "./access";
 
 const now = new Date("2026-10-08T12:00:00Z");
@@ -112,8 +115,12 @@ describe("claims", () => {
       userId: "u",
       role: null,
       level: "limited",
+      factor: "totp",
       expiresAt: "x",
     });
+    // A trusted device's session (32.4) says so; anything else counts as the code.
+    expect(parseSessionStatus({ status: "ok", user_id: "u", factor: "trusted" }).factor).toBe("trusted");
+    expect(parseSessionStatus({ status: "ok", user_id: "u", factor: "sms" }).factor).toBe("totp");
     expect(
       parseSessionStatus({ status: "ok", user_id: "u", role: "admin", expires_at: "x" }),
     ).toMatchObject({ role: "admin", level: "limited" });
@@ -267,5 +274,37 @@ describe("isBackupOfferOpen", () => {
     expect(isBackupOfferOpen(`${me}.12x`, me, at)).toBe(false);
     expect(isBackupOfferOpen(`${me}x.${at}`, me, at)).toBe(false);
     expect(isBackupOfferOpen(`.${at}`, me, at)).toBe(false);
+  });
+});
+
+describe("trusted devices (32.4)", () => {
+  const session = "11111111-2222-4333-8444-555555555555";
+  const token = "a".repeat(43);
+
+  it("let a session without the code reach the database only with the device's cookie", () => {
+    const aal1 = { sub: "u", aal: "aal1", session_id: session };
+    expect(claimsMayEnterAdmin(aal1)).toBe(false);
+    expect(claimsMayEnterAdmin(aal1, { trustedDevice: true })).toBe(true);
+    expect(claimsMayEnterAdmin({ sub: "u", aal: "aal2", session_id: session })).toBe(true);
+    expect(claimsMayEnterAdmin({ aal: "aal2", session_id: session }, { trustedDevice: true })).toBe(false);
+    expect(claimsMayEnterAdmin({ sub: "u", aal: "aal1" }, { trustedDevice: true })).toBe(false);
+  });
+
+  it("read the cookie strictly", () => {
+    expect(parseTrustedDeviceCookie(trustedDeviceCookieValue(session, token))).toEqual({
+      deviceId: session,
+      token,
+    });
+    expect(parseTrustedDeviceCookie(`${session}.short`)).toBeNull();
+    expect(parseTrustedDeviceCookie(`not-a-uuid.${token}`)).toBeNull();
+    expect(parseTrustedDeviceCookie(null)).toBeNull();
+  });
+
+  it("read the session id from an access token", () => {
+    const part = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+    const jwt = `${part({ alg: "ES256" })}.${part({ sub: "u", session_id: session })}.sig`;
+    expect(sessionIdOfToken(jwt)).toBe(session);
+    expect(sessionIdOfToken(`${part({})}.${part({ session_id: "x" })}.sig`)).toBeNull();
+    expect(sessionIdOfToken("nonsense")).toBeNull();
   });
 });

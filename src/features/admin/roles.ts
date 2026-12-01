@@ -77,10 +77,38 @@ export type AdminPower =
    * everyone then), published in the help on the website, or deleted; a
    * limited admin reads them.
    */
-  | "editGuideFaq";
+  | "editGuideFaq"
+  /**
+   * Security of the sign-in (32.4): trusted devices on or off and anyone's
+   * device removed. The owner's alone; everyone removes their own devices.
+   */
+  | "editAdminSecurity";
 
 /** The powers that stay with the owner whatever an administrator's level. */
-const OWNER_ALONE: ReadonlySet<AdminPower> = new Set(["manageAdmins"]);
+const OWNER_ALONE: ReadonlySet<AdminPower> = new Set(["manageAdmins", "editAdminSecurity"]);
+
+/**
+ * What wants the code from the authenticator even on a trusted device (32.4):
+ * the Administrators section and the security switch, publishing the plan
+ * catalog, partner payouts. The database checks the same (aal2).
+ */
+export const CODE_POWERS: ReadonlySet<AdminPower> = new Set([
+  "manageAdmins",
+  "editAdminSecurity",
+  "editPlans",
+  "managePayouts",
+]);
+
+/** May do `what` now: the power, and for the sensitive ones a session with the code (not a trusted device). */
+export function adminCanNow(
+  actor: (AdminActor & { factor?: AdminFactor }) | null | undefined,
+  what: AdminPower,
+): boolean {
+  return adminCan(actor, what) && (!CODE_POWERS.has(what) || actor?.factor !== "trusted");
+}
+
+/** How the admin session was opened: the code, or a trusted device (password only). */
+export type AdminFactor = "totp" | "trusted";
 
 export function parseAdminRole(value: unknown): AdminRole | null {
   return value === "owner" || value === "admin" ? value : null;
@@ -116,6 +144,8 @@ export const PERSONAL_DATA_EXPORTS: ReadonlySet<string> = new Set([
   // The owners of the costliest spaces, by name.
   "table.ai.top_spaces.csv",
   "audit",
+  // The list of changes (32.4): administrators and commit authors by name.
+  "changes",
   "users",
   // Partner payouts for the accountant: the partner's name and e-mail.
   "promo_payouts",
