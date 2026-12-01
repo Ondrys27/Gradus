@@ -7246,7 +7246,7 @@ export type Database = {
           {
             foreignKeyName: "worker_data_scopes_worker_id_owner_id_fkey"
             columns: ["worker_id", "owner_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "workers"
             referencedColumns: ["id", "owner_id"]
           },
@@ -7566,6 +7566,39 @@ export type Database = {
           },
         ]
       }
+      worker_nav_defaults: {
+        Row: {
+          created_at: string
+          owner_id: string
+          prefs: NonNullable<Json>
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_id?: string
+          prefs?: NonNullable<Json>
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+          prefs?: NonNullable<Json>
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_nav_defaults_worker_id_owner_id_fkey"
+            columns: ["worker_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
       worker_payments: {
         Row: {
           amount: number
@@ -7616,39 +7649,6 @@ export type Database = {
             foreignKeyName: "worker_payments_worker_id_owner_id_fkey"
             columns: ["worker_id", "owner_id"]
             isOneToOne: false
-            referencedRelation: "workers"
-            referencedColumns: ["id", "owner_id"]
-          },
-        ]
-      }
-      worker_nav_defaults: {
-        Row: {
-          created_at: string
-          owner_id: string
-          prefs: Json
-          updated_at: string
-          worker_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          owner_id?: string
-          prefs?: Json
-          updated_at?: string
-          worker_id: string
-        }
-        Update: {
-          created_at?: string
-          owner_id?: string
-          prefs?: Json
-          updated_at?: string
-          worker_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "worker_nav_defaults_worker_id_owner_id_fkey"
-            columns: ["worker_id", "owner_id"]
-            isOneToOne: true
             referencedRelation: "workers"
             referencedColumns: ["id", "owner_id"]
           },
@@ -9277,6 +9277,10 @@ export type Database = {
       contact_email_lookups_limit_of: {
         Args: { _space: string }
         Returns: number
+      }
+      contact_in_scope: {
+        Args: { _contact: string; _created_by: string; _tables: string[] }
+        Returns: boolean
       }
       contact_tables_add_interested: {
         Args: { _cs: boolean; _ws: string }
@@ -11364,6 +11368,36 @@ export type Database = {
       scheduler_tone_ok: { Args: { _tone: string }; Returns: boolean }
       scheduler_types_limit: { Args: { _space: string }; Returns: number }
       scheduler_types_limit_of: { Args: { _space: string }; Returns: number }
+      scope_contact_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_contact_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_deal_visible: {
+        Args: {
+          _assignee: string
+          _deal: string
+          _space: string
+          _stage: string
+        }
+        Returns: boolean
+      }
+      scope_reachable_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_stage_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      scope_stages: { Args: Record<PropertyKey, never>; Returns: string[] }
+      scope_table_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       search_doc: { Args: { _parts: string[] }; Returns: string }
       search_matches: {
         Args: {
