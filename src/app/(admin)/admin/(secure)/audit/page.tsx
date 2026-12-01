@@ -403,7 +403,7 @@ async function ChangeList({ q, filters, kept }: { q: AdminQuery; filters: Change
           )}
           <nav aria-label={t("pagination")} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             {filters.before ? (
-              <AdminViewLink href={href({ before: null })} className="flex h-11 items-center text-violet underline-offset-4 hover:underline mouse:h-9">
+              <AdminViewLink href={href({ before: null })} className="flex h-11 min-w-11 items-center text-violet underline-offset-4 hover:underline mouse:h-9">
                 {t("newest")}
               </AdminViewLink>
             ) : (
@@ -412,7 +412,7 @@ async function ChangeList({ q, filters, kept }: { q: AdminQuery; filters: Change
             {next && (
               <AdminViewLink
                 href={href({ before: next })}
-                className="flex h-11 items-center text-violet underline-offset-4 hover:underline mouse:h-9"
+                className="flex h-11 min-w-11 items-center justify-end text-violet underline-offset-4 hover:underline mouse:h-9"
                 data-testid="changes-older"
               >
                 {t("older")}

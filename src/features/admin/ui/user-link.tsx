@@ -17,7 +17,7 @@ export function UserDetailLink({ userId, label }: { userId: string; label: strin
       href={userDetailHref(userId)}
       prefetch={false}
       data-testid="user-detail-link"
-      className="inline-flex h-10 items-center gap-1 text-xs text-violet underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7"
+      className="inline-flex h-11 items-center gap-1 text-xs text-violet underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-7"
     >
       <UserRoundIcon aria-hidden className="size-3.5" />
       {label}
