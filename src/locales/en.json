@@ -4193,7 +4193,8 @@
       "taxes": "Taxes",
       "salaries": "Salaries",
       "otherExpense": "Other expense",
-      "rewards": "Rewards"
+      "rewards": "Rewards",
+      "ownerDraw": "Owner's draw"
     },
     "transactions": {
       "category": "Category",
@@ -6937,6 +6938,22 @@
         "saveFailed": "The rules could not be saved. Try again.",
         "discard": "Discard",
         "save": "{count, plural, one {Save # rule} other {Save # rules}}"
+      },
+      "owner": {
+        "you": "You",
+        "title": "Your rewards",
+        "close": "Close",
+        "intro": "You can set yourself a plan of rewards with the same rules as your workers, such as a share of a deal or an amount per meeting, and add a reward by hand. Without a plan nothing is counted for you. A payout is booked in Finance as the owner's draw.",
+        "role": "Owner",
+        "noPlanHint": "Without a plan nothing is counted"
+      },
+      "dealSplit": {
+        "title": "Who gets what of this deal",
+        "you": "You",
+        "former": "Former worker",
+        "planned": "planned",
+        "company": "Left for the company",
+        "otherCurrency": "Rewards in another currency are not taken off the deal's value."
       }
     },
     "rewardPrice": {
@@ -7665,7 +7682,8 @@
       "privacy": "Privacy",
       "contact": "Contact",
       "copyright": "© {year} {appName}",
-      "support": "Support"
+      "support": "Support",
+      "help": "Help"
     },
     "waitlist": {
       "title": "We'll let you know when we launch",
@@ -7719,6 +7737,17 @@
       "failed": "Sending failed. Check the e-mail and try again.",
       "limited": "Lots of messages came from here in the last hour. Please try again in a while.",
       "honeypotLabel": "Website"
+    },
+    "help": {
+      "title": "Help",
+      "description": "Answers to what people ask in {appName}.",
+      "intro": "What people ask most in {appName}, with step-by-step answers. Signed in, you can ask Grady right in the app under the question mark.",
+      "search": "Search the help",
+      "searchPlaceholder": "For example invoice, task, pipeline…",
+      "empty": "Nothing here yet. The first answers are coming soon.",
+      "noResults": "Nothing like that here yet. Try another word.",
+      "steps": "Steps",
+      "general": "General"
     }
   },
   "plans": {
@@ -8566,7 +8595,8 @@
         "errors": "Errors",
         "help": "Help",
         "integrations": "Integrations",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "questions": "What people ask"
       },
       "soon": "Soon",
       "groups": {
@@ -9307,6 +9337,24 @@
         "withFile": "with a file",
         "noCalls": "No calls this week.",
         "unavailable": "The numbers can't be loaded right now."
+      },
+      "feedback": {
+        "title": "Asking for opinions",
+        "description": "When the app may ask someone for their opinion: the satisfaction survey on the dashboard and the survey after a meeting. Only people who really work in the app, never during the tutorial.",
+        "fields": {
+          "min_account_days": "Account at least (days)",
+          "min_active_days": "Days with activity in the last 30, at least",
+          "min_records": "Own records at least (deals, tasks, contacts, notes)",
+          "interval_days": "Gap after the previous survey (days)",
+          "settle_seconds": "Not before this long after opening the app (seconds)"
+        },
+        "save": "Save",
+        "saved": "Saved",
+        "confirm": "Change when the app asks for opinions?",
+        "invalid": "Check the numbers: whole, account days 0–365, active days 0–30, records 0–100, gap 1–365, seconds 0–3600.",
+        "failed": "Could not save. Try again.",
+        "readOnly": "Only the owner or a full administrator can change it.",
+        "changedBy": "Last changed by {name}, {date}"
       }
     },
     "game": {
@@ -10551,7 +10599,8 @@
         "admins": "Who may enter the administration: invitations, levels and removal of administrators.",
         "help": "This page: what is where, with links straight to the place.",
         "integrations": "Who may connect a Google and Apple calendar: the mode, the date and accounts added by hand.",
-        "notifications": "The daily summary \"Gradus yesterday\" by e-mail to each administrator: on, time, zone and only when there is news."
+        "notifications": "The daily summary \"Gradus yesterday\" by e-mail to each administrator: on, time, zone and only when there is news.",
+        "questions": "What people ask Grady in the help: correcting answers and publishing them on the website."
       },
       "items": {
         "overviewNumbers": {
@@ -10821,6 +10870,22 @@
         "adminDigestOthers": {
           "title": "Other administrators' summaries",
           "keywords": "administrators summary e-mail off time"
+        },
+        "guideQuestions": {
+          "title": "What people ask, by how often",
+          "keywords": "questions help faq frequent unclear grady"
+        },
+        "guideFaqEdit": {
+          "title": "Correct Grady's answer to a question",
+          "keywords": "correct answer steps faq help"
+        },
+        "guideFaqPublish": {
+          "title": "Publish a question in the help on the website",
+          "keywords": "publish help website faq"
+        },
+        "feedbackRules": {
+          "title": "When to ask for opinions (satisfaction survey)",
+          "keywords": "survey satisfaction nps opinion feedback ask"
         }
       }
     },
@@ -11505,6 +11570,85 @@
       },
       "instantHint": "Instant e-mails about errors are off (errors light up on the overview and in the bell); the \"only critical\" mode can be switched on too.",
       "instantLink": "E-mails about errors"
+    },
+    "questions": {
+      "title": "What people ask",
+      "description": "What people ask Grady in the help, with the answers. The help on the website comes from here.",
+      "intro": "Every question asked in the help (the question mark) meets the others like it here, even in other words. No names, numbers or e-mails and nobody who asked. A corrected answer is then given to everyone; only what you publish here goes on the website.",
+      "listTitle": "By how often",
+      "listDescription": "How often the question was asked in the period, how many answers were free from memory and how people rated them.",
+      "empty": "Nobody asked anything in this period",
+      "emptyHint": "Try a longer period or another section.",
+      "general": "General",
+      "filters": {
+        "section": "Section",
+        "anySection": "All sections",
+        "submit": "Filter",
+        "clear": "Clear filter"
+      },
+      "pagination": "Pages of questions",
+      "newer": "Previous",
+      "older": "Next",
+      "page": "Page {page}",
+      "published": "in the help",
+      "edited": "corrected",
+      "internalOnly": "internal only",
+      "frequent": "Frequent question = unclear place",
+      "openSection": "Open the section",
+      "askedTitle": "How often it was asked in the period",
+      "asked": "{count, plural, one {# ask} other {# asks}}",
+      "cachedTitle": "Share of answers without a model call",
+      "cached": "{share} from memory",
+      "thumbs": "Thumbs up {up}, down {down}",
+      "errors": {
+        "forbidden": "Only the owner or a full administrator can do this.",
+        "invalid": "It cannot be saved like this. Check the question and the answer.",
+        "failed": "Could not save. Try again."
+      },
+      "draftErrors": {
+        "question": "The question must have 1 to 200 characters.",
+        "answer": "The answer must have 1 to 600 characters.",
+        "steps": "There can be at most 10 steps.",
+        "stepKey": "A step points at a control the app does not know. Pick it from the list.",
+        "stepSay": "The sentence of a step can have at most 160 characters."
+      },
+      "form": {
+        "question": "Question",
+        "kind": "Kind of answer",
+        "answer": "Answer",
+        "steps": "Steps on the screen",
+        "stepKey": "Control",
+        "stepAction": "What to do",
+        "stepSay": "What Grady says",
+        "up": "Move up",
+        "down": "Move down",
+        "removeStep": "Remove the step",
+        "addStep": "Add a step",
+        "publish": "Publish in the help",
+        "publishHint": "The question and its answer show on the website at /en/help and in the app under the question field in People often ask.",
+        "save": "Save the correction",
+        "restore": "Back to the original answer",
+        "delete": "Delete",
+        "saved": "Saved",
+        "cancel": "Cancel",
+        "close": "Close"
+      },
+      "kinds": {
+        "steps": "Steps on the screen",
+        "words": "In words only",
+        "noRight": "No right",
+        "missing": "The app cannot do it"
+      },
+      "actions": {
+        "go": "Go to the section",
+        "open": "Open",
+        "highlight": "Show",
+        "click": "Click",
+        "fill": "Fill in",
+        "wait": "Wait"
+      },
+      "deleteTitle": "Delete the question?",
+      "deleteDescription": "The question disappears from the table and the help. When someone asks it again, it shows up here as a new one."
     }
   },
   "invoices": {
@@ -12216,6 +12360,12 @@
       "notFound": "The conversation no longer exists.",
       "invalid": "The message or attachment cannot be sent (type or size).",
       "unknown": "The message could not be sent."
+    },
+    "typing": {
+      "one": "{name} is typing…",
+      "two": "{a} and {b} are typing…",
+      "many": "{a}, {b} and {count} more are typing…",
+      "alone": "typing…"
     }
   },
   "showcase": {
@@ -14979,7 +15129,16 @@
       },
       "search": "Ask Grady and show me",
       "showOnScreen": "Show on screen",
-      "noRightAnswer": "You don’t have the rights for this in this company ({sections}). The owner can give you access; send them a message."
+      "noRightAnswer": "You don’t have the rights for this in this company ({sections}). The owner can give you access; send them a message.",
+      "faq": {
+        "title": "People often ask"
+      },
+      "rate": {
+        "question": "Did it help?",
+        "up": "It helped",
+        "down": "It did not help",
+        "thanks": "Thanks, it helps the next ones."
+      }
     }
   },
   "promo": {

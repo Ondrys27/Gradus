@@ -27,7 +27,7 @@ test("6 · deal → dragged to the won stage → celebration → contact in Clie
   const account = await accounts.create({ label: "pipeline", mode: "game" });
   await signIn(page, account);
   const smallWins = await dismissCelebrationsAutomatically(page, L);
-  // Leaving the Meeting stage asks how the meeting went; the journey skips it.
+  // Leaving the Meeting stage would ask how the meeting went, only a settled account (32.3).
   let surveyAsked = false;
   const survey = page.getByRole("dialog", { name: t("dashboard.survey.title") });
   await page.addLocatorHandler(survey, async () => {
@@ -84,7 +84,8 @@ test("6 · deal → dragged to the won stage → celebration → contact in Clie
       .toBe(stage.id);
   }
   console.log(`Small celebrations on the way: ${smallWins.seen.join(", ") || "none"}`);
-  expect(surveyAsked, "the meeting survey was offered").toBe(true);
+  // A new account is never asked for its opinion (32.3), the survey after a meeting neither.
+  expect(surveyAsked, "the meeting survey was not offered to a new account").toBe(false);
 
   // The contact is a client now.
   const { data: won } = await admin()

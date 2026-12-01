@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Loader2Icon, XIcon } from "lucide-react";
+import { Loader2Icon, ThumbsDownIcon, ThumbsUpIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Grady } from "@/components/grady/grady";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -118,6 +118,7 @@ export function AnswerCard({
           {plan.kind === "steps" && plan.dropped > 0 && (
             <p className="mt-1 text-xs text-ink-muted">{t("guide.answer.dropped")}</p>
           )}
+          {answer.rateToken && <AnswerThumbs key={answer.id} token={answer.rateToken} />}
           <div className="mt-3 flex flex-wrap items-center justify-end gap-1.5">
             <Button
               size="sm"
@@ -166,6 +167,44 @@ export function AnswerCard({
         </>
       )}
     </Card>
+  );
+}
+
+/**
+ * Was it helpful? (32.3): one thumb per answer, counted on the question in
+ * the FAQ (the administration's "What people ask"); never the account.
+ */
+function AnswerThumbs({ token }: { token: string }) {
+  const t = useTranslations("tutorial.guide.rate");
+  const [rated, setRated] = useState<"up" | "down" | null>(null);
+  const rate = (rating: "up" | "down") => {
+    if (rated) return;
+    setRated(rating);
+    void fetch("/api/grady", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "guideRate", token, rating }),
+    }).catch(() => undefined);
+  };
+  if (rated) {
+    return (
+      <p role="status" className="mt-2 text-xs text-ink-muted" data-testid="guide-rated">
+        {t("thanks")}
+      </p>
+    );
+  }
+  const button =
+    "grid size-11 place-items-center rounded-full text-ink-muted outline-none hover:bg-surface-hover hover:text-ink focus-visible:ring-3 focus-visible:ring-teal/50 mouse:size-8";
+  return (
+    <div className="mt-2 flex items-center gap-1 text-xs text-ink-muted">
+      <span className="mr-1">{t("question")}</span>
+      <button type="button" className={button} aria-label={t("up")} title={t("up")} onClick={() => rate("up")} data-testid="guide-rate-up">
+        <ThumbsUpIcon aria-hidden className="size-4" />
+      </button>
+      <button type="button" className={button} aria-label={t("down")} title={t("down")} onClick={() => rate("down")} data-testid="guide-rate-down">
+        <ThumbsDownIcon aria-hidden className="size-4" />
+      </button>
+    </div>
   );
 }
 

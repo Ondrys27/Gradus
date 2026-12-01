@@ -2,6 +2,7 @@ import {
   BriefcaseIcon,
   CircleEllipsisIcon,
   CoinsIcon,
+  HandCoinsIcon,
   HomeIcon,
   LandmarkIcon,
   LaptopIcon,
@@ -59,8 +60,9 @@ export const FREQUENCIES: readonly Frequency[] = ["weekly", "monthly", "quarterl
 /** Category keys are stored as text and named in `finance.categories`. */
 export const CATEGORIES: Record<TransactionType, readonly string[]> = {
   income: ["sales", "services", "otherIncome"],
-  // "rewards": payouts of worker rewards (reward_payout_create, 28.2) book it.
-  expense: ["rent", "software", "marketing", "travel", "taxes", "salaries", "rewards", "otherExpense"],
+  // "rewards": payouts of worker rewards (reward_payout_create, 28.2) book it;
+  // "ownerDraw": a payout of the owner's own reward (32.3), apart from them.
+  expense: ["rent", "software", "marketing", "travel", "taxes", "salaries", "rewards", "ownerDraw", "otherExpense"],
 };
 export const ALL_CATEGORIES = [...CATEGORIES.income, ...CATEGORIES.expense];
 
@@ -75,6 +77,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   taxes: LandmarkIcon,
   salaries: UsersIcon,
   rewards: CoinsIcon,
+  ownerDraw: HandCoinsIcon,
   otherExpense: CircleEllipsisIcon,
 };
 

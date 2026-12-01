@@ -23,5 +23,26 @@ export const guideAnswerRequestSchema = z.object({
 export type GuideAnswerRequest = z.input<typeof guideAnswerRequestSchema>;
 
 export type GuideAnswerResponse =
-  | { ok: true; plan: GuidePlan; cached: boolean }
+  | {
+      ok: true;
+      plan: GuidePlan;
+      cached: boolean;
+      /** Gives the thumb on this answer once (32.3); never names the account. */
+      rateToken?: string | null;
+    }
   | { ok: false; code: ChatErrorCode };
+
+/** A thumb on an answer of the guide (32.3). */
+export const guideRateRequestSchema = z.object({
+  kind: z.literal("guideRate"),
+  token: z.string().uuid(),
+  rating: z.enum(["up", "down"]),
+});
+
+/**
+ * "People often ask" (32.3), `GET /api/guide/faq?section=`: the published
+ * questions of the section in the person's language, each with the answer
+ * already checked against their rights (the plan, as the guide gives it).
+ */
+export type GuideFaqItem = { id: string; question: string; plan: GuidePlan };
+export type GuideFaqResponse = { items: GuideFaqItem[] };

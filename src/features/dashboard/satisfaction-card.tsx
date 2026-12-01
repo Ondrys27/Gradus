@@ -1,18 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useProfile, useSession, useUpdateProfile } from "@/features/account/queries";
+import { useSession } from "@/features/account/queries";
 import { track } from "@/lib/analytics/client";
 import { APP_NAME } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
-import { useFormatSettings } from "@/lib/use-format-settings";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
+import { useFeedbackMoment, useFeedbackStatus, useMarkFeedback } from "./feedback-queries";
 import { closeSurvey, surveyDue } from "./satisfaction-trigger";
 
 const SCORES = [1, 2, 3, 4, 5] as const;
@@ -26,67 +25,25 @@ const chipOff = "border-line text-ink-soft hover:border-line-strong hover:text-i
 const field =
   "min-h-11 w-full resize-none rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none placeholder:text-ink-muted focus-visible:border-violet/60 focus-visible:ring-3 focus-visible:ring-violet/30";
 
-const lastAnswerKey = (userId: string) => ["satisfaction", userId, "last-answer"] as const;
-
-/** When the user last answered, read from their own answers (never stored on the profile). */
-function useLastAnswer(userId: string) {
-  return useQuery({
-    queryKey: lastAnswerKey(userId),
-    queryFn: async (): Promise<string | null> => {
-      const { data, error } = await createClient()
-        .from("satisfaction_responses")
-        .select("created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data?.created_at ?? null;
-    },
-    staleTime: 60 * 60 * 1000,
-  });
-}
-
 /**
- * The satisfaction survey on the dashboard: after 14 days of use, then 30
- * days after each answer. A close hides it until tomorrow; three closes in a
- * row hide it for a month (satisfaction-trigger.ts).
+ * The satisfaction survey on the dashboard: only for a settled account
+ * (32.3, feedback-gate.ts), at most every 60 days; a close or an answer keeps
+ * the moment and every request for an opinion waits the interval after it.
  */
-/** The survey is due for the signed-in person now (after 14 days, 30 after an answer, not snoozed). */
-export function useSatisfactionDue(): boolean | undefined {
-  const { user } = useSession();
-  const profile = useProfile();
-  const lastAnswer = useLastAnswer(user.id);
-  if (!lastAnswer.isSuccess) return undefined;
-  return surveyDue({
-    createdAt: profile.created_at,
-    lastAnswerAt: lastAnswer.data,
-    snoozedUntil: profile.nps_snoozed_until,
-  });
-}
-
 export function SatisfactionCard({ empty = null }: { empty?: ReactNode } = {}) {
   const t = useTranslations("dashboard.satisfaction");
   const reduceMotion = useReducedMotionSafe();
-  const settings = useFormatSettings();
   const { user } = useSession();
-  const profile = useProfile();
-  const updateProfile = useUpdateProfile();
-  const queryClient = useQueryClient();
-  const lastAnswer = useLastAnswer(user.id);
+  const status = useFeedbackStatus();
+  const moment = useFeedbackMoment(status.data);
+  const markFeedback = useMarkFeedback();
   const [score, setScore] = useState<number | null>(null);
   const [liked, setLiked] = useState("");
   const [improve, setImprove] = useState("");
   const [state, setState] = useState<"open" | "thanks" | "gone">("open");
   const [sending, setSending] = useState(false);
 
-  const due =
-    lastAnswer.isSuccess &&
-    surveyDue({
-      createdAt: profile.created_at,
-      lastAnswerAt: lastAnswer.data,
-      snoozedUntil: profile.nps_snoozed_until,
-    });
+  const due = status.isSuccess && surveyDue(status.data, moment);
   const show = state === "thanks" || (state === "open" && due);
   const appName = { appName: APP_NAME };
 
@@ -110,10 +67,8 @@ export function SatisfactionCard({ empty = null }: { empty?: ReactNode } = {}) {
       });
       setState("thanks");
       window.setTimeout(() => setState("gone"), THANKS_MS);
-      void queryClient.invalidateQueries({ queryKey: lastAnswerKey(user.id) });
-      if (profile.nps_dismiss_streak !== 0 || profile.nps_snoozed_until !== null) {
-        await updateProfile.mutateAsync({ nps_dismiss_streak: 0, nps_snoozed_until: null });
-      }
+      // The next request for an opinion of any kind waits the whole interval (32.3).
+      await markFeedback.mutateAsync(new Date().toISOString()).catch(() => undefined);
     } catch (error) {
       console.error("[satisfaction] could not save the answer", error);
       setState("gone");
@@ -124,12 +79,11 @@ export function SatisfactionCard({ empty = null }: { empty?: ReactNode } = {}) {
 
   function dismiss() {
     setState("gone");
-    const next = closeSurvey({ streak: profile.nps_dismiss_streak, settings });
-    track("satisfaction_dismissed", { streak: next.paused ? 3 : next.streak, paused: next.paused });
-    updateProfile.mutate(
-      { nps_dismiss_streak: next.streak, nps_snoozed_until: next.snoozedUntil },
-      { onError: (error) => console.error("[satisfaction] could not save the close", error) },
-    );
+    const next = closeSurvey();
+    track("satisfaction_dismissed", { streak: 1, paused: true });
+    markFeedback.mutate(next.feedbackLastAt, {
+      onError: (error) => console.error("[satisfaction] could not save the close", error),
+    });
   }
 
   const card = (

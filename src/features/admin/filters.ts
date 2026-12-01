@@ -37,6 +37,8 @@ export const PAGE_FILTERS: Record<AdminSectionKey, readonly AdminFilter[]> = {
   feedback: METRIC_PAGE,
   // One event per visit: the device applies; the chart has no previous period.
   explorer: ["period", "internal", ...ACCOUNT_SEGMENTS, "device"],
+  // The questions to Grady's guide (32.3) belong to no account: the period and internal ones.
+  questions: ["period", "internal"],
   // The accounts as they are now: no period.
   users: ["internal", ...ACCOUNT_SEGMENTS],
   audit: [],

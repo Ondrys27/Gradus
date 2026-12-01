@@ -29,6 +29,7 @@ import {
 } from "./logic";
 import { enqueue } from "./outbox-store";
 import { PersonAvatar, usePeople } from "./people";
+import { useTyping } from "./typing-provider";
 import {
   CHAT_BODY_MAX,
   CHAT_FILE_MAX_BYTES,
@@ -134,6 +135,14 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const field = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const pendingCaret = useRef<number | null>(null);
+  const typing = useTyping();
+  const { stopped: stopTyping } = typing;
+
+  // Leaving the conversation (or its composer) takes the "typing…" back at once.
+  useEffect(() => {
+    if (!channelId) return;
+    return () => stopTyping(channelId);
+  }, [channelId, stopTyping]);
 
   useImperativeHandle(ref, () => ({ focus: () => field.current?.focus() }), []);
 
@@ -257,6 +266,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       blobs,
     );
     for (const item of files) if (item.preview) URL.revokeObjectURL(item.preview);
+    if (channelId) typing.stopped(channelId);
     setText("");
     setMentions([]);
     setFiles([]);
@@ -469,6 +479,11 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             aria-invalid={tooLong || undefined}
             onChange={(event) => {
               setText(event.target.value);
+              // Who types tells the others (32.3); an edit of an old message does not.
+              if (channelId && !editing) {
+                if (event.target.value.trim()) typing.typing(channelId);
+                else typing.stopped(channelId);
+              }
               setCaret(event.target.selectionStart);
               setDismissedAt(null);
             }}

@@ -55,6 +55,8 @@ export const rewardKeys = {
     [...rewardKeys.all(userId, space), "refs", workerId] as const,
   history: (userId: string, space: string, workerId: string) =>
     [...rewardKeys.all(userId, space), "history", workerId] as const,
+  deal: (userId: string, space: string, dealId: string) =>
+    [...rewardKeys.all(userId, space), "deal", dealId] as const,
 };
 
 function useKeys() {
@@ -606,7 +608,7 @@ export function useAddManualReward() {
 export function useCreatePayout(from: "worker" | "company") {
   const refresh = useRefresh();
   const tCategory = useTranslations("finance.categories");
-  const { userId } = useKeys();
+  const { userId, space } = useKeys();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { workerId: string; entryIds: string[]; paidOn: IsoDate; note: string }) => {
@@ -615,7 +617,8 @@ export function useCreatePayout(from: "worker" | "company") {
         _entry_ids: input.entryIds,
         _paid_on: input.paidOn,
         _note: input.note.trim(),
-        _row_label: tCategory("rewards"),
+        // The owner's own payout is the owner's draw in Finance, apart from the workers' rewards (32.3).
+        _row_label: tCategory(input.workerId === space ? "ownerDraw" : "rewards"),
       });
       if (error) throw error;
       track("reward_payout_recorded", { entries: input.entryIds.length, from });
@@ -625,6 +628,35 @@ export function useCreatePayout(from: "worker" | "company") {
       await refresh();
       // The expense is in Finance now.
       await queryClient.invalidateQueries({ queryKey: ["finance", userId] });
+    },
+  });
+}
+
+/**
+ * The rewards of one deal, for "who gets what of it" (32.3): what it paid by
+ * its price and its rules (source) and by moves between its stages (subject).
+ * Row level security keeps it to the people whose rewards the viewer manages.
+ */
+export function useDealRewards(dealId: string, enabled: boolean) {
+  const { userId, space } = useKeys();
+  return useQuery({
+    queryKey: rewardKeys.deal(userId, space, dealId),
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("reward_entries")
+        .select("worker_id, amount, currency, status, source_kind")
+        .eq("space_id", space)
+        .or(`source_id.eq.${dealId},subject_id.eq.${dealId}`)
+        .limit(200);
+      if (error) throw error;
+      return data.map((row) => ({
+        worker_id: row.worker_id,
+        amount: Number(row.amount),
+        currency: row.currency,
+        status: row.status as EntryStatus,
+        source_kind: row.source_kind,
+      }));
     },
   });
 }

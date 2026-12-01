@@ -3,9 +3,12 @@ import { expect, test } from "./support/fixtures";
 import { exact, text } from "./support/i18n";
 
 /**
- * The satisfaction survey on the dashboard: shown after 14 days of use, a
- * close hides it until tomorrow, the third close in a row for a month, and an
- * answer is stored with its two texts. The task ring shows only a percentage.
+ * The satisfaction survey on the dashboard (since 32.3 only for settled
+ * accounts): never for a new account, not even one 20 days old with work
+ * done (Váša got it on his second visit); for an account at least 30 days
+ * old with 10 days in the app in the last 30 and 5 own records, never in
+ * the first 2 minutes after opening the app; a close or an answer keeps the
+ * moment and nothing is asked again for 60 days.
  */
 
 const L = "cs";
@@ -13,59 +16,88 @@ const DAY = 24 * 60 * 60 * 1000;
 
 test.use({ reducedMotion: "reduce" });
 
-test("31 · satisfaction survey: close, pause, answer", async ({ page, accounts }) => {
+test("31 · satisfaction survey: never for a new account, only settled ones, 60 days apart", async ({
+  page,
+  accounts,
+}) => {
   const account = await accounts.create({ label: "satisfaction" });
   const db = admin();
   const profile = () =>
     db
       .from("profiles")
-      .select("nps_snoozed_until, nps_dismiss_streak")
+      .select("feedback_last_at")
       .eq("id", account.id)
       .single()
       .then(({ data, error }) => {
         if (error) throw error;
         return data;
       });
+  const age = (days: number) =>
+    db
+      .from("profiles")
+      .update({ created_at: new Date(Date.now() - days * DAY).toISOString() })
+      .eq("id", account.id);
 
   await signIn(page, account);
   const card = page.getByRole("region", { name: exact(L, "dashboard.satisfaction.title") });
+  const dashboard = async () => {
+    await page.goto("/app");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  };
 
-  // A fresh account is not asked yet.
-  await page.goto("/app");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // A brand-new account is never asked.
+  await dashboard();
   await expect(card).toHaveCount(0);
 
-  // Fifteen days of use: the card is there; a close hides it until the next midnight.
-  await db
-    .from("profiles")
-    .update({ created_at: new Date(Date.now() - 15 * DAY).toISOString() })
-    .eq("id", account.id);
-  await page.reload();
+  // Work done: 12 days in the app and 5 own contacts.
+  const sessions = await db.from("app_sessions").insert(
+    Array.from({ length: 12 }, (_, index) => {
+      const at = new Date(Date.now() - (index + 1) * DAY).toISOString();
+      return { user_id: account.id, started_at: at, last_seen_at: at };
+    }),
+  );
+  if (sessions.error) throw sessions.error;
+  const contacts = await db.from("contacts").insert(
+    Array.from({ length: 5 }, (_, index) => ({
+      user_id: account.id,
+      company_name: `E2E Firma ${index + 1}`,
+      created_by: account.id,
+    })),
+  );
+  if (contacts.error) throw contacts.error;
+
+  // Twenty days old: still not asked (the old rule asked after 14).
+  await age(20);
+  await page.evaluate(() => window.localStorage.setItem("gradus.e2e.feedbackSettled", "1"));
+  await dashboard();
+  await expect(card).toHaveCount(0);
+
+  // Forty days old: in the first minutes after opening the app, not yet…
+  await age(40);
+  await page.evaluate(() => window.localStorage.removeItem("gradus.e2e.feedbackSettled"));
+  await dashboard();
+  await page.waitForTimeout(1_500);
+  await expect(card).toHaveCount(0);
+  // …after them, yes (the e2e switch skips the two minutes).
+  await page.evaluate(() => window.localStorage.setItem("gradus.e2e.feedbackSettled", "1"));
+  await dashboard();
   await expect(card).toBeVisible();
+
+  // A close keeps the moment: nothing for 60 days.
   await card.getByRole("button", { name: exact(L, "dashboard.satisfaction.close") }).click();
   await expect(card).toHaveCount(0);
-  await expect.poll(async () => (await profile()).nps_dismiss_streak).toBe(1);
-  const snoozed = new Date((await profile()).nps_snoozed_until ?? 0).getTime();
-  expect(snoozed).toBeGreaterThan(Date.now());
-  expect(snoozed - Date.now()).toBeLessThanOrEqual(DAY);
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect.poll(async () => (await profile()).feedback_last_at).not.toBeNull();
+  const closed = new Date((await profile()).feedback_last_at ?? 0).getTime();
+  expect(Math.abs(closed - Date.now())).toBeLessThan(5 * 60_000);
+  await dashboard();
   await expect(card).toHaveCount(0);
 
-  // The third close in a row pauses it for thirty days.
+  // Sixty-one days later: asked again; an answer is stored with its two texts.
   await db
     .from("profiles")
-    .update({ nps_snoozed_until: null, nps_dismiss_streak: 2 })
+    .update({ feedback_last_at: new Date(Date.now() - 61 * DAY).toISOString() })
     .eq("id", account.id);
-  await page.reload();
-  await card.getByRole("button", { name: exact(L, "dashboard.satisfaction.close") }).click();
-  await expect.poll(async () => (await profile()).nps_dismiss_streak).toBe(0);
-  const paused = new Date((await profile()).nps_snoozed_until ?? 0).getTime() - Date.now();
-  expect(paused).toBeGreaterThan(29 * DAY);
-
-  // An answer: 4 and both texts; then it is quiet for a month.
-  await db.from("profiles").update({ nps_snoozed_until: null }).eq("id", account.id);
-  await page.reload();
+  await dashboard();
   const send = card.getByRole("button", { name: exact(L, "dashboard.satisfaction.submit") });
   await expect(send).toBeDisabled();
   await card.getByRole("radio", { name: exact(L, "dashboard.satisfaction.scoreLabel", { score: 4 }) }).click();
@@ -82,8 +114,10 @@ test("31 · satisfaction survey: close, pause, answer", async ({ page, accounts 
       return data;
     })
     .toEqual([{ satisfaction: 4, liked: "Mapa milníků", improve: "Rychlejší kalendář" }]);
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect
+    .poll(async () => Date.now() - new Date((await profile()).feedback_last_at ?? 0).getTime())
+    .toBeLessThan(5 * 60_000);
+  await dashboard();
   await expect(card).toHaveCount(0);
 });
 

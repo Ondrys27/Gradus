@@ -44,6 +44,7 @@ import { DealActivityTimeline } from "./deal-activity-timeline";
 import { DealContacts } from "./deal-contacts";
 import { DealPeopleSelect } from "./deal-people";
 import { CompletionReward } from "@/features/workers/rewards/completion-reward";
+import { DealRewardSplit } from "@/features/workers/rewards/deal-split-card";
 import { dealAssigneeIds } from "./assignees";
 import { useDeleteDeal, usePatchDeal, useSetDealAssignees } from "./queries";
 import {
@@ -553,6 +554,7 @@ function DealProperties({
         currency={deal.reward_currency ?? null}
         people={[...dealAssigneeIds(deal), ...(deal.created_by ? [deal.created_by] : [])]}
       />
+      <DealRewardSplit dealId={deal.id} value={deal.value === null ? null : Number(deal.value)} currency={deal.currency} />
     </>
   );
 }

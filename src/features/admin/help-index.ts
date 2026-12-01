@@ -83,8 +83,14 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "gradyRules", href: RULES, anchor: "pravidla" },
     { key: "gradyInstructions", href: RULES, anchor: "pravidla" },
     { key: "trashRetention", href: RULES, anchor: "kos-nastaveni" },
+    { key: "feedbackRules", href: RULES, anchor: "zadosti-o-nazor-nastaveni" },
   ],
   explorer: [{ key: "explorerEvents", href: `${P}/pruzkumnik` }],
+  questions: [
+    { key: "guideQuestions", href: `${P}/otazky`, anchor: "guide-questions" },
+    { key: "guideFaqEdit", href: `${P}/otazky`, anchor: "guide-questions", power: "editGuideFaq" },
+    { key: "guideFaqPublish", href: `${P}/otazky`, anchor: "guide-questions", power: "editGuideFaq" },
+  ],
   costs: [
     { key: "costsMargin", href: `${P}/naklady` },
     { key: "costsPayments", href: `${P}/naklady` },

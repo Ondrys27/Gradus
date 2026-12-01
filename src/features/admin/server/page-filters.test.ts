@@ -119,6 +119,9 @@ const PAGE_LOADERS: Record<AdminSectionKey, Loader[]> = {
         m.loadErrorGroups(q, { status: null, code: null, latest: false, page: 0 }),
       ),
   ],
+  questions: [
+    (q) => import("./guide-faq-data").then((m) => m.loadGuideFaq(q, { section: null, page: 0 })),
+  ],
   admins: [],
   help: [],
 };

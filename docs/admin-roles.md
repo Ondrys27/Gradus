@@ -55,6 +55,8 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `GET /api/admin/errors/badge` (odznak nových chyb, titulek karty, zvonek) | ✓ | ✓ | ✓ | jen počet a posledních 5 nových skupin (kód, zpráva, stránka), nepočítá se jako aktivita, bez auditu |
 | `dashboard/server/layout-actions.saveAdminLayout`, `createAdminLayout`, `renameAdminLayout`, `deleteAdminLayout`, `resetAdminMainLayout` | ✓ | ✓ | ✓ | vlastní záložky přehledu v `admin_dashboard_layouts` (jen server, admin klient po stráži, vždy `user_id` ze session), bez auditu (osobní rozložení) |
 | `dashboard/server/layout-actions.setAdminDashboardDefault` | ✓ | ✓ | – | `setDashboardDefault`: výchozí přehled pro nové administrátory (`app_settings.admin_dashboard_default` přes `admin_set_app_setting`, audit `settings.admin_dashboard_default` s počty widgetů) |
+| `feedback-rules-actions.saveFeedbackRules` (AI a Grady → Pravidla, 32.3) | ✓ | ✓ | čte | `editGradyRules`: kdy se aplikace smí zeptat na názor (stáří účtu, dny s aktivitou, vlastní záznamy, odstup, první minuty); DB ověří znovu (`admin_set_app_setting` `feedback_rules`, `valid_feedback_rules`), audit `settings.feedback_rules` z → na |
+| `guide-faq-actions.saveGuideFaq`, `deleteGuideFaq` (Produkt → Otázky uživatelů, 32.3) | ✓ | ✓ | čte | `editGuideFaq`: opravit odpověď a kroky (pak se podává všem), zveřejnit v nápovědě na webu, smazat; DB ověří znovu (`admin_guide_faq_save` / `_delete` přes `admin_require_owner()`), audit `settings.guide_faq` bez textů |
 
 ## Stránky
 
@@ -85,6 +87,8 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | Ukázkový režim (`/admin/ukazka`, 27.4) | ✓ | ✓ | čte | přepínač `app_settings.showcase_mode` mění M a P (`editShowcase`, `admin_set_app_setting` s aal2), omezený vidí stav; se zapnutým režimem mají ukázku v aplikaci (`/app/ukazka`, karta v tutoriálu) majitel i admin obou úrovní |
 | Integrace (`/admin/integrace`, 28.10) | ✓ | ✓ | čte | `app_settings.calendar_sync` mění M a P (`editCalendarSync`, `admin_set_app_setting` s aal2), omezený vidí stav bez ovládání; Zdraví má kartu Proměnné prostředí (jen jestli jsou nastavené, nikdy hodnoty) |
 | Koš Gradyho a připojených aplikací (AI a Grady → Pravidla, 28.8) | ✓ | ✓ | čte | `app_settings.trash_retention` (1–90 dní, výchozí 7) mění M a P (`editGradyRules`, `admin_set_app_setting` s aal2), omezený vidí hodnotu |
+| Žádosti o názor (AI a Grady → Pravidla, 32.3) | ✓ | ✓ | čte | `app_settings.feedback_rules` mění M a P (`editGradyRules`), omezený vidí hodnoty |
+| Produkt → Otázky uživatelů (`/admin/otazky`, 32.3) | ✓ | ✓ | čte | tabulka otázek na Gradyho podle četnosti s odpověďmi vidí všichni; úpravu odpovědi, zveřejnění v nápovědě a smazání jen M a P (`editGuideFaq`) |
 | `/admin/prihlaseni`, `/admin/pozvanka/<token>` | kdokoli | | | stránka sama ověřuje heslo, roli nebo token |
 
 ## Funkce v databázi (SECURITY DEFINER `admin_*` a související)
@@ -120,6 +124,8 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `error_alert_critical`, `error_alert_critical_place` | | | | jen service role, uvnitř `error_alert_claim` v režimu „jen kritické“ |
 | `error_events_reopen_group` (trigger) | | | | vyřešená chyba, která se objeví znovu, je zase Nová s `returned_at` („vrátila se“); ignorovaná zůstane |
 | `admin_bug_report_list`, `admin_bug_report_set_status`, `admin_bug_reports` | | | | jen service role (server po stráži); M, P i O |
+| `admin_guide_faq_save`, `admin_guide_faq_delete` | ✓ | ✓ | – | `admin_require_owner()`; audit `settings.guide_faq` (id, zda upraveno, zveřejnění z → na), nikdy text otázky |
+| `admin_guide_faq_list`, `guide_faq_asked`, `guide_question_rate` | | | | jen service role (server po stráži, resp. `/api/grady` se session) |
 | `bug_report_create`, `bug_report_support` | | | | jen service role (server) |
 | `app_overview` | | | | v aplikaci, ne v administraci; beze změny |
 

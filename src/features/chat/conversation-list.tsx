@@ -9,6 +9,7 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { badgeText, isSilenced, matchesSearch, plainBody, sortChannels } from "./logic";
 import { ChannelAvatar, PersonAvatar, useChannelTitle, usePeople } from "./people";
+import { TypingDots, useTypingText } from "./typing-indicator";
 import { useChatMe } from "./queries";
 import type { ChatChannel } from "./types";
 
@@ -134,12 +135,10 @@ export function ConversationList({
                       </span>
                     </span>
                     <span className="mt-0.5 flex items-center gap-1.5">
-                      {channel.last && channel.last.attachments > 0 && !channel.last.deleted && (
-                        <PaperclipIcon aria-hidden className="size-3.5 shrink-0 text-ink-muted" />
-                      )}
-                      <span className={cn("truncate text-sm", channel.unread > 0 ? "text-ink-soft" : "text-ink-muted")}>
-                        {preview(channel)}
-                      </span>
+                      <Preview
+                        channel={channel}
+                        text={preview(channel)}
+                      />
                       <span className="ml-auto flex shrink-0 items-center gap-1">
                         {silenced && <BellOffIcon aria-label={t("muted")} className="size-3.5 text-ink-muted" />}
                         {channel.pinnedAt && <PinIcon aria-label={t("pinned")} className="size-3.5 text-ink-muted" />}
@@ -219,5 +218,31 @@ export function ConversationList({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * The line under a conversation's name: the last message, or who types there
+ * now (32.3), in tyrkys with the three dots.
+ */
+function Preview({ channel, text }: { channel: ChatChannel; text: string }) {
+  const typing = useTypingText(channel.id, channel.kind, true);
+  if (typing) {
+    return (
+      <span data-testid="chat-channel-typing" className="flex min-w-0 items-center gap-1.5 text-sm text-teal">
+        <TypingDots />
+        <span className="truncate">{typing}</span>
+      </span>
+    );
+  }
+  return (
+    <>
+      {channel.last && channel.last.attachments > 0 && !channel.last.deleted && (
+        <PaperclipIcon aria-hidden className="size-3.5 shrink-0 text-ink-muted" />
+      )}
+      <span className={cn("truncate text-sm", channel.unread > 0 ? "text-ink-soft" : "text-ink-muted")}>
+        {text}
+      </span>
+    </>
   );
 }

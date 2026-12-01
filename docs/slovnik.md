@@ -51,6 +51,8 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Účet v administraci | **uživatel** | **user** | účet (jen „Účet“ jako sekce), account |
 | Ten, kdo rezervuje přes plánovač | **host** | **guest** | klient, zákazník, invitee |
 | Odměna pracovníka | **odměna** | **reward** | bonus, provize (jen partnerům), commission |
+| Výplata odměny majiteli ve Financích (32.3) | **výběr majitele** | **owner's draw** | plat majitele, dividenda, salary |
+| Otázky na Gradyho zveřejněné na webu a pod otazníkem (32.3) | **nápověda** („Lidé se často ptají“) | **help** („People often ask“) | FAQ, časté dotazy, knowledge base |
 | Provize partnera promo kódu | **provize** | **commission** | odměna |
 | Tarif | **tarif** | **plan** | předplatné (jen sekce Předplatné), balíček, subscription, package, tier |
 | Zkušební období | **zkušební období** / **zkušebka** | **trial** | demo, free period |

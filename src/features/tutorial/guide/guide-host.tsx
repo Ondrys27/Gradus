@@ -118,7 +118,9 @@ export function GuideHost({
       void fetchAnswer(ask.question, where, ask.from).then((result) =>
         guide.answerArrived(
           id,
-          result.ok ? { status: "done", plan: result.plan } : { status: "failed", code: result.code },
+          result.ok
+            ? { status: "done", plan: result.plan, rateToken: result.rateToken ?? null }
+            : { status: "failed", code: result.code },
         ),
       );
     };

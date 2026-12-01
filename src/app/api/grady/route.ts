@@ -76,14 +76,20 @@ import { logAdminAction } from "@/features/admin/server/audit";
 import { createAnthropic, streamModel } from "@/features/grady/server/model";
 import { loadMilestoneNotes, loadNotesContext } from "@/features/grady/server/notes";
 import {
+  faqEligible,
   guideAnswerCache,
+  guideFaq,
   guideQuestionLimitReached,
   guideRoleOf,
   questionRow,
-  recordGuideQuestion,
+  recordGuideAsk,
   runGuideAnswer,
 } from "@/features/grady/server/guide-answer";
-import { guideAnswerRequestSchema, type GuideAnswerResponse } from "@/features/tutorial/guide/protocol";
+import {
+  guideAnswerRequestSchema,
+  guideRateRequestSchema,
+  type GuideAnswerResponse,
+} from "@/features/tutorial/guide/protocol";
 import { appAudience, type GuideAudience } from "@/features/tutorial/ui-map/access";
 import { isAdminGuideSection, isGuideSection } from "@/features/tutorial/ui-map/types";
 import {
@@ -406,6 +412,7 @@ export const POST = instrumentRoute("api.jarvis.post", async (request: Request) 
   if (kind === "meetingNotes") return meetingNotes(ctx, body);
   if (kind === "meetingNotesApply") return meetingNotesApply(ctx, body);
   if (kind === "guideAnswer") return guideAnswer(ctx, body, request);
+  if (kind === "guideRate") return guideRate(ctx, body);
   if (kind === "confirmAction" || kind === "rejectAction" || kind === "undoAction") {
     return actionDecision(ctx, body);
   }
@@ -440,11 +447,15 @@ async function guideAnswer(ctx: Context, body: unknown, request: Request) {
   }
 
   const e2e = wantsE2eEcho(request.headers, ctx.email, E2E_GUIDE_SCRIPT);
+  const { data: profile } = await admin.from("profiles").select("is_internal").eq("id", userId).maybeSingle();
+  const internal = Boolean(profile?.is_internal) || e2e;
   const result = await runGuideAnswer({
     userId,
     request: { question: parsed.data.question, section, locale, audience },
     // A scripted e2e answer is never kept: it would answer someone else's question.
     cache: e2e ? null : guideAnswerCache(admin),
+    // The FAQ (32.3): an entry only internal accounts asked is served only to them.
+    faq: guideFaq(admin, internal),
     client: async () => {
       if (e2e) return { client: e2eEchoClient(admin, E2E_GUIDE_SCRIPT, e2eGuideAnswer(request.headers)) };
       const usage = await loadAiUsage(supabase, admin, userId, settings, undefined, ctx.spaceId);
@@ -462,13 +473,12 @@ async function guideAnswer(ctx: Context, body: unknown, request: Request) {
     log: (entry) => logAiUsage(admin, { ...entry, userId, spaceId: ctx.spaceId, conversationId: null }),
   });
 
-  const { data: profile } = await admin.from("profiles").select("is_internal").eq("id", userId).maybeSingle();
-  const internal = Boolean(profile?.is_internal) || e2e;
   const outcome = result.ok ? result.plan.kind : "failed";
+  // The thumb on the answer is given with this token; it never names the account (32.3).
+  const rateToken = result.ok ? crypto.randomUUID() : null;
   after(() =>
-    recordGuideQuestion(
-      admin,
-      questionRow({
+    recordGuideAsk(admin, {
+      row: questionRow({
         question: parsed.data.question,
         section,
         role: guideRoleOf(audience),
@@ -477,7 +487,11 @@ async function guideAnswer(ctx: Context, body: unknown, request: Request) {
         cached: result.ok && result.cached,
         internal,
       }),
-    ),
+      faqId: result.ok ? result.faqId : null,
+      answer: result.ok ? result.answer : null,
+      eligible: faqEligible({ question: parsed.data.question, audience, kind: outcome }),
+      rateToken,
+    }),
   );
   trackLater(
     "guide_question_asked",
@@ -489,6 +503,7 @@ async function guideAnswer(ctx: Context, body: unknown, request: Request) {
       escalated: result.ok && result.escalated,
       steps: result.ok ? result.plan.steps.length : 0,
       dropped: result.ok ? result.plan.dropped : 0,
+      ...(result.ok && result.match ? { match: result.match } : {}),
     },
     { userId, admin },
   );
@@ -502,7 +517,27 @@ async function guideAnswer(ctx: Context, body: unknown, request: Request) {
           : 502;
     return respond({ ok: false, code: result.code }, status);
   }
-  return respond({ ok: true, plan: result.plan, cached: result.cached });
+  return respond({ ok: true, plan: result.plan, cached: result.cached, rateToken });
+}
+
+/**
+ * A thumb on an answer of the guide (32.3): once, within a day, by the token
+ * the answer came with; counted on the question and its FAQ entry. No model,
+ * no account kept.
+ */
+async function guideRate(ctx: Context, body: unknown) {
+  const parsed = guideRateRequestSchema.safeParse(body);
+  if (!parsed.success) return jobError("unknown", 400);
+  const { data, error } = await ctx.admin.rpc("guide_question_rate", {
+    _token: parsed.data.token,
+    _rating: parsed.data.rating === "up" ? 1 : -1,
+  });
+  if (error) {
+    console.error("guide rating not saved", error.message);
+    return NextResponse.json({ ok: false }, { status: 500 });
+  }
+  if (data) trackLater("guide_answer_rated", { rating: parsed.data.rating }, { userId: ctx.userId, admin: ctx.admin });
+  return NextResponse.json({ ok: Boolean(data) });
 }
 
 /**
