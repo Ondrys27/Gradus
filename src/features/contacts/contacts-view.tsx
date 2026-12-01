@@ -24,7 +24,10 @@ import { formatCurrency } from "@/lib/format";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useUrlIntent } from "@/lib/use-url-intent";
-import { useCan } from "@/features/account/workspace-queries";
+import { useCan, useWorkspace } from "@/features/account/workspace-queries";
+import { scopeOf } from "@/features/account/workspace";
+import { visibleTables } from "@/features/workers/data-scope";
+import { MOVED_PARAM } from "./moved-param";
 import { ContactFormDialog } from "./contact-form-dialog";
 import { ContactList } from "./contact-list";
 import { EmailLookupBanner, FindEmailsDialog } from "./emails/ui";
@@ -82,11 +85,17 @@ export function ContactsView() {
 
   const tablesQuery = useContactTables();
   const counts = useTableCounts().data;
-  const tableList = useMemo(() => tablesQuery.data ?? [], [tablesQuery.data]);
-  const tables = useMemo(() => new Map(tableList.map((table) => [table.id, table])), [tableList]);
+  const scope = scopeOf(useWorkspace());
+  // The tabs only of the tables the worker sees (32.1); moving offers what they may move into.
+  const allTables = useMemo(() => tablesQuery.data ?? [], [tablesQuery.data]);
+  const tableList = useMemo(() => visibleTables(allTables, scope), [allTables, scope]);
+  const tables = useMemo(() => new Map(allTables.map((table) => [table.id, table])), [allTables]);
+  // Back from a contact moved into a table the worker does not see (32.1).
+  const movedAway = searchParams.get(MOVED_PARAM) !== null;
 
   const requested = searchParams.get(TABLE_PARAM);
-  const tableId = requested && tables.has(requested) ? requested : null;
+  const tableId =
+    requested && tableList.some((table) => table.id === requested) ? requested : null;
   const selected = tableId ? tables.get(tableId) : undefined;
   const isClients = selected?.system_key === "clients";
 
@@ -168,6 +177,11 @@ export function ContactsView() {
       />
 
       <div className="flex flex-col gap-3">
+        {movedAway && (
+          <p role="status" className="text-sm text-green" data-testid="contact-moved-away">
+            {t("move.movedAway")}
+          </p>
+        )}
         {tableList.length > 0 && (
           <TableSwitcher
             tables={tableList}

@@ -18,6 +18,7 @@ import { useStage } from "@/features/tutorial/showcase/stage-store";
 import { SearchProvider } from "@/features/search/search-provider";
 import { AnalyticsProvider } from "@/lib/analytics/analytics-provider";
 import { AppearanceSync } from "@/features/appearance/appearance-sync";
+import { PreviewBar } from "@/features/workers/preview/preview-bar";
 import { BottomNav } from "./bottom-nav";
 import { useClearNavigatingOnArrival, usePendingHref } from "./nav-pending";
 import { PageLockGuard } from "./page-lock-guard";
@@ -65,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Sidebar />
             <div className="flex min-h-dvh min-w-0 flex-col">
+              <PreviewBar />
               <TopBar />
               <main
                 data-navigating={navigating ? "" : undefined}

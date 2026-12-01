@@ -31,11 +31,13 @@ import { managerChoices, type CompanyGroup } from "./company/tree";
 import { WidgetsChooser } from "./dashboard/widgets-chooser";
 import {
   PERMISSION_TEMPLATES,
-  templateGrants,
   templateOf,
   type PermissionGrants,
   type PermissionTemplate,
 } from "./permissions-catalog";
+import { FULL_SCOPE, isFullScope, templateAccess, type DataScope } from "./data-scope";
+import { saveWorkerScope } from "./ops";
+import { clientOps } from "@/lib/ops-client";
 import { PermissionsEditor } from "./permissions-editor";
 import { definitionErrors, type SpaceRefs } from "./rewards/definition";
 import { useCreatePlan } from "./rewards/queries";
@@ -55,6 +57,8 @@ export type DashboardChoice = "auto" | "keep" | "space" | "system" | `group:${st
 
 export type InviteAccess = {
   grants: PermissionGrants;
+  /** Which records they will see (32.1); everything by default, the cold caller's tables by its template. */
+  scope: DataScope;
   /** null = every widget the rights give data to. */
   widgets: string[] | null;
   /** OWNER_ROOT = right under the owner. */
@@ -77,10 +81,14 @@ export const ROLE_REWARD: Record<PermissionTemplate, RewardTemplate | null> = {
 export function accessForRole(
   template: PermissionTemplate | null,
   base: Pick<InviteAccess, "managerId" | "groupIds">,
+  /** The owner's contact tables: a template may name some of them (Cold caller). */
+  tables: readonly { id: string; system_key: string | null }[] = [],
 ): InviteAccess {
+  const rights = template ? templateAccess(template, tables) : null;
   return {
     ...base,
-    grants: template ? templateGrants(template) : { tasks: ["view"], company: ["view"], integrations: ["view", "mcp"] },
+    grants: rights?.grants ?? { tasks: ["view"], company: ["view"], integrations: ["view", "mcp"] },
+    scope: rights?.scope ?? FULL_SCOPE,
     widgets: null,
     reward: template ? ROLE_REWARD[template] : null,
     dashboard: "auto",
@@ -154,8 +162,8 @@ export function AccessFields({
   return (
     <div className="flex flex-col gap-5" data-testid="invite-access">
       <PermissionsEditor
-        value={value.grants}
-        onChange={(grants) => set("grants", grants)}
+        value={{ grants: value.grants, scope: value.scope }}
+        onChange={(next) => onChange({ ...value, grants: next.grants, scope: next.scope })}
         hint={t("rightsHint")}
       />
       <Part title={t("widgetsTitle")} hint={t("widgetsHint")}>
@@ -502,10 +510,14 @@ export function useSaveInviteExtras() {
 
   return async (
     workerId: string,
-    access: Pick<InviteAccess, "widgets" | "dashboard" | "reward">,
+    access: Pick<InviteAccess, "widgets" | "dashboard" | "reward"> & { scope?: DataScope },
     options: { editing?: boolean } = {},
   ) => {
     const supabase = createClient();
+    // Which records they see (32.1): written when narrowed, or to undo a narrowing of an invite.
+    if (access.scope && (!isFullScope(access.scope) || options.editing)) {
+      await saveWorkerScope(clientOps(), { ownerId: user.id, workerId, scope: access.scope });
+    }
     // Widgets: a list of their own, or none (= everything the rights allow).
     if (access.widgets !== null) {
       const { error } = await supabase

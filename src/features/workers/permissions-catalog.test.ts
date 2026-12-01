@@ -48,6 +48,13 @@ describe("grants", () => {
     expect(grants.pipeline).toBeUndefined();
   });
 
+  it("turns a section that was off on as all of it (32.1)", () => {
+    const grants = toggleGrant({}, "milestones", "view", true);
+    expect(grants.milestones).toEqual(["view", "update"]);
+    // A section already on keeps its finer choice.
+    expect(toggleGrant({ pipeline: ["view"] }, "pipeline", "view", true).pipeline).toEqual(["view"]);
+  });
+
   it("allows an action only together with the view", () => {
     expect(grantAllows({ contacts: ["create"] }, "contacts", "create")).toBe(false);
     expect(grantAllows({ contacts: ["view", "create"] }, "contacts", "create")).toBe(true);

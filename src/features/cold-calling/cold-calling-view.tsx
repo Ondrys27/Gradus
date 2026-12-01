@@ -18,7 +18,9 @@ import {
   useOpenDeals,
   useTableCounts,
 } from "@/features/contacts/queries";
-import { useCan } from "@/features/account/workspace-queries";
+import { useCan, useWorkspace } from "@/features/account/workspace-queries";
+import { scopeOf } from "@/features/account/workspace";
+import { movedOutOfSight, visibleTables } from "@/features/workers/data-scope";
 import { TableSwitcher } from "@/features/contacts/table-switcher";
 import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
 import { CallWindowNotice } from "@/features/grady/call-window";
@@ -47,10 +49,16 @@ export function ColdCallingView() {
 
   const tablesQuery = useContactTables();
   const counts = useTableCounts().data;
-  const tables = useMemo(() => tablesQuery.data ?? [], [tablesQuery.data]);
+  const scope = scopeOf(useWorkspace());
+  // Every table, for moving; the tabs only of the ones the worker sees (32.1).
+  const allTables = useMemo(() => tablesQuery.data ?? [], [tablesQuery.data]);
+  const tables = useMemo(() => visibleTables(allTables, scope), [allTables, scope]);
   const unreached = tables.find((table) => table.system_key === "unreached");
   // Unreached is the work list; the others are a quick look.
-  const tableId = picked && tables.some((table) => table.id === picked) ? picked : unreached?.id;
+  const tableId =
+    picked && tables.some((table) => table.id === picked)
+      ? picked
+      : (unreached?.id ?? tables.find((table) => table.system_key !== "clients")?.id);
 
   const listQuery = useContactList({ term: debounced, tableId: tableId ?? null });
   const contacts = useMemo(() => listQuery.data?.pages.flat() ?? [], [listQuery.data]);
@@ -117,6 +125,7 @@ export function ColdCallingView() {
                 ? t("list.movedWithMeeting", { name: moved.table.name })
                 : t("list.moved", { name: moved.table.name }))}
             {moved?.deal && ` ${t("list.dealCreated", { title: moved.deal.title })}`}
+            {moved && movedOutOfSight(moved.table.id, scope) && ` ${t("list.movedOutOfSight")}`}
           </p>
 
           {pending ? (
@@ -174,7 +183,7 @@ export function ColdCallingView() {
 
       <CallContactPanel
         contactId={openId}
-        tables={tables}
+        tables={allTables}
         onClose={() => setOpenId(null)}
         onMoved={handleMoved}
       />

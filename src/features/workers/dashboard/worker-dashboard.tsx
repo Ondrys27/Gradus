@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
+import { useSearchParams } from "next/navigation";
 import { ClipboardPlusIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import { useCompanyWorker } from "./queries";
 import { RemoveZone } from "./remove-zone";
 import { RewardsTab } from "./rewards-tab";
 import { RightsTab } from "./rights-tab";
+import { EnvironmentTab } from "./environment-tab";
 import { TeamTab } from "./team-tab";
 import {
   DASHBOARD_TABS,
@@ -59,7 +61,8 @@ export function tabsFor(
   managesRewards = false,
 ): DashboardTab[] {
   if (viewer === "owner") return [...DASHBOARD_TABS];
-  if (viewer === "self") return [...DASHBOARD_TABS];
+  // Their own environment they change themselves, in their settings.
+  if (viewer === "self") return DASHBOARD_TABS.filter((tab) => tab !== "environment");
   return DASHBOARD_TABS.filter(
     (tab) =>
       tab === "overview" ||
@@ -126,6 +129,8 @@ function DashboardBody({
 }: Props & { workerId: string }) {
   const t = useTranslations("workers.dashboard");
   const workspace = useWorkspace();
+  // A section the person asked for (32.1): the bell opens their rights with it.
+  const requestedSection = useSearchParams().get("grant");
   const query = useCompanyWorker(workerId);
   const managesRewards = useManagesRewards();
   const worker = query.data;
@@ -241,7 +246,10 @@ function DashboardBody({
             )}
           </>
         )}
-        {tab === "rights" && <RightsTab worker={worker} viewer={viewer} />}
+        {tab === "rights" && (
+          <RightsTab worker={worker} viewer={viewer} requestedSection={requestedSection} />
+        )}
+        {tab === "environment" && viewer === "owner" && <EnvironmentTab worker={worker} />}
         {tab === "work" && <WorkTab worker={worker} onOpenDeal={onOpenDeal} />}
         {tab === "documents" && <DocumentsTab worker={worker} />}
         {tab === "team" && <TeamTab worker={worker} viewer={viewer} onOpenWorker={onOpenWorker} />}

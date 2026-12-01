@@ -46,13 +46,18 @@ export function CompanyDashboards({
   people,
   groups,
   canEdit,
+  initialTarget = null,
 }: {
   people: CompanyPerson[] | undefined;
   groups: CompanyGroup[] | undefined;
   canEdit: boolean;
+  /** `worker:<id>` / `group:<id>` from the address (a person's "Their environment", 32.1). */
+  initialTarget?: string | null;
 }) {
   const t = useTranslations("workers.company.dashboards");
-  const [key, setKey] = useState(SPACE);
+  const [key, setKey] = useState(() =>
+    initialTarget && /^(worker|group):[0-9a-f-]{36}$/i.test(initialTarget) ? initialTarget : SPACE,
+  );
   const target = useMemo(() => parseTarget(key), [key]);
   const defaults = useDashboardDefaults(true);
   const saveDefault = useSaveDashboardDefault();

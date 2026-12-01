@@ -263,7 +263,9 @@ export function seesSection(grants: PermissionGrants, section: GrantSection): bo
 
 /**
  * One switch. Any right turns "sees the section" on with it; turning that off
- * clears the whole section.
+ * clears the whole section. Turning the section itself on ("view") grants all
+ * of it (32.1): a section on with nothing in it was the trap of 19.3, where
+ * the worker saw the section and could do nothing there.
  */
 export function toggleGrant(
   grants: PermissionGrants,
@@ -274,6 +276,8 @@ export function toggleGrant(
   const current = new Set<string>((grants[section] ?? []) as readonly string[]);
   if (action === "view" && !on) {
     current.clear();
+  } else if (action === "view" && on && !current.has("view")) {
+    for (const key of actionsOf(section) as string[]) current.add(key);
   } else if (on) {
     current.add(action);
     current.add("view");

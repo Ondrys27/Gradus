@@ -190,7 +190,12 @@ export function CompanyView() {
             onShow={(group) => replaceSearch({ tab: "people", group })}
           />
         ) : tab === "dashboards" ? (
-          <CompanyDashboards people={people.data} groups={groups.data} canEdit={isOwner} />
+          <CompanyDashboards
+            people={people.data}
+            groups={groups.data}
+            canEdit={isOwner}
+            initialTarget={searchParams.get("target")}
+          />
         ) : tab === "activity" ? (
           <CompanyActivity people={people.data} groups={groups.data} />
         ) : (

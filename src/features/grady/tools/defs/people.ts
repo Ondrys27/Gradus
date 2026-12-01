@@ -213,7 +213,7 @@ export const companyTools = [
     kind: "write",
     risk: "instant",
     description:
-      "Set what a worker may do in one section: the full list of allowed actions of the permission catalog for that section (e.g. pipeline: view, create, update, change_stage). Other sections stay.",
+      "Set what a worker may do in one section: the full list of allowed actions of the permission catalog for that section (e.g. pipeline: view, create, update, change_stage). Other sections stay. Turning a section on means all of it: list every action of the section unless the user asks for fewer; view alone is read only.",
     input: z.object({
       workerId: uuid,
       section: z.string().min(1).max(40),

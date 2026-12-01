@@ -10,6 +10,7 @@ import { fieldA11y, FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { useFreshOnOpen } from "@/features/milestones/use-fresh-on-open";
+import { useContactTables } from "@/features/contacts/queries";
 import { OWNER_ROOT } from "./company/tree";
 import {
   accessForRole,
@@ -211,6 +212,8 @@ function InviteFields({
   const create = useCreateWorker();
   const lookup = useLookupInviteAccount();
   const saveExtras = useSaveInviteExtras();
+  // The owner's tables: the Cold caller template names some of them (32.1).
+  const contactTables = useContactTables().data;
   const [mode, setMode] = useState<Mode>("choose");
   const [step, setStep] = useState<Step>("who");
   // Somebody who has the app: what was typed, and who it found.
@@ -246,10 +249,11 @@ function InviteFields({
     // A different role starts its rights again; the same one keeps what was changed.
     if (next !== role) {
       setAccess((current) =>
-        accessForRole(next === "custom" ? null : next, {
-          managerId: current.managerId,
-          groupIds: current.groupIds,
-        }),
+        accessForRole(
+          next === "custom" ? null : next,
+          { managerId: current.managerId, groupIds: current.groupIds },
+          contactTables ?? [],
+        ),
       );
     }
     setRole(next);

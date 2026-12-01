@@ -3,16 +3,19 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HOME_PATH } from "@/lib/auth/routes";
-import { isActivePath, isPathAllowed } from "./nav-items";
+import { NoAccess } from "@/features/workers/access-request/no-access";
+import { NAV_GRANT_SECTION } from "@/features/workers/access-request/sections";
+import { isActivePath, isPathAllowed, navItems, navItemsFor, workerOnlyItems } from "./nav-items";
 import { useNavAccess, useNavItems } from "./use-nav";
 
 /**
- * Keeps an account inside its own sidebar: a worker never sees a section the
- * owner did not open, an owner never lands on the worker pages, and nobody
- * lands on a section they have not unlocked yet by typing its address (the
- * sidebar already hides it; this is the safety net for a direct visit). A
- * section whose lock state has not loaded yet is let through rather than
- * bounced, so page changes never wait on it.
+ * Keeps an account inside its own sidebar: an owner never lands on the worker
+ * pages, and nobody lands on a section they have not unlocked yet by typing
+ * its address (the sidebar already hides it; this is the safety net for a
+ * direct visit). A worker on the address of a section the owner did not open
+ * reads why and may ask for it (32.1) instead of being sent away. A section
+ * whose lock state has not loaded yet is let through rather than bounced, so
+ * page changes never wait on it.
  */
 export function SectionGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -23,10 +26,24 @@ export function SectionGuard({ children }: { children: ReactNode }) {
   const permitted = isPathAllowed(pathname, access);
   const section = items.find((item) => isActivePath(pathname, item.href));
   const allowed = permitted && (!section || !section.locked);
+  const askFor = !permitted && access ? askableSection(pathname, access) : null;
 
   useEffect(() => {
-    if (!allowed) router.replace(HOME_PATH);
-  }, [allowed, router]);
+    if (!allowed && !askFor) router.replace(HOME_PATH);
+  }, [allowed, askFor, router]);
 
+  if (askFor) return <NoAccess section={askFor} />;
   return allowed ? children : null;
+}
+
+/**
+ * The section a worker may ask for on this page: one of the menu they do not
+ * have. Pages under a section they do have (a person's page in Company) are
+ * not a question of access, they go home.
+ */
+function askableSection(pathname: string, access: NonNullable<ReturnType<typeof useNavAccess>>) {
+  const page = [...navItems, ...workerOnlyItems].find((item) => isActivePath(pathname, item.href));
+  if (!page) return null;
+  if (navItemsFor(access).some((item) => item.key === page.key)) return null;
+  return NAV_GRANT_SECTION[page.key] ?? null;
 }

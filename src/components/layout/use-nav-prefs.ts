@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/features/account/queries";
+import { useWorkspace } from "@/features/account/workspace-queries";
+import { useWorkerNavDefault } from "@/features/workers/environment/nav-default-queries";
 import { track } from "@/lib/analytics/client";
 import { EMPTY_NAV_PREFS, isDefaultNavPrefs, parseNavPrefs, type NavPrefs } from "./nav-prefs";
 
@@ -36,8 +38,23 @@ function writeLocal(userId: string, prefs: NavPrefs) {
 
 export const navPrefsKey = (userId: string) => ["account", userId, "nav-prefs"] as const;
 
-/** The stored menu; the default until it is known (the menu never waits on the network). */
+/**
+ * The menu the app draws: the person's own; a worker who has not changed
+ * theirs gets the default their owner set (32.1); an owner looking through a
+ * worker's eyes ("View as") sees that worker's default.
+ */
 export function useNavPrefs(): NavPrefs {
+  const own = useOwnNavPrefs();
+  const { worker } = useSession();
+  const workspace = useWorkspace();
+  const defaultFor = workspace.preview?.workerId ?? worker?.id ?? null;
+  const fallback = useWorkerNavDefault(defaultFor);
+  if (workspace.preview) return fallback.data ?? EMPTY_NAV_PREFS;
+  return isDefaultNavPrefs(own) && fallback.data ? fallback.data : own;
+}
+
+/** The person's own stored menu, as Settings → Menu edits it. */
+export function useOwnNavPrefs(): NavPrefs {
   const { user } = useSession();
   // The browser's copy only after hydration: the first client render must match the server's.
   const [mounted, setMounted] = useState(false);

@@ -8,6 +8,7 @@ import {
   type PermissionGrants,
 } from "./permissions-catalog";
 import { membershipDiff, type GroupTone } from "./company/tree";
+import { isFullScope, scopeToRow, type DataScope } from "./data-scope";
 
 /**
  * The owner's writes of Company, shared by the screens and Grady's tools
@@ -126,6 +127,31 @@ export async function saveWorkerGrants(
   env.track("worker_permissions_saved", {
     view_sections: Math.min(grantCounts(args.grants).sections, 20),
     edit_sections: access.filter((level) => level.edit).length,
+  });
+}
+
+/**
+ * Which records the worker sees (32.1): their tables, move targets and stages.
+ * The database drops ids of another company; everything = the row says so
+ * with nulls (kept, so the worker's app hears the change live).
+ */
+export async function saveWorkerScope(
+  env: OpsEnv,
+  args: { ownerId: string; workerId: string; scope: DataScope },
+): Promise<void> {
+  const { error } = await env.db
+    .from("worker_data_scopes")
+    .upsert(
+      { worker_id: args.workerId, owner_id: args.ownerId, ...scopeToRow(args.scope) },
+      { onConflict: "worker_id" },
+    );
+  if (error) throw error;
+  // Only whether and what kind of narrowing, never which tables.
+  env.track("worker_scope_saved", {
+    tables: args.scope.contactTables !== null,
+    moves: args.scope.moveTables !== null,
+    stages: args.scope.stages !== null,
+    full: isFullScope(args.scope),
   });
 }
 

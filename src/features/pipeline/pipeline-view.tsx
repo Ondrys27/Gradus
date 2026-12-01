@@ -48,7 +48,9 @@ import {
 } from "./queries";
 import { usePipelineHealth } from "./use-pipeline-health";
 import { AddStageDialog, RemoveStageDialog } from "./stage-dialogs";
-import { useCan } from "@/features/account/workspace-queries";
+import { useCan, useWorkspace } from "@/features/account/workspace-queries";
+import { canDo, scopeOf } from "@/features/account/workspace";
+import { dealsInSight, visibleStages } from "@/features/workers/data-scope";
 import type { Deal, Stage } from "./types";
 import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
 
@@ -102,8 +104,24 @@ export function PipelineView() {
   const [survey, setSurvey] = useState<SurveyTarget | null>(null);
   const [notice, setNotice] = useState<"moveFailed" | "renameFailed" | null>(null);
 
-  const stages = useMemo(() => sortStages(stagesQuery.data ?? []), [stagesQuery.data]);
-  const deals = useMemo(() => dealsQuery.data ?? [], [dealsQuery.data]);
+  // A worker who sees only some stages gets only their columns (32.1); "View as"
+  // narrows the owner's deals the way the database narrows the worker's.
+  const workspace = useWorkspace();
+  const scope = scopeOf(workspace);
+  const stages = useMemo(
+    () => sortStages(visibleStages(stagesQuery.data ?? [], scope)),
+    [stagesQuery.data, scope],
+  );
+  const deals = useMemo(() => {
+    const all = dealsQuery.data ?? [];
+    if (!workspace.preview) return all;
+    return dealsInSight(
+      all,
+      scope,
+      !canDo(workspace, "pipeline", "view_all"),
+      workspace.preview.userId,
+    );
+  }, [dealsQuery.data, workspace, scope]);
 
   const { user } = useSession();
   const formatSettings = useFormatSettings();

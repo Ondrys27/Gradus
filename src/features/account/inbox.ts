@@ -15,6 +15,11 @@ import {
 } from "@/features/workers/server/invites";
 import { bookingAppPath } from "@/features/scheduler/booking/paths";
 import { SCHEDULER_PATH } from "@/features/scheduler/types";
+import {
+  SECTION_PATH,
+  isRequestableSection,
+} from "@/features/workers/access-request/sections";
+import { COMPANY_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/client";
 import { useSession } from "./queries";
 
@@ -63,7 +68,10 @@ export type AccountNotification = {
     | "calendar_share_declined"
     | "calendar_invite"
     /** A colleague booked the account a meeting from a call (30.4). */
-    | "booking_scheduled";
+    | "booking_scheduled"
+    /** A worker asks the owner for a section; the owner opened one to the worker (32.1). */
+    | "access_requested"
+    | "access_granted";
   workerId: string | null;
   workerName: string | null;
   createdAt: string;
@@ -83,6 +91,8 @@ export type AccountNotification = {
   requestStatus?: string | null;
   /** The meeting booked for the account (30.4). */
   bookingId?: string | null;
+  /** The section asked for or opened (32.1). */
+  section?: string | null;
 };
 
 export type Inbox = { invites: PendingInvite[]; notifications: AccountNotification[] };
@@ -110,6 +120,8 @@ const KINDS = new Set([
   "calendar_share_declined",
   "calendar_invite",
   "booking_scheduled",
+  "access_requested",
+  "access_granted",
 ]);
 
 const CALENDAR_KINDS = new Set([
@@ -137,6 +149,27 @@ export function calendarNotificationHref(
         : note.kind === "calendar_share_declined"
           ? "/app/nastaveni/kalendar?focus=settings-calendar-sharing"
           : "/app/kalendar";
+  if (!note.spaceId || note.spaceId === activeSpace) return path;
+  return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
+}
+
+/** Where a notification about access leads (32.1): the owner to the person's rights, the worker into the section. */
+export function accessNotificationHref(
+  note: Pick<AccountNotification, "kind" | "spaceId" | "workerId" | "section">,
+  activeSpace: string,
+): string {
+  const section = isRequestableSection(note.section) ? note.section : null;
+  if (note.kind === "access_requested") {
+    const query = new URLSearchParams();
+    if (note.workerId) {
+      query.set("worker", note.workerId);
+      query.set("wtab", "rights");
+    }
+    if (section) query.set("grant", section);
+    const search = query.toString();
+    return search ? `${COMPANY_PATH}?${search}` : COMPANY_PATH;
+  }
+  const path = section ? SECTION_PATH[section] : "/app";
   if (!note.spaceId || note.spaceId === activeSpace) return path;
   return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
 }
@@ -182,7 +215,7 @@ export function useInbox() {
         supabase
           .from("account_notifications")
           .select(
-            "id, kind, worker_id, created_at, read_at, space_id, note_id, folder_id, item_count, calendar_request_id, event_id, share_level, booking_id",
+            "id, kind, worker_id, created_at, read_at, space_id, note_id, folder_id, item_count, calendar_request_id, event_id, share_level, booking_id, section",
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
@@ -326,6 +359,7 @@ export function useInbox() {
                     bookingLabels.get(note.id)?.startsAt ??
                     null,
                   bookingId: note.booking_id ?? null,
+                  section: note.section ?? null,
                   shareLevel: note.share_level ?? null,
                   requestStatus: calendarLabels.get(note.id)?.status ?? null,
                 },

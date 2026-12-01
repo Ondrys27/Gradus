@@ -2,6 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
+import { previewBlocksRequest } from "@/features/account/preview";
 import { readSpaceCookie, spaceHeaders } from "@/features/account/space-cookie";
 import type { Database } from "@/types/database";
 import { supabasePublicKey, supabaseUrl } from "./env";
@@ -24,10 +25,28 @@ export function loadedSpace(): string | null {
   return loadedSpaceCookie;
 }
 
+/**
+ * fetch of the browser client: while the owner looks through a worker's eyes
+ * ("View as", 32.1) every write is refused here, before it leaves the tab.
+ */
+const guardedFetch: typeof fetch = (input, init) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+  if (previewBlocksRequest(url, method)) {
+    return Promise.resolve(
+      new Response(JSON.stringify({ message: "preview_read_only", code: "preview_read_only" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  }
+  return fetch(input, init);
+};
+
 /** One browser client per tab; the session lives in cookies shared with the server. */
 export function createClient(): SupabaseClient<Database> {
   client ??= createBrowserClient<Database>(supabaseUrl(), supabasePublicKey(), {
-    global: { headers: spaceHeaders(loadedSpace()) },
+    global: { headers: spaceHeaders(loadedSpace()), fetch: guardedFetch },
   });
   return client;
 }

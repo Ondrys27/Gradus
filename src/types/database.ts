@@ -74,6 +74,7 @@ export type Database = {
           kind: string
           note_id: string | null
           read_at: string | null
+          section: string | null
           share_level: string | null
           space_id: string | null
           user_id: string
@@ -92,6 +93,7 @@ export type Database = {
           kind: string
           note_id?: string | null
           read_at?: string | null
+          section?: string | null
           share_level?: string | null
           space_id?: string | null
           user_id: string
@@ -109,6 +111,7 @@ export type Database = {
           kind?: string
           note_id?: string | null
           read_at?: string | null
+          section?: string | null
           share_level?: string | null
           space_id?: string | null
           user_id?: string
@@ -7210,6 +7213,45 @@ export type Database = {
           },
         ]
       }
+      worker_data_scopes: {
+        Row: {
+          contact_tables: string[] | null
+          created_at: string
+          move_tables: string[] | null
+          owner_id: string
+          pipeline_stages: string[] | null
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_tables?: string[] | null
+          created_at?: string
+          move_tables?: string[] | null
+          owner_id?: string
+          pipeline_stages?: string[] | null
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          contact_tables?: string[] | null
+          created_at?: string
+          move_tables?: string[] | null
+          owner_id?: string
+          pipeline_stages?: string[] | null
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_data_scopes_worker_id_owner_id_fkey"
+            columns: ["worker_id", "owner_id"]
+            isOneToOne: true
+            referencedRelation: "workers"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
       worker_documents: {
         Row: {
           created_at: string
@@ -7574,6 +7616,39 @@ export type Database = {
             foreignKeyName: "worker_payments_worker_id_owner_id_fkey"
             columns: ["worker_id", "owner_id"]
             isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id", "owner_id"]
+          },
+        ]
+      }
+      worker_nav_defaults: {
+        Row: {
+          created_at: string
+          owner_id: string
+          prefs: Json
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_id?: string
+          prefs?: Json
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+          prefs?: Json
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_nav_defaults_worker_id_owner_id_fkey"
+            columns: ["worker_id", "owner_id"]
+            isOneToOne: true
             referencedRelation: "workers"
             referencedColumns: ["id", "owner_id"]
           },
@@ -11317,6 +11392,11 @@ export type Database = {
         Args: { _doc: string; _q: string; _title: string }
         Returns: number
       }
+      section_access_approve: {
+        Args: { _section: string; _worker: string }
+        Returns: boolean
+      }
+      section_access_request: { Args: { _section: string }; Returns: boolean }
       section_spaces: {
         Args: { _level: string; _section: string }
         Returns: string[]

@@ -123,6 +123,7 @@ test("41 · worker dashboard: photo and title → Obchodník → what the worker
 
   // Rights: the Obchodník template in one click.
   await dashboard.getByTestId("worker-tab-rights").click();
+  await dashboard.getByTestId("rights-templates-open").click();
   await dashboard.getByTestId("rights-template-sales").click();
   await expect
     .poll(async () => {
@@ -157,8 +158,9 @@ test("41 · worker dashboard: photo and title → Obchodník → what the worker
     await openApp(workerPage, "/app/pipeline");
     await expect(workerPage.getByText("E2E Obchod prodejce").first()).toBeVisible();
     await expect(workerPage.getByText("E2E Obchod majitele")).toHaveCount(0);
+    // Finance by its address: a page that says why, with a way to ask (32.1); no money shown.
     await workerPage.goto("/app/finance");
-    await expect(workerPage).toHaveURL(/\/app$/);
+    await expect(workerPage.getByTestId("no-access")).toBeVisible();
     await expect(workerPage.getByText("E2E Tajný příjem")).toHaveCount(0);
 
     // A document from the owner.
