@@ -183,7 +183,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 32.1 | architect | 2026-12-01 Práva pracovníka srozumitelná napoprvé: sekce Vypnuto / Vše / Vybrané s popisem slovy, rozsah dat (vidí jen zvolené tabulky kontaktů a fáze pipeline), „Zobrazit jako…“, žádost o přístup přes zvonek a záložka Jeho prostředí s výchozím menu.
 - [x] 32.2 | designer | 2026-12-01 Menu po svém: v Nastavení → Vzhled → Menu volba Podle skupin (přeskládat a přejmenovat skupiny, připnout, skrýt) nebo Vlastní pořadí s pojmenovanými oddělovači, živý náhled lišty i telefonu a „Upravit menu“ z pravého kliknutí na menu.
 - [x] 32.3 | architect | env: ANTHROPIC_API_KEY 2026-12-01 Psaní ve Zprávách („píše…“), odměna majitele za vyhraný obchod, dotazník spokojenosti jen od usazených účtů a veřejné FAQ na /napoveda z otázek v průvodci.
-- [ ] 32.4 | architect |
+- [x] 32.4 | architect | 2026-12-01 Audit v administraci ukazuje kdo co udělal a změny po nasazeních s commity, log chyb rozlišuje původ (vývoj / produkce), modely AI mají vlastní sekci a administrace pamatuje důvěryhodná zařízení.
 - [ ] 32.5 | architect |
 - [ ] K32 | reviewer |
 - [ ] STOP | Konec fáze 32. Zapni pracovníkovi sekci jedním klikem a ověř přes „Zobrazit jako…", že ji vidí celou; nastav cold callerovi jen tabulku Neoslovení. Přeskládej si menu ve vlastním pořadí a zkontroluj telefon. Napiš si s Vášou a sleduj „píše…". Nastav si vlastní odměnu z obchodu. V administraci projdi Změny (nasazení a commity), Modely AI a Otázky uživatelů; jednu otázku zveřejni a otevři /napoveda. Přidej si Gradus na plochu telefonu podle návodu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
