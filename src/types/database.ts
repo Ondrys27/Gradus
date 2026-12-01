@@ -2842,55 +2842,6 @@ export type Database = {
         }
         Relationships: []
       }
-      deployments: {
-        Row: {
-          base_sha: string | null
-          branch: string | null
-          built_at: string | null
-          commits: Json
-          deployed_at: string
-          environment: string
-          files_changed: number
-          id: string
-          migrations: string[]
-          repo_url: string | null
-          sha: string
-          truncated: boolean
-          version: string
-        }
-        ComputedFields: never
-        Insert: {
-          base_sha?: string | null
-          branch?: string | null
-          built_at?: string | null
-          commits?: Json
-          deployed_at?: string
-          environment: string
-          files_changed?: number
-          id?: string
-          migrations?: string[]
-          repo_url?: string | null
-          sha: string
-          truncated?: boolean
-          version: string
-        }
-        Update: {
-          base_sha?: string | null
-          branch?: string | null
-          built_at?: string | null
-          commits?: Json
-          deployed_at?: string
-          environment?: string
-          files_changed?: number
-          id?: string
-          migrations?: string[]
-          repo_url?: string | null
-          sha?: string
-          truncated?: boolean
-          version?: string
-        }
-        Relationships: []
-      }
       deal_assignees: {
         Row: {
           assignee_id: string
@@ -3176,6 +3127,55 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
         ]
+      }
+      deployments: {
+        Row: {
+          base_sha: string | null
+          branch: string | null
+          built_at: string | null
+          commits: NonNullable<Json>
+          deployed_at: string
+          environment: string
+          files_changed: number
+          id: string
+          migrations: string[]
+          repo_url: string | null
+          sha: string
+          truncated: boolean
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_sha?: string | null
+          branch?: string | null
+          built_at?: string | null
+          commits?: NonNullable<Json>
+          deployed_at?: string
+          environment: string
+          files_changed?: number
+          id?: string
+          migrations?: string[]
+          repo_url?: string | null
+          sha: string
+          truncated?: boolean
+          version: string
+        }
+        Update: {
+          base_sha?: string | null
+          branch?: string | null
+          built_at?: string | null
+          commits?: NonNullable<Json>
+          deployed_at?: string
+          environment?: string
+          files_changed?: number
+          id?: string
+          migrations?: string[]
+          repo_url?: string | null
+          sha?: string
+          truncated?: boolean
+          version?: string
+        }
+        Relationships: []
       }
       email_log: {
         Row: {
@@ -8361,6 +8361,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_applied_migrations: {
+        Args: { _names: string[] }
+        Returns: {
+          applied: boolean
+          name: string
+        }[]
+      }
       admin_bug_report_list: {
         Args: {
           _code?: string
@@ -8441,13 +8448,6 @@ export type Database = {
           with_files: number
         }[]
       }
-      admin_applied_migrations: {
-        Args: { _names: string[] }
-        Returns: {
-          applied: boolean
-          name: string
-        }[]
-      }
       admin_deployment_new_errors: {
         Args: { _versions: string[] }
         Returns: {
@@ -8459,6 +8459,17 @@ export type Database = {
       admin_email_taken: { Args: { _email: string }; Returns: boolean }
       admin_email_usage: { Args: { _tz?: string }; Returns: Json }
       admin_error_badge: { Args: { _days?: number }; Returns: number }
+      admin_error_group_people: {
+        Args: { _fingerprint: string; _include_dev?: boolean }
+        Returns: {
+          country: string
+          device: string
+          last_at: string
+          occurrences: number
+          origin: string
+          user_id: string
+        }[]
+      }
       admin_error_group_reports: {
         Args: { _fingerprint: string }
         Returns: {
@@ -8468,17 +8479,6 @@ export type Database = {
           kind: string
           source: string
           status: string
-          user_id: string
-        }[]
-      }
-      admin_error_group_people: {
-        Args: { _fingerprint: string; _include_dev?: boolean }
-        Returns: {
-          country: string
-          device: string
-          last_at: string
-          occurrences: number
-          origin: string
           user_id: string
         }[]
       }
@@ -8782,9 +8782,25 @@ export type Database = {
         Args: { _ip_hash?: string; _key: string; _value: Json }
         Returns: Json
       }
+      admin_set_level: {
+        Args: { _ip_hash?: string; _level: string; _user_id: string }
+        Returns: undefined
+      }
       admin_set_trusted_devices: {
         Args: { _enabled: boolean; _ip_hash?: string }
         Returns: boolean
+      }
+      admin_subscription_set: {
+        Args: {
+          _billing: string
+          _cancel_at_period_end: boolean
+          _ip_hash?: string
+          _period_end: string
+          _plan_key: string
+          _status: string
+          _user_id: string
+        }
+        Returns: Json
       }
       admin_trusted_device_add: {
         Args: {
@@ -8811,22 +8827,6 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
-      }
-      admin_set_level: {
-        Args: { _ip_hash?: string; _level: string; _user_id: string }
-        Returns: undefined
-      }
-      admin_subscription_set: {
-        Args: {
-          _billing: string
-          _cancel_at_period_end: boolean
-          _ip_hash?: string
-          _period_end: string
-          _plan_key: string
-          _status: string
-          _user_id: string
-        }
-        Returns: Json
       }
       admin_user_sign_out: { Args: { _user_id: string }; Returns: number }
       admin_users_at_risk: {
@@ -9719,6 +9719,22 @@ export type Database = {
       }
       deal_trashed: { Args: { _id: string }; Returns: boolean }
       default_space_id: { Args: Record<PropertyKey, never>; Returns: string }
+      deployment_record: {
+        Args: {
+          _base_sha?: string
+          _branch?: string
+          _built_at?: string
+          _commits?: Json
+          _environment: string
+          _files_changed?: number
+          _migrations?: string[]
+          _repo_url?: string
+          _sha: string
+          _truncated?: boolean
+          _version: string
+        }
+        Returns: boolean
+      }
       error_alert_claim: {
         Args: {
           _event_id: string
@@ -9749,15 +9765,6 @@ export type Database = {
         }[]
       }
       error_alerts_audit: { Args: { _value: Json }; Returns: Json }
-      error_origin_of: {
-        Args: {
-          _environment: string
-          _hint?: string
-          _transport?: string
-          _user_id: string
-        }
-        Returns: string
-      }
       error_event_record: {
         Args: {
           _action?: string
@@ -9787,21 +9794,14 @@ export type Database = {
           outcome: string
         }[]
       }
-      deployment_record: {
+      error_origin_of: {
         Args: {
-          _base_sha?: string
-          _branch?: string
-          _built_at?: string
-          _commits?: Json
           _environment: string
-          _files_changed?: number
-          _migrations?: string[]
-          _repo_url?: string
-          _sha: string
-          _truncated?: boolean
-          _version: string
+          _hint?: string
+          _transport?: string
+          _user_id: string
         }
-        Returns: boolean
+        Returns: string
       }
       evaluate_achievements: { Args: Record<PropertyKey, never>; Returns: Json }
       fakturoid_apply_invoice: {
