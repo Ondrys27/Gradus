@@ -147,7 +147,7 @@ export async function submitBatch(args: {
     kind: args.kind,
     batch_id: batchId,
     model: items[0].model,
-    items: items as unknown as Json,
+    items: items as unknown as NonNullable<Json>,
   });
   if (error) {
     // Not recorded = never collected: take it back and answer directly.

@@ -536,7 +536,7 @@ export function useSaveInviteExtras() {
           space_id: user.id,
           target: "worker",
           worker_id: workerId,
-          items: withPositions(items) as unknown as Json,
+          items: withPositions(items) as unknown as NonNullable<Json>,
         });
         if (error) throw error;
       }

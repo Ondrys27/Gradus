@@ -49,7 +49,7 @@ export async function track<E extends EventName>(
     const admin = options.admin ?? createAdminClient();
     const { error } = await admin.from("analytics_events").insert({
       event: parsed.event,
-      props: parsed.props as Json,
+      props: parsed.props as NonNullable<Json>,
       user_id: userId,
       ...(options.ownerId && userId ? { owner_id: options.ownerId } : {}),
     });

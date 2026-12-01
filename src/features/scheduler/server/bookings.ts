@@ -545,7 +545,7 @@ async function mailSafely(label: string, send: () => Promise<{ ok: boolean; erro
 async function saveReminders(admin: Admin, bookingId: string, list: ScheduledReminder[]) {
   const { error } = await admin
     .from("bookings")
-    .update({ reminder_ids: list as unknown as Json })
+    .update({ reminder_ids: list as unknown as NonNullable<Json> })
     .eq("id", bookingId);
   if (error) throw error;
 }
@@ -582,7 +582,7 @@ export async function scheduleReminders(admin: Admin, ctx: BookingContext, now =
       console.error("[scheduler] reminder failed", result.error);
     }
   }
-  ctx.booking = { ...ctx.booking, reminder_ids: list as unknown as Json };
+  ctx.booking = { ...ctx.booking, reminder_ids: list as unknown as NonNullable<Json> };
   await saveReminders(admin, ctx.booking.id, list);
   return planned.length;
 }
@@ -796,7 +796,7 @@ async function tellGrady(admin: Admin, ctx: BookingContext) {
           type: ctx.type?.name ?? "",
           startsAt: booking.starts_at,
         },
-      } as unknown as Json,
+      } as unknown as NonNullable<Json>,
       dedupe_key: `${type}:${booking.id}`,
     },
     { onConflict: "user_id,dedupe_key", ignoreDuplicates: true },
@@ -957,7 +957,7 @@ export async function bookHold(
     _company: checked.guest.company ?? "",
     _time_zone: zone,
     _locale: input.locale,
-    _answers: checked.answers as unknown as Json,
+    _answers: checked.answers as unknown as NonNullable<Json>,
     _client_hash: input.clientHash,
   });
   if (error) return { ok: false, problem: bookingProblem(error) };

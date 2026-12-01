@@ -64,7 +64,7 @@ export async function deliverChatMessage(
     insert: async (row) => {
       const { data, error } = await supabase
         .from("chat_messages")
-        .insert({ ...row, attachments: row.attachments as unknown as Json })
+        .insert({ ...row, attachments: row.attachments as unknown as NonNullable<Json> })
         .select(CHAT_MESSAGE_COLUMNS)
         .single();
       return { message: (data as ChatMessage | null) ?? null, error };

@@ -278,13 +278,13 @@ export function draftToRow(draft: EventTypeDraft) {
       ...(question.type === "select"
         ? { options: (question.options ?? []).map((option) => option.trim()).filter(Boolean) }
         : {}),
-    })) as unknown as Json,
+    })) as unknown as NonNullable<Json>,
     reminders: [...draft.reminders]
       .sort((a, b) => b.offset_minutes - a.offset_minutes)
       .map((reminder) => ({
         offset_minutes: reminder.offset_minutes,
         channel: "email",
-      })) as unknown as Json,
+      })) as unknown as NonNullable<Json>,
     deal_stage_id: draft.deal_stage_id,
     confirmation_note: text(draft.confirmation_note),
   };

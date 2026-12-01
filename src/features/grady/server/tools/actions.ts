@@ -106,8 +106,8 @@ async function insertAction(
       tool: row.tool,
       risk: row.risk,
       status: row.status,
-      input: (row.input ?? {}) as Json,
-      result: row.result as unknown as Json,
+      input: (row.input ?? {}) as NonNullable<Json>,
+      result: row.result as unknown as NonNullable<Json>,
       error: row.error ?? null,
       decided_at: row.status === "pending" ? null : new Date().toISOString(),
     })
@@ -159,7 +159,7 @@ async function runNow(env: ActionEnv, tool: AnyTool, input: unknown) {
       summary: outcome.summary ?? tool.describe(input, env.ctx.t),
       href: outcome.href ?? null,
       records,
-      output: (outcome.output ?? null) as Json,
+      output: (outcome.output ?? null) as NonNullable<Json>,
       awards: outcome.awards ?? [],
       invalidate: tool.invalidates,
       undoable: tool.undoable && records.length > 0,
@@ -483,7 +483,7 @@ export async function confirmAction(
           output: outputs,
           awards,
           undoable: stored.undoable && records.length > 0,
-        } as unknown as Json,
+        } as unknown as NonNullable<Json>,
       });
       await track(
         "grady_action_failed",
@@ -505,7 +505,7 @@ export async function confirmAction(
       output: row.tool === BULK_TOOL ? outputs : (outputs[0] ?? null),
       awards,
       undoable: Boolean(stored.undoable) && records.length > 0,
-    } as unknown as Json,
+    } as unknown as NonNullable<Json>,
   });
   const tool = toolByName(row.tool);
   await track(
