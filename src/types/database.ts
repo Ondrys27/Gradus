@@ -3905,7 +3905,15 @@ export type Database = {
           role?: string
           section?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "guide_questions_faq_id_fkey"
+            columns: ["faq_id"]
+            isOneToOne: false
+            referencedRelation: "guide_faq"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoice_counters: {
         Row: {
@@ -6058,7 +6066,7 @@ export type Database = {
           },
           {
             foreignKeyName: "reward_entries_worker_fkey"
-            columns: ["worker_id", "space_id"]
+            columns: ["worker_ref", "space_id"]
             isOneToOne: false
             referencedRelation: "workers"
             referencedColumns: ["id", "owner_id"]
@@ -6125,7 +6133,7 @@ export type Database = {
           },
           {
             foreignKeyName: "reward_payouts_worker_fkey"
-            columns: ["worker_id", "space_id"]
+            columns: ["worker_ref", "space_id"]
             isOneToOne: false
             referencedRelation: "workers"
             referencedColumns: ["id", "owner_id"]
@@ -6206,11 +6214,11 @@ export type Database = {
           id: string
           name: string
           notes: string | null
-          reward_status_for: string | null
           space_id: string
           updated_at: string
           worker_id: string
           worker_ref: string | null
+          reward_status_for: string | null
         }
         ComputedFields: "reward_status_for"
         Insert: {
@@ -6246,7 +6254,7 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "reward_plans_worker_fkey"
-            columns: ["worker_id", "space_id"]
+            columns: ["worker_ref", "space_id"]
             isOneToOne: false
             referencedRelation: "workers"
             referencedColumns: ["id", "owner_id"]
@@ -11215,6 +11223,7 @@ export type Database = {
           space_id: string
           updated_at: string
           worker_id: string
+          worker_ref: string | null
         }
         SetofOptions: {
           from: "*"
