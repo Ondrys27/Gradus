@@ -1624,6 +1624,10 @@
       "integrations": {
         "title": "Integrations",
         "description": "Connected apps: {appName} in Claude and other MCP clients, and the trash of what they deleted."
+      },
+      "install": {
+        "title": "{appName} as an app",
+        "description": "Add it to your phone's home screen or the Dock, and notifications on your phone."
       }
     },
     "items": {
@@ -1826,6 +1830,14 @@
       "customThemes": {
         "label": "Custom theme",
         "keywords": "editor colours palette contrast font share import"
+      },
+      "installApp": {
+        "label": "Add to home screen",
+        "keywords": "app home screen install icon dock pwa iphone android phone computer"
+      },
+      "phoneNotifications": {
+        "label": "Notifications on your phone",
+        "keywords": "notifications alerts push phone"
       }
     },
     "work": {
@@ -7683,7 +7695,8 @@
       "contact": "Contact",
       "copyright": "© {year} {appName}",
       "support": "Support",
-      "help": "Help"
+      "help": "Help",
+      "install": "App"
     },
     "waitlist": {
       "title": "We'll let you know when we launch",
@@ -7748,6 +7761,11 @@
       "noResults": "Nothing like that here yet. Try another word.",
       "steps": "Steps",
       "general": "General"
+    },
+    "install": {
+      "title": "{appName} as an app",
+      "description": "How to add {appName} to your iPhone or Android home screen, or the Dock on a Mac or PC: steps for your device.",
+      "intro": "Add {appName} to your phone's home screen or the Dock in a few seconds, no app store needed. It opens with one tap like an app, without the browser's bars, and keeps you signed in."
     }
   },
   "plans": {
@@ -15037,6 +15055,16 @@
         "name": "Try to find the e-mail",
         "purpose": "I look at the company's website and add the e-mail to the contact if I find it there.",
         "keywords": "email website find look up missing"
+      },
+      "settings-install-app": {
+        "name": "Add to home screen",
+        "purpose": "Steps for your phone or computer to put the app on the home screen or in the Dock; Chrome and Edge install it with one button.",
+        "keywords": "home screen app install icon dock pwa iphone android"
+      },
+      "settings-phone-notifications": {
+        "name": "Notifications on your phone",
+        "purpose": "The place for notifications on your phone; they're coming soon.",
+        "keywords": "notifications alerts push phone"
       }
     },
     "guides": {
@@ -16417,5 +16445,131 @@
   "emptyState": {
     "quickLook": "Quick look · {minutes} min",
     "quickLookLabel": "Start the quick look of this section"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "{appName}: milestones, deals, contacts, calendar and money for new business owners, in one place.",
+      "shortcuts": {
+        "newTask": "New task",
+        "newContact": "New contact",
+        "calendar": "Calendar",
+        "grady": "Grady"
+      }
+    },
+    "offline": {
+      "title": "You're offline",
+      "text": "{appName} can't reach the server right now. Check your internet connection and try again.",
+      "retry": "Try again"
+    },
+    "bar": {
+      "title": "Add {appName} to your home screen",
+      "text": "It opens with one tap like an app, without the browser's bars.",
+      "install": "Install",
+      "guide": "Show me how",
+      "later": "Not now",
+      "never": "Don't offer again",
+      "guideTitle": "Add {appName} to your home screen",
+      "close": "Close"
+    },
+    "guide": {
+      "detected": "Guide for your device: {name}",
+      "other": "Another device or browser",
+      "pick": "Pick your device and browser",
+      "yours": "yours",
+      "install": "Install {appName}",
+      "installHint": "This browser can install {appName} straight away, no menus needed.",
+      "dismissed": "The install did not start. Try again, or follow the steps below.",
+      "installed": "Done, {appName} is installed. You'll find it on your home screen or in your apps.",
+      "standalone": "{appName} is running as an app now. There's nothing more to do on this device.",
+      "unsupported": "This browser can't add apps to the home screen. Open {appName} in Safari, Chrome or Edge, or pick a guide below.",
+      "platforms": {
+        "ios-safari": {
+          "name": "iPhone and iPad · Safari",
+          "steps": {
+            "share": "Tap <b>Share</b> (the square with an arrow) in the bar at the bottom, at the top on iPad. On newer iOS it's under <b>⋯</b> next to the address.",
+            "add": "Scroll down and choose <b>Add to Home Screen</b>.",
+            "confirm": "Keep <b>Open as Web App</b> on and tap <b>Add</b> at the top right.",
+            "done": "{appName} is on your home screen. Open it from there: it runs as an app and keeps you signed in."
+          }
+        },
+        "ios-chrome": {
+          "name": "iPhone and iPad · Chrome",
+          "steps": {
+            "share": "Tap <b>Share</b> on the right of the address bar.",
+            "add": "Choose <b>Add to Home Screen</b> (you may need to scroll or tap <b>More</b>).",
+            "confirm": "Tap <b>Add</b>.",
+            "done": "{appName} is on your home screen. Open it from there and it runs as an app."
+          }
+        },
+        "android-chrome": {
+          "name": "Android · Chrome",
+          "steps": {
+            "menu": "Tap <b>⋮</b> at the top right.",
+            "add": "Choose <b>Add to Home screen</b> or <b>Install app</b>.",
+            "confirm": "Confirm with <b>Install</b>.",
+            "done": "{appName} is on your home screen and in your apps. Hold the icon to jump straight to a new task, a new contact, the calendar or Grady."
+          }
+        },
+        "samsung": {
+          "name": "Android · Samsung Internet",
+          "steps": {
+            "menu": "Tap <b>≡</b> at the bottom right.",
+            "add": "Choose <b>Add page to</b>.",
+            "home": "Pick <b>Home screen</b> and confirm with <b>Add</b>.",
+            "done": "{appName} is on your home screen. Open it from there and it runs as an app."
+          }
+        },
+        "mac-safari": {
+          "name": "Mac · Safari",
+          "steps": {
+            "file": "In the Mac's menu bar open <b>File</b> and choose <b>Add to Dock…</b> (macOS Sonoma or later).",
+            "confirm": "Click <b>Add</b>.",
+            "done": "{appName} is in your Dock and opens in its own window, without the browser's bars."
+          }
+        },
+        "desktop-chromium": {
+          "name": "Computer · Chrome and Edge",
+          "steps": {
+            "icon": "Click the <b>Install</b> icon (a monitor with an arrow) on the right of the address bar. In Edge it's also under <b>⋯ → Apps</b>.",
+            "confirm": "Confirm with <b>Install</b>.",
+            "done": "{appName} opens in its own window. You'll find it in the Dock, the taskbar or the Start menu."
+          }
+        }
+      }
+    },
+    "ui": {
+      "share": "Share",
+      "copy": "Copy",
+      "addBookmark": "Add Bookmark",
+      "addToHomeScreen": "Add to Home Screen",
+      "add": "Add",
+      "cancel": "Cancel",
+      "newTab": "New tab",
+      "history": "History",
+      "installApp": "Install app",
+      "install": "Install",
+      "addPageTo": "Add page to",
+      "homeScreen": "Home screen",
+      "bookmarks": "Bookmarks",
+      "file": "File",
+      "edit": "Edit",
+      "view": "View",
+      "newWindow": "New Window",
+      "addToDock": "Add to Dock…",
+      "installGradus": "Install app?",
+      "openAsWebApp": "Open as Web App"
+    },
+    "settings": {
+      "install": {
+        "title": "Add to home screen",
+        "description": "On your phone's home screen or in the Dock, {appName} opens with one tap like an app, without the browser's bars."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "label": "Notifications on your phone",
+        "hint": "Coming soon. Reminders about tasks, messages and meetings will reach your phone even when the app isn't open.",
+        "soon": "Coming soon"
+      }
+    }
   }
 }

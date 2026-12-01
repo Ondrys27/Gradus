@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Viewport } from "next";
 import { Bricolage_Grotesque, Fraunces, Inter, Poppins, Sora, Space_Grotesk } from "next/font/google";
 import { Background } from "@/components/layout/background";
+import { PWA_COLORS } from "@/features/pwa/colors";
 import { cn } from "@/lib/utils";
 import "@/app/globals.css";
 
@@ -50,6 +51,9 @@ export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // The installed app's status bar and the browser's address bar on Android (32.5);
+  // the app repaints it with the current theme.
+  themeColor: PWA_COLORS.canvas,
 };
 
 /** A custom theme's variables and attributes on <html> (30.6); a built-in theme has none. */

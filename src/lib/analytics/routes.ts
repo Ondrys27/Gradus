@@ -55,6 +55,7 @@ const ROUTE_SECTIONS = {
   "/app/nastaveni/prace": "settings",
   "/app/nastaveni/kalendar": "settings",
   "/app/nastaveni/soukromi": "settings",
+  "/app/nastaveni/aplikace": "settings",
   "/app/nastaveni/predplatne": "plan",
   "/app/tarif": "plan",
   other: "platform",

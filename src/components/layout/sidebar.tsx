@@ -48,7 +48,7 @@ export function Sidebar() {
   const tooltips = collapsed && wide;
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-nav hidden w-(--app-sidebar-width) flex-col overflow-hidden border-r border-line/70 bg-sidebar/85 pl-[env(safe-area-inset-left)] backdrop-blur-xl transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex">
+    <aside className="fixed inset-y-0 left-0 z-nav hidden w-(--app-sidebar-width) flex-col overflow-hidden border-r border-line/70 bg-sidebar/85 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-xl transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex">
       <NavLink
         href="/app"
         // The bars sit where the rail centres them, open or folded: only the name moves.

@@ -25,6 +25,7 @@ export async function SiteFooter() {
     { href: localizedPath("terms", locale), label: t("terms") },
     { href: localizedPath("privacy", locale), label: t("privacy") },
     { href: localizedPath("help", locale), label: t("help") },
+    { href: localizedPath("install", locale), label: t("install") },
     { href: localizedPath("support", locale), label: t("support") },
   ];
 

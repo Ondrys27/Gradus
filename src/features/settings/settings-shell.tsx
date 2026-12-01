@@ -43,7 +43,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
 
   const results = useMemo(() => searchSettings(query, items, groups, t), [query, items, groups, t]);
   const searching = query.trim() !== "";
-  const groupTitle = (key: SettingsGroupDef["key"]) => t(`groups.${key}.title`);
+  const groupTitle = (key: SettingsGroupDef["key"]) => t(`groups.${key}.title`, { appName: APP_NAME });
 
   return (
     <SettingsSaveProvider>
@@ -142,7 +142,7 @@ export function SettingsGroupList({ groups }: { groups: SettingsGroupDef[] }) {
                 <Icon aria-hidden className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm font-medium text-ink">{t(`${item.key}.title`)}</span>
+                <span className="text-sm font-medium text-ink">{t(`${item.key}.title`, { appName: APP_NAME })}</span>
                 <span className="text-[13px] leading-5 text-ink-muted">
                   {t(`${item.key}.description`, { appName: APP_NAME })}
                 </span>
@@ -225,7 +225,7 @@ function searchSettings(
   if (words.length === 0) return [];
   return groups
     .map((group) => {
-      const groupText = normalizeText(t(`groups.${group.key}.title`));
+      const groupText = normalizeText(t(`groups.${group.key}.title`, { appName: APP_NAME }));
       const results = items
         .filter((item) => item.group === group.key)
         .map((item) => ({ item, label: t(`items.${item.id}.label`) }))

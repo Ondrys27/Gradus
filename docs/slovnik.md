@@ -67,6 +67,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Vzhled (téma) | **vzhled** | **theme** | téma, skin, motiv |
 | Krátké ID účtu | **krátké ID** / **tvé ID** | **short ID** / **your ID** | identifikátor, kód účtu, token |
 | Uživatelské jméno | **@jméno** / **uživatelské jméno** | **@name** / **username** | handle, nick, login |
+| Gradus přidaný na plochu (PWA, 32.5) | **aplikace** („Gradus jako aplikace“, „Přidej si Gradus na plochu“) | **app** („Gradus as an app“, „Add Gradus to your home screen“) | PWA, webová aplikace, instalace, progressive web app, service worker |
 
 ## Akce
 

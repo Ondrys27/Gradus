@@ -1624,6 +1624,10 @@
       "integrations": {
         "title": "Integrace",
         "description": "Připojené aplikace: {appName} v Claudovi a dalších klientech MCP, a koš toho, co smazaly."
+      },
+      "install": {
+        "title": "{appName} jako aplikace",
+        "description": "Přidání na plochu telefonu nebo do Docku a oznámení v telefonu."
       }
     },
     "items": {
@@ -1826,6 +1830,14 @@
       "customThemes": {
         "label": "Vlastní vzhled",
         "keywords": "editor barvy paleta kontrast písmo sdílet importovat téma"
+      },
+      "installApp": {
+        "label": "Přidat na plochu",
+        "keywords": "aplikace plocha nainstalovat instalace ikona domovská obrazovka dock pwa iphone android telefon počítač"
+      },
+      "phoneNotifications": {
+        "label": "Oznámení v telefonu",
+        "keywords": "oznámení notifikace upozornění push telefon"
       }
     },
     "work": {
@@ -7683,7 +7695,8 @@
       "contact": "Kontakt",
       "copyright": "© {year} {appName}",
       "support": "Podpora",
-      "help": "Nápověda"
+      "help": "Nápověda",
+      "install": "Aplikace"
     },
     "waitlist": {
       "title": "Dáme ti vědět o spuštění",
@@ -7748,6 +7761,11 @@
       "noResults": "Nic takového tu zatím není. Zkus jiné slovo.",
       "steps": "Postup",
       "general": "Obecné"
+    },
+    "install": {
+      "title": "{appName} jako aplikace",
+      "description": "Jak si přidat {appName} na plochu iPhonu, Androidu nebo do Docku na Macu a v počítači: návod podle tvého zařízení.",
+      "intro": "{appName} si přidáš na plochu telefonu nebo do Docku za pár vteřin, bez obchodu s aplikacemi. Otevře se jedním klepnutím jako aplikace, bez lišty prohlížeče, a zůstaneš přihlášený."
     }
   },
   "plans": {
@@ -15037,6 +15055,16 @@
         "name": "Zkusit najít e-mail",
         "purpose": "Podívám se na web firmy a e-mail ke kontaktu doplním, když ho tam najdu.",
         "keywords": "email e-mail web najit dohledat chybi"
+      },
+      "settings-install-app": {
+        "name": "Přidat na plochu",
+        "purpose": "Návod pro tvůj telefon nebo počítač, jak si aplikaci dát na plochu nebo do Docku; v Chrome a Edgi jde nainstalovat jedním tlačítkem.",
+        "keywords": "plocha aplikace nainstalovat instalace ikona domovská obrazovka dock pwa iphone android"
+      },
+      "settings-phone-notifications": {
+        "name": "Oznámení v telefonu",
+        "purpose": "Místo pro oznámení v telefonu; zatím je připravujeme.",
+        "keywords": "oznámení notifikace upozornění push telefon"
       }
     },
     "guides": {
@@ -16417,5 +16445,131 @@
   "emptyState": {
     "quickLook": "Rychlá ukázka · {minutes} min",
     "quickLookLabel": "Spustit rychlou ukázku sekce"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "{appName}: milníky, obchody, kontakty, kalendář a finance začínajícího podnikatele na jednom místě.",
+      "shortcuts": {
+        "newTask": "Nový úkol",
+        "newContact": "Nový kontakt",
+        "calendar": "Kalendář",
+        "grady": "Grady"
+      }
+    },
+    "offline": {
+      "title": "Jsi offline",
+      "text": "{appName} se teď nemůže spojit se serverem. Zkontroluj připojení k internetu a zkus to znovu.",
+      "retry": "Zkusit znovu"
+    },
+    "bar": {
+      "title": "Přidej si {appName} na plochu",
+      "text": "Otevře se jedním klepnutím jako aplikace, bez lišty prohlížeče.",
+      "install": "Nainstalovat",
+      "guide": "Jak na to",
+      "later": "Teď ne",
+      "never": "Už nenabízet",
+      "guideTitle": "Přidat {appName} na plochu",
+      "close": "Zavřít"
+    },
+    "guide": {
+      "detected": "Návod pro tvoje zařízení: {name}",
+      "other": "Jiné zařízení nebo prohlížeč",
+      "pick": "Vyber zařízení a prohlížeč",
+      "yours": "tvoje",
+      "install": "Nainstalovat {appName}",
+      "installHint": "Tenhle prohlížeč umí {appName} nainstalovat rovnou, bez hledání v nabídkách.",
+      "dismissed": "Instalace se nespustila. Můžeš to zkusit znovu, nebo podle návodu níž.",
+      "installed": "Hotovo, {appName} je nainstalovaný. Najdeš ho na ploše nebo v seznamu aplikací.",
+      "standalone": "{appName} teď běží jako aplikace. Na tomhle zařízení už nemusíš nic dělat.",
+      "unsupported": "Tenhle prohlížeč aplikaci na plochu přidat neumí. Otevři {appName} v Safari, Chrome nebo Edge, nebo si vyber návod níž.",
+      "platforms": {
+        "ios-safari": {
+          "name": "iPhone a iPad · Safari",
+          "steps": {
+            "share": "Klepni na <b>Sdílet</b> (čtvereček se šipkou nahoru) dole na liště, na iPadu nahoře. V novějším iOS je pod <b>⋯</b> vedle adresy.",
+            "add": "Sjeď v nabídce níž a vyber <b>Přidat na plochu</b>.",
+            "confirm": "Nech zapnuté <b>Otevřít jako webovou aplikaci</b> a vpravo nahoře klepni na <b>Přidat</b>.",
+            "done": "{appName} máš na ploše. Otevírej ho odtud, poběží jako aplikace a zůstaneš přihlášený."
+          }
+        },
+        "ios-chrome": {
+          "name": "iPhone a iPad · Chrome",
+          "steps": {
+            "share": "Klepni na <b>Sdílet</b> vpravo v adresním řádku.",
+            "add": "Vyber <b>Přidat na plochu</b> (někdy je potřeba sjet níž nebo klepnout na <b>Další</b>).",
+            "confirm": "Klepni na <b>Přidat</b>.",
+            "done": "{appName} máš na ploše. Otevírej ho odtud, poběží jako aplikace."
+          }
+        },
+        "android-chrome": {
+          "name": "Android · Chrome",
+          "steps": {
+            "menu": "Klepni na <b>⋮</b> vpravo nahoře.",
+            "add": "Vyber <b>Přidat na plochu</b> nebo <b>Nainstalovat aplikaci</b>.",
+            "confirm": "Potvrď <b>Nainstalovat</b>.",
+            "done": "{appName} máš na ploše a v seznamu aplikací. Podržením ikony otevřeš rovnou nový úkol, kontakt, kalendář nebo Gradyho."
+          }
+        },
+        "samsung": {
+          "name": "Android · Samsung Internet",
+          "steps": {
+            "menu": "Klepni na <b>≡</b> vpravo dole.",
+            "add": "Vyber <b>Přidat stránku do</b>.",
+            "home": "Zvol <b>Domovská obrazovka</b> a potvrď <b>Přidat</b>.",
+            "done": "{appName} máš na ploše. Otevírej ho odtud, poběží jako aplikace."
+          }
+        },
+        "mac-safari": {
+          "name": "Mac · Safari",
+          "steps": {
+            "file": "V horní liště Macu otevři <b>Soubor</b> a vyber <b>Přidat do Docku…</b> (macOS Sonoma a novější).",
+            "confirm": "Klikni na <b>Přidat</b>.",
+            "done": "{appName} máš v Docku a otevře se ve vlastním okně, bez lišty prohlížeče."
+          }
+        },
+        "desktop-chromium": {
+          "name": "Počítač · Chrome a Edge",
+          "steps": {
+            "icon": "V adresním řádku vpravo klikni na ikonu <b>Nainstalovat</b> (monitor se šipkou). V Edgi je to i v nabídce <b>⋯ → Aplikace</b>.",
+            "confirm": "Potvrď <b>Nainstalovat</b>.",
+            "done": "{appName} se otevře ve vlastním okně. Najdeš ho v Docku, na hlavním panelu nebo v nabídce Start."
+          }
+        }
+      }
+    },
+    "ui": {
+      "share": "Sdílet",
+      "copy": "Kopírovat",
+      "addBookmark": "Přidat záložku",
+      "addToHomeScreen": "Přidat na plochu",
+      "add": "Přidat",
+      "cancel": "Zrušit",
+      "newTab": "Nová karta",
+      "history": "Historie",
+      "installApp": "Nainstalovat aplikaci",
+      "install": "Nainstalovat",
+      "addPageTo": "Přidat stránku do",
+      "homeScreen": "Domovská obrazovka",
+      "bookmarks": "Záložky",
+      "file": "Soubor",
+      "edit": "Úpravy",
+      "view": "Zobrazení",
+      "newWindow": "Nové okno",
+      "addToDock": "Přidat do Docku…",
+      "installGradus": "Nainstalovat aplikaci?",
+      "openAsWebApp": "Otevřít jako webovou aplikaci"
+    },
+    "settings": {
+      "install": {
+        "title": "Přidat na plochu",
+        "description": "Na ploše telefonu nebo v Docku se {appName} otevře jedním klepnutím jako aplikace, bez lišty prohlížeče."
+      },
+      "notifications": {
+        "title": "Oznámení",
+        "label": "Oznámení v telefonu",
+        "hint": "Připravujeme. Upozornění na úkoly, zprávy a schůzky přijdou do telefonu, i když aplikaci nemáš otevřenou.",
+        "soon": "Připravujeme"
+      }
+    }
   }
 }
