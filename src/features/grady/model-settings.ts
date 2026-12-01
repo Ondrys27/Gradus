@@ -37,7 +37,7 @@ export type FeatureModelSpec = {
   minimum: AiModelKey;
   /** The Quality preset. */
   quality: FeatureChoice;
-  /** Shown in the administration; `check` and `summary` have no caller yet. */
+  /** Shown in the administration; `check` has no caller yet. */
   shown: boolean;
   /** Chosen by the code, not settable: the chat's routing call is always one short Haiku answer. */
   fixed?: boolean;

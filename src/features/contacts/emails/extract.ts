@@ -14,7 +14,8 @@
  * (seznam.cz, gmail.com…), a general box (info@, kontakt@, obchod@, office@…)
  * before a person's, a mailto: link before plain text, the contact page
  * before the home page. An address of another company's domain is kept only
- * as a mailto: link and only when nothing better is there (low confidence).
+ * as a mailto: link of a general box and only when nothing better is there
+ * (low confidence); a person's address of another domain never.
  */
 
 export type PageKind = "home" | "contact";
@@ -426,8 +427,9 @@ function confidenceOf(best: Ranked): EmailConfidence {
 
 /**
  * The best address and the others worth keeping, or null. Another company's
- * domain only as a mailto: link and only when there is nothing of the
- * company's own or a free mailbox; it is never kept as a further address.
+ * domain only as a mailto: link of a general box and only when there is
+ * nothing of the company's own or a free mailbox; it is never kept as a
+ * further address.
  */
 export function pickEmails(
   candidates: readonly EmailCandidate[],
@@ -437,7 +439,11 @@ export function pickEmails(
     .map((candidate) => rank(candidate, siteHosts))
     .sort((a, b) => b.score - a.score || a.address.localeCompare(b.address));
   const company = ranked.filter((item) => item.kind !== "other");
-  const pool = company.length ? company : ranked.filter((item) => item.mailto).slice(0, 1);
+  // Another domain only as a general box (info@, servis@…): a person's address
+  // there is a third party's (the web agency's designer), never kept (K31).
+  const pool = company.length
+    ? company
+    : ranked.filter((item) => item.mailto && item.general).slice(0, 1);
   const best = pool[0];
   if (!best) return null;
   return {

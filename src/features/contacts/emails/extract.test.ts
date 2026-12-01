@@ -154,6 +154,19 @@ describe("pickEmails over several pages", () => {
     expect(picked?.extras).not.toContain("x@agentura.cz");
     expect(picked?.confidence).toBe("medium");
   });
+
+  it("never keeps a person's address of another company, even when nothing else is there", () => {
+    const only = (html: string) =>
+      pickEmails(extractEmailCandidates(html, { url: "https://firma.cz/", kind: "home" }), [
+        "firma.cz",
+      ]);
+    // The web agency's designer in the footer is a third party's personal address.
+    expect(only('Web vytvořil <a href="mailto:jan.dvorak@webagentura.cz">Jan</a>')).toBeNull();
+    // A general box of another domain is still the company's own (fixture 11).
+    expect(only('<a href="mailto:servis@firma-group.cz">servis</a>')?.primary).toBe(
+      "servis@firma-group.cz",
+    );
+  });
 });
 
 describe("contactPageLinks", () => {
