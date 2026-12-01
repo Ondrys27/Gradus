@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { NAV_DEFAULT_ORDER, parseNavPrefs } from "@/components/layout/nav-prefs";
+import { compactNavPrefs, parseNavPrefs } from "@/components/layout/nav-prefs";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -14,12 +14,11 @@ export const dynamic = "force-dynamic";
  * in its console; the browser keeps a copy of its own meanwhile.
  */
 
-const navKey = z.enum(NAV_DEFAULT_ORDER as unknown as [string, ...string[]]);
-const prefsSchema = z.object({
-  pinned: z.array(navKey).max(30),
-  hidden: z.array(navKey).max(30),
-  order: z.array(navKey).max(30),
-});
+// The shape itself is parseNavPrefs' business (unknown keys and sections
+// are dropped, names and lists capped); here only that it is a small object.
+const prefsSchema = z
+  .record(z.string(), z.unknown())
+  .refine((value) => JSON.stringify(value).length <= 4000);
 
 async function session() {
   const supabase = await createClient();
@@ -51,7 +50,7 @@ export async function POST(request: Request) {
   if (!ctx) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const parsed = prefsSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
-  const prefs = parseNavPrefs(parsed.data);
+  const prefs = compactNavPrefs(parseNavPrefs(parsed.data));
   const { error } = await ctx.supabase
     .from("user_settings")
     .update({ nav_prefs: prefs })

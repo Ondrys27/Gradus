@@ -247,7 +247,9 @@
       "business": "Podnikání",
       "company": "Firma"
     },
-    "integrations": "Integrace"
+    "integrations": "Integrace",
+    "editMenu": "Upravit menu",
+    "newlyAvailable": "Nově dostupné"
   },
   "topBar": {
     "home": "Přejít na přehled",
@@ -2061,17 +2063,42 @@
     },
     "menu": {
       "title": "Menu",
-      "description": "Co je v menu nahoře a co v liště na telefonu. Skrytou sekci najdeš dál přes hledání (⌘K) a odkazy, adresy se nemění.",
+      "description": "Jak je menu uspořádané: po skupinách, nebo ve vlastním pořadí s vlastními oddělovači. Lišta na telefonu bere první čtyři sekce. Skrytou sekci najdeš dál přes hledání (⌘K) a odkazy, adresy se nemění.",
+      "mode": {
+        "label": "Uspořádání",
+        "groups": {
+          "title": "Po skupinách",
+          "description": "Dnes, Obchod, Podnikání, Firma. Pořadí uvnitř, přejmenování, připnutí."
+        },
+        "custom": {
+          "title": "Vlastní pořadí",
+          "description": "Jeden seznam, přetažením kam chceš. Vlastní oddělovače, když chceš."
+        }
+      },
       "pin": "Připnout nahoru: {name}",
       "unpin": "Odepnout: {name}",
       "hide": "Skrýt z menu: {name}",
       "show": "Ukázat v menu: {name}",
-      "up": "Posunout výš: {name}",
-      "down": "Posunout níž: {name}",
-      "reset": "Výchozí menu",
-      "pinnedHint": "Připnuté sekce jsou první v menu i v liště na telefonu (nejvýš {max}).",
+      "groupUp": "Posunout skupinu výš: {name}",
+      "groupDown": "Posunout skupinu níž: {name}",
+      "renameGroup": "Přejmenovat skupinu: {name}",
+      "groupName": "Název skupiny {name}",
+      "addDivider": "Přidat oddělovač",
+      "dividerDefault": "Skupina",
+      "dividerName": "Název oddělovače",
+      "dividerPlaceholder": "Název",
+      "removeDivider": "Odebrat oddělovač: {name}",
+      "reset": "Obnovit výchozí",
+      "barHint": "Lišta na telefonu ukazuje první čtyři sekce, pak Více.",
+      "pinnedHint": "Připnuté sekce jsou v menu první (nejvýš {max}).",
       "homeHint": "Přehled je domov a v menu zůstává.",
-      "hiddenBadge": "skryté"
+      "hiddenBadge": "skryté",
+      "inBar": "v liště",
+      "inBarTitle": "Jedna ze čtyř sekcí v liště na telefonu",
+      "preview": {
+        "sidebar": "Menu",
+        "phoneBar": "Lišta na telefonu"
+      }
     }
   },
   "milestones": {
@@ -6426,7 +6453,7 @@
         "dashboardDescription": "S jakým přehledem začne. Jakmile si ho upraví sám, platí jeho.",
         "dashboardOpen": "Upravit jeho přehled",
         "menuTitle": "Menu",
-        "menuDescription": "Pořadí, připnuté a skryté sekce menu, se kterými začne. Jen sekce, které mu práva otevírají. Jakmile si menu změní sám, platí jeho.",
+        "menuDescription": "Jak je uspořádané menu, se kterým začnou: po skupinách nebo v jednom pořadí, s připnutými a skrytými sekcemi. Jen sekce, které jim práva otevírají. Jakmile si menu upraví sami, platí jejich.",
         "loadFailed": "Menu se nepodařilo načíst. Zkus to za chvíli.",
         "saveFailed": "Změna menu se neuložila. Zkus to znovu."
       }

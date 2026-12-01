@@ -6,7 +6,13 @@ import { useSession } from "@/features/account/queries";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { useWorkerNavDefault } from "@/features/workers/environment/nav-default-queries";
 import { track } from "@/lib/analytics/client";
-import { EMPTY_NAV_PREFS, isDefaultNavPrefs, parseNavPrefs, type NavPrefs } from "./nav-prefs";
+import {
+  compactNavPrefs,
+  EMPTY_NAV_PREFS,
+  isDefaultNavPrefs,
+  parseNavPrefs,
+  type NavPrefs,
+} from "./nav-prefs";
 
 /**
  * The person's own menu (30.9): pinned, hidden and reordered sections, in
@@ -89,13 +95,15 @@ export function useSaveNavPrefs() {
     meta: { guide: true },
     mutationFn: async (next: NavPrefs) => {
       const prefs = parseNavPrefs(next);
+      // A read still in flight (the page just opened) must not land over the change.
+      await queryClient.cancelQueries({ queryKey: navPrefsKey(user.id) });
       writeLocal(user.id, prefs);
       queryClient.setQueryData(navPrefsKey(user.id), prefs);
-      track("settings_changed", { setting: "menu", enabled: !isDefaultNavPrefs(prefs) });
+      track("settings_changed", { setting: "menu", value: prefs.mode, enabled: !isDefaultNavPrefs(prefs) });
       await fetch("/api/nav-prefs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(prefs),
+        body: JSON.stringify(compactNavPrefs(prefs)),
       }).catch(() => null);
       return prefs;
     },

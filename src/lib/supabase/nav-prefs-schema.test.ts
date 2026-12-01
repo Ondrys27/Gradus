@@ -128,6 +128,27 @@ describe("user_settings.nav_prefs", () => {
     await asServer();
   });
 
+  it("takes the arrangement of 32.2: mode, the groups' order and names, the custom list", async () => {
+    await asUser(user);
+    const prefs = {
+      mode: "custom",
+      hidden: ["finance"],
+      groupOrder: ["company", "today"],
+      groupNames: { today: "Každý den" },
+      custom: ["dashboard", "|Denně", "tasks", "pipeline", "|Občas", "notes"],
+    };
+    await db.query(`update user_settings set nav_prefs = $1::jsonb where user_id = $2`, [
+      JSON.stringify(prefs),
+      user,
+    ]);
+    const after = await one<{ nav_prefs: typeof prefs }>(
+      `select nav_prefs from user_settings where user_id = $1`,
+      [user],
+    );
+    expect(after.nav_prefs).toEqual(prefs);
+    await asServer();
+  });
+
   it("refuses any other shape", async () => {
     await asUser(user);
     for (const bad of [
@@ -136,6 +157,12 @@ describe("user_settings.nav_prefs", () => {
       `'{"extra":[]}'`,
       `'{"hidden":[1]}'`,
       `'{"order":["${"x".repeat(31)}"]}'`,
+      `'{"mode":"flat"}'`,
+      `'{"mode":["custom"]}'`,
+      `'{"groupNames":{"pinned":"x"}}'`,
+      `'{"groupNames":{"today":1}}'`,
+      `'{"groupNames":["today"]}'`,
+      `'{"custom":"dashboard"}'`,
     ]) {
       await expect(
         db.query(`update user_settings set nav_prefs = ${bad}::jsonb where user_id = $1`, [user]),
