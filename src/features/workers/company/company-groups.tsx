@@ -5,6 +5,7 @@ import { CheckIcon, FilterIcon, PencilIcon, PlusIcon, Trash2Icon, TagsIcon } fro
 import { useTranslations } from "next-intl";
 import { activeWorkerIds, useActiveMembers } from "@/features/account/active-members";
 import { Avatar } from "@/components/ui/avatar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -33,7 +34,6 @@ export const GROUP_NAME_MAX = 60;
 export const GROUP_DESCRIPTION_MAX = 500;
 
 /** How many member avatars a group card shows before "+N". */
-const AVATARS_SHOWN = 6;
 
 type Props = {
   people: CompanyPerson[] | undefined;
@@ -101,7 +101,6 @@ export function CompanyGroups({ people, groups, failed, canEdit, onShow }: Props
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="company-groups">
           {groups.map((group) => {
             const ids = members.get(group.id) ?? [];
-            const shown = ids.slice(0, AVATARS_SHOWN);
             return (
               <li key={group.id}>
                 <GlowCard className="flex h-full flex-col gap-3" data-group={group.id} data-tutorial="company-group-card">
@@ -143,21 +142,21 @@ export function CompanyGroups({ people, groups, failed, canEdit, onShow }: Props
                   </div>
                   <div className="mt-auto flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
-                      {shown.length > 0 && (
-                        <span className="flex -space-x-2">
-                          {shown.map((id) => {
+                      {ids.length > 0 && (
+                        <AvatarGroup
+                          people={ids.flatMap((id) => {
                             const person = byId.get(id);
-                            return person ? (
-                              <Avatar
-                                key={id}
-                                src={person.avatarUrl}
-                                name={person.name}
-                                presenceOf={person.userId}
-                                className="size-7 border-2 border-surface text-[11px]"
-                              />
-                            ) : null;
+                            return person
+                              ? [{ id, name: person.name, src: person.avatarUrl, presenceOf: person.userId, hint: person.jobTitle }]
+                              : [];
                           })}
-                        </span>
+                          size="md"
+                          label={t("membersLabel", {
+                            names: ids.flatMap((id) => byId.get(id)?.name ?? []).join(", "),
+                          })}
+                          title={t("membersTitle")}
+                          testId="company-group-members"
+                        />
                       )}
                       <span className="text-xs text-ink-muted">
                         {t("members", {

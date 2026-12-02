@@ -16,7 +16,6 @@ import {
   scopeSearch,
   sharingErrorKey,
   sortAccess,
-  visibleFaces,
   writableFolders,
   type AccessEntry,
   type FolderItem,
@@ -159,7 +158,6 @@ describe("who has access", () => {
     expect(
       accessLabel([owner, { ...owner, userId: "a", role: "viewer" }, { ...owner, userId: "b", role: "editor" }]),
     ).toEqual({ shared: true, count: 2 });
-    expect(visibleFaces([1, 2, 3, 4, 5, 6], 4)).toEqual({ faces: [1, 2, 3, 4], more: 2 });
   });
 
   it("lists the owner, the company, groups, then people; direct before inherited", () => {

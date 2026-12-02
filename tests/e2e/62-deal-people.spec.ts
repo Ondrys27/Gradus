@@ -1,4 +1,4 @@
-import { admin, signIn } from "./support/accounts";
+import { admin, signIn, skipCompanyTutorial } from "./support/accounts";
 import { expect, test } from "./support/fixtures";
 import { text } from "./support/i18n";
 import { openApp } from "./support/ui";
@@ -34,6 +34,7 @@ test("62 · more people on a deal: a worker with only own deals sees the deal th
     .select("id")
     .single();
   if (workerError) throw workerError;
+  await skipCompanyTutorial(person.id, owner.id);
   const grants = await db.from("worker_permission_grants").insert(
     ["view", "update"].map((action) => ({
       owner_id: owner.id,
@@ -87,6 +88,19 @@ test("62 · more people on a deal: a worker with only own deals sees the deal th
   await expect.poll(people).toEqual([owner.id, person.id].sort());
   await page.keyboard.press("Escape");
   await expect(detail.locator("#deal-assignee")).toContainText(t("crmTasks.who.me"));
+
+  // The faces in the header: a tap opens the whole list with names and roles (33.2).
+  const faces = detail.getByTestId("deal-people").first();
+  await expect(faces).toHaveAttribute("data-count", "2");
+  await faces.click();
+  const list = page.getByTestId("deal-people-list");
+  await expect(list).toBeVisible();
+  await expect(list).toContainText(t("crmTasks.who.me"));
+  await expect(list).toContainText("E2E Spolupracovník");
+  await expect(list).toContainText(t("pipeline.people.owner"));
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(detail).toBeVisible();
 
   // The worker, with only own deals, sees it and stays on it.
   const workerContext = await browser.newContext({ locale: "cs-CZ", timezoneId: "Europe/Prague" });

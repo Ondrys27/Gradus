@@ -1,9 +1,25 @@
 import { WIDGETS } from "../../../src/features/dashboard/widgets/catalog";
-import { admin, asUser, type Account } from "./accounts";
+import { admin, asUser, skipCompanyTutorial, type Account } from "./accounts";
 
-/** Enough data for every list to have rows, with short names: a long name truncated is intended. */
-export async function seedData(account: Account) {
+/**
+ * Enough data for every list to have rows, with short names: a long name
+ * truncated is intended. With `colleagues` (accounts of the same test), they
+ * join the company as active workers and stand on the deal with the owner,
+ * so the cards and the deal header draw a group of faces (33.2).
+ */
+export async function seedData(account: Account, colleagues: readonly Account[] = []) {
   const db = admin();
+  for (const [index, person] of colleagues.entries()) {
+    const { error } = await db.from("workers").insert({
+      owner_id: account.id,
+      user_id: person.id,
+      name: `Kolega ${index + 1}`,
+      email: person.email,
+      status: "active",
+    });
+    if (error) throw error;
+    await skipCompanyTutorial(person.id, account.id);
+  }
   const { data: stage, error: stageError } = await db
     .from("pipeline_stages")
     .select("id")
@@ -38,6 +54,22 @@ export async function seedData(account: Account) {
       .select("id")
       .single();
     if (deal.error) throw deal.error;
+    if (colleagues.length) {
+      const people = await db.from("deal_assignees").insert(
+        colleagues.map((person) => ({ user_id: account.id, deal_id: deal.data.id, assignee_id: person.id, created_by: account.id })),
+      );
+      if (people.error) throw people.error;
+      const links = await db.from("deal_contacts").insert(
+        contacts.data.slice(1).map((contact, position) => ({
+          user_id: account.id,
+          deal_id: deal.data.id,
+          contact_id: contact.id,
+          position: position + 1,
+          created_by: account.id,
+        })),
+      );
+      if (links.error) throw links.error;
+    }
     const tasks = await client.from("crm_tasks").insert([
       {
         user_id: account.id,

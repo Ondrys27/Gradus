@@ -4,7 +4,7 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "re
 import Link from "next/link";
 import { PlusIcon, StarIcon, UsersIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { fieldA11y, FormField } from "@/components/ui/form-field";
@@ -119,7 +119,7 @@ function ContactRow({
   const name = link.contact ? contactLabel(link.contact) : t("hidden");
   return (
     <li className="group flex items-start gap-3 border-b border-line/60 py-2.5 last:border-b-0">
-      <Avatar name={name} className="mt-0.5 size-8 text-xs" />
+      <Avatar name={name} shape="square" tone={avatarToneFor(link.contact_id)} className="mt-0.5 size-8 text-xs" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {link.contact ? (

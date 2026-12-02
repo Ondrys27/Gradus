@@ -1,5 +1,5 @@
 import { subMonths } from "date-fns";
-import type { Deal, DealContact, Stage } from "./types";
+import type { Deal, DealCardContact, DealContact, Stage } from "./types";
 
 /**
  * Fallback while user_settings has not loaded yet; the real value lives in
@@ -109,6 +109,22 @@ export function reorderStages(stages: Stage[], activeId: string, overId: string)
     return { ...stage, position: index };
   });
   return { stages: reordered, changes };
+}
+
+/**
+ * The client's contacts of a deal for its card, the primary one first, then
+ * by position; a deal read without them (or without any link) falls back to
+ * its primary contact alone. Contacts the viewer may not see are left out.
+ */
+export function dealCardContacts(
+  deal: Pick<Deal, "contact"> & { contacts?: DealCardContact[] | null },
+): { id: string; contact: DealContact; primary: boolean; note: string | null }[] {
+  const links = (deal.contacts ?? [])
+    .filter((link) => link.contact)
+    .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.position - b.position)
+    .map((link) => ({ id: link.contact_id, contact: link.contact!, primary: link.is_primary, note: link.note }));
+  if (links.length > 0) return links;
+  return deal.contact ? [{ id: deal.contact.id, contact: deal.contact, primary: true, note: null }] : [];
 }
 
 export function contactLabel(contact: DealContact | null): string {

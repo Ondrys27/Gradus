@@ -207,11 +207,6 @@ export function accessLabel(people: readonly AccessPerson[]): { shared: boolean;
   return { shared: count > 0, count };
 }
 
-/** At most `max` faces in the header; the rest as "+n". */
-export function visibleFaces<T>(people: readonly T[], max = 4): { faces: T[]; more: number } {
-  return { faces: people.slice(0, max), more: Math.max(0, people.length - max) };
-}
-
 export type AccessEntry = {
   entry: "owner" | "share" | "folder_owner";
   source: "direct" | "folder";

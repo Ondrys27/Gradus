@@ -18,7 +18,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -167,7 +167,7 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
       {backLink}
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="flex min-w-0 items-center gap-4">
-          <Avatar name={name} className="size-14 text-lg" />
+          <Avatar name={name} shape="square" tone={avatarToneFor(contact.id)} className="size-14 text-lg" />
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="page-title line-clamp-2 break-words">{name}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">

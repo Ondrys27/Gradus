@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { useActiveMembers } from "./active-members";
 
 /**
@@ -24,6 +24,8 @@ export function MemberAvatar({
     <Avatar
       src={member?.avatarUrl}
       name={name}
+      // The same colour as in a group of faces (AvatarGroup), even for a former member.
+      tone={avatarToneFor(userId)}
       presenceOf={member ? member.userId : null}
       className={className}
     />

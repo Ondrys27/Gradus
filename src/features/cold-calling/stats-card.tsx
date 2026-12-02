@@ -235,7 +235,7 @@ function PersonPicker({
           aria-pressed={value === option.id}
           onClick={() => onChange(option.id)}
           className={cn(
-            "flex h-11 max-w-48 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
+            "flex h-11 max-w-48 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8",
             value === option.id
               ? "border-violet/50 bg-violet/20 text-ink"
               : "border-line text-ink-soft hover:text-ink",

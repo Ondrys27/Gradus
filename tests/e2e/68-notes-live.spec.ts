@@ -105,8 +105,8 @@ test("68 · notes: two people write at once → offline merge → a viewer can n
   const second = await openNote(browser, editor, note.id, consoleErrors);
   try {
     // Each sees the other there.
-    await expect(page.getByTestId("note-live-person")).toHaveCount(1);
-    await expect(second.page.getByTestId("note-live-person")).toHaveCount(1);
+    await expect(page.getByTestId("note-live-people")).toHaveAttribute("data-count", "1");
+    await expect(second.page.getByTestId("note-live-people")).toHaveAttribute("data-count", "1");
 
     // Both type into the same paragraph at the same time.
     await Promise.all([typeAtEnd(page, " rozpočet"), typeAtEnd(second.page, " nábor")]);

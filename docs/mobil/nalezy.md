@@ -111,6 +111,16 @@ kontrola `underBar` na konci každé obrazovky (stránku odroluje na konec znovu
 dokud roste, aby pozdě načtený seznam nebo tabule nevyšly jako nález). Panely s vlastním posunem
 (poznámka, zprávy, panel Gradyho) jsou vrstva nad lištou a mají vlastní odsazení.
 
+## Lidé vedle sebe (33.2)
+
+Tváře víc lidí (karta obchodu, hlavička obchodu, sdílená poznámka, skupina
+pracovníků) kreslí jedna komponenta `AvatarGroup` (`src/components/ui/avatar-group.tsx`):
+překryv o čtvrtinu s okrajem v barvě podkladu, první člověk nahoře, nejvýš
+3–4 a „+N“, seznam všech po klepnutí (prstenec 44 px přes `after:-inset-3`).
+Průchod telefonem má od té doby na obchodu tři lidi a tři kontakty, takže
+karta i hlavička obchodu kreslí skupiny a kontrola je hlídá jako každý jiný
+klikací prvek. Snímky v `docs/avatary/before` a `after` (`bun scripts/avatar-shots.ts`).
+
 ## Co se neřešilo
 
 - Na dev serveru v dlouhém běhu se veřejné stránky někdy vykreslí s chybou

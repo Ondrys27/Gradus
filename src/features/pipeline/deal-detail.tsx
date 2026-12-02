@@ -5,6 +5,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { FileTextIcon, MailIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { AvatarGroup } from "@/components/ui/avatar-group";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -43,11 +44,12 @@ import { cn } from "@/lib/utils";
 import { DealContacts } from "./deal-contacts";
 import { DealHistory } from "./history/deal-history";
 import { isTypingTarget } from "./history/shortcut";
-import { DealPeopleSelect } from "./deal-people";
+import { DealPeople, DealPeopleSelect } from "./deal-people";
 import { CompletionReward } from "@/features/workers/rewards/completion-reward";
 import { DealRewardSplit } from "@/features/workers/rewards/deal-split-card";
 import { dealAssigneeIds } from "./assignees";
-import { useDeleteDeal, usePatchDeal, useSetDealAssignees } from "./queries";
+import { contactLabel } from "./board-logic";
+import { useDealContacts, useDeleteDeal, usePatchDeal, useSetDealAssignees } from "./queries";
 import {
   DESCRIPTION_MAX,
   parseAmount,
@@ -339,8 +341,47 @@ function DealHeader({
           </StatusPill>
         )}
         <span>{t("since", { date: formatDate(new Date(deal.entered_stage_at), settings) })}</span>
+        <HeaderPeople deal={deal} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Who is on the deal at a glance (33.2): the people in charge as circles,
+ * the client's contacts as squares, each with its list on hover or tap. On
+ * a phone the contacts live under their own tab, so the header is where
+ * they are seen first.
+ */
+function HeaderPeople({ deal }: { deal: Deal }) {
+  const t = useTranslations("pipeline");
+  const people = dealAssigneeIds(deal);
+  const links = useDealContacts(deal.id);
+  const contacts = (links.data ?? []).flatMap((link) =>
+    link.contact
+      ? [
+          {
+            id: link.contact_id,
+            name: contactLabel(link.contact),
+            hint: link.is_primary ? t("card.primaryContact") : link.note,
+          },
+        ]
+      : [],
+  );
+  return (
+    <span className="ml-auto flex items-center gap-3">
+      <DealPeople ids={people} size="sm" />
+      {contacts.length > 0 && (
+        <AvatarGroup
+          people={contacts}
+          size="sm"
+          shape="square"
+          label={t("card.contacts", { names: contacts.map((item) => item.name).join(", ") })}
+          title={t("contacts.listTitle")}
+          testId="deal-header-contacts"
+        />
+      )}
+    </span>
   );
 }
 

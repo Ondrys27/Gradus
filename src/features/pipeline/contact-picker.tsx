@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { contactLabel } from "./board-logic";
@@ -31,7 +31,7 @@ export function ContactPicker({ id, value, onChange }: Props) {
   if (value) {
     return (
       <div className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-surface-hover px-3 py-1.5">
-        <Avatar name={contactLabel(value)} className="size-7 text-xs" />
+        <Avatar name={contactLabel(value)} shape="square" tone={avatarToneFor(value.id)} className="size-7 text-xs" />
         <span className="min-w-0 flex-1 truncate text-sm text-ink">{contactLabel(value)}</span>
         <button
           type="button"
@@ -86,7 +86,7 @@ export function ContactPicker({ id, value, onChange }: Props) {
                 }}
                 className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 text-left text-sm text-ink-soft outline-none hover:bg-surface-hover hover:text-ink focus-visible:bg-surface-hover mouse:min-h-9"
               >
-                <Avatar name={contactLabel(contact)} className="size-6 text-[10px]" />
+                <Avatar name={contactLabel(contact)} shape="square" tone={avatarToneFor(contact.id)} className="size-6 text-[10px]" />
                 <span className="truncate">{contactLabel(contact)}</span>
               </button>
             </li>

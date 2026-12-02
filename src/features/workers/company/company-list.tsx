@@ -358,7 +358,8 @@ function CompanyListRow({
               onClick={() => {
                 if (!justDragged.current) onOpen(person);
               }}
-              className="min-w-0 cursor-pointer self-start rounded text-left outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
+              // One line of text; the finger gets the row's height around it.
+              className="relative min-w-0 cursor-pointer self-start rounded text-left outline-none after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
             >
               {title}
             </button>

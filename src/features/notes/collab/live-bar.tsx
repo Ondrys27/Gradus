@@ -2,7 +2,7 @@
 
 import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
 import { cn } from "@/lib/utils";
 import { typingLabel } from "./people";
 import type { CollabColor } from "./provider";
@@ -17,39 +17,29 @@ const RING: Record<CollabColor, string> = {
   pink: "ring-pink",
 };
 
-const MAX_FACES = 5;
-
-/** The faces of the people who have the note open right now, each in their cursor colour. */
+/** The faces of the people who have the note open right now, each ringed in their cursor colour; the list says who writes and who reads. */
 export function LivePeople({ snapshot, className }: { snapshot: SessionSnapshot; className?: string }) {
   const t = useTranslations("notes.live");
   const people = snapshot.people;
   if (people.length === 0) return null;
-  const faces = people.slice(0, MAX_FACES);
-  const more = people.length - faces.length;
   return (
-    <span
-      className={cn("flex shrink-0 items-center -space-x-1.5 px-1", className)}
-      data-testid="note-live-people"
-      data-count={people.length}
-      title={t("here", { names: people.map((person) => person.name).join(", ") })}
-      aria-label={t("here", { names: people.map((person) => person.name).join(", ") })}
-    >
-      {faces.map((person) => (
-        <span key={person.userId} data-testid="note-live-person" data-writer={person.writer ? "true" : "false"}>
-          <Avatar
-            src={person.avatarUrl}
-            name={person.name}
-            presenceOf={person.userId}
-            className={cn("size-6 text-[10px] ring-2 ring-offset-1 ring-offset-canvas", RING[person.color])}
-          />
-        </span>
-      ))}
-      {more > 0 && (
-        <span className="grid size-6 place-items-center rounded-full bg-surface text-[10px] text-ink-soft ring-2 ring-canvas">
-          +{more}
-        </span>
-      )}
-    </span>
+    <AvatarGroup
+      people={people.map((person) => ({
+        id: person.userId,
+        name: person.name,
+        src: person.avatarUrl,
+        presenceOf: person.userId,
+        hint: person.writer ? t("writing") : t("reading"),
+        ring: RING[person.color],
+      }))}
+      size="sm"
+      max={5}
+      surface="canvas"
+      label={t("here", { names: people.map((person) => person.name).join(", ") })}
+      title={t("listTitle")}
+      testId="note-live-people"
+      className={cn("mx-1", className)}
+    />
   );
 }
 

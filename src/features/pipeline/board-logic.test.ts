@@ -3,6 +3,7 @@ import {
   applyMove,
   contactLabel,
   countRelaunchable,
+  dealCardContacts,
   groupDealsByStage,
   isRelaunchable,
   moveKind,
@@ -156,5 +157,32 @@ describe("contactLabel", () => {
     expect(contactLabel(null)).toBe("");
     expect(contactLabel({ ...base, company_name: "Acme" })).toBe("Acme");
     expect(contactLabel({ ...base, first_name: "Jana", last_name: "Nová" })).toBe("Jana Nová");
+  });
+});
+
+describe("dealCardContacts", () => {
+  const contact = (id: string, name: string) => ({ id, company_name: name, first_name: null, last_name: null });
+  it("puts the primary contact first, then by position, and skips hidden ones", () => {
+    const deal = {
+      contact: contact("a", "A"),
+      contacts: [
+        { contact_id: "b", is_primary: false, position: 2, note: "rozhoduje", contact: contact("b", "B") },
+        { contact_id: "x", is_primary: false, position: 0, note: null, contact: null },
+        { contact_id: "a", is_primary: true, position: 1, note: null, contact: contact("a", "A") },
+        { contact_id: "c", is_primary: false, position: 1, note: null, contact: contact("c", "C") },
+      ],
+    };
+    expect(dealCardContacts(deal).map((item) => [item.id, item.primary])).toEqual([
+      ["a", true],
+      ["c", false],
+      ["b", false],
+    ]);
+  });
+
+  it("falls back to the primary contact of a deal read without its links", () => {
+    expect(dealCardContacts({ contact: contact("a", "A") })).toEqual([
+      { id: "a", contact: contact("a", "A"), primary: true, note: null },
+    ]);
+    expect(dealCardContacts({ contact: null, contacts: [] })).toEqual([]);
   });
 });
