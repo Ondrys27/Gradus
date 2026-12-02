@@ -15,6 +15,7 @@ export const RULE_TYPES = [
   "bookingPending",
   "bookingNew",
   "calendarShareRequest",
+  "dealMeetingOutcome",
 ] as const;
 export type RuleType = (typeof RULE_TYPES)[number];
 export type SuggestionType = RuleType | "taskCompleted" | "insight" | "pathReady";

@@ -19,6 +19,7 @@ export const SUGGESTION_URGENCY: Record<string, number> = {
   followUps: 2,
   workerInvite: 2,
   calendarShareRequest: 2,
+  dealMeetingOutcome: 2,
   bookingPending: 1,
   bookingNew: 3,
   stalledDeal: 3,

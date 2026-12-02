@@ -6,6 +6,7 @@ import {
   formatCalendarDate,
   formatCurrency,
   formatDateTime,
+  dayMoment,
   formatEditedAt,
   formatNumber,
   formatTime,
@@ -188,5 +189,25 @@ describe("formatEditedAt", () => {
     expect(formatEditedAt(new Date("2026-10-15T21:59:00Z"), DEFAULT_FORMAT_SETTINGS, now)).toBe(
       "15. 10. 2026",
     );
+  });
+});
+
+describe("dayMoment", () => {
+  const prague = { ...DEFAULT_FORMAT_SETTINGS, timeZone: "Europe/Prague" };
+  const now = new Date("2026-12-02T13:40:00Z"); // 14:40 in Prague
+
+  it("says today and yesterday by the user's days, with the clock time", () => {
+    const today = dayMoment(new Date("2026-12-02T13:32:00Z"), now, prague);
+    expect(today.day).toBe("today");
+    expect(today.time).toBe(formatTime(new Date("2026-12-02T13:32:00Z"), prague));
+    // 23:30 UTC on the 1st is already the 2nd in Prague.
+    expect(dayMoment(new Date("2026-12-01T23:30:00Z"), now, prague).day).toBe("today");
+    expect(dayMoment(new Date("2026-12-01T10:00:00Z"), now, prague).day).toBe("yesterday");
+  });
+
+  it("gives the date for older moments and the exact moment for the title", () => {
+    const older = dayMoment(new Date("2026-11-20T09:00:00Z"), now, prague);
+    expect(older.day).toBeNull();
+    expect(older.exact).toBe(formatDateTime(new Date("2026-11-20T09:00:00Z"), prague));
   });
 });

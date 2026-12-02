@@ -43,6 +43,27 @@ describe("ruleSuggestions", () => {
     expect(isAppHref("/app/pozvanky")).toBe(true);
   });
 
+  it("asks how a meeting of a deal went, once per meeting, opening the deal", () => {
+    const deal = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const rules = ruleSuggestions({
+      ...EMPTY,
+      meetingsToNote: [{ eventId: "e1", dealId: deal, deal: "Web pro pekárnu", meeting: "Schůzka" }],
+    });
+    expect(rules).toEqual([
+      expect.objectContaining({
+        type: "dealMeetingOutcome",
+        dedupeKey: "dealMeetingOutcome:e1",
+        action: {
+          kind: "open",
+          href: `/app/pipeline?deal=${deal}`,
+          params: { deal: "Web pro pekárnu", meeting: "Schůzka", dealId: deal },
+        },
+      }),
+    ]);
+    expect(isAppHref(`/app/pipeline?deal=${deal}`)).toBe(true);
+    expect(suggestionActionSchema.safeParse(rules[0]!.action).success).toBe(true);
+  });
+
   it("points a booking to approve and a new booking to the booking in the scheduler", () => {
     const rules = ruleSuggestions({
       ...EMPTY,

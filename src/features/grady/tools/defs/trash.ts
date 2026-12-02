@@ -49,6 +49,7 @@ function hrefOf(kind: TrashKind, id: string): string | null {
     case "recurring_payment":
       return hrefs.recurring;
     case "task":
+    case "deal_entry":
       return null;
   }
 }

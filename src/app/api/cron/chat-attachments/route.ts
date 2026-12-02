@@ -1,4 +1,5 @@
 import { CHAT_BUCKET, trashPath } from "@/features/chat/server/storage";
+import { ENTRY_FILES_BUCKET } from "@/features/pipeline/history/entries";
 import { runCron } from "@/lib/analytics/instrument";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -8,7 +9,8 @@ export const runtime = "nodejs";
  * Daily: files of Messages not opened for a year move to the trash
  * (trash/<path>, out of every member's reach; the owner can bring one back),
  * files of deleted messages and uploads never sent are removed. Messages
- * themselves are never deleted.
+ * themselves are never deleted. Files of a deal's history (33.1) that no
+ * entry names (never saved, or the entry deleted for good) go too.
  */
 export function GET(request: Request) {
   return runCron("chat_attachments", request, async () => {
@@ -46,7 +48,25 @@ export function GET(request: Request) {
       if (result.error) throw result.error;
     }
 
-    const processed = removed + trashed.length + stray.length;
-    return { processed, body: { removed, trashed: trashed.length, orphans: stray.length } };
+    const { data: entryOrphans, error: entryError } = await admin.rpc("deal_entry_orphan_files", {
+      _limit: 200,
+    });
+    if (entryError) throw entryError;
+    const entryFiles = (entryOrphans ?? []).map((row) => row.path);
+    if (entryFiles.length) {
+      const result = await admin.storage.from(ENTRY_FILES_BUCKET).remove(entryFiles);
+      if (result.error) throw result.error;
+    }
+
+    const processed = removed + trashed.length + stray.length + entryFiles.length;
+    return {
+      processed,
+      body: {
+        removed,
+        trashed: trashed.length,
+        orphans: stray.length,
+        dealEntryFiles: entryFiles.length,
+      },
+    };
   });
 }

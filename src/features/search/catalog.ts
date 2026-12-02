@@ -1,6 +1,7 @@
 import {
   CalendarPlusIcon,
   FlagIcon,
+  MessageSquareTextIcon,
   PlayIcon,
   SparklesIcon,
   SquareKanbanIcon,
@@ -15,6 +16,13 @@ import { SETTINGS_ITEMS, settingsItemHref, type SettingsItemDef } from "@/featur
 export const QUICK_ACTIONS = [
   { id: "newContact", href: "/app/kontakty?new=contact", icon: UserPlusIcon, section: "contacts" },
   { id: "newDeal", href: "/app/pipeline?new=deal", icon: SquareKanbanIcon, section: "pipeline" },
+  // A quick entry into a deal's history (33.1): the deal is picked by typing.
+  {
+    id: "dealEntry",
+    href: "/app/pipeline?new=entry",
+    icon: MessageSquareTextIcon,
+    section: "pipeline",
+  },
   { id: "newMilestone", href: "/app/milniky?new=milestone", icon: FlagIcon, section: "milestones" },
   { id: "newEvent", href: "/app/kalendar?new=event", icon: CalendarPlusIcon, section: "calendar" },
   { id: "startTimer", href: "/app/cold-calling?timer=start", icon: PlayIcon, section: "coldCalling" },

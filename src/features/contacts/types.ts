@@ -13,7 +13,7 @@ export const TABLE_COLUMNS = "id, name, color, position, is_system, system_key";
 export const FIELD_COLUMNS =
   "id, table_id, label, type, required, options, default_value, depends_on_field_id, depends_on_value, position, system_key";
 export const ACTIVITY_COLUMNS =
-  "id, contact_id, deal_id, type, content, occurred_at, created_at, actor_id";
+  "id, contact_id, deal_id, type, content, occurred_at, created_at, actor_id, edited_at, attachments";
 /**
  * The deals a contact is on, primary or added (deal_contacts holds both: the
  * database keeps deals.contact_id in it as the primary row).
@@ -96,7 +96,16 @@ export const MEETING_FIELD_KEY = "meeting_at";
 
 export type Activity = Pick<
   Tables["contact_activities"]["Row"],
-  "id" | "contact_id" | "deal_id" | "type" | "content" | "occurred_at" | "created_at" | "actor_id"
+  | "id"
+  | "contact_id"
+  | "deal_id"
+  | "type"
+  | "content"
+  | "occurred_at"
+  | "created_at"
+  | "actor_id"
+  | "edited_at"
+  | "attachments"
 >;
 export type ActivityType = Activity["type"];
 /** Types a person logs by hand; moves are recorded by the database. */

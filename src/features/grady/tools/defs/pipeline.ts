@@ -10,6 +10,7 @@ import {
   setDealAssignees,
 } from "@/features/pipeline/ops";
 import { MAX_DEAL_ASSIGNEES } from "@/features/pipeline/assignees";
+import { DealEntryError, addDealEntry, entryShape } from "@/features/pipeline/history/ops";
 import { dealSchema, DESCRIPTION_MAX, REASON_MAX, TITLE_MAX } from "@/features/pipeline/schemas";
 import { STAGE_COLUMNS, type Stage } from "@/features/pipeline/types";
 import { isCurrencyShape } from "@/lib/currency";
@@ -440,58 +441,58 @@ export const pipelineTools = [
 
   defineTool({
     name: "add_deal_history_entry",
-    section: "contacts",
+    section: "pipeline",
     action: "update",
-    alsoAllowedBy: { section: "cold_calling", action: "call" },
     kind: "write",
     risk: "instant",
     description:
-      "Write an entry into a deal's history: a meeting, call, e-mail or note with its text (e.g. the summary of a meeting), on the deal's primary contact or another contact of the deal. A deal without a contact has no history entries; then write a note instead.",
+      "Write an entry into a deal's history, the way the user writes one under History: what happened (the outcome of a meeting, what the client said on the phone, anything) as note, call, meeting, email or other. Use it when the user says to write something down for a deal (\"zapiš k obchodu Novák, že chtějí slevu\"). The text may use simple Markdown (- bullets, **bold**). contactId only when the entry is about one contact of the deal (it then also shows in that contact's history); occurredAt only when it happened another time.",
     input: z.object({
       dealId: uuid,
-      type: z.enum(["meeting", "call", "email", "note"]),
+      type: z.enum(["note", "call", "meeting", "email", "other"]),
       content: z.string().trim().min(1).max(HISTORY_MAX),
       contactId: uuid.optional(),
       occurredAt: instant.optional(),
     }),
     describe: (_input, t) => t("add_deal_history_entry", { title: "" }),
     async execute(ctx, input) {
-      const deal = await readDeal(ctx, input.dealId);
-      let contactId = input.contactId ?? deal.contact_id;
-      if (input.contactId && input.contactId !== deal.contact_id) {
-        const link = await ctx.db
-          .from("deal_contacts")
-          .select("contact_id")
-          .eq("deal_id", deal.id)
-          .eq("contact_id", input.contactId)
-          .maybeSingle();
-        if (link.error) throw link.error;
-        if (!link.data) throw new ToolError("notFound", "That contact is not on the deal.");
-        contactId = input.contactId;
-      }
-      if (!contactId) throw new ToolError("dealWithoutContact");
-      const occurred = input.occurredAt ?? new Date().toISOString();
-      if (Date.parse(occurred) > Date.now() + 60_000) throw new ToolError("occurredInFuture");
-      const { data, error } = await ctx.db
-        .from("contact_activities")
-        .insert({
-          user_id: ctx.workspaceId,
-          contact_id: contactId,
-          deal_id: deal.id,
+      try {
+        const { row, title } = await addDealEntry(ctx.db, {
+          dealId: input.dealId,
           type: input.type,
           content: input.content,
-          occurred_at: occurred,
-        })
-        .select("id")
-        .single();
-      if (error) throw error;
-      ctx.track("contact_activity_logged", { type: input.type });
-      return {
-        output: { entryId: data.id },
-        records: [inserted("contact_activities", data.id)],
-        summary: ctx.t("add_deal_history_entry", { title: quoted(deal.title) }),
-        href: hrefs.deal(deal.id),
-      };
+          contactId: input.contactId ?? null,
+          occurredAt: input.occurredAt ?? null,
+        });
+        ctx.track("deal_entry_created", {
+          from: "grady",
+          type: input.type,
+          backdated: Boolean(input.occurredAt),
+          ...entryShape(input.content, 0),
+        });
+        return {
+          output: { entryId: row.id },
+          records: [inserted("contact_activities", row.id)],
+          summary: ctx.t("add_deal_history_entry", { title: quoted(title) }),
+          href: hrefs.deal(input.dealId),
+        };
+      } catch (error) {
+        if (error instanceof DealEntryError) {
+          if (error.code === "future") throw new ToolError("occurredInFuture");
+          if (error.code === "contactNotOnDeal") {
+            throw new ToolError("notFound", "That contact is not on the deal.");
+          }
+          if (
+            error.code === "notFound" ||
+            error.code === "forbidden" ||
+            error.code === "readOnly"
+          ) {
+            throw new ToolError(error.code);
+          }
+          throw new ToolError("invalid");
+        }
+        throw error;
+      }
     },
     undoable: true,
     invalidates: ["pipeline", "contacts"],

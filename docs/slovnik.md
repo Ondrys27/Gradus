@@ -13,6 +13,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Fáze pipeline | **fáze** | **stage** | sloupec, krok, column |
 | Očekávané datum uzavření obchodu | **Close Date** (CS i EN) | **Close Date** | datum uzavření, termín obchodu |
 | Datum realizace obchodu | **datum realizace** | **delivery date** | deadline |
+| Co člověk napsal do historie obchodu (33.1) | **zápis** (pole „Zapiš, co se stalo…“, akce „Zápis k obchodu“) | **entry** („Write what happened…“, “Deal entry”) | aktivita, log, komentář |
 | Úkol milníku (`tasks`) | **úkol** | **task** | krok, položka, to-do |
 | Obchodní úkol (`crm_tasks`) | **úkol** (u obchodu / kontaktu) | **task** | CRM úkol, aktivita, activity |
 | Úkol od majitele pracovníkovi (`worker_tasks`) | **úkol** se štítkem původu | **task** | zadání, assignment |

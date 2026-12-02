@@ -231,11 +231,11 @@ export function useActivities(id: string) {
   return useQuery({
     queryKey: contactKeys.activities(user.id, id),
     queryFn: async (): Promise<Activity[]> => {
+      // Its own rows and the entries of its deals (33.1), as far as the account sees them.
       const { data, error } = await createClient()
-        .from("contact_activities")
+        .rpc("contact_history", { _contact: id })
         .select(ACTIVITY_COLUMNS)
         .eq("user_id", workspaceId)
-        .eq("contact_id", id)
         .order("occurred_at", { ascending: false })
         .limit(ACTIVITY_LIMIT);
       if (error) throw error;

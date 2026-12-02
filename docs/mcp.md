@@ -147,7 +147,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `set_deal_people` | Lidé na obchodu | pipeline.update |
 | `move_deal_stage` | Přesunout obchod do fáze (výhra, prohra) | pipeline.change_stage |
 | `add_deal_contact` | Přidat kontakt k obchodu | pipeline.update |
-| `add_deal_history_entry` | Zápis do historie obchodu (shrnutí schůzky) | contacts.update |
+| `add_deal_history_entry` | Zápis do historie obchodu (poznámka, hovor, schůzka, e-mail, jiné) | pipeline.update |
 | `save_deal_attachment` | Přepis schůzky jako příloha obchodu | pipeline.update |
 | `create_crm_task` | Nový obchodní úkol | tasks.create |
 | `update_crm_task` | Upravit obchodní úkol | tasks.update |

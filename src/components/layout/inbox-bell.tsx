@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Menu } from "@base-ui/react/menu";
 import {
+  AtSignIcon,
   BellIcon,
   CalendarCheckIcon,
   CalendarClockIcon,
@@ -23,6 +24,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   accessNotificationHref,
   bookingNotificationHref,
+  dealNotificationHref,
   calendarNotificationHref,
   inboxCount,
   inviterName,
@@ -56,6 +58,7 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   booking_scheduled: CalendarClockIcon,
   access_requested: KeyRoundIcon,
   access_granted: KeyRoundIcon,
+  deal_mention: AtSignIcon,
 };
 
 const itemClass =
@@ -161,13 +164,18 @@ export function InboxBell({ className }: { className?: string }) {
                   ? tLevels(note.shareLevel)
                   : "";
               const aboutBooking = note.kind === "booking_scheduled";
+              const aboutDeal = note.kind === "deal_mention";
               const aboutAccess =
                 note.kind === "access_requested" || note.kind === "access_granted";
               const company =
                 spaces.find((space) => space.spaceId === note.spaceId)?.companyName ??
                 spaces.find((space) => space.spaceId === note.spaceId)?.ownerName ??
                 t("someone");
-              const text = aboutAccess
+              const text = aboutDeal
+                ? note.title
+                  ? t("deal.deal_mention", { name: who, title: note.title })
+                  : t("deal.deal_mention_gone", { name: who })
+                : aboutAccess
                 ? note.kind === "access_requested"
                   ? t("access.access_requested", {
                       name: note.workerName ?? t("someone"),
@@ -214,7 +222,9 @@ export function InboxBell({ className }: { className?: string }) {
                   render={
                     <Link
                       href={
-                        aboutAccess
+                        aboutDeal
+                          ? dealNotificationHref(note, spaceId)
+                          : aboutAccess
                           ? accessNotificationHref(note, spaceId)
                           : aboutBooking
                           ? bookingNotificationHref(note, spaceId)
@@ -249,6 +259,8 @@ export function InboxBell({ className }: { className?: string }) {
                           ? "text-gold"
                         : aboutNotes || aboutCalendar || aboutBooking
                           ? "text-teal"
+                          : aboutDeal
+                            ? "text-violet"
                           : "text-ink-muted",
                     )}
                   />

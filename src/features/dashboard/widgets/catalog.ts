@@ -49,6 +49,7 @@ export const QUICK_ACTION_KEYS = [
   "newNote",
   "startTimer",
   "generateContacts",
+  "dealEntry",
 ] as const;
 export type QuickActionKey = (typeof QUICK_ACTION_KEYS)[number];
 
@@ -72,6 +73,8 @@ export const QUICK_ACTIONS: Record<
     nav: "contacts",
     right: ["contacts", "generate"],
   },
+  /** A quick entry into a deal's history, the deal found by typing (33.1). */
+  dealEntry: { href: "/app/pipeline?new=entry", nav: "pipeline", right: ["pipeline", "update"] },
 };
 
 const ALL: readonly WidgetSize[] = ["S", "M", "L", "XL"];
