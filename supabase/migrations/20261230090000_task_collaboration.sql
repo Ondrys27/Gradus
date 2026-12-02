@@ -1246,7 +1246,7 @@ grant all on public.task_dependencies to service_role;
 create trigger task_dependencies_writable before insert or update or delete on public.task_dependencies
   for each row execute function public.enforce_workspace_writable('space_id');
 
-/** Open blockers of a task (whatever the caller sees). Internal. */
+/** Open blockers of a task, whether the caller sees them or not (only in its own companies). */
 create or replace function public.task_open_blockers(_kind text, _id uuid)
 returns integer
 language sql
@@ -1259,6 +1259,8 @@ as $$
   left join public.tasks t on d.blocker_kind = 'milestone' and t.id = d.blocker_id
   left join public.crm_tasks c on d.blocker_kind = 'crm' and c.id = d.blocker_id
   where d.blocked_kind = _kind and d.blocked_id = _id
+    -- A client learns nothing about tasks of companies it does not belong to.
+    and (auth.uid() is null or public.is_space_member(d.space_id))
     and coalesce(t.status::text, c.status::text) is not null
     and coalesce(t.status::text, c.status::text) <> 'done';
 $$;
