@@ -191,7 +191,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 33.2 | designer | 2026-12-02 Sdílená komponenta AvatarGroup (překryv o čtvrtinu s okrajem podkladu, +N, seznam se jmény a rolí), řešitelé a kontakty klienta odlišené v kartě i detailu obchodu, poznámkách a skupinách.
 - [x] K33 | reviewer | 2026-12-02 Kontrola fáze 33: zápisy historie obchodu s kontaktem už nejdou psát, měnit ani mazat přes práva ke kontaktům, jen s právem upravit obchod (restriktivní pravidla s deal_entry_writable(), PGlite test).
 - [x] STOP | Konec fáze 33. Otevři obchod, napiš do historie tři zápisy za sebou jen klávesnicí, jeden z karty v pipeline klávesou N a jeden přes Gradyho. Přidej na obchod tři lidi a zkontroluj avatary v pipeline i v detailu na počítači a telefonu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-02, zkontroluj ručně (.noc/zkontroluj.md)
-- [ ] 34.1 | architect |
+- [x] 34.1 | architect | 2026-12-02 Úkoly v milníku mají řešitele (filtr Vše · Moje · Bez řešitele, hromadné přiřazení), milníky jde sdílet s lidmi ve firmě a vznikají týdenní milníky; vše umí i Grady.
 - [ ] 34.2 | architect | env: RESEND_API_KEY
 - [ ] 34.3 | architect |
 - [ ] 34.4 | architect |
