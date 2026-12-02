@@ -21,6 +21,8 @@ export const milestoneSchema = z.object({
   tag: z.string().trim().max(TAG_MAX, "tagTooLong"),
   target_date: isoDate.nullable(),
   reward: z.string().trim().max(REWARD_MAX, "rewardTooLong"),
+  /** The Monday of a weekly milestone (34.1); left out = unchanged. */
+  week_start: isoDate.nullable().optional(),
 });
 export type MilestoneInput = z.infer<typeof milestoneSchema>;
 
@@ -29,6 +31,8 @@ export const taskSchema = z.object({
   description,
   status: z.enum(["todo", "in_progress", "done"]),
   due_date: isoDate.nullable(),
+  /** Who works on it (34.1); left out = unchanged (a new subtask: its parent's). */
+  assignee_id: z.uuid().nullable().optional(),
 });
 export type TaskInput = z.infer<typeof taskSchema>;
 

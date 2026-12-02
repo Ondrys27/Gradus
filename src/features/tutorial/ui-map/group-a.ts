@@ -54,6 +54,7 @@ export const GROUP_A_ELEMENTS: readonly UiElement[] = [
   // "⋯" beside New milestone (30.9): the map import lives under it
   { key: "milestones-more", section: "milestones", path: MILESTONES, needs: [milestonesEdit], safe: true },
   { key: "milestone-import", section: "milestones", path: MILESTONES, via: ["milestones-more"], needs: [milestonesEdit], safe: true },
+  { key: "milestone-new-week", section: "milestones", path: MILESTONES, via: ["milestones-more"], needs: [milestonesEdit], safe: true },
   { key: "milestone-filter", section: "milestones", path: MILESTONES, safe: true },
   { key: "milestone-path-view", section: "milestones", path: MILESTONES, safe: true },
   { key: "milestone-card", section: "milestones", path: MILESTONES, safe: true },
@@ -149,6 +150,7 @@ export const GROUP_A_GUIDES: readonly SectionGuideDef[] = [
       { el: "milestone-reward" },
       { el: "milestones-more" },
       { el: "milestone-import" },
+      { el: "milestone-new-week" },
       { el: "milestone-card", act: "do" },
       { el: "task-add", act: "do" },
       { el: "task-row" },

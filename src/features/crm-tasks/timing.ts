@@ -28,6 +28,26 @@ export function ownerTiming(task: WorkerTask): TaskTiming {
   };
 }
 
+/** A milestone task: a due day without a time, like a task from the owner. */
+export function milestoneTiming(task: {
+  id: string;
+  status: string;
+  due_date: string | null;
+  created_at: string;
+  completed_at: string | null;
+}): TaskTiming {
+  return {
+    id: task.id,
+    done: task.status === "done",
+    dueAt: null,
+    dueDay: task.due_date,
+    createdAt: task.created_at,
+    completedAt: task.completed_at,
+  };
+}
+
 export function itemTiming(item: ListItem): TaskTiming {
-  return item.kind === "crm" ? crmTiming(item.task) : ownerTiming(item.task);
+  if (item.kind === "crm") return crmTiming(item.task);
+  if (item.kind === "milestone") return milestoneTiming(item.task);
+  return ownerTiming(item.task);
 }

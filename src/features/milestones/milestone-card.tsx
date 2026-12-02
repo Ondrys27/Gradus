@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { GlowCard } from "@/components/ui/glow-card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { StatusPill } from "@/components/ui/status-pill";
-import { formatCalendarDate, formatNumber, todayIsoDate } from "@/lib/format";
+import { formatNumber, todayIsoDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
+import { DeadlineLabel } from "./deadline-label";
 import { progressOf } from "./task-tree";
 import type { MilestoneWithCounts } from "./types";
 
@@ -18,8 +19,6 @@ export function MilestoneCard({ milestone }: { milestone: MilestoneWithCounts })
   const settings = useFormatSettings();
   const completed = milestone.status === "completed";
   const ratio = progressOf(milestone);
-  const overdue =
-    !completed && !!milestone.target_date && milestone.target_date < todayIsoDate(settings);
   const remaining = milestone.total - milestone.done;
   // A nudge once most of the tasks are done, so the last stretch feels close, not far.
   const almostThere = !completed && milestone.total >= 4 && ratio >= 0.8 && remaining > 0;
@@ -86,12 +85,11 @@ export function MilestoneCard({ milestone }: { milestone: MilestoneWithCounts })
               {t("card.completed")}
             </span>
           ) : milestone.target_date ? (
-            <span className={cn("inline-flex items-center gap-1.5", overdue && "text-pink")}>
-              <CalendarIcon aria-hidden className="size-4" />
-              {t(overdue ? "card.overdue" : "card.due", {
-                date: formatCalendarDate(milestone.target_date, settings),
-              })}
-            </span>
+            <DeadlineLabel
+              date={milestone.target_date}
+              today={todayIsoDate(settings)}
+              icon={<CalendarIcon aria-hidden className="size-4" />}
+            />
           ) : (
             <span>{t("card.noDate")}</span>
           )}

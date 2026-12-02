@@ -4,9 +4,10 @@ import { useRef, useState, type MouseEvent, type PointerEvent, type TouchEvent }
 import { motion } from "framer-motion";
 import { ChevronLeftIcon, FlagIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { formatNumber, todayIsoDate } from "@/lib/format";
+import { formatCalendarDate, formatNumber, todayIsoDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
+import { AssigneeFace, AssigneePicker } from "./assignee-picker";
 import { TaskCheckbox } from "./task-checkbox";
 import { overdueDays, taskCardClass, taskVisualState } from "./task-status";
 import { OverdueBadge } from "./task-status-ui";
@@ -41,6 +42,10 @@ export type TaskMapNodeProps = {
   onAddChild?: () => void;
   onToggleCollapsed: () => void;
   readOnly?: boolean;
+  /** Ticking although read-only: the account's own assigned task (34.1). */
+  tickable?: boolean;
+  /** Gives the task to someone; absent without the right to change the milestone. */
+  onAssign?: (userId: string | null) => void;
 };
 
 export function TaskMapNode({
@@ -54,6 +59,8 @@ export function TaskMapNode({
   onAddChild,
   onToggleCollapsed,
   readOnly = false,
+  tickable = false,
+  onAssign,
 }: TaskMapNodeProps) {
   const t = useTranslations("milestones");
   const settings = useFormatSettings();
@@ -109,7 +116,7 @@ export function TaskMapNode({
           done={done}
           inProgress={state === "in_progress"}
           remaining={remaining}
-          disabled={readOnly}
+          disabled={readOnly && !tickable}
           onToggle={onToggleDone}
         />
       </span>
@@ -128,7 +135,32 @@ export function TaskMapNode({
         )}
       >
         {task.title}
+        {task.due_date && !done && (
+          <span className={cn("mt-0.5 block text-xs text-ink-muted", late > 0 && "text-pink")}>
+            {t("tasks.due", { date: formatCalendarDate(task.due_date, settings) })}
+          </span>
+        )}
       </button>
+
+      {(onAssign || task.assignee_id) && (
+        <span
+          className="-my-0.5 grid size-7 shrink-0 place-items-center"
+          onClick={stop}
+          onPointerDown={stop}
+          {...keepFromDrag}
+        >
+          {onAssign ? (
+            <AssigneePicker
+              assigneeId={task.assignee_id}
+              label={task.title}
+              onChange={onAssign}
+              className="size-7 mouse:size-7"
+            />
+          ) : (
+            <AssigneeFace assigneeId={task.assignee_id} />
+          )}
+        </span>
+      )}
 
       {onAddChild && (
         <button

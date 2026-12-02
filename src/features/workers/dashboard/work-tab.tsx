@@ -292,9 +292,13 @@ function TaskRows({ rows }: { rows: { task: DashboardTask; outcome: TaskOutcome 
             data-testid="worker-task-row"
             data-outcome={outcome}
           >
-            {task.origin === "crm" ? (
+            {task.origin === "crm" || (task.origin === "milestone" && task.milestoneId) ? (
               <Link
-                href={`${TASKS_PATH}?task=${task.id}`}
+                href={
+                  task.origin === "milestone"
+                    ? `/app/milniky/${task.milestoneId}`
+                    : `${TASKS_PATH}?task=${task.id}`
+                }
                 className={cn(
                   rowClass,
                   "outline-none hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-violet/40",

@@ -1,3 +1,4 @@
+import type { AssignedMilestoneTask } from "@/features/milestones/assigned-queries";
 import type { Database } from "@/types/database";
 import type { WorkerTask } from "@/features/workers/types";
 
@@ -58,7 +59,10 @@ export type TaskTarget = {
  * owner gave them in Workers (worker_tasks), shown with where it comes from.
  */
 export type ListItem =
-  { kind: "crm"; key: string; task: CrmTask } | { kind: "owner"; key: string; task: WorkerTask };
+  | { kind: "crm"; key: string; task: CrmTask }
+  | { kind: "owner"; key: string; task: WorkerTask }
+  /** A task of a milestone given to the account (34.1), with the milestone's label. */
+  | { kind: "milestone"; key: string; task: AssignedMilestoneTask };
 
 /** Where the task is in the app, for "Open deal" / "Open contact". */
 export function dealHref(dealId: string): string {

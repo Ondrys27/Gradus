@@ -17,6 +17,8 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Úkol milníku (`tasks`) | **úkol** | **task** | krok, položka, to-do |
 | Obchodní úkol (`crm_tasks`) | **úkol** (u obchodu / kontaktu) | **task** | CRM úkol, aktivita, activity |
 | Úkol od majitele pracovníkovi (`worker_tasks`) | **úkol** se štítkem původu | **task** | zadání, assignment |
+| Kdo na úkolu milníku pracuje (`tasks.assignee_id`, 34.1) | **řešitel**, „řeší“, **přiřadit** | „works on it“, **give to** | odpovědná osoba, vykonavatel, owner |
+| Kdo milník vidí (34.1) | **sdílet** (celá firma · lidé · skupiny, číst / upravovat) | **share** (whole company · people · groups, read / edit) | oprávnění, ACL, visibility |
 | Milník | **milník** | **milestone** | cíl, goal, projekt |
 | Cesta oboru | **cesta** | **path** | šablona, program, track |
 | Poznámka | **poznámka** | **note** | dokument, zápisek, page |

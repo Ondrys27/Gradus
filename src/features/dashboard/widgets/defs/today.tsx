@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   CalendarDaysIcon,
@@ -14,7 +15,8 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { toneSoft, toneText, type Tone } from "@/components/ui/tone";
 import { useSession } from "@/features/account/queries";
-import { useCan } from "@/features/account/workspace-queries";
+import { useCan, useWorkspaceId } from "@/features/account/workspace-queries";
+import { createClient } from "@/lib/supabase/client";
 import { addDaysIso, viewDays } from "@/features/calendar/calendar-logic";
 import { useCalendarEvents } from "@/features/calendar/queries";
 import type { CalendarEvent } from "@/features/calendar/types";
@@ -493,8 +495,50 @@ export const waitingWidget = defineWidget<WaitingData>({
 // Overdue sales tasks: open, due before now (to the minute)
 // ---------------------------------------------------------------------------
 
-type OverdueTask = Pick<CrmTask, "id" | "title" | "due_at">;
+/**
+ * An overdue task: a sales task (due to the minute) or a task of a milestone
+ * (34.1: a due day, overdue from the next day), with where it opens.
+ */
+type OverdueTask = Pick<CrmTask, "id" | "title" | "due_at"> & {
+  due_day?: IsoDate | null;
+  href?: string;
+};
 type OverdueData = { tasks: OverdueTask[] };
+
+const MILESTONE_OVERDUE_LIMIT = 50;
+
+/** Overdue tasks of active milestones: the account's own (mine) or all it sees. */
+function useOverdueMilestoneTasks(mine: boolean) {
+  const { user } = useSession();
+  const workspaceId = useWorkspaceId();
+  const { today } = useToday();
+  // Without the Milestones right an assignee finds the task in the Tasks section.
+  const opensMilestone = useCan("milestones", "view");
+  return useQuery({
+    queryKey: ["dashboard", user.id, "milestone-overdue", workspaceId, today, mine, opensMilestone],
+    queryFn: async (): Promise<OverdueTask[]> => {
+      let query = createClient()
+        .from("tasks")
+        .select("id, title, due_date, milestone_id, milestones!inner(status)")
+        .eq("user_id", workspaceId)
+        .neq("status", "done")
+        .lt("due_date", today)
+        .eq("milestones.status", "active")
+        .order("due_date")
+        .limit(MILESTONE_OVERDUE_LIMIT);
+      if (mine) query = query.eq("assignee_id", user.id);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data.map((task) => ({
+        id: task.id,
+        title: task.title,
+        due_at: null as unknown as string,
+        due_day: task.due_date,
+        href: opensMilestone ? `/app/milniky/${task.milestone_id}` : "/app/ukoly-crm",
+      }));
+    },
+  });
+}
 
 function useOverdueTasks(settings: WidgetSettings): WidgetQuery<OverdueData> {
   const { user } = useSession();
@@ -504,7 +548,13 @@ function useOverdueTasks(settings: WidgetSettings): WidgetQuery<OverdueData> {
     { ...DEFAULT_FILTERS, due: "overdue", status: "open", who: mine ? user.id : "anyone" },
     format,
   );
-  return combine([query], () => ({ tasks: query.data ?? [] }));
+  const milestones = useOverdueMilestoneTasks(mine);
+  const daysOf = useOverdueDays();
+  return combine([query, milestones], () => ({
+    tasks: [...(query.data ?? []), ...(milestones.data ?? [])].sort(
+      (a, b) => daysOf(b) - daysOf(a),
+    ),
+  }));
 }
 
 function overdueHref(settings: WidgetSettings) {
@@ -516,7 +566,8 @@ function overdueHref(settings: WidgetSettings) {
 /** Days a task is overdue by, in the user's calendar: 0 = due earlier today. */
 function useOverdueDays() {
   const { today, timeZone } = useToday();
-  return (task: OverdueTask) => Math.max(0, daysBetween(dayOf(task.due_at, timeZone), today));
+  return (task: OverdueTask) =>
+    Math.max(0, daysBetween(task.due_day ?? dayOf(task.due_at, timeZone), today));
 }
 
 const AGE_BUCKETS = ["today", "d1to3", "d4to7", "d8plus"] as const;
@@ -539,7 +590,7 @@ function OverdueRows({ tasks, limit }: { tasks: OverdueTask[]; limit: number }) 
         return (
           <Row
             key={task.id}
-            href={`/app/ukoly-crm?task=${task.id}`}
+            href={task.href ?? `/app/ukoly-crm?task=${task.id}`}
             lead={
               <span className="text-pink">
                 {t("ago", { count: days, formatted: formatNumber(days, {}, settings) })}

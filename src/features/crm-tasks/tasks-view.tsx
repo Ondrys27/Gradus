@@ -36,7 +36,11 @@ import {
 import { DONE_PAGE_SIZE, OPEN_LIMIT, useCrmTask, useDoneTasks, useOpenTasks } from "./queries";
 import { TaskDialog } from "./task-dialog";
 import { TaskFilterBar } from "./task-filters";
-import { OwnerTaskRow, TaskRow } from "./task-row";
+import { MilestoneTaskRow, OwnerTaskRow, TaskRow } from "./task-row";
+import {
+  useAssignedMilestoneTasks,
+  useToggleAssignedTask,
+} from "@/features/milestones/assigned-queries";
 import { itemTiming } from "./timing";
 import type { ListItem } from "./types";
 import { useMinuteClock, useTaskDialogs } from "./use-task-dialogs";
@@ -70,6 +74,9 @@ export function TasksView() {
   const ownerOpen = useOpenWorkerTasks(worker?.id ?? null);
   const ownerDone = useDoneWorkerTasks(worker?.id ?? null, ownerDonePage);
   const setOwnerStatus = useSetWorkerTaskStatus();
+  // Tasks of milestones given to the account (34.1), with the milestone's label.
+  const assigned = useAssignedMilestoneTasks();
+  const toggleAssigned = useToggleAssignedTask();
 
   // A link to one task (from Grady, the calendar) opens its detail.
   useUrlIntent("task", (id) => {
@@ -117,11 +124,14 @@ export function TasksView() {
       ...(wantsOpen && worker ? (ownerOpen.data ?? []) : [])
         .filter(passes)
         .map((task): ListItem => ({ kind: "owner", key: `owner:${task.id}`, task })),
+      ...(wantsOpen ? (assigned.data ?? []) : [])
+        .filter(passes)
+        .map((task): ListItem => ({ kind: "milestone", key: `milestone:${task.id}`, task })),
     ];
     return groupTasks(items, itemTiming, now, settings).filter((group) => group.group !== "done");
     // `passes` reads the same filters, user and clock listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open.data, ownerOpen.data, wantsOpen, worker, filters, now, settings, user.id]);
+  }, [open.data, ownerOpen.data, assigned.data, wantsOpen, worker, filters, now, settings, user.id]);
 
   const doneCrm = wantsDone ? (done.data?.rows ?? []) : [];
   const doneOwner = wantsDone && worker ? (ownerDone.data?.rows ?? []).filter(passes) : [];
@@ -133,7 +143,8 @@ export function TasksView() {
     (wantsOpen && open.isPending) ||
     (wantsDone && done.isPending) ||
     (worker && ownerOpen.isPending);
-  const failed = open.isError || done.isError || ownerOpen.isError || ownerDone.isError;
+  const failed =
+    open.isError || done.isError || ownerOpen.isError || ownerDone.isError || assigned.isError;
   const openCount = groups.reduce((sum, group) => sum + group.items.length, 0);
   const filtered = filtersToSearch(filters) !== "";
   const canAdd = canCreateTask(workspace, "any");
@@ -156,7 +167,7 @@ export function TasksView() {
       <TaskFilterBar filters={filters} onChange={apply} />
 
       {failed && <FormAlert>{t("loadFailed")}</FormAlert>}
-      {(actions.reopenFailed || setOwnerStatus.isError) && (
+      {(actions.reopenFailed || setOwnerStatus.isError || toggleAssigned.isError) && (
         <FormAlert>{t("section.reopenFailed")}</FormAlert>
       )}
 
@@ -208,6 +219,14 @@ export function TasksView() {
                     onOpen={actions.open}
                     onComplete={actions.complete}
                     onReopen={actions.reopen}
+                  />
+                ) : item.kind === "milestone" ? (
+                  <MilestoneTaskRow
+                    key={item.key}
+                    task={item.task}
+                    onToggle={(task) =>
+                      toggleAssigned.mutate({ task, done: task.status !== "done" })
+                    }
                   />
                 ) : (
                   <OwnerTaskRow

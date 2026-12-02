@@ -1,6 +1,12 @@
 "use client";
 
-import { CalendarRangeIcon, HandshakeIcon, ListChecksIcon, SquareCheckBigIcon } from "lucide-react";
+import {
+  CalendarRangeIcon,
+  FlagIcon,
+  HandshakeIcon,
+  ListChecksIcon,
+  SquareCheckBigIcon,
+} from "lucide-react";
 import { toneFill, type Tone } from "@/components/ui/tone";
 import { formatTime } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -86,7 +92,9 @@ export function MirrorIcon({ item, className }: { item: CalendarItem; className?
         ? CalendarRangeIcon
         : item.mirror.source === "task"
           ? ListChecksIcon
-          : HandshakeIcon;
+          : item.mirror.source === "milestone"
+            ? FlagIcon
+            : HandshakeIcon;
   return <Icon aria-hidden className={cn("size-3.5 shrink-0", className)} />;
 }
 

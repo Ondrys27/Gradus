@@ -494,6 +494,10 @@ describe("prices of deals, milestones and their tasks", () => {
         )
       ).id,
     );
+    // A new milestone is read by the company; the worker works on it as an editor (34.1).
+    await as(owner, () =>
+      db.query(`select milestone_share_set($1, 'space', null, 'editor')`, [milestone]),
+    );
     const [priced, imported] = await as(owner, async () =>
       rows<{ id: string }>(
         `insert into tasks (user_id, milestone_id, title, status) values

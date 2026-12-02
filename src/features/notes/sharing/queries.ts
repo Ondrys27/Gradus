@@ -23,8 +23,15 @@ import {
  * sees and changes what (RLS and the note_* functions).
  */
 
-/** The item a share or the dialog is about: a note or a folder. */
-export type ShareItem = { kind: "note"; id: string } | { kind: "folder"; id: string };
+/**
+ * The item a share or the dialog is about: a note or a folder, or a milestone
+ * (34.1: the same dialog, its own functions milestone_access_list /
+ * milestone_share_set / milestone_share_remove).
+ */
+export type ShareItem =
+  | { kind: "note"; id: string }
+  | { kind: "folder"; id: string }
+  | { kind: "milestone"; id: string };
 
 export const sharingKeys = {
   folders: (userId: string, space: string) => ["notes", userId, "folders", space] as const,
@@ -36,6 +43,16 @@ export const sharingKeys = {
 
 const params = (item: ShareItem) =>
   item.kind === "note" ? { _note: item.id } : { _folder: item.id };
+
+async function accessRows(item: ShareItem) {
+  const client = createClient();
+  const { data, error } =
+    item.kind === "milestone"
+      ? await client.rpc("milestone_access_list", { _milestone: item.id })
+      : await client.rpc("note_access_list", params(item));
+  if (error) throw error;
+  return data ?? [];
+}
 
 // ---------------------------------------------------------------------------
 // Reading
@@ -74,9 +91,8 @@ export function useNoteAccess(item: ShareItem | null, enabled = true) {
   return useQuery({
     queryKey: item ? sharingKeys.access(user.id, item) : ["notes", user.id, "access", "none"],
     queryFn: async (): Promise<AccessEntry[]> => {
-      const { data, error } = await createClient().rpc("note_access_list", params(item!));
-      if (error) throw error;
-      return (data ?? []).map((row) => ({
+      const data = await accessRows(item!);
+      return data.map((row) => ({
         entry: row.entry as AccessEntry["entry"],
         source: row.source === "folder" ? "folder" : "direct",
         shareId: row.share_id ?? null,
@@ -192,6 +208,7 @@ export async function fetchVersion(id: string) {
 
 function invalidateSharing(queryClient: ReturnType<typeof useQueryClient>, userId: string) {
   void queryClient.invalidateQueries({ queryKey: ["notes", userId] });
+  void queryClient.invalidateQueries({ queryKey: ["milestones", userId] });
 }
 
 export function useShareSet() {
@@ -207,6 +224,17 @@ export function useShareSet() {
       /** A change of an existing share, not a new one. */
       change?: boolean;
     }) => {
+      if (input.item.kind === "milestone") {
+        const { error } = await createClient().rpc("milestone_share_set", {
+          _milestone: input.item.id,
+          _target_kind: input.target,
+          _target: input.targetId as unknown as string,
+          _role: input.role,
+        });
+        if (error) throw error;
+        track("milestone_shared", { target: input.target, role: input.role, change: !!input.change });
+        return;
+      }
       const { error } = await createClient().rpc("note_share_set", {
         _note: input.item.kind === "note" ? input.item.id : (null as unknown as string),
         _folder: input.item.kind === "folder" ? input.item.id : (null as unknown as string),
@@ -235,8 +263,24 @@ export function useShareRemove() {
   const { user } = useSession();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { shareId: string; on: ShareItem["kind"]; target: ShareTarget }) => {
-      const { error } = await createClient().rpc("note_share_remove", { _share: input.shareId });
+    mutationFn: async (input: {
+      /** null = the whole company's access to a milestone. */
+      shareId: string | null;
+      on: ShareItem["kind"];
+      target: ShareTarget;
+      /** The milestone, for its shares. */
+      itemId?: string;
+    }) => {
+      if (input.on === "milestone") {
+        const { error } = await createClient().rpc("milestone_share_remove", {
+          _milestone: input.itemId!,
+          ...(input.shareId ? { _share: input.shareId } : {}),
+        });
+        if (error) throw error;
+        track("milestone_share_removed", { target: input.target });
+        return;
+      }
+      const { error } = await createClient().rpc("note_share_remove", { _share: input.shareId! });
       if (error) throw error;
       track("note_share_removed", { on: input.on, target: input.target });
     },

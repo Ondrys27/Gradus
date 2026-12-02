@@ -50,6 +50,11 @@ Stav k 9. 11. 2026.
 | Myšlenková mapa úkolů | Úkoly milníku jako mapa: přetahování, zoom, sbalování větví, celá obrazovka. | majitel, pracovník | žádný |
 | Import mapy | Načte plán z Markdownu, OPML, FreeMindu, XMindu nebo textu s odsazením a udělá z něj úkoly. Soubor zpracuje server a nic z něj neukládá. | majitel, pracovník | žádný |
 | Export mapy | Uloží úkoly jako Markdown, OPML, FreeMind nebo obrázek PNG. | majitel, pracovník | žádný |
+| Řešitel úkolu | Úkol milníku jde jedním klikem dát člověku z firmy (avatar v řádku i v uzlu mapy, „Mně“, Nikomu), víc úkolů najednou přes Vybrat úkoly, podúkol dědí řešitele rodiče. Filtr Vše · Moje · Bez řešitele · podle člověka. Přiřazené úkoly má člověk v sekci Úkoly se štítkem milníku, ve widgetech Dnes a Úkoly po termínu, v kalendáři a v dashboardu pracovníka; odměna za úkol jde řešiteli. Odchod z firmy úkoly uvolní. | majitel, pracovník s právem upravovat milník; řešitel vidí a odškrtá své úkoly i bez práva na Milníky | žádný |
+| Termíny | Karta i detail milníku „Do 7. 12. · zbývají 4 dny“, po termínu červeně; termín úkolu v řádku i uzlu mapy; cílová data milníků i termíny úkolů v kalendáři. | majitel, pracovník | žádný |
+| Milník na týden | Další možnosti → Nový milník na týden: „Týden 49 (30. 11.–6. 12.)“, cílové datum neděle, volitelně s nedokončenými úkoly minulého týdne (strom i řešitelé). | majitel, pracovník s právem upravovat milníky | žádný |
+| Rychlé přidání s „Více“ | Pod úkoly milníku název a Enter; „Více“ rozbalí popis, termín, řešitele, nadřazený úkol a odměnu. | majitel, pracovník s právem upravovat milník | žádný |
+| Sdílení milníku | Milník je pro celou firmu (číst / upravovat), sdílený s lidmi a skupinami, nebo soukromý; stejný dialog jako u poznámek. Majitel nastaví, kdo uvidí nové milníky (doporučeno: celá firma čte, upravuje autor a řešitelé svých úkolů). Vždy jen v rámci práv na Milníky; řešitel úkolu vidí svůj úkol a co je nad ním i pod ním. | sdílí majitel a autor milníku | žádný |
 
 ### Poznámky
 <!-- kód: nav:notes route:/app/poznamky -->
@@ -116,6 +121,7 @@ Stav k 9. 11. 2026.
 | Obchodní úkoly | Úkoly k obchodům a kontaktům s termínem, délkou a odpovědným člověkem. Skupiny Po termínu, Dnes, Zítra, Tento týden, Později a Hotové. | majitel, pracovník (vždy své, s právem i ostatní) | žádný |
 | Hotovo s poznámkou | Odškrtnutí jedním krokem s nepovinnou poznámkou, která se ukáže v historii obchodu i kontaktu. | majitel, pracovník | žádný |
 | Úkoly od majitele | Pracovník tu vidí i úkoly, které mu zadal majitel. Stará adresa /app/ukoly sem přesměruje. | pracovník | žádný |
+| Úkoly z milníků | Otevřené úkoly milníků přiřazené člověku jsou tu se štítkem milníku a odkazem na něj, jdou rovnou odškrtnout. | majitel, pracovník | žádný |
 
 ### Kalendář
 <!-- kód: nav:calendar route:/app/kalendar -->

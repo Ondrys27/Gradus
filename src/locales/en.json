@@ -844,14 +844,27 @@
         "restore_from_trash": "Restoring from the trash…",
         "people_availability": "Looking for when people are free…",
         "meeting_times": "Looking for free times…",
-        "schedule_meeting": "Scheduling the meeting…"
+        "schedule_meeting": "Scheduling the meeting…",
+        "list_assigned_tasks": "Reading the person's tasks…",
+        "assign_tasks": "Giving the tasks to someone…",
+        "create_week_milestone": "Creating the milestone of the week…",
+        "share_milestone": "Preparing to share the milestone…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
       "people_availability": "Checking when people are free",
       "meeting_times": "Looking for free times",
       "schedule_meeting": "Schedule a meeting with {name} on {when}",
-      "scheduled_meeting": "I scheduled a meeting with {name} on {when}"
+      "scheduled_meeting": "I scheduled a meeting with {name} on {when}",
+      "list_assigned_tasks": "Reading tasks given to a person",
+      "assign_tasks": "Give {count, plural, one {# task} other {# tasks}} to someone{name}",
+      "assigned_tasks": "Gave {count, plural, one {# task} other {# tasks}} to {name}",
+      "unassigned_tasks": "Took {count, plural, one {# task} other {# tasks}} from whoever worked on them",
+      "create_week_milestone": "Create the milestone of the week{title}",
+      "created_week_milestone": "Created the milestone “{title}”{count, plural, =0 {} one { with # unfinished task from last week} other { with # unfinished tasks from last week}}",
+      "week_title": "Week {week} ({when})",
+      "share_milestone": "Share the milestone “{title}”",
+      "shared_milestone": "Changed who sees the milestone “{title}”"
     },
     "actions": {
       "status": {
@@ -879,7 +892,11 @@
         "invalid": "The details do not fit; nothing changed.",
         "openSubtasks": "The task has open subtasks.",
         "milestoneNotReady": "The milestone still has open tasks.",
-        "failed": "That did not work; nothing changed. Try again."
+        "failed": "That did not work; nothing changed. Try again.",
+        "assigneeNotFound": "Nobody in the company matches that name.",
+        "assigneeAmbiguous": "Several people of the company match that name.",
+        "folderNotFound": "There is no such folder of notes.",
+        "folderAmbiguous": "Several folders match that name."
       }
     }
   },
@@ -2132,7 +2149,9 @@
       "completeLockedHint": "The milestone can be completed once every task is done.",
       "completeEmptyHint": "A milestone needs at least one task before it can be completed.",
       "import": "Import map",
-      "more": "More options"
+      "more": "More options",
+      "share": "Share",
+      "newWeek": "New milestone for a week"
     },
     "filter": {
       "label": "Filter by category",
@@ -2153,7 +2172,8 @@
       "completed": "Completed",
       "progress": "Progress of {title}",
       "almostThere": "{remaining, plural, one {# task left} other {# tasks left}} — almost there!",
-      "reward": "Reward: {reward}"
+      "reward": "Reward: {reward}",
+      "dueLeft": "Due {date} · {days, plural, =0 {today} one {# day left} other {# days left}}"
     },
     "empty": {
       "title": "No milestones yet",
@@ -2272,7 +2292,8 @@
         "saveFailed": "Could not save your change. It was undone, please try again.",
         "tooDeep": "Tasks cannot nest that deep (at most {max} levels). The task stayed where it was.",
         "cycle": "A task cannot move under its own subtask.",
-        "readOnly": "Your trial has ended. Choose a plan to carry on."
+        "readOnly": "Your trial has ended. Choose a plan to carry on.",
+        "assigneeInvalid": "That person does not work in this company any more."
       },
       "view": {
         "label": "Show tasks as",
@@ -2310,7 +2331,10 @@
         "after": "After “{title}”",
         "submit": "Move",
         "cancel": "Cancel"
-      }
+      },
+      "select": "Choose “{title}”",
+      "emptyFilteredTitle": "No tasks here",
+      "emptyFilteredDescription": "Nobody has a task of this milestone in this filter. Show all tasks."
     },
     "map": {
       "label": "Task map",
@@ -2404,6 +2428,60 @@
       "label": "View",
       "list": "List",
       "path": "Path"
+    },
+    "assignee": {
+      "formerMember": "Former member",
+      "assignedTo": "Works on it: {name}",
+      "change": "Who works on “{title}”: {name} — change",
+      "assign": "Give “{title}” to someone",
+      "me": "Me",
+      "nobody": "Nobody"
+    },
+    "quickAdd": {
+      "more": "More",
+      "parent": "Under",
+      "topLevel": "Top level",
+      "assignee": "Who works on it",
+      "newTask": "the new task",
+      "inherits": "as the task above",
+      "nobody": "nobody yet"
+    },
+    "team": {
+      "filterLabel": "Whose tasks",
+      "all": "All",
+      "mine": "Mine",
+      "nobody": "Nobody's",
+      "personLabel": "Tasks of a person",
+      "byPerson": "By person…",
+      "personCount": "{name} ({count})",
+      "select": "Choose tasks",
+      "selected": "{count, plural, =0 {Nothing chosen} one {# chosen} other {# chosen}}",
+      "selectedTasks": "{count, plural, one {# task} other {# tasks}}",
+      "assignSelected": "Give to…",
+      "stopSelecting": "Stop choosing"
+    },
+    "sharing": {
+      "defaultLabel": "Who sees a new milestone of your company",
+      "default": {
+        "none": "Only its author (and you)",
+        "viewer": "The whole company reads; the author and the people with tasks edit (recommended)",
+        "editor": "The whole company edits"
+      },
+      "defaultHint": "Always within each person's Milestones rights. Applies to milestones made from now on."
+    },
+    "week": {
+      "title": "Week {week} ({from}–{to})",
+      "dialogTitle": "New milestone for a week",
+      "close": "Close",
+      "whichLabel": "Which week",
+      "thisWeek": "This week",
+      "nextWeek": "Next week",
+      "name": "Name",
+      "target": "Target date: {date} (Sunday)",
+      "copy": "Copy the unfinished tasks of “{title}” ({count, plural, one {# task} other {# tasks}})",
+      "failed": "The milestone was not created. Try again.",
+      "cancel": "Cancel",
+      "create": "Create"
     }
   },
   "notes": {
@@ -2912,7 +2990,10 @@
       "close": "Close",
       "sharedNote": "Shared note",
       "emptyShared": "Nothing is shared with you yet.",
-      "emptyMine": "No notes of your own here yet."
+      "emptyMine": "No notes of your own here yet.",
+      "shareMilestoneTitle": "Share the milestone “{title}”",
+      "author": "author",
+      "milestoneHint": "Whoever has a task of the milestone sees that task anyway. Everybody only within their rights to Milestones."
     },
     "versions": {
       "open": "Version history",
@@ -3392,7 +3473,8 @@
     },
     "origin": {
       "crm": "Deal",
-      "owner": "From your team lead"
+      "owner": "From your team lead",
+      "milestone": "Milestone: {title}"
     },
     "who": {
       "me": "Me",
@@ -4021,7 +4103,7 @@
     },
     "mirrors": {
       "label": "Show from other sections",
-      "tasks": "Milestone tasks",
+      "tasks": "Milestones and their tasks",
       "deals": "Close Date of deals",
       "crmTasks": "Deal and contact tasks",
       "subscriptions": "Subscribed calendars"
@@ -6423,7 +6505,8 @@
           "noDue": "No due date",
           "origin": {
             "crm": "Sales task",
-            "owner": "From the owner"
+            "owner": "From the owner",
+            "milestone": "Milestone task"
           },
           "outcome": {
             "onTime": "Done on time",
@@ -13336,6 +13419,11 @@
         "name": "Import map",
         "purpose": "Creates a milestone from a mind map or outline (Markdown, OPML, FreeMind, XMind).",
         "keywords": "import map mind map mindnode opml markdown xmind freemind upload file"
+      },
+      "milestone-new-week": {
+        "name": "New milestone for a week",
+        "purpose": "Creates this week's milestone with its Sunday as the target date and can bring over last week's unfinished tasks.",
+        "keywords": "week weekly sprint plan unfinished copy last week"
       },
       "milestone-filter": {
         "name": "Filter by category",

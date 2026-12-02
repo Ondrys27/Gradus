@@ -7,9 +7,9 @@ export type MilestoneStatus = Database["public"]["Enums"]["milestone_status"];
 export type TaskStatus = Database["public"]["Enums"]["task_status"];
 
 export const MILESTONE_COLUMNS =
-  "id, title, description, category, tag, target_date, status, position, completed_at, created_at, ai_feedback, reward, is_demo, reward_amount, reward_currency, reward_worker_id";
+  "id, title, description, category, tag, target_date, status, position, completed_at, created_at, ai_feedback, reward, is_demo, reward_amount, reward_currency, reward_worker_id, company_access, created_by, week_start";
 export const TASK_COLUMNS =
-  "id, milestone_id, parent_task_id, title, description, status, position, due_date, completed_at, reward_amount, reward_currency";
+  "id, milestone_id, parent_task_id, title, description, status, position, due_date, completed_at, reward_amount, reward_currency, assignee_id";
 
 export type Milestone = Pick<
   Tables["milestones"]["Row"],
@@ -32,6 +32,11 @@ export type Milestone = Pick<
   reward_amount?: number | null;
   reward_currency?: string | null;
   reward_worker_id?: string | null;
+  /** Who sees it besides shares (34.1): none | viewer | editor; absent in older reads. */
+  company_access?: string | null;
+  created_by?: string | null;
+  /** The Monday of a weekly milestone (34.1). */
+  week_start?: string | null;
 };
 
 /** A milestone with its task counts, which the database computes at read time. */
@@ -52,4 +57,6 @@ export type Task = Pick<
   /** The reward for completing it (28.2); absent in older reads. */
   reward_amount?: number | null;
   reward_currency?: string | null;
+  /** Who works on it (34.1), null = nobody; absent in older reads. */
+  assignee_id?: string | null;
 };

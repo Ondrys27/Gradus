@@ -1,6 +1,7 @@
 import type { OpsEnv } from "@/lib/ops";
 import type { MilestoneInput, TaskInput } from "./schemas";
 import { moveTaskFailure, type MoveTaskFailure, type MoveVia } from "./schemas";
+import { unfinishedToCopy, type WeekDraft } from "./week-milestone";
 import {
   MILESTONE_COLUMNS,
   TASK_COLUMNS,
@@ -24,6 +25,7 @@ export function toMilestoneRow(input: MilestoneInput) {
     tag: input.tag || null,
     target_date: input.target_date,
     reward: input.reward || null,
+    ...(input.week_start !== undefined ? { week_start: input.week_start } : {}),
   };
 }
 
@@ -33,10 +35,11 @@ export function toTaskRow(input: TaskInput) {
     description: input.description || null,
     status: input.status,
     due_date: input.due_date,
+    ...(input.assignee_id !== undefined ? { assignee_id: input.assignee_id } : {}),
   };
 }
 
-export type MilestoneWhere = "form" | "onboarding" | "import" | "grady";
+export type MilestoneWhere = "form" | "onboarding" | "import" | "grady" | "week";
 
 /** A new milestone, last in the list. */
 export async function createMilestone(
@@ -148,6 +151,9 @@ export async function createTask(
     /** Depth of the new task (0 = level 1), for the event. */
     depth: number;
     id?: string;
+    /** Where an assigned task was made and who makes it, for the event. */
+    where?: AssignWhere;
+    me?: string;
   },
 ): Promise<Task> {
   const { data, error } = await env.db
@@ -164,7 +170,41 @@ export async function createTask(
     .single();
   if (error) throw error;
   env.track("task_created", { depth: Math.min(args.depth, 100), is_subtask: args.depth > 0 });
+  if (data.assignee_id) {
+    env.track("task_assigned", {
+      count: 1,
+      to: data.assignee_id === args.me ? "self" : "other",
+      where: args.where ?? "create",
+    });
+  }
   return data;
+}
+
+export type AssignWhere = "create" | "row" | "map" | "bulk" | "grady" | "week";
+
+/**
+ * Gives tasks to a person (null = nobody). The database checks that the
+ * person is a member of the space and stamps who assigned and when; RLS
+ * leaves out a task the caller may not change, so the count says how many
+ * really changed.
+ */
+export async function assignTasks(
+  env: OpsEnv,
+  args: { ids: readonly string[]; assigneeId: string | null; where: AssignWhere; me: string },
+): Promise<string[]> {
+  if (args.ids.length === 0) return [];
+  const { data, error } = await env.db
+    .from("tasks")
+    .update({ assignee_id: args.assigneeId })
+    .in("id", [...args.ids])
+    .select("id");
+  if (error) throw error;
+  env.track("task_assigned", {
+    count: Math.min(data.length, 10_000),
+    to: args.assigneeId === null ? "nobody" : args.assigneeId === args.me ? "self" : "other",
+    where: args.where,
+  });
+  return data.map((row) => row.id);
 }
 
 export async function updateTask(env: OpsEnv, id: string, input: TaskInput): Promise<void> {
@@ -241,4 +281,92 @@ export async function moveTask(
     level_changed: args.levelChanged,
   });
   return { ok: true };
+}
+
+/** The weekly milestone of a week (its Monday), newest first; null when there is none. */
+export async function findWeekMilestone(
+  env: OpsEnv,
+  workspaceId: string,
+  weekStart: string,
+): Promise<{ id: string; title: string } | null> {
+  const { data, error } = await env.db
+    .from("milestones")
+    .select("id, title")
+    .eq("user_id", workspaceId)
+    .eq("week_start", weekStart)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return data[0] ?? null;
+}
+
+/**
+ * "New milestone → Week" (34.1): the milestone of the week with its Sunday as
+ * the target date, optionally with the unfinished tasks of another milestone
+ * (last week's) copied over, tree and assignees kept, due dates left behind.
+ * A copied assignee who no longer works there is left out (the database
+ * refuses them).
+ */
+export async function createWeekMilestone(
+  env: OpsEnv,
+  args: {
+    workspaceId: string;
+    week: WeekDraft;
+    title: string;
+    position: number;
+    copyFrom: string | null;
+    me: string;
+    where: "form" | "grady";
+  },
+): Promise<{ milestone: Milestone; taskIds: string[] }> {
+  const milestone = await createMilestone(env, {
+    workspaceId: args.workspaceId,
+    input: {
+      title: args.title,
+      description: "",
+      category: "work",
+      tag: "",
+      target_date: args.week.end,
+      reward: "",
+      week_start: args.week.start,
+    },
+    position: args.position,
+    where: "week",
+  });
+  const taskIds: string[] = [];
+  if (args.copyFrom) {
+    const { data, error } = await env.db
+      .from("tasks")
+      .select("id, parent_task_id, title, description, status, position, assignee_id")
+      .eq("user_id", args.workspaceId)
+      .eq("milestone_id", args.copyFrom)
+      .limit(2000);
+    if (error) throw error;
+    const created = new Map<string, string>();
+    const depthOf = new Map<string, number>();
+    for (const item of unfinishedToCopy(data)) {
+      const parentId = item.parentSourceId ? (created.get(item.parentSourceId) ?? null) : null;
+      const depth = parentId ? (depthOf.get(parentId) ?? 0) + 1 : 0;
+      const input = {
+        title: item.title,
+        description: item.description ?? "",
+        status: "todo" as const,
+        due_date: null,
+        assignee_id: item.assigneeId,
+      };
+      const base = { workspaceId: args.workspaceId, milestoneId: milestone.id, parentId, position: item.position, depth, where: "week" as const, me: args.me };
+      let row: Task;
+      try {
+        row = await createTask(env, { ...base, input });
+      } catch (cause) {
+        if (!String((cause as { message?: string })?.message).includes("task_assignee_invalid")) throw cause;
+        row = await createTask(env, { ...base, input: { ...input, assignee_id: null } });
+      }
+      created.set(item.sourceId, row.id);
+      depthOf.set(row.id, depth);
+      taskIds.push(row.id);
+    }
+  }
+  env.track("milestone_week_created", { copied: Math.min(taskIds.length, 2000), where: args.where });
+  return { milestone, taskIds };
 }

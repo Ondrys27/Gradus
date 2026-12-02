@@ -27,6 +27,10 @@ type Props = {
   onAligned?: () => void;
   /** A file dropped onto the map: a mind map to import. */
   onFileDrop?: (file: File) => void;
+  /** Gives a task to someone (34.1); absent without the right to change the milestone. */
+  onAssign?: (task: Task, userId: string | null) => void;
+  /** Whether a task may be ticked although read-only (one's own assigned task). */
+  tickable?: (task: Task) => boolean;
 };
 
 const noop = () => {};
@@ -52,6 +56,8 @@ export function TaskMap({
   alignKey,
   onAligned,
   onFileDrop,
+  onAssign,
+  tickable,
 }: Props) {
   const t = useTranslations("milestones.map");
   const tm = useTranslations("milestones.tasks.move");
@@ -148,7 +154,11 @@ export function TaskMap({
                     if (!justDragged.current) onOpen(task);
                   }
             }
-            onToggleDone={node.measuring || readOnly ? noop : () => onToggleDone(task)}
+            onToggleDone={
+              node.measuring || (readOnly && !tickable?.(task)) ? noop : () => onToggleDone(task)
+            }
+            tickable={tickable?.(task) ?? false}
+            onAssign={onAssign ? (node.measuring ? noop : (userId) => onAssign(task, userId)) : undefined}
             onAddChild={readOnly ? undefined : node.measuring ? noop : () => onAddChild(task)}
             readOnly={readOnly}
             onToggleCollapsed={node.onToggleCollapsed}

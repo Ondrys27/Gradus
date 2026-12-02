@@ -77,7 +77,7 @@ export function useMirrors(
     placeholderData: keepPreviousData,
     queryFn: async (): Promise<MirrorItem[]> => {
       const supabase = createClient();
-      const [tasks, deals] = await Promise.all([
+      const [tasks, deals, milestones] = await Promise.all([
         wanted.tasks
           ? supabase
               .from("tasks")
@@ -101,9 +101,22 @@ export function useMirrors(
               .order("expected_close_date")
               .limit(MIRROR_LIMIT)
           : null,
+        // The target dates of active milestones (34.1), with the milestone tasks.
+        wanted.tasks
+          ? supabase
+              .from("milestones")
+              .select("id, title, target_date")
+              .eq("user_id", workspaceId)
+              .eq("status", "active")
+              .gte("target_date", firstDay)
+              .lte("target_date", lastDay)
+              .order("target_date")
+              .limit(MIRROR_LIMIT)
+          : null,
       ]);
       if (tasks?.error) throw tasks.error;
       if (deals?.error) throw deals.error;
+      if (milestones?.error) throw milestones.error;
       return [
         ...(tasks?.data ?? []).map((task): MirrorItem => ({
           id: task.id,
@@ -111,6 +124,13 @@ export function useMirrors(
           title: task.title,
           date: task.due_date!,
           href: `/app/milniky/${task.milestone_id}`,
+        })),
+        ...(milestones?.data ?? []).map((milestone): MirrorItem => ({
+          id: milestone.id,
+          source: "milestone",
+          title: milestone.title,
+          date: milestone.target_date!,
+          href: `/app/milniky/${milestone.id}`,
         })),
         ...(deals?.data ?? []).map((deal): MirrorItem => ({
           id: deal.id,
