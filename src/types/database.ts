@@ -4822,14 +4822,13 @@ export type Database = {
       }
       milestones: {
         Row: {
-          company_access: string
-          created_by: string | null
-          week_start: string | null
           ai_feedback: string | null
           ai_feedback_at: string | null
           category: Database["public"]["Enums"]["milestone_category"]
+          company_access: string
           completed_at: string | null
           created_at: string
+          created_by: string | null
           description: string | null
           id: string
           is_demo: boolean
@@ -4845,17 +4844,17 @@ export type Database = {
           title: string
           updated_at: string
           user_id: string
+          week_start: string | null
         }
         ComputedFields: never
         Insert: {
-          company_access?: string
-          created_by?: string | null
-          week_start?: string | null
           ai_feedback?: string | null
           ai_feedback_at?: string | null
           category?: Database["public"]["Enums"]["milestone_category"]
+          company_access?: string
           completed_at?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           is_demo?: boolean
@@ -4871,16 +4870,16 @@ export type Database = {
           title: string
           updated_at?: string
           user_id: string
+          week_start?: string | null
         }
         Update: {
-          company_access?: string
-          created_by?: string | null
-          week_start?: string | null
           ai_feedback?: string | null
           ai_feedback_at?: string | null
           category?: Database["public"]["Enums"]["milestone_category"]
+          company_access?: string
           completed_at?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
           id?: string
           is_demo?: boolean
@@ -4896,6 +4895,7 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+          week_start?: string | null
         }
         Relationships: [
           {
@@ -7247,7 +7247,6 @@ export type Database = {
       }
       user_settings: {
         Row: {
-          milestone_default_access: string
           animations_enabled: boolean
           calendar_owner_sees_busy: boolean
           chat_email_notifications: boolean
@@ -7269,6 +7268,7 @@ export type Database = {
           jarvis_quiet_from: number | null
           jarvis_quiet_to: number | null
           locale: string
+          milestone_default_access: string
           nav_prefs: NonNullable<Json>
           number_format: string
           recent_search_items: NonNullable<Json>
@@ -7287,7 +7287,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          milestone_default_access?: string
           animations_enabled?: boolean
           calendar_owner_sees_busy?: boolean
           chat_email_notifications?: boolean
@@ -7309,6 +7308,7 @@ export type Database = {
           jarvis_quiet_from?: number | null
           jarvis_quiet_to?: number | null
           locale?: string
+          milestone_default_access?: string
           nav_prefs?: NonNullable<Json>
           number_format?: string
           recent_search_items?: NonNullable<Json>
@@ -7326,7 +7326,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          milestone_default_access?: string
           animations_enabled?: boolean
           calendar_owner_sees_busy?: boolean
           chat_email_notifications?: boolean
@@ -7348,6 +7347,7 @@ export type Database = {
           jarvis_quiet_from?: number | null
           jarvis_quiet_to?: number | null
           locale?: string
+          milestone_default_access?: string
           nav_prefs?: NonNullable<Json>
           number_format?: string
           recent_search_items?: NonNullable<Json>
@@ -10899,6 +10899,58 @@ export type Database = {
         }[]
       }
       metrics_timezone: { Args: Record<PropertyKey, never>; Returns: string }
+      milestone_access_list: {
+        Args: { _milestone: string }
+        Returns: {
+          avatar_url: string
+          can_reshare: boolean
+          created_by: string
+          entry: string
+          group_id: string
+          member_count: number
+          name: string
+          role: string
+          share_id: string
+          source: string
+          target_kind: string
+          user_id: string
+        }[]
+      }
+      milestone_assigned: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      milestone_can_edit: { Args: { _milestone: string }; Returns: boolean }
+      milestone_my_role: {
+        Args: { _milestone: string }
+        Returns: {
+          author: boolean
+          can_share: boolean
+          company_access: string
+          role: string
+        }[]
+      }
+      milestone_reach: { Args: { _level: string }; Returns: string[] }
+      milestone_reach_of: {
+        Args: { _user: string }
+        Returns: {
+          can_edit: boolean
+          milestone_id: string
+        }[]
+      }
+      milestone_share_remove: {
+        Args: { _milestone: string; _share?: string }
+        Returns: undefined
+      }
+      milestone_share_set: {
+        Args: {
+          _milestone: string
+          _role: string
+          _target: string
+          _target_kind: string
+        }
+        Returns: undefined
+      }
       move_contact: {
         Args: { _answers?: Json; _contact_id: string; _to_table_id: string }
         Returns: {
@@ -10917,48 +10969,6 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
-      }
-      milestone_access_list: {
-        Args: { _milestone: string }
-        Returns: {
-          avatar_url: string
-          can_reshare: boolean
-          created_by: string
-          entry: string
-          group_id: string
-          member_count: number
-          name: string
-          role: string
-          share_id: string
-          source: string
-          target_kind: string
-          user_id: string
-        }[]
-      }
-      milestone_assigned: { Args: never; Returns: string[] }
-      milestone_can_edit: { Args: { _milestone: string }; Returns: boolean }
-      milestone_my_role: {
-        Args: { _milestone: string }
-        Returns: {
-          author: boolean
-          can_share: boolean
-          company_access: string
-          role: string
-        }[]
-      }
-      milestone_reach: { Args: { _level: string }; Returns: string[] }
-      milestone_share_remove: {
-        Args: { _milestone: string; _share?: string }
-        Returns: undefined
-      }
-      milestone_share_set: {
-        Args: {
-          _milestone: string
-          _role: string
-          _target: string
-          _target_kind: string
-        }
-        Returns: undefined
       }
       move_task: {
         Args: { _parent_id: string; _position: number; _task_id: string }
@@ -12072,12 +12082,20 @@ export type Database = {
           workers: number
         }[]
       }
+      task_assigned_of: {
+        Args: { _user: string }
+        Returns: {
+          direct: boolean
+          milestone_id: string
+          task_id: string
+        }[]
+      }
       task_assignee_valid: {
         Args: { _space: string; _user: string }
         Returns: boolean
       }
-      task_mine: { Args: never; Returns: string[] }
-      task_reach: { Args: never; Returns: string[] }
+      task_mine: { Args: Record<PropertyKey, never>; Returns: string[] }
+      task_reach: { Args: Record<PropertyKey, never>; Returns: string[] }
       theme_available: { Args: { _theme: string }; Returns: boolean }
       timer_idle_interval: { Args: Record<PropertyKey, never>; Returns: string }
       touch_app_session: {
