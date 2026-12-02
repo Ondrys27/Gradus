@@ -161,6 +161,8 @@ export function DealCard({ deal, relaunchable, muted, draggable, onOpen }: CardP
             aria-label={t("more", { title: deal.title })}
             title={t("more", { title: deal.title })}
             data-tutorial="deal-card-more"
+            // In the card's corner on purpose: the card keeps room for it (menuRoom).
+            data-mobile-ok="overlap"
             className="absolute top-0 right-0 grid size-11 cursor-pointer place-items-center rounded-xl text-ink-muted outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 aria-expanded:text-ink mouse:top-1.5 mouse:right-1.5 mouse:size-7"
           >
             <EllipsisIcon aria-hidden className="size-4" />
