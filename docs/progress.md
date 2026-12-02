@@ -187,7 +187,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 32.5 | architect | 2026-12-01 Gradus jde nainstalovat jako aplikace (manifest, ikony, offline stránka, service worker) s návody podle zařízení v Nastavení i na webu a jednorázovou nabídkou na telefonu.
 - [x] K32 | reviewer | 2026-12-02 Kontrola fáze 32: rozsahy pracovníků platí i v koši, hledání a přehledu aktivit, „Zobrazit jako…" nic nezapíše, FAQ nevznikne z vyčištěné otázky a odebranému adminovi zaniknou důvěryhodná zařízení.
 - [x] STOP | Konec fáze 32. Zapni pracovníkovi sekci jedním klikem a ověř přes „Zobrazit jako…", že ji vidí celou; nastav cold callerovi jen tabulku Neoslovení. Přeskládej si menu ve vlastním pořadí a zkontroluj telefon. Napiš si s Vášou a sleduj „píše…". Nastav si vlastní odměnu z obchodu. V administraci projdi Změny (nasazení a commity), Modely AI a Otázky uživatelů; jednu otázku zveřejni a otevři /napoveda. Přidej si Gradus na plochu telefonu podle návodu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-02, zkontroluj ručně (.noc/zkontroluj.md)
-- [ ] 33.1 | architect |
+- [x] 33.1 | architect | 2026-12-02 Rychlé zápisy do historie obchodu (Enter, koncept, úpravy, přílohy, klávesa N na kartě, rychlá akce na nástěnce a nástroj Gradyho).
 - [ ] 33.2 | designer |
 - [ ] K33 | reviewer |
 - [ ] STOP | Konec fáze 33. Otevři obchod, napiš do historie tři zápisy za sebou jen klávesnicí, jeden z karty v pipeline klávesou N a jeden přes Gradyho. Přidej na obchod tři lidi a zkontroluj avatary v pipeline i v detailu na počítači a telefonu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
