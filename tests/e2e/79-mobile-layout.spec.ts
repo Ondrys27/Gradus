@@ -264,7 +264,11 @@ function report(problems: string[], errors: string[]) {
 for (const width of MOBILE_WIDTHS) {
   test(`79 · the app on a ${width} px phone in Czech holds every screen`, async ({ browser, accounts }) => {
     const owner = await accounts.create({ label: `mobile-cs-${width}`, mode: "game" });
-    const ids = await seedData(owner);
+    // Three people on the deal: the cards and the deal header draw a group of faces (33.2).
+    const colleagues = await Promise.all(
+      [1, 2].map((n) => accounts.create({ label: `mobile-cs-${width}-w${n}` })),
+    );
+    const ids = await seedData(owner, colleagues);
     const boards = await seedBoards(owner);
     const { problems, errors } = await auditApp(browser, owner, ids, boards, width);
     report(problems, errors);

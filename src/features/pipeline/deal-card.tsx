@@ -11,16 +11,16 @@ import {
   SquareArrowOutUpRightIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useCan } from "@/features/account/workspace-queries";
 import { formatCalendarDate, formatCurrency } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
-import { contactLabel } from "./board-logic";
+import { contactLabel, dealCardContacts } from "./board-logic";
 import { dealAssigneeIds } from "./assignees";
-import { PeopleFaces, usePeopleLabel } from "./deal-people";
+import { DealPeople } from "./deal-people";
 import { useAssignees } from "@/features/crm-tasks/queries";
 import { useDealEntryOpener } from "./history/entry-opener";
 import { isTypingTarget } from "./history/shortcut";
@@ -36,16 +36,22 @@ type BodyProps = {
   className?: string;
 };
 
-/** What a card shows: title, amount, contact avatar and date. Also drawn inside the drag overlay. */
+/**
+ * What a card shows: title and amount on the first line; under them the
+ * people in charge (circles, left) with the date, and the client's contacts
+ * (squares, right) with the primary one's name. Also drawn inside the drag
+ * overlay. Nothing touches the title or the amount: a long title wraps.
+ */
 export function DealCardBody({ deal, relaunchable, muted, menuRoom, className }: BodyProps) {
   const t = useTranslations("pipeline.card");
   const settings = useFormatSettings();
   const seeAmounts = useCan("pipeline", "see_amounts");
-  const peopleLabel = usePeopleLabel();
-  const contact = contactLabel(deal.contact);
+  const contacts = dealCardContacts(deal);
+  const contact = contacts[0] ? contactLabel(contacts[0].contact) : "";
   // Who works on it, once the space has more than one person.
   const team = (useAssignees().data?.length ?? 0) > 1;
   const people = dealAssigneeIds(deal);
+  const contactNames = contacts.map((item) => contactLabel(item.contact)).join(", ");
 
   return (
     <div
@@ -66,21 +72,36 @@ export function DealCardBody({ deal, relaunchable, muted, menuRoom, className }:
           </span>
         )}
       </div>
-      <div className="flex items-center gap-2 text-xs text-ink-muted">
-        <Avatar name={contact} className="size-6 text-[10px]" />
-        <span className="min-w-0 flex-1 truncate">{contact || t("noContact")}</span>
+      {/* Tight cards let the client's contacts drop to their own line, still at the right: nothing truncates to nonsense. */}
+      <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-ink-muted">
+        {team && people.length > 0 && <DealPeople ids={people} />}
         {deal.expected_close_date && (
           <span className="inline-flex shrink-0 items-center gap-1">
             <CalendarIcon aria-hidden className="size-3.5" />
             {formatCalendarDate(deal.expected_close_date, settings)}
           </span>
         )}
-        {team && people.length > 0 && (
-          <>
-            <PeopleFaces ids={people} />
-            <span className="sr-only">{t("people", { people: peopleLabel(people) })}</span>
-          </>
-        )}
+        <span className="ml-auto flex min-w-0 items-center gap-1.5">
+          {contacts.length > 0 ? (
+            <>
+              <span className="min-w-0 truncate">{contact}</span>
+              <AvatarGroup
+                people={contacts.map((item) => ({
+                  id: item.id,
+                  name: contactLabel(item.contact),
+                  hint: item.primary ? t("primaryContact") : item.note,
+                }))}
+                size="xs"
+                shape="square"
+                label={t("contacts", { names: contactNames })}
+                title={t("contactsTitle")}
+                testId="deal-card-contacts"
+              />
+            </>
+          ) : (
+            <span className="truncate">{t("noContact")}</span>
+          )}
+        </span>
       </div>
       {relaunchable && (
         <StatusPill tone="gold" className="self-start">

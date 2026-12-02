@@ -7,7 +7,7 @@ type Tables = Database["public"]["Tables"];
 export const STAGE_COLUMNS =
   "id, name, color, position, is_won, is_lost, system_key, deposit_percent";
 export const DEAL_COLUMNS =
-  "id, contact_id, stage_id, title, description, value, currency, expected_close_date, deadline_date, assignee_id, created_by, last_activity_at, position, entered_stage_at, won_at, lost_at, lost_reason, created_at, is_demo, reward_amount, reward_currency, contact:contacts(id, company_name, first_name, last_name), assignees:deal_assignees(assignee_id, created_at)";
+  "id, contact_id, stage_id, title, description, value, currency, expected_close_date, deadline_date, assignee_id, created_by, last_activity_at, position, entered_stage_at, won_at, lost_at, lost_reason, created_at, is_demo, reward_amount, reward_currency, contact:contacts(id, company_name, first_name, last_name), assignees:deal_assignees(assignee_id, created_at), contacts:deal_contacts(contact_id, is_primary, position, note, contact:contacts(id, company_name, first_name, last_name))";
 /** Activities tied to one deal (e.g. an e-mail sent from its detail), oldest last. */
 export const DEAL_ACTIVITY_COLUMNS =
   "id, deal_id, contact_id, type, content, occurred_at, created_at, edited_at, actor_id, attachments";
@@ -21,6 +21,12 @@ export type DealContact = Pick<
   Tables["contacts"]["Row"],
   "id" | "company_name" | "first_name" | "last_name"
 >;
+
+/** A contact as the board's card knows it: null when the viewer may not see contacts. */
+export type DealCardContact = Pick<
+  Tables["deal_contacts"]["Row"],
+  "contact_id" | "is_primary" | "position" | "note"
+> & { contact: DealContact | null };
 
 export type DealActivity = Pick<
   Tables["contact_activities"]["Row"],
@@ -60,6 +66,8 @@ export type Deal = Pick<
   contact: DealContact | null;
   /** Everyone on the deal (deal_assignees); read through dealAssigneeIds(). Absent in older reads. */
   assignees?: DealAssignee[] | null;
+  /** The client's contacts on the deal (deal_contacts), for the card (33.2); read through dealCardContacts(). Absent in older reads. */
+  contacts?: DealCardContact[] | null;
   /** Sample data of the tutorial (labelled "sample"); absent in older reads. */
   is_demo?: boolean | null;
   /** The fixed reward for workers on it when it is won (28.2); absent in older reads. */

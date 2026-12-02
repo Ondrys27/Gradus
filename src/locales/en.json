@@ -2457,7 +2457,10 @@
       },
       "gone": "You no longer have access to this note, or it is in the trash. What you wrote after the last save was not saved.",
       "limitPeople": "{max} people are writing this note right now. You see their changes live and can write once a place frees up.",
-      "limitSize": "This note is too big to write together, so it is read-only. Shorten a copy of it or restore an older version from the history."
+      "limitSize": "This note is too big to write together, so it is read-only. Shorten a copy of it or restore an older version from the history.",
+      "listTitle": "In the note now",
+      "writing": "Writing",
+      "reading": "Reading"
     },
     "trash": {
       "open": "Trash",
@@ -2949,10 +2952,12 @@
       "open": "Open deal {title}",
       "noContact": "No contact",
       "relaunch": "Could be approached again",
-      "people": "On it: {people}",
       "more": "More options for the deal {title}",
       "writeEntry": "Write into history",
-      "openDeal": "Open deal"
+      "openDeal": "Open deal",
+      "contacts": "Client's contacts: {names}",
+      "contactsTitle": "Client's contacts",
+      "primaryContact": "Primary contact"
     },
     "stage": {
       "rename": "Stage name (currently {name})",
@@ -3115,7 +3120,8 @@
       "failed": "That didn't save. Try again.",
       "loadFailed": "Contacts couldn't be loaded.",
       "noteTooLong": "Keep it under 200 characters.",
-      "hidden": "Contact"
+      "hidden": "Contact",
+      "listTitle": "Client's contacts"
     },
     "timeline": {
       "loadFailed": "The history couldn't be loaded.",
@@ -3222,7 +3228,10 @@
     "people": {
       "label": "People on the deal: {people}",
       "nobody": "Nobody",
-      "andMore": "{name} and {count} more"
+      "andMore": "{name} and {count} more",
+      "title": "In charge of the deal",
+      "owner": "Company owner",
+      "worker": "Worker"
     },
     "history": {
       "placeholder": "Write what happened…",
@@ -6183,7 +6192,9 @@
         "deleteConfirm": "Delete group",
         "cancel": "Cancel",
         "close": "Close",
-        "deleteFailed": "The group could not be deleted. Try again."
+        "deleteFailed": "The group could not be deleted. Try again.",
+        "membersTitle": "Group members",
+        "membersLabel": "Members: {names}"
       },
       "groupForm": {
         "newTitle": "New group",

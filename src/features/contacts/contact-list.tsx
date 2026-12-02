@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { StatusPill } from "@/components/ui/status-pill";
 import { formatDate } from "@/lib/format";
 import { useUserSettings } from "@/features/account/queries";
@@ -111,7 +111,7 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel }: Props) 
                     data-tutorial="contact-row"
                     className="flex min-w-0 items-center gap-3 outline-none focus-visible:underline"
                   >
-                    <Avatar name={name} className="size-8 text-xs" />
+                    <Avatar name={name} shape="square" tone={avatarToneFor(contact.id)} className="size-8 text-xs" />
                     <span className="flex min-w-0 flex-col">
                       <span className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate font-medium text-ink">{name}</span>
@@ -176,7 +176,7 @@ function ContactCard({ contact, tables, renderExtra }: Props & { contact: Contac
   const person = contactPerson(contact);
   return (
     <li className="relative flex items-center gap-3 rounded-card border border-line bg-surface p-4">
-      <Avatar name={name} className="size-10" />
+      <Avatar name={name} shape="square" tone={avatarToneFor(contact.id)} className="size-10" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Link
           href={`/app/kontakty/${contact.id}`}

@@ -2,8 +2,10 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { MemberAvatar } from "@/features/account/member-avatar";
+import { AvatarGroup, type AvatarGroupPerson, type AvatarGroupSize } from "@/components/ui/avatar-group";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { useActiveMembers } from "@/features/account/active-members";
+import { MemberAvatar } from "@/features/account/member-avatar";
 import { useSession } from "@/features/account/queries";
 import { useCan } from "@/features/account/workspace-queries";
 import { useAssignees } from "@/features/crm-tasks/queries";
@@ -11,43 +13,60 @@ import { useAssigneeName } from "@/features/crm-tasks/use-assignee-name";
 import { cn } from "@/lib/utils";
 import { canSaveAssignees } from "./assignees";
 
-/** At most this many faces in a row; the rest is "+N". */
-const FACES = 3;
+/**
+ * The people on a deal as the shared group draws them (33.2): the name the
+ * space knows them by ("Já" for the account), their picture, the online dot
+ * and, in the list, "Company owner" or the job of a worker.
+ */
+export function useDealPeople(ids: readonly string[]): AvatarGroupPerson[] {
+  const t = useTranslations("pipeline.people");
+  const { user } = useSession();
+  const members = useActiveMembers();
+  const nameOf = useAssigneeName();
+  return useMemo(
+    () =>
+      ids.map((id) => {
+        const member = members.data?.find((person) => person.userId === id);
+        return {
+          id,
+          name: nameOf(id),
+          src: member?.avatarUrl,
+          presenceOf: member ? id : null,
+          hint: member?.isOwner ? t("owner") : member?.jobTitle || (id === user.id ? null : t("worker")),
+        };
+      }),
+    [ids, members.data, nameOf, t, user.id],
+  );
+}
 
-/** Overlapping faces of the people on a deal. */
-export function PeopleFaces({
+/** The faces of the people in charge of a deal, with the whole list on hover or tap. */
+export function DealPeople({
   ids,
+  size = "xs",
+  layout,
+  interactive,
   className,
-  size = "size-5 text-[9px]",
 }: {
   ids: readonly string[];
+  size?: AvatarGroupSize;
+  layout?: "stack" | "row";
+  interactive?: boolean;
   className?: string;
-  size?: string;
 }) {
-  const nameOf = useAssigneeName();
-  const shown = ids.slice(0, FACES);
-  const more = ids.length - shown.length;
+  const t = useTranslations("pipeline.people");
+  const people = useDealPeople(ids);
+  const label = usePeopleLabel();
   return (
-    <span aria-hidden className={cn("flex shrink-0 items-center -space-x-1.5", className)}>
-      {shown.map((id) => (
-        <MemberAvatar
-          key={id}
-          userId={id}
-          name={nameOf(id)}
-          className={cn(size, "ring-2 ring-surface")}
-        />
-      ))}
-      {more > 0 && (
-        <span
-          className={cn(
-            size,
-            "grid place-items-center rounded-full border border-line-strong bg-surface-hover font-semibold text-ink-soft ring-2 ring-surface",
-          )}
-        >
-          +{more}
-        </span>
-      )}
-    </span>
+    <AvatarGroup
+      people={people}
+      size={size}
+      layout={layout}
+      interactive={interactive}
+      label={t("label", { people: label(ids) })}
+      title={t("title")}
+      testId="deal-people"
+      className={className}
+    />
   );
 }
 
@@ -124,7 +143,7 @@ export function DealPeopleSelect({
         className={cn("text-sm mouse:min-h-9", className)}
       >
         <span className="flex min-w-0 items-center gap-2">
-          <PeopleFaces ids={value} />
+          <DealPeople ids={value} interactive={false} />
           <span className="truncate">{label(value)}</span>
         </span>
       </SelectTrigger>

@@ -461,7 +461,8 @@ function WhoseISee() {
                 presenceOf={person.userId}
                 className="size-9"
               />
-              <div className="flex min-w-0 flex-1 flex-col">
+              {/* On a narrow phone the button wraps under the name instead of squeezing it. */}
+              <div className="flex min-w-0 flex-1 basis-40 flex-col">
                 <span className="truncate text-sm font-medium text-ink">{person.name}</span>
                 <span className="text-xs text-ink-muted">
                   {person.sources

@@ -2457,7 +2457,10 @@
       },
       "gone": "K poznámce už nemáš přístup nebo je v koši. Co jsi napsal po posledním uložení, se neuložilo.",
       "limitPeople": "Poznámku teď píše {max} lidí naráz. Změny vidíš živě, psát půjde, až se místo uvolní.",
-      "limitSize": "Poznámka je na společné psaní moc velká, a tak je jen pro čtení. Zkrať ji v kopii nebo vrať starší verzi z historie."
+      "limitSize": "Poznámka je na společné psaní moc velká, a tak je jen pro čtení. Zkrať ji v kopii nebo vrať starší verzi z historie.",
+      "listTitle": "Teď v poznámce",
+      "writing": "Píše",
+      "reading": "Čte"
     },
     "trash": {
       "open": "Koš",
@@ -2949,10 +2952,12 @@
       "open": "Otevřít obchod {title}",
       "noContact": "Bez kontaktu",
       "relaunch": "Možné znovu oslovit",
-      "people": "Na obchodu: {people}",
       "more": "Další možnosti obchodu {title}",
       "writeEntry": "Zapsat do historie",
-      "openDeal": "Otevřít obchod"
+      "openDeal": "Otevřít obchod",
+      "contacts": "Kontakty klienta: {names}",
+      "contactsTitle": "Kontakty klienta",
+      "primaryContact": "Hlavní kontakt"
     },
     "stage": {
       "rename": "Název fáze (nyní {name})",
@@ -3115,7 +3120,8 @@
       "failed": "Nepovedlo se to uložit. Zkus to znovu.",
       "loadFailed": "Kontakty se nepodařilo načíst.",
       "noteTooLong": "Vejdi se do 200 znaků.",
-      "hidden": "Kontakt"
+      "hidden": "Kontakt",
+      "listTitle": "Kontakty klienta"
     },
     "timeline": {
       "loadFailed": "Historii se nepodařilo načíst.",
@@ -3222,7 +3228,10 @@
     "people": {
       "label": "Lidé na obchodu: {people}",
       "nobody": "Nikdo",
-      "andMore": "{name} a {count, plural, one {# další} few {# další} other {# dalších}}"
+      "andMore": "{name} a {count, plural, one {# další} few {# další} other {# dalších}}",
+      "title": "Má obchod na starosti",
+      "owner": "Majitel firmy",
+      "worker": "Pracovník"
     },
     "history": {
       "placeholder": "Zapiš, co se stalo…",
@@ -6183,7 +6192,9 @@
         "deleteConfirm": "Smazat skupinu",
         "cancel": "Zrušit",
         "close": "Zavřít",
-        "deleteFailed": "Skupinu se nepodařilo smazat. Zkus to znovu."
+        "deleteFailed": "Skupinu se nepodařilo smazat. Zkus to znovu.",
+        "membersTitle": "Členové skupiny",
+        "membersLabel": "Členové: {names}"
       },
       "groupForm": {
         "newTitle": "Nová skupina",

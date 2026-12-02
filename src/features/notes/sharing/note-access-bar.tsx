@@ -2,9 +2,9 @@
 
 import { LockIcon, UsersRoundIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Avatar } from "@/components/ui/avatar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
 import { cn } from "@/lib/utils";
-import { accessLabel, visibleFaces } from "./logic";
+import { accessLabel } from "./logic";
 import { useNotePeople } from "./queries";
 
 /**
@@ -27,7 +27,6 @@ export function NoteAccessBar({
   const people = useNotePeople({ kind: "note", id: noteId });
   const list = people.data ?? [];
   const label = people.data ? accessLabel(list) : { shared, count: 0 };
-  const { faces, more } = visibleFaces(label.shared ? list : [], 4);
 
   return (
     <button
@@ -41,23 +40,20 @@ export function NoteAccessBar({
         className,
       )}
     >
-      {faces.length > 0 && (
-        <span className="flex -space-x-2" aria-hidden>
-          {faces.map((person) => (
-            <Avatar
-              key={person.userId}
-              src={person.avatarUrl}
-              name={person.name}
-              presenceOf={person.userId}
-              className="size-6 border-canvas text-[10px] ring-2 ring-canvas"
-            />
-          ))}
-          {more > 0 && (
-            <span className="grid size-6 place-items-center rounded-full bg-surface text-[10px] text-ink-soft ring-2 ring-canvas">
-              +{more}
-            </span>
-          )}
-        </span>
+      {label.shared && list.length > 0 && (
+        <AvatarGroup
+          people={list.map((person) => ({
+            id: person.userId,
+            name: person.name,
+            src: person.avatarUrl,
+            presenceOf: person.userId,
+          }))}
+          size="sm"
+          surface="canvas"
+          interactive={false}
+          label={t("accessLabel", { count: label.count })}
+          testId="note-access-people"
+        />
       )}
       <span
         className={cn(

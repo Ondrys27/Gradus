@@ -38,6 +38,7 @@ import { AdminCard, AdminEmpty, CardSkeleton } from "@/features/admin/ui/blocks"
 import { ServerTable } from "@/features/admin/ui/server-table";
 import { parseAdminView, viewQuery } from "@/features/admin/view-state";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.audit");
@@ -450,13 +451,16 @@ async function What({
       const fresh = errors.get(item.version) ?? 0;
       return (
         <span className="flex flex-col gap-0.5">
-          <AdminViewLink href={href({ deploy: item.version, before: null })} className="text-ink underline-offset-4 hover:underline">
+          <AdminViewLink href={href({ deploy: item.version, before: null })} className="inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline mouse:min-h-0">
             {t("deploy.row", { version: item.version, commits: item.commits.length, files: item.filesChanged })}
           </AdminViewLink>
           <span className="text-xs">
             <AdminViewLink
               href={`${ADMIN_PATH}/chyby?first=${item.version}`}
-              className={fresh > 0 ? "text-pink underline-offset-4 hover:underline" : "text-ink-muted underline-offset-4 hover:underline"}
+              className={cn(
+                "inline-flex min-h-11 items-center underline-offset-4 hover:underline mouse:min-h-0",
+                fresh > 0 ? "text-pink" : "text-ink-muted",
+              )}
             >
               {t("deploy.newErrors", { count: fresh })}
             </AdminViewLink>
@@ -469,7 +473,10 @@ async function What({
         <span className="flex flex-col gap-0.5">
           <span className="font-mono text-xs text-ink [overflow-wrap:anywhere]">{item.name}</span>
           <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <AdminViewLink href={href({ deploy: item.version, before: null })} className="underline-offset-4 hover:underline">
+            <AdminViewLink
+              href={href({ deploy: item.version, before: null })}
+              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline mouse:min-h-0"
+            >
               {t("migration.with", { version: item.version })}
             </AdminViewLink>
             <MigrationState applied={applied.get(item.name) ?? null} />
