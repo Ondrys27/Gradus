@@ -339,7 +339,7 @@ export const readTools = [
     kind: "read",
     risk: "instant",
     description:
-      "List tasks of milestones: of one milestone (milestoneId, with parent ids for the tree), or across all milestones those overdue or due today (in the user's time zone). 25 at a time; use offset for more.",
+      "List tasks of milestones: of one milestone (milestoneId, with parent ids for the tree), or across all milestones those overdue or due today (in the user's time zone); each with its description, due date and assignee (user id, see list_people). For the tasks of a person use list_assigned_tasks. 25 at a time; use offset for more.",
     input: z.object({
       milestoneId: uuid.optional(),
       due: z.enum(["overdue", "today"]).optional(),
@@ -351,7 +351,7 @@ export const readTools = [
       const { day } = today(ctx);
       let query = ctx.db
         .from("tasks")
-        .select("id, milestone_id, parent_task_id, title, status, due_date, position", {
+        .select("id, milestone_id, parent_task_id, title, description, status, due_date, assignee_id, position", {
           count: "exact",
         })
         .eq("user_id", ctx.workspaceId)

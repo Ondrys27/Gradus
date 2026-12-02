@@ -64,7 +64,7 @@ export type CalendarView = "day" | "week" | "month";
 export const CALENDAR_VIEWS: readonly CalendarView[] = ["day", "week", "month"];
 
 /** Read-only items taken from milestones and the pipeline. */
-export type MirrorSource = "task" | "deal";
+export type MirrorSource = "task" | "deal" | "milestone";
 export type MirrorItem = {
   id: string;
   source: MirrorSource;

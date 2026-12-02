@@ -1,27 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { FileUpIcon, ListChecksIcon, ListTreeIcon, NetworkIcon, PlusIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FileUpIcon, ListChecksIcon, ListTreeIcon, NetworkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormAlert } from "@/components/ui/form-alert";
 import { GlowCard } from "@/components/ui/glow-card";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { useCan } from "@/features/account/workspace-queries";
+import { useSession } from "@/features/account/queries";
+import { useCan, useWorkspace } from "@/features/account/workspace-queries";
+import { track } from "@/lib/analytics/client";
 import { useAwardXp } from "@/features/game/queries";
 import { useNotesInWork, useTaskNoteTemplates } from "@/features/notes/link-queries";
 import { useWriteAndOpen } from "@/features/notes/work-notes";
 import {
   MoveTaskError,
-  useCreateTask,
+  useAssignTasks,
   useDeleteTask,
   useMoveTask,
   useSetTaskStatus,
+  type MilestoneRole,
 } from "./queries";
-import { TITLE_MAX, type MoveVia } from "./schemas";
+import { type MoveVia } from "./schemas";
+import {
+  assigneeFilterValue,
+  filterByAssignee,
+  parseAssigneeFilter,
+  type AssigneeFilter,
+} from "./assignee";
+import { QuickAddTask } from "./quick-add";
+import { TaskTeamBar } from "./task-team-bar";
 import { TaskFormDialog, type TaskFormMode } from "./task-form-dialog";
 import { MoveTaskDialog } from "./move-task-dialog";
 import { TaskList } from "./task-list";
@@ -45,18 +56,59 @@ import { MapImportDialog } from "./map-import-dialog";
 type TaskFormState = { open: boolean; mode: TaskFormMode };
 
 /** The tasks of one milestone as a sortable list or a map, with quick add and task dialogs. */
-export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: Task[] }) {
+export function TasksPanel({
+  milestone,
+  tasks,
+  role,
+}: {
+  milestone: Milestone;
+  tasks: Task[];
+  /** The account's place at the milestone (34.1); while loading, the section right decides. */
+  role?: MilestoneRole;
+}) {
   const t = useTranslations("milestones.tasks");
   const tio = useTranslations("milestones.mapIo");
   const milestoneId = milestone.id;
   const [view, setView] = useTaskView();
   useViewTracking("tasks", view);
   const setStatus = useSetTaskStatus(milestoneId);
-  const create = useCreateTask(milestoneId);
   const remove = useDeleteTask(milestoneId);
+  const assign = useAssignTasks(milestoneId);
   const move = useMoveTask(milestoneId);
   const awardXp = useAwardXp();
-  const canEdit = useCan("milestones", "edit");
+  const sectionEdit = useCan("milestones", "edit");
+  const workspace = useWorkspace();
+  const { user } = useSession();
+  // The milestone's own role (34.1): a viewer of the company or an assignee does not change it.
+  const canEdit =
+    !workspace.readOnly &&
+    (role ? role.role === "owner" || role.role === "editor" : sectionEdit);
+  const tickable = (task: Task) => !workspace.readOnly && task.assignee_id === user.id;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const filter = useMemo(() => parseAssigneeFilter(searchParams), [searchParams]);
+  const filtered = useMemo(() => filterByAssignee(tasks, filter, user.id), [tasks, filter, user.id]);
+  const filtering = filter.kind !== "all";
+  const shown = filtered.tasks;
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+
+  function applyFilter(next: AssigneeFilter) {
+    const params = new URLSearchParams(searchParams);
+    const value = assigneeFilterValue(next);
+    if (value) params.set("who", value);
+    else params.delete("who");
+    const query = params.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+    track("milestone_tasks_filtered", { who: next.kind });
+  }
+
+  function assignTo(ids: string[], assigneeId: string | null, where: "row" | "map" | "bulk") {
+    if (ids.length === 0) return;
+    setError(null);
+    assign.mutate({ ids, assigneeId, where }, { onError: report });
+  }
   const notesInWork = useNotesInWork();
   const noteTemplates = useTaskNoteTemplates(milestoneId, notesInWork.allowed);
   const writeNote = useWriteAndOpen();
@@ -69,7 +121,6 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
   });
   const [deleting, setDeleting] = useState<{ task: Task; open: boolean } | null>(null);
   const [moving, setMoving] = useState<{ task: Task; open: boolean } | null>(null);
-  const [quickTitle, setQuickTitle] = useState("");
   const quickRef = useRef<HTMLInputElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const [importing, setImporting] = useState<{ open: boolean; file: File | null }>({
@@ -98,7 +149,9 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
     setError(
       message.includes("task_has_open_subtasks")
         ? t("errors.openSubtasks")
-        : t("errors.saveFailed"),
+        : message.includes("task_assignee_invalid")
+          ? t("errors.assigneeInvalid")
+          : t("errors.saveFailed"),
     );
   }
 
@@ -165,7 +218,23 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
   }, [canEdit]);
 
   const handlers: TaskHandlers = {
-    tasks,
+    tasks: shown,
+    allTasks: tasks,
+    context: filtered.context,
+    noDrag: filtering || selecting,
+    tickable,
+    onAssign: canEdit ? (task, userId) => assignTo([task.id], userId, "row") : undefined,
+    selection: selecting
+      ? {
+          ids: selected,
+          toggle: (task) =>
+            setSelected((current) => {
+              const next = new Set(current);
+              if (!next.delete(task.id)) next.add(task.id);
+              return next;
+            }),
+        }
+      : undefined,
     collapsed,
     onToggleCollapsed: (id) =>
       setCollapsed((current) => {
@@ -218,18 +287,6 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
     },
   };
 
-  function quickAdd(event: FormEvent) {
-    event.preventDefault();
-    const title = quickTitle.trim().slice(0, TITLE_MAX);
-    if (!title) return;
-    setError(null);
-    setQuickTitle("");
-    create.mutate(
-      { parentId: null, input: { title, description: "", status: "todo", due_date: null } },
-      { onError: report },
-    );
-    quickRef.current?.focus();
-  }
 
   return (
     <GlowCard interactive={false} className="flex flex-col gap-4 p-4 sm:p-5">
@@ -260,6 +317,24 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
         </div>
       </div>
 
+      <TaskTeamBar
+        tasks={tasks}
+        filter={filter}
+        onFilter={applyFilter}
+        canAssign={canEdit && view === "list"}
+        selecting={selecting && view === "list"}
+        onSelecting={(on) => {
+          setSelecting(on);
+          setSelected(new Set());
+        }}
+        selected={selected.size}
+        onAssignSelected={(userId) => {
+          assignTo([...selected], userId, "bulk");
+          setSelecting(false);
+          setSelected(new Set());
+        }}
+      />
+
       {error && <FormAlert>{error}</FormAlert>}
       {writeNote.failed && <FormAlert>{t("writeNoteFailed")}</FormAlert>}
 
@@ -267,23 +342,27 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
         {view === "map" ? (
           <TaskMap
             milestone={milestone}
-            tasks={tasks}
+            tasks={shown}
             onOpen={handlers.onEdit}
             onToggleDone={handlers.onToggleDone}
             onAddChild={(parent) => setForm({ open: true, mode: { kind: "create", parent } })}
-            onMove={canEdit ? moveTask : undefined}
+            onMove={canEdit && !filtering ? moveTask : undefined}
             readOnly={!canEdit}
+            tickable={tickable}
+            onAssign={canEdit ? (task, userId) => assignTo([task.id], userId, "map") : undefined}
             selectedId={selectedId}
             onSelectedChange={setSelectedId}
             alignKey={alignKey}
             onAligned={() => setAlignKey(undefined)}
             onFileDrop={canEdit ? (file) => setImporting({ open: true, file }) : undefined}
           />
-        ) : tasks.length === 0 ? (
+        ) : shown.length === 0 ? (
           <EmptyState
             icon={<ListChecksIcon />}
-            title={t("emptyTitle")}
-            description={t("emptyDescription")}
+            title={filtering && tasks.length > 0 ? t("emptyFilteredTitle") : t("emptyTitle")}
+            description={
+              filtering && tasks.length > 0 ? t("emptyFilteredDescription") : t("emptyDescription")
+            }
             action={
               canEdit && (
                 <Button variant="outline" onClick={() => quickRef.current?.focus()}>
@@ -301,19 +380,15 @@ export function TasksPanel({ milestone, tasks }: { milestone: Milestone; tasks: 
       </div>
 
       {canEdit && (
-        <form onSubmit={quickAdd} data-tutorial="task-add" className="flex items-center gap-2">
-          <Input
-            ref={quickRef}
-            value={quickTitle}
-            maxLength={TITLE_MAX}
-            aria-label={t("addLabel")}
-            placeholder={t("addPlaceholder")}
-            onChange={(event) => setQuickTitle(event.target.value)}
-          />
-          <Button type="submit" size="icon" variant="outline" aria-label={t("addButton")}>
-            <PlusIcon aria-hidden />
-          </Button>
-        </form>
+        <QuickAddTask
+          milestoneId={milestoneId}
+          tasks={tasks}
+          inputRef={quickRef}
+          onError={(cause) => {
+            setError(null);
+            report(cause);
+          }}
+        />
       )}
 
       {canEdit && (

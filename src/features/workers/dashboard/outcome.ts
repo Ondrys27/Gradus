@@ -20,8 +20,8 @@ export const OUTCOME_COLOR: Record<TaskOutcome, "green" | "orange" | "pink" | "i
 /** A task of either kind, as the dashboard reads it. */
 export type WorkTask = {
   id: string;
-  /** Sales task (crm_tasks) or a task from the owner (worker_tasks). */
-  origin: "crm" | "owner";
+  /** Sales task (crm_tasks), a task from the owner (worker_tasks) or of a milestone (tasks, 34.1). */
+  origin: "crm" | "owner" | "milestone";
   title: string;
   done: boolean;
   /** Due moment of a sales task. */

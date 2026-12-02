@@ -844,14 +844,27 @@
         "restore_from_trash": "Obnovuji z koše…",
         "people_availability": "Hledám, kdy mají lidé čas…",
         "meeting_times": "Hledám volné termíny…",
-        "schedule_meeting": "Plánuji schůzku…"
+        "schedule_meeting": "Plánuji schůzku…",
+        "list_assigned_tasks": "Čtu úkoly člověka…",
+        "assign_tasks": "Přiřazuji úkoly…",
+        "create_week_milestone": "Zakládám milník na týden…",
+        "share_milestone": "Připravuji sdílení milníku…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
       "people_availability": "Dívám se, kdy mají lidé čas",
       "meeting_times": "Hledám volné termíny",
       "schedule_meeting": "Naplánovat schůzku s {name} na {when}",
-      "scheduled_meeting": "Naplánoval jsem schůzku s {name} na {when}"
+      "scheduled_meeting": "Naplánoval jsem schůzku s {name} na {when}",
+      "list_assigned_tasks": "Čtu úkoly přiřazené člověku",
+      "assign_tasks": "Přiřadit {count, plural, one {# úkol} few {# úkoly} other {# úkolů}}{name}",
+      "assigned_tasks": "{count, plural, one {Úkol řeší} few {# úkoly řeší} other {# úkolů řeší}} {name}",
+      "unassigned_tasks": "{count, plural, one {Úkol už nikdo neřeší} few {# úkoly už nikdo neřeší} other {# úkolů už nikdo neřeší}}",
+      "create_week_milestone": "Založit milník na týden{title}",
+      "created_week_milestone": "Založil jsem milník „{title}“{count, plural, =0 {} one { s # nedokončeným úkolem z minulého týdne} few { s # nedokončenými úkoly z minulého týdne} other { s # nedokončenými úkoly z minulého týdne}}",
+      "week_title": "Týden {week} ({when})",
+      "share_milestone": "Sdílet milník „{title}“",
+      "shared_milestone": "Změnil jsem, kdo vidí milník „{title}“"
     },
     "actions": {
       "status": {
@@ -879,7 +892,11 @@
         "invalid": "Údaje nesedí, nic se nezměnilo.",
         "openSubtasks": "Úkol má otevřené podúkoly.",
         "milestoneNotReady": "Milník má ještě otevřené úkoly.",
-        "failed": "Nepovedlo se, nic se nezměnilo. Zkus to znovu."
+        "failed": "Nepovedlo se, nic se nezměnilo. Zkus to znovu.",
+        "assigneeNotFound": "Tomu jménu nikdo ve firmě neodpovídá.",
+        "assigneeAmbiguous": "Tomu jménu odpovídá víc lidí ve firmě.",
+        "folderNotFound": "Taková složka poznámek tu není.",
+        "folderAmbiguous": "Tomu názvu odpovídá víc složek."
       }
     }
   },
@@ -2132,7 +2149,9 @@
       "completeLockedHint": "Milník půjde dokončit, až budou hotové všechny úkoly.",
       "completeEmptyHint": "Milník potřebuje aspoň jeden úkol, než ho půjde dokončit.",
       "import": "Importovat mapu",
-      "more": "Další možnosti"
+      "more": "Další možnosti",
+      "share": "Sdílet",
+      "newWeek": "Nový milník na týden"
     },
     "filter": {
       "label": "Filtr podle kategorie",
@@ -2153,7 +2172,8 @@
       "completed": "Dokončeno",
       "progress": "Postup milníku {title}",
       "almostThere": "{remaining, plural, one {ještě # úkol} few {ještě # úkoly} other {ještě # úkolů}} — už to skoro máte!",
-      "reward": "Odměna: {reward}"
+      "reward": "Odměna: {reward}",
+      "dueLeft": "Do {date} · {days, plural, =0 {dnes} one {zbývá # den} few {zbývají # dny} other {zbývá # dní}}"
     },
     "empty": {
       "title": "Zatím žádné milníky",
@@ -2272,7 +2292,8 @@
         "saveFailed": "Změnu se nepodařilo uložit. Vrátila se zpět, zkus to znovu.",
         "tooDeep": "Tak hluboko úkoly vnořit nejde (nejvýš {max} úrovní). Úkol zůstal na místě.",
         "cycle": "Úkol nejde přesunout pod jeho vlastní podúkol.",
-        "readOnly": "Zkušební období skončilo. Vyber si tarif a můžeš pokračovat."
+        "readOnly": "Zkušební období skončilo. Vyber si tarif a můžeš pokračovat.",
+        "assigneeInvalid": "Ten člověk už v téhle firmě nepracuje."
       },
       "view": {
         "label": "Zobrazit úkoly jako",
@@ -2310,7 +2331,10 @@
         "after": "Za „{title}“",
         "submit": "Přesunout",
         "cancel": "Zrušit"
-      }
+      },
+      "select": "Vybrat „{title}“",
+      "emptyFilteredTitle": "Tady nejsou žádné úkoly",
+      "emptyFilteredDescription": "V tomhle filtru nikdo úkol z milníku nemá. Zobraz všechny úkoly."
     },
     "map": {
       "label": "Mapa úkolů",
@@ -2404,6 +2428,60 @@
       "label": "Zobrazení",
       "list": "Seznam",
       "path": "Cesta"
+    },
+    "assignee": {
+      "formerMember": "Bývalý člen",
+      "assignedTo": "Řeší: {name}",
+      "change": "Kdo řeší „{title}“: {name} — změnit",
+      "assign": "Přiřadit „{title}“ někomu",
+      "me": "Mně",
+      "nobody": "Nikomu"
+    },
+    "quickAdd": {
+      "more": "Více",
+      "parent": "Pod úkol",
+      "topLevel": "Nejvyšší úroveň",
+      "assignee": "Kdo ho řeší",
+      "newTask": "nový úkol",
+      "inherits": "jako u nadřazeného úkolu",
+      "nobody": "zatím nikdo"
+    },
+    "team": {
+      "filterLabel": "Čí úkoly",
+      "all": "Vše",
+      "mine": "Moje",
+      "nobody": "Bez řešitele",
+      "personLabel": "Úkoly člověka",
+      "byPerson": "Podle člověka…",
+      "personCount": "{name} ({count})",
+      "select": "Vybrat úkoly",
+      "selected": "{count, plural, =0 {Nic nevybráno} one {Vybrán # úkol} few {Vybrány # úkoly} other {Vybráno # úkolů}}",
+      "selectedTasks": "{count, plural, one {# úkol} few {# úkoly} other {# úkolů}}",
+      "assignSelected": "Přiřadit…",
+      "stopSelecting": "Zrušit výběr"
+    },
+    "sharing": {
+      "defaultLabel": "Kdo uvidí nový milník tvé firmy",
+      "default": {
+        "none": "Jen jeho autor (a ty)",
+        "viewer": "Celá firma čte, upravuje autor a řešitelé svých úkolů (doporučeno)",
+        "editor": "Celá firma upravuje"
+      },
+      "defaultHint": "Vždy v rámci práv na Milníky každého člověka. Platí pro milníky založené odteď."
+    },
+    "week": {
+      "title": "Týden {week} ({from}–{to})",
+      "dialogTitle": "Nový milník na týden",
+      "close": "Zavřít",
+      "whichLabel": "Který týden",
+      "thisWeek": "Tento týden",
+      "nextWeek": "Příští týden",
+      "name": "Název",
+      "target": "Cílové datum: {date} (neděle)",
+      "copy": "Zkopírovat nedokončené úkoly z „{title}“ ({count, plural, one {# úkol} few {# úkoly} other {# úkolů}})",
+      "failed": "Milník se nepodařilo založit. Zkus to znovu.",
+      "cancel": "Zrušit",
+      "create": "Založit"
     }
   },
   "notes": {
@@ -2912,7 +2990,10 @@
       "close": "Zavřít",
       "sharedNote": "Sdílená poznámka",
       "emptyShared": "Zatím s tebou nikdo nic nesdílí.",
-      "emptyMine": "Zatím tu nemáš žádnou vlastní poznámku."
+      "emptyMine": "Zatím tu nemáš žádnou vlastní poznámku.",
+      "shareMilestoneTitle": "Sdílet milník „{title}“",
+      "author": "autor",
+      "milestoneHint": "Kdo má v milníku přiřazený úkol, vidí ho i tak. Každý jen v rámci svých práv na Milníky."
     },
     "versions": {
       "open": "Historie verzí",
@@ -3392,7 +3473,8 @@
     },
     "origin": {
       "crm": "Obchod",
-      "owner": "Od vedoucího"
+      "owner": "Od vedoucího",
+      "milestone": "Milník: {title}"
     },
     "who": {
       "me": "Já",
@@ -4021,7 +4103,7 @@
     },
     "mirrors": {
       "label": "Zobrazit z jiných sekcí",
-      "tasks": "Úkoly z milníků",
+      "tasks": "Milníky a jejich úkoly",
       "deals": "Očekávaná uzavření obchodů",
       "crmTasks": "Úkoly obchodů a kontaktů",
       "subscriptions": "Odebírané kalendáře"
@@ -6423,7 +6505,8 @@
           "noDue": "Bez termínu",
           "origin": {
             "crm": "Úkol obchodu",
-            "owner": "Od majitele"
+            "owner": "Od majitele",
+            "milestone": "Úkol milníku"
           },
           "outcome": {
             "onTime": "Splněno v termínu",
@@ -13336,6 +13419,11 @@
         "name": "Importovat mapu",
         "purpose": "Založí milník z myšlenkové mapy nebo osnovy (Markdown, OPML, FreeMind, XMind).",
         "keywords": "import mapa myšlenková mapa mindnode opml markdown xmind freemind nahrát soubor"
+      },
+      "milestone-new-week": {
+        "name": "Nový milník na týden",
+        "purpose": "Založí milník na tento týden s cílovým datem v neděli a může přenést nedokončené úkoly z minulého týdne.",
+        "keywords": "týden týdenní sprint plán nedokončené zkopírovat minulý týden"
       },
       "milestone-filter": {
         "name": "Filtr podle kategorie",

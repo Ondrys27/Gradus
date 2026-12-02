@@ -480,7 +480,7 @@ export const EVENTS = {
 
   // --- milestones and tasks ------------------------------------------------
   milestone_created: event("milestones", "client", true, {
-    where: oneOf(["form", "onboarding", "import", "grady"]),
+    where: oneOf(["form", "onboarding", "import", "grady", "week"]),
     category: oneOf(["work", "personal"]),
     has_reward: bool(),
     has_target_date: bool(),
@@ -510,6 +510,34 @@ export const EVENTS = {
   }),
   task_reopened: event("milestones", "client", true, { where: oneOf(["milestone", "dashboard"]) }),
   task_deleted: event("milestones", "client", true, { removed: count(10_000) }),
+  /** Tasks given to someone or taken from them (34.1): how many, to whom, from where. */
+  task_assigned: event("milestones", "client", true, {
+    count: count(10_000),
+    to: oneOf(["self", "other", "nobody"]),
+    where: oneOf(["create", "row", "map", "bulk", "grady", "week"]),
+  }),
+  /** A milestone shared with the whole company, a person or a group, or the role changed (34.1). */
+  milestone_shared: event("milestones", "client", true, {
+    target: oneOf(["member", "group", "space"]),
+    role: oneOf(["viewer", "editor"]),
+    change: bool(),
+  }),
+  milestone_share_removed: event("milestones", "client", true, {
+    target: oneOf(["member", "group", "space"]),
+  }),
+  /** The owner's default of who sees a new milestone. */
+  milestone_default_access_set: event("milestones", "client", true, {
+    access: oneOf(["none", "viewer", "editor"]),
+  }),
+  /** "New milestone → Week": how many unfinished tasks came over from last week. */
+  milestone_week_created: event("milestones", "client", true, {
+    copied: count(2000),
+    where: oneOf(["form", "grady"]),
+  }),
+  /** The "Mine / by person" filter of a milestone. */
+  milestone_tasks_filtered: event("milestones", "client", true, {
+    who: oneOf(["all", "mine", "person", "nobody"]),
+  }),
   tasks_reordered: event("milestones", "client", true, {}),
   /** A task moved under another task, to another level or place (move_task, map or list). */
   task_moved: event("milestones", "server", true, {

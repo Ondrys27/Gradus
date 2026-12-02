@@ -22,6 +22,8 @@ import type { NoteTemplateKey } from "@/features/notes/templates";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AssigneePicker } from "./assignee-picker";
 import { TaskCheckbox } from "./task-checkbox";
 import { taskVisualState } from "./task-status";
 import { TaskStatePill } from "./task-status-ui";
@@ -47,6 +49,18 @@ export type TaskHandlers = {
   noteTemplates?: Readonly<Record<string, NoteTemplateKey>>;
   /** "Write in notes"; missing where notes are not the account's own (a worker). */
   onWriteNote?: (task: Task) => void;
+  /** Gives the task to someone (34.1); missing without the right to change the milestone. */
+  onAssign?: (task: Task, userId: string | null) => void;
+  /** Whether a task may be ticked although the milestone is read-only (one's own assigned task). */
+  tickable?: (task: Task) => boolean;
+  /** Choosing several tasks to give them to someone at once. */
+  selection?: { ids: ReadonlySet<string>; toggle: (task: Task) => void };
+  /** Tasks shown only to keep the tree's shape under a filter (dimmed). */
+  context?: ReadonlySet<string>;
+  /** Every task of the milestone, when `tasks` is a filtered part (locks count all subtasks). */
+  allTasks?: Task[];
+  /** No dragging or ⌘ + arrows (a filter shows only a part of the tree). */
+  noDrag?: boolean;
 };
 
 /** The direction of ⌘/Ctrl + an arrow, or null for any other key; the same as in the map. */
@@ -92,11 +106,11 @@ export function TaskRow({
   const { task, childCount } = row;
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: task.id,
-    disabled: handlers.readOnly,
+    disabled: handlers.readOnly || handlers.noDrag,
   });
 
   const done = task.status === "done";
-  const remaining = openSubtasks(handlers.tasks, task.id);
+  const remaining = openSubtasks(handlers.allTasks ?? handlers.tasks, task.id);
   const inProgress = taskVisualState(task, remaining) === "in_progress";
   const expanded = !handlers.collapsed.has(task.id);
   const today = todayIsoDate(settings);
@@ -107,7 +121,7 @@ export function TaskRow({
   const wayOverdue = overdue && daysOverdue > 3;
 
   function onKeyDown(event: KeyboardEvent) {
-    if (handlers.readOnly || dragging) return;
+    if (handlers.readOnly || handlers.noDrag || dragging) return;
     const direction = moveDirectionOf(event);
     if (!direction) return;
     event.preventDefault();
@@ -141,8 +155,10 @@ export function TaskRow({
         className={cn(
           "flex min-h-11 items-center gap-1 rounded-xl pr-1 transition-[opacity,box-shadow] duration-150 hover:bg-surface-hover motion-reduce:transition-none",
           !handlers.readOnly &&
+            !handlers.noDrag &&
             "cursor-grab touch-manipulation select-none [-webkit-touch-callout:none]",
           placeholder && "opacity-40 outline-1 outline-line-strong outline-dashed",
+          handlers.context?.has(task.id) && "opacity-55",
           dropInside === "ok" && "bg-gold/10 ring-2 ring-gold",
           dropInside === "invalid" && "cursor-not-allowed opacity-50 ring-2 ring-line-strong",
         )}
@@ -153,7 +169,7 @@ export function TaskRow({
           if (ownEvent(event)) listeners?.onTouchStart?.(event);
         }}
       >
-        {handlers.readOnly ? (
+        {handlers.readOnly || handlers.noDrag ? (
           <span aria-hidden className="size-3 shrink-0" />
         ) : (
           <span
@@ -165,12 +181,23 @@ export function TaskRow({
           </span>
         )}
 
+        {handlers.selection && (
+          <label className="grid size-11 shrink-0 cursor-pointer place-items-center mouse:size-8">
+            <Checkbox
+              aria-label={t("select", { title: task.title })}
+              checked={handlers.selection.ids.has(task.id)}
+              onCheckedChange={() => handlers.selection?.toggle(task)}
+              data-testid="task-select"
+            />
+          </label>
+        )}
+
         <TaskCheckbox
           title={task.title}
           done={done}
           inProgress={inProgress}
           remaining={remaining}
-          disabled={handlers.readOnly}
+          disabled={handlers.readOnly && !handlers.tickable?.(task)}
           onToggle={() => handlers.onToggleDone(task)}
         />
 
@@ -233,6 +260,15 @@ export function TaskRow({
               )}
             />
           </button>
+        )}
+
+        {(handlers.onAssign || task.assignee_id) && (
+          <AssigneePicker
+            assigneeId={task.assignee_id}
+            label={task.title}
+            disabled={!handlers.onAssign}
+            onChange={(userId) => handlers.onAssign?.(task, userId)}
+          />
         )}
 
         {!handlers.readOnly && (

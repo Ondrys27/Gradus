@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileUpIcon, FlagIcon, ListIcon, MapIcon, PlusIcon } from "lucide-react";
+import { CalendarRangeIcon, FileUpIcon, FlagIcon, ListIcon, MapIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,6 +17,7 @@ import { useGameState, useIsPlaying } from "@/features/game/queries";
 import { MilestoneCard } from "./milestone-card";
 import { MapImportDialog } from "./map-import-dialog";
 import { MilestoneFormDialog } from "./milestone-form-dialog";
+import { WeekMilestoneDialog } from "./week-milestone-dialog";
 import { useMilestones } from "./queries";
 import { sortMilestones } from "./task-tree";
 import type { MilestoneCategory } from "./types";
@@ -34,9 +35,11 @@ export function MilestonesView() {
   const [filter, setFilter] = useState<Filter>("all");
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [creatingWeek, setCreatingWeek] = useState(false);
   const canEdit = useCan("milestones", "edit");
   useUrlIntent("new", (value) => {
     if (value === "milestone" && canEdit) setCreating(true);
+    if (value === "week" && canEdit) setCreatingWeek(true);
   });
   // The path view exists in game mode once a path is chosen.
   const playing = useIsPlaying();
@@ -57,6 +60,12 @@ export function MilestonesView() {
   const newButton = canEdit && (
     <div className="flex flex-wrap gap-2">
       <MoreMenu label={t("actions.more")} data-tutorial="milestones-more">
+        <MoreMenuItem
+          label={t("actions.newWeek")}
+          icon={<CalendarRangeIcon aria-hidden />}
+          data-tutorial="milestone-new-week"
+          onSelect={() => setCreatingWeek(true)}
+        />
         <MoreMenuItem
           label={t("actions.import")}
           icon={<FileUpIcon aria-hidden />}
@@ -185,6 +194,12 @@ export function MilestonesView() {
       {canEdit && (
         <MapImportDialog open={importing} onOpenChange={setImporting} target={{ kind: "new" }} />
       )}
+
+      <WeekMilestoneDialog
+        open={creatingWeek}
+        onOpenChange={setCreatingWeek}
+        onCreated={(milestone) => router.push(`/app/milniky/${milestone.id}`)}
+      />
 
       <MilestoneFormDialog
         open={creating}

@@ -214,7 +214,7 @@ export function TaskList({ handlers, onMove }: Props) {
         announcements,
         screenReaderInstructions: { draggable: t("listInstructions") },
       }}
-      onDragStart={handlers.readOnly ? undefined : onDragStart}
+      onDragStart={handlers.readOnly || handlers.noDrag ? undefined : onDragStart}
       onDragMove={onDragMove}
       onDragEnd={onDragEnd}
       onDragCancel={() => {

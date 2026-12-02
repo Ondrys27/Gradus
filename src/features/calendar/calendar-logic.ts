@@ -168,7 +168,7 @@ export function toMirrorItem(mirror: MirrorItem): MirrorCalendarItem {
     type: "mirror",
     key: `${mirror.source}:${mirror.id}`,
     title: mirror.title,
-    tone: mirror.source === "task" ? "teal" : "gold",
+    tone: mirror.source === "deal" ? "gold" : "teal",
     allDay: true,
     firstDay: mirror.date,
     lastDay: mirror.date,

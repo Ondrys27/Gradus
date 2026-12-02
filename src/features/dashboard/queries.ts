@@ -106,11 +106,17 @@ export type TodayTasks = {
   done: DashTask[];
 };
 
-/** Tasks due today or overdue, and the ones finished today, in the user's zone. */
+/**
+ * Tasks due today or overdue, and the ones finished today, in the user's zone.
+ * The account's own day (34.1): in its own company the tasks given to it or to
+ * nobody, in another company only the ones given to it.
+ */
 export function useTodayTasks() {
   const { user } = useSession();
   const workspaceId = useWorkspaceId();
   const { today, timeZone, from, to } = useToday();
+  const own = workspaceId === user.id;
+  const mine = own ? `assignee_id.is.null,assignee_id.eq.${user.id}` : `assignee_id.eq.${user.id}`;
   return useQuery({
     ...FRESH,
     queryKey: dashboardKeys.tasks(user.id, today, timeZone),
@@ -124,6 +130,7 @@ export function useTodayTasks() {
           .neq("status", "done")
           .lte("due_date", today)
           .eq("milestones.status", "active")
+          .or(mine)
           .order("due_date")
           .order("position")
           .limit(OPEN_TASK_LIMIT),
@@ -134,6 +141,7 @@ export function useTodayTasks() {
           .eq("status", "done")
           .gte("completed_at", from)
           .lt("completed_at", to)
+          .or(mine)
           .order("completed_at", { ascending: false })
           .limit(DONE_TASK_LIMIT),
       ]);

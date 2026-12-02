@@ -99,7 +99,10 @@ export function useLinkOptions(worker: DashboardWorker, enabled: boolean): LinkO
     const options: LinkOption[] = (tasks.data ?? []).map((task) => ({
       value: `task-${task.id}`,
       label: task.title,
-      link: { kind: task.origin === "crm" ? "crm_task" : "worker_task", id: task.id },
+      link: {
+        kind: task.origin === "crm" ? "crm_task" : task.origin === "milestone" ? "task" : "worker_task",
+        id: task.id,
+      },
     }));
     for (const deal of deals.data ?? []) {
       if (deal.lost_at) continue;

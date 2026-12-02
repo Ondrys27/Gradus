@@ -109,6 +109,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `list_overdue_invoices` | Faktury po splatnosti | invoices.view |
 | `list_contact_tables` | Kontakty / Cold Calling: tabulky | contacts.view |
 | `list_people` | Výběr „Kdo“ u úkolu | tasks.view |
+| `list_assigned_tasks` | Moje úkoly z milníků / úkoly člověka X napříč milníky | tasks.view |
 | `list_bookings` | Plánovač: rezervace | scheduler.view |
 | `meeting_times` | Schůzka s kontaktem: komu jde a volné termíny hostitele | cold_calling.call |
 | `list_conversations` | Zprávy: konverzace a lidé | chat |
@@ -124,12 +125,15 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 |---|---|---|
 | `create_milestone` | Nový milník (i s úkoly) | milestones.update |
 | `update_milestone` | Upravit milník (název, popis, termín, odměna) | milestones.update |
-| `add_tasks` | Přidat úkoly a podúkoly | milestones.update |
-| `update_task` | Upravit úkol milníku | milestones.update |
+| `add_tasks` | Přidat úkoly a podúkoly: u každého popis, termín, řešitel (id, @jméno, e-mail), odměna; celý strom jedním voláním (`subtasks` nebo `ref` / `parentRef`) | milestones.update |
+| `update_task` | Upravit úkol milníku (i termín a řešitel) | milestones.update |
+| `assign_tasks` | Přiřadit / změnit řešitele úkolů milníku (i víc najednou) | milestones.update |
+| `create_week_milestone` | Nový milník → Týden („Týden 49 (30. 11.–6. 12.)“, cílové datum neděle, nedokončené z minulého týdne) | milestones.update |
+| `share_milestone` | Sdílet milník: celá firma, člověk, skupina; číst / upravovat (Claude se zeptá) | milestones.update |
 | `set_task_status` | Odškrtnout / vrátit úkol milníku | milestones.update |
 | `move_task` | Přesunout úkol (mapa, seznam) | milestones.update |
 | `complete_milestone` | Dokončit milník | milestones.update |
-| `create_note` | Nová poznámka (text nebo mapa) | notes |
+| `create_note` | Nová poznámka (text nebo mapa), i rovnou do složky (id nebo název; ve složce sdílené skupině ji hned vidí celá skupina) | notes |
 | `append_to_note` | Připsat do poznámky („Uložit do poznámek“) | notes |
 | `update_note` | Upravit poznámku | notes |
 | `pin_note` | Připnout poznámku | notes |
@@ -202,6 +206,12 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 - „Naplánuj schůzku s Janou Novou ve čtvrtek v 10.“ → `search_records`, `create_event`
 - „Hotovo s úkolem Zavolat Novákovi, poznámka: chce nabídku do pátku.“ → `list_crm_tasks`, `complete_crm_task`
 - „Přidej do milníku Web tři úkoly…“ → `list_milestones`, `add_tasks`
+- „Založ v milníku Týden 50 úkol pro Ondru s popisem…“ → `list_milestones`, `add_tasks` (`assignee: "@ondra"`, `description`)
+- „Založ týdenní milník a přenes nedokončené.“ → `create_week_milestone`
+- „Co mám na sobě napříč milníky? A co Yvett?“ → `list_assigned_tasks`, `list_assigned_tasks` (`person: "Yvett"`)
+- „Dej úkoly Natočit a Střih Yvett.“ → `list_milestone_tasks`, `assign_tasks`
+- „Nasdílej milník Kampaň skupině Marketing ke čtení.“ → `list_workers`, `share_milestone`
+- „Zapiš do složky Marketing poznámku…“ → `create_note` (`folder: "Marketing"`)
 - „Kolik mám tento měsíc příjmů a výdajů?“ → `finance_month`
 - „Smaž obchod Test.“ (Plný přístup) → `delete_deal` → v koši 7 dní; „Vrať ho.“ → `list_trash`, `restore_from_trash`
 - „Pošli fakturu 2026-0012 e-mailem.“ (Plný přístup, Claude se zeptá) → `send_invoice`

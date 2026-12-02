@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Building2Icon, UsersRoundIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
@@ -61,7 +61,16 @@ function decodeTarget(value: string): { kind: ShareTarget; id: string | null } |
  * folder) with each role, and Remove. Whoever may not share further sees the
  * list only.
  */
-export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | null; onClose: () => void }) {
+export function ShareDialog({
+  target,
+  onClose,
+  children,
+}: {
+  target: ShareDialogTarget | null;
+  onClose: () => void;
+  /** More settings of the item under the list (a milestone: the default for new ones). */
+  children?: ReactNode;
+}) {
   const t = useTranslations("notes.sharing");
   const { user } = useSession();
   const open = !!target;
@@ -77,6 +86,8 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
   const [error, setError] = useState<string | null>(null);
 
   const allowed = !!target && canShare(target.role, target.canReshare);
+  // Milestones have no "may share further": their author and the owner share (34.1).
+  const milestone = target?.item.kind === "milestone";
   const roles = target ? grantableRoles(target.role) : [];
   const entries = useMemo(() => sortAccess(access.data ?? []), [access.data]);
   const available = useMemo(
@@ -134,10 +145,15 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
   }
 
   async function remove(entry: AccessEntry) {
-    if (!target || !entry.shareId) return;
+    if (!target || (!entry.shareId && !(milestone && entry.targetKind === "space"))) return;
     setError(null);
     try {
-      await shareRemove.mutateAsync({ shareId: entry.shareId, on: target.item.kind, target: entry.targetKind });
+      await shareRemove.mutateAsync({
+        shareId: entry.shareId,
+        on: target.item.kind,
+        target: entry.targetKind,
+        itemId: target.item.id,
+      });
     } catch (cause) {
       fail(cause);
     }
@@ -151,7 +167,9 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
   const title = target
     ? target.item.kind === "folder"
       ? t("shareFolderTitle", { name: target.title })
-      : t("shareTitle", { title: target.title })
+      : target.item.kind === "milestone"
+        ? t("shareMilestoneTitle", { title: target.title })
+        : t("shareTitle", { title: target.title })
     : "";
 
   return (
@@ -222,6 +240,9 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
             )}
             {!nothingToAdd && (
               <div className="flex flex-wrap items-center justify-between gap-3">
+                {milestone ? (
+                  <span />
+                ) : (
                 <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink-soft">
                   <Checkbox
                     checked={reshare}
@@ -230,6 +251,7 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
                   />
                   {t("reshare")}
                 </label>
+                )}
                 <Button onClick={add} disabled={!choice || shareSet.isPending} data-testid="note-share-add">
                   {t("add")}
                 </Button>
@@ -264,7 +286,7 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
                 entry.entry === "share" &&
                 entry.source === "direct" &&
                 !!target &&
-                canManageShare({ created_by: entry.createdBy }, user.id, target.role);
+                (milestone ? allowed : canManageShare({ created_by: entry.createdBy }, user.id, target.role));
               const name = nameOf(entry);
               return (
                 <li
@@ -292,6 +314,8 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
                         ? t("role.owner")
                         : entry.entry === "folder_owner"
                           ? t("folderOwner")
+                          : entry.entry === "author"
+                            ? t("author")
                           : [
                               entry.source === "direct" ? t("direct") : t("fromFolder"),
                               entry.targetKind === "group" && entry.memberCount !== null
@@ -318,12 +342,14 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
                           </option>
                         ))}
                       </select>
-                      <Checkbox
-                        aria-label={t("reshare")}
-                        title={t("reshare")}
-                        checked={entry.canReshare}
-                        onCheckedChange={(value) => void change(entry, { canReshare: value === true })}
-                      />
+                      {!milestone && (
+                        <Checkbox
+                          aria-label={t("reshare")}
+                          title={t("reshare")}
+                          checked={entry.canReshare}
+                          onCheckedChange={(value) => void change(entry, { canReshare: value === true })}
+                        />
+                      )}
                       <button
                         type="button"
                         onClick={() => void remove(entry)}
@@ -349,7 +375,10 @@ export function ShareDialog({ target, onClose }: { target: ShareDialogTarget | n
           {target?.item.kind === "note" && entries.some((entry) => entry.source === "folder") && (
             <p className="text-xs text-ink-muted">{t("overrideHint")}</p>
           )}
+          {milestone && <p className="text-xs text-ink-muted">{t("milestoneHint")}</p>}
         </section>
+
+        {children}
 
         {error && (
           <p role="alert" className="text-sm text-pink">

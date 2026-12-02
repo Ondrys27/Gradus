@@ -17,9 +17,13 @@ import { clientOps } from "@/lib/ops-client";
 import { createClient } from "@/lib/supabase/client";
 import { emitTutorialSignal } from "@/features/tutorial/signals";
 import { moveTaskAction } from "./actions";
+import { inheritedAssignee } from "./assignee";
 import {
+  assignTasks,
   createMilestone,
   createTask,
+  createWeekMilestone,
+  findWeekMilestone,
   deleteMilestone,
   deleteTask,
   setMilestoneStatus,
@@ -29,7 +33,9 @@ import {
   updateTask,
 } from "./ops";
 import { MILESTONE_TASK_LIMIT, planImport, type ImportRow } from "./map-io";
+import type { AssignWhere } from "./ops";
 import type { MilestoneInput, MoveTaskFailure, MoveVia, TaskInput } from "./schemas";
+import type { WeekDraft } from "./week-milestone";
 import {
   applyStatusChange,
   nextPosition,
@@ -330,13 +336,18 @@ export function useCreateTask(milestoneId: string) {
     mutationFn: async ({ parentId, input }) => {
       const tasks =
         queryClient.getQueryData<Task[]>(milestoneKeys.tasks(user.id, milestoneId)) ?? [];
+      // A new subtask works for whoever works on its parent, unless it is given someone (34.1).
+      const assignee =
+        input.assignee_id === undefined ? inheritedAssignee(tasks, parentId) : input.assignee_id;
       return createTask(clientOps(), {
         workspaceId,
         milestoneId,
         parentId,
-        input,
+        input: { ...input, assignee_id: assignee },
         position: nextPosition(tasks, parentId),
         depth: parentId ? taskDepth(tasks, parentId) + 1 : 0,
+        where: "create",
+        me: user.id,
       });
     },
     onSuccess: (row, _variables, tasks) => reopenAncestors([...tasks, row], row.id),
@@ -602,6 +613,107 @@ export function useCreateMilestoneFromImport() {
       queryClient.setQueryData(milestoneKeys.detail(user.id, row.id), row);
       review.mutate(row.id);
       return queryClient.invalidateQueries({ queryKey: milestoneKeys.list(user.id) });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The team (34.1): who works on a task, who sees a milestone, weekly milestones
+// ---------------------------------------------------------------------------
+
+export type MilestoneRole = {
+  /** owner = of the space; assignee = sees only the tasks given to them. */
+  role: "owner" | "editor" | "viewer" | "assignee" | null;
+  canShare: boolean;
+  companyAccess: "none" | "viewer" | "editor";
+  author: boolean;
+};
+
+/** The signed-in account's place at a milestone (milestone_my_role). */
+export function useMilestoneRole(id: string) {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: [...milestoneKeys.detail(user.id, id), "role"],
+    queryFn: async (): Promise<MilestoneRole> => {
+      const { data, error } = await createClient().rpc("milestone_my_role", { _milestone: id });
+      if (error && error.code !== "22P02") throw error;
+      const row = data?.[0];
+      const role = row?.role;
+      return {
+        role:
+          role === "owner" || role === "editor" || role === "viewer" || role === "assignee"
+            ? role
+            : null,
+        canShare: row?.can_share ?? false,
+        companyAccess:
+          row?.company_access === "editor" || row?.company_access === "viewer"
+            ? row.company_access
+            : "none",
+        author: row?.author ?? false,
+      };
+    },
+  });
+}
+
+/** Gives tasks to a person (null = nobody); the list changes at once. */
+export function useAssignTasks(milestoneId: string) {
+  const { user } = useSession();
+  return useTaskMutation<{ ids: string[]; assigneeId: string | null; where: AssignWhere }>(
+    milestoneId,
+    {
+      mutationFn: ({ ids, assigneeId, where }) =>
+        assignTasks(clientOps(), { ids, assigneeId, where, me: user.id }),
+      apply: (tasks, { ids, assigneeId }) => {
+        const chosen = new Set(ids);
+        return tasks.map((task) => (chosen.has(task.id) ? { ...task, assignee_id: assigneeId } : task));
+      },
+    },
+  );
+}
+
+/** Last week's milestone and how many of its tasks are still open, for "copy unfinished". */
+export function usePreviousWeekMilestone(weekStart: string | null) {
+  const { user } = useSession();
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: [...milestoneKeys.all(user.id), "week", weekStart],
+    enabled: !!weekStart,
+    queryFn: async () => {
+      const found = await findWeekMilestone(clientOps(), workspaceId, weekStart!);
+      if (!found) return null;
+      const { count, error } = await createClient()
+        .from("tasks")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", workspaceId)
+        .eq("milestone_id", found.id)
+        .neq("status", "done");
+      if (error) throw error;
+      return { ...found, open: count ?? 0 };
+    },
+  });
+}
+
+export function useCreateWeekMilestone() {
+  const { user } = useSession();
+  const workspaceId = useWorkspaceId();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { week: WeekDraft; title: string; copyFrom: string | null }) => {
+      const list = queryClient.getQueryData<MilestoneWithCounts[]>(milestoneKeys.list(user.id));
+      const position = list?.length ? Math.max(...list.map((m) => m.position)) + 1 : 0;
+      return createWeekMilestone(clientOps(), {
+        workspaceId,
+        week: input.week,
+        title: input.title,
+        position,
+        copyFrom: input.copyFrom,
+        me: user.id,
+        where: "form",
+      });
+    },
+    onSuccess: ({ milestone }) => {
+      queryClient.setQueryData(milestoneKeys.detail(user.id, milestone.id), milestone);
+      return queryClient.invalidateQueries({ queryKey: milestoneKeys.all(user.id) });
     },
   });
 }

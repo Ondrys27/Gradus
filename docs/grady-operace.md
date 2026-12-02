@@ -55,10 +55,14 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Faktury po splatnosti | `list_overdue_invoices` | invoices.view | read | ne | ano | ne |
 | Kontakty / Cold Calling: tabulky | `list_contact_tables` | contacts.view | read | ne | ano | ano |
 | Výběr „Kdo“ u úkolu | `list_people` | tasks.view | read | ne | ano | ano |
+| Úkoly: moje úkoly z milníků / úkoly člověka napříč milníky | `list_assigned_tasks` | tasks.view | read | ne | ano | ano |
 | Nový milník (i s úkoly) | `create_milestone` | milestones.update | write | ano | ano | ano |
 | Upravit milník (název, popis, termín, odměna) | `update_milestone` | milestones.update | write | ano | ano | ano |
-| Přidat úkoly a podúkoly | `add_tasks` | milestones.update | write | ano | ano | ano |
-| Upravit úkol milníku | `update_task` | milestones.update | write | ano | ano | ano |
+| Přidat úkoly a podúkoly (popis, termín, řešitel, odměna, celý strom) | `add_tasks` | milestones.update | write | ano | ano | ano |
+| Upravit úkol milníku (i termín a řešitel) | `update_task` | milestones.update | write | ano | ano | ano |
+| Přiřadit / změnit řešitele úkolů milníku (i hromadně) | `assign_tasks` | milestones.update | write | ano | ano | ano |
+| Nový milník → Týden (i s nedokončenými z minulého týdne) | `create_week_milestone` | milestones.update | write | ano | ano | ano |
+| Sdílet milník (celá firma, člověk, skupina) | `share_milestone` | milestones.update | write | ne | ano | ano |
 | Odškrtnout / vrátit úkol milníku | `set_task_status` | milestones.update | write | ano | ano | ano |
 | Přesunout úkol (mapa, seznam) | `move_task` | milestones.update | write | ano | ano | ano |
 | Smazat úkol s podúkoly | `delete_task` | milestones.update | delete | ano | ano | ano |

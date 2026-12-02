@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarClockIcon,
   ContactRoundIcon,
+  FlagIcon,
   HandshakeIcon,
   MessageSquareTextIcon,
   TimerIcon,
@@ -14,9 +15,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { MemberAvatar } from "@/features/account/member-avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { StatusPill } from "@/components/ui/status-pill";
-import { useWorkspace } from "@/features/account/workspace-queries";
+import { useCan, useWorkspace } from "@/features/account/workspace-queries";
 import { contactName } from "@/features/contacts/types";
 import type { WorkerTask } from "@/features/workers/types";
+import type { AssignedMilestoneTask } from "@/features/milestones/assigned-queries";
 import {
   formatCalendarDate,
   formatDate,
@@ -239,6 +241,81 @@ export function OwnerTaskRow({
               {t("completedOn", { date: formatDate(new Date(task.completed_at), settings) })}
             </span>
           )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A task of a milestone given to the account (34.1), in the same list: a day
+ * without a time, ticked at once, labelled with its milestone (a link to it).
+ */
+export function MilestoneTaskRow({
+  task,
+  onToggle,
+}: {
+  task: AssignedMilestoneTask;
+  onToggle: (task: AssignedMilestoneTask) => void;
+}) {
+  const t = useTranslations("crmTasks.row");
+  const tOrigin = useTranslations("crmTasks.origin");
+  const settings = useFormatSettings();
+  const workspace = useWorkspace();
+  // The milestone opens only with the Milestones right; an assignee alone sees the task here.
+  const canOpen = useCan("milestones", "view");
+  const done = task.status === "done";
+  const overdue = !done && task.due_date !== null && task.due_date < todayIsoDate(settings);
+  const label = (
+    <StatusPill tone="violet">
+      <FlagIcon aria-hidden className="size-3" />
+      {tOrigin("milestone", { title: task.milestoneTitle })}
+    </StatusPill>
+  );
+
+  return (
+    <li className="flex items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3" data-testid="milestone-task-row">
+      <span className="flex pt-0.5">
+        <Checkbox
+          checked={done}
+          disabled={workspace.readOnly}
+          aria-label={done ? t("reopen", { title: task.title }) : t("complete", { title: task.title })}
+          onCheckedChange={() => onToggle(task)}
+        />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span
+          className={cn(
+            "text-sm font-medium text-ink [overflow-wrap:anywhere]",
+            done && "text-ink-soft line-through decoration-ink-muted/60",
+          )}
+        >
+          {task.title}
+        </span>
+        {task.description && (
+          <span className="line-clamp-3 text-xs whitespace-pre-line text-ink-soft [overflow-wrap:anywhere]">
+            {task.description}
+          </span>
+        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+          {canOpen ? (
+            <Link
+              href={`/app/milniky/${task.milestone_id}`}
+              className="inline-flex min-h-6 items-center gap-1 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-violet/40"
+            >
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+          <RewardChip amount={task.reward_amount} currency={task.reward_currency} />
+          {task.due_date && (
+            <span className={cn("inline-flex items-center gap-1", overdue && "text-pink")}>
+              <CalendarClockIcon aria-hidden className="size-3.5 shrink-0" />
+              {t("dueDay", { date: formatCalendarDate(task.due_date, settings) })}
+            </span>
+          )}
+          {overdue && <StatusPill tone="pink">{t("overdue")}</StatusPill>}
         </div>
       </div>
     </li>

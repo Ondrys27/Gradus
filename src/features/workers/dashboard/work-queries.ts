@@ -36,8 +36,12 @@ export type WorkDeal = {
   lost_at: string | null;
 };
 
-/** A task of the dashboard, with what a sales task hangs on. */
-export type DashboardTask = WorkTask & { dealId: string | null; contactId: string | null };
+/** A task of the dashboard, with what a sales task hangs on (and a milestone task's milestone). */
+export type DashboardTask = WorkTask & {
+  dealId: string | null;
+  contactId: string | null;
+  milestoneId?: string | null;
+};
 
 const workKeys = {
   deals: (userId: string, workerId: string) =>
@@ -134,8 +138,40 @@ export function useWorkerTasks(workerId: string, accountId: string | null, range
         .order("completed_at", { ascending: false })
         .limit(DONE_TASKS_LIMIT);
 
-      const [a, b, c, d] = await Promise.all([crmOpen, crmDone, ownerOpen, ownerDone]);
-      for (const result of [a, b, c, d]) if (result?.error) throw result.error;
+      // Tasks of milestones given to the person (34.1); RLS shows the viewer what they may see.
+      const milestoneColumns = "id, title, due_date, status, completed_at, created_at, milestone_id";
+      const milestoneOpen = accountId
+        ? supabase
+            .from("tasks")
+            .select(milestoneColumns)
+            .eq("user_id", workspaceId)
+            .eq("assignee_id", accountId)
+            .neq("status", "done")
+            .order("due_date", { ascending: true, nullsFirst: false })
+            .limit(OPEN_TASKS_LIMIT)
+        : null;
+      const milestoneDone = accountId
+        ? supabase
+            .from("tasks")
+            .select(milestoneColumns)
+            .eq("user_id", workspaceId)
+            .eq("assignee_id", accountId)
+            .eq("status", "done")
+            .gte("completed_at", from)
+            .lt("completed_at", until)
+            .order("completed_at", { ascending: false })
+            .limit(DONE_TASKS_LIMIT)
+        : null;
+
+      const [a, b, c, d, e, f] = await Promise.all([
+        crmOpen,
+        crmDone,
+        ownerOpen,
+        ownerDone,
+        milestoneOpen,
+        milestoneDone,
+      ]);
+      for (const result of [a, b, c, d, e, f]) if (result?.error) throw result.error;
 
       const crm = [...(a?.data ?? []), ...(b?.data ?? [])].map((row): DashboardTask => ({
         id: row.id,
@@ -161,7 +197,20 @@ export function useWorkerTasks(workerId: string, accountId: string | null, range
         dealId: null,
         contactId: null,
       }));
-      return [...crm, ...owner];
+      const milestone = [...(e?.data ?? []), ...(f?.data ?? [])].map((row): DashboardTask => ({
+        id: row.id,
+        origin: "milestone",
+        title: row.title,
+        done: row.status === "done",
+        dueAt: null,
+        dueDay: row.due_date,
+        completedAt: row.completed_at,
+        createdAt: row.created_at,
+        dealId: null,
+        contactId: null,
+        milestoneId: row.milestone_id,
+      }));
+      return [...crm, ...owner, ...milestone];
     },
   });
 }

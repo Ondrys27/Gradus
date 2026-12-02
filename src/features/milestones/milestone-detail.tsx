@@ -9,6 +9,7 @@ import {
   FlagIcon,
   GiftIcon,
   PencilIcon,
+  Share2Icon,
   Trash2Icon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -21,7 +22,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusPill } from "@/components/ui/status-pill";
-import { formatCalendarDate, formatNumber, todayIsoDate } from "@/lib/format";
+import { formatNumber, todayIsoDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -33,9 +34,12 @@ import {
   useDeleteMilestone,
   useMilestone,
   useMilestoneReviewPending,
+  useMilestoneRole,
   useSetMilestoneStatus,
   useTasks,
 } from "./queries";
+import { DeadlineLabel } from "./deadline-label";
+import { MilestoneShareDialog } from "./milestone-share";
 import { CompleteMilestoneButton } from "./complete-milestone-button";
 import { countTasks, milestoneCompletion, progressOf } from "./task-tree";
 import { TasksPanel } from "./tasks-panel";
@@ -60,8 +64,13 @@ export function MilestoneDetail({ id }: { id: string }) {
   const awardXp = useAwardXp();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  // Completing, editing and deleting need the right to edit milestones.
-  const canEdit = useCan("milestones", "edit");
+  const [sharing, setSharing] = useState(false);
+  const roleQuery = useMilestoneRole(id);
+  const role = roleQuery.data;
+  // Completing, editing and deleting need the right to edit milestones and to
+  // edit this one (34.1: the company may only read it, or it is shared for reading).
+  const sectionEdit = useCan("milestones", "edit");
+  const canEdit = sectionEdit && (role ? role.role === "owner" || role.role === "editor" : false);
 
   function complete() {
     setStatus.mutate("completed", {
@@ -146,8 +155,7 @@ export function MilestoneDetail({ id }: { id: string }) {
   const ratio = progressOf(counts);
   const completed = milestone.status === "completed";
   const completion = milestoneCompletion(milestone.status, counts);
-  const overdue =
-    !completed && !!milestone.target_date && milestone.target_date < todayIsoDate(settings);
+  const today = todayIsoDate(settings);
 
   return (
     <div className="flex flex-col gap-6">
@@ -157,8 +165,16 @@ export function MilestoneDetail({ id }: { id: string }) {
         title={milestone.title}
         description={milestone.description ?? undefined}
         actions={
-          canEdit && (
+          (canEdit || role?.canShare) && (
             <>
+              {role?.canShare && (
+                <Button variant="outline" data-testid="milestone-share" onClick={() => setSharing(true)}>
+                  <Share2Icon aria-hidden data-icon="inline-start" />
+                  {t("actions.share")}
+                </Button>
+              )}
+              {canEdit && (
+              <>
               <Button variant="outline" data-tutorial="milestone-edit" onClick={() => setEditing(true)}>
                 <PencilIcon aria-hidden data-icon="inline-start" />
                 {t("actions.edit")}
@@ -173,6 +189,8 @@ export function MilestoneDetail({ id }: { id: string }) {
                 onComplete={complete}
                 onReopen={() => setStatus.mutate("active")}
               />
+              </>
+              )}
             </>
           )
         }
@@ -206,17 +224,13 @@ export function MilestoneDetail({ id }: { id: string }) {
             </StatusPill>
             {milestone.tag && <StatusPill>{milestone.tag}</StatusPill>}
             {milestone.target_date && (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 text-sm text-ink-muted",
-                  overdue && "text-pink",
-                )}
-              >
-                <CalendarIcon aria-hidden className="size-4" />
-                {t(overdue ? "card.overdue" : "card.due", {
-                  date: formatCalendarDate(milestone.target_date, settings),
-                })}
-              </span>
+              <DeadlineLabel
+                date={milestone.target_date}
+                today={today}
+                finished={completed}
+                className="text-sm"
+                icon={<CalendarIcon aria-hidden className="size-4" />}
+              />
             )}
           </div>
 
@@ -287,13 +301,19 @@ export function MilestoneDetail({ id }: { id: string }) {
         </GlowCard>
       )}
 
-      <TasksPanel milestone={milestone} tasks={tasks} />
+      <TasksPanel milestone={milestone} tasks={tasks} role={role} />
 
       <MilestoneReward milestone={milestone} />
 
       <MilestoneNotes milestone={milestone} />
 
       <MilestoneFormDialog open={editing} onOpenChange={setEditing} milestone={milestone} />
+      <MilestoneShareDialog
+        milestone={milestone}
+        role={role ?? null}
+        open={sharing}
+        onClose={() => setSharing(false)}
+      />
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

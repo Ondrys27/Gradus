@@ -14,6 +14,7 @@ import { mapDraft, newMapDoc, sanitizeMapDoc } from "@/features/notes/mindmap/ma
 import { noteKindOf } from "@/features/notes/mindmap/note-row";
 import { linkNote, setNotePinned, trashNote, writeNote } from "@/features/notes/ops";
 import { FOLDER_COLORS, SHARE_TARGETS } from "@/features/notes/sharing/logic";
+import { normalizePersonName } from "@/features/milestones/assignee";
 import type { Json } from "@/types/database";
 import type { UndoRecord } from "../records";
 import { defineTool, ToolError, type ToolContext } from "../types";
@@ -41,6 +42,46 @@ async function readFolder(ctx: ToolContext, id: string) {
       .maybeSingle(),
   );
 }
+/**
+ * The folder a new note goes into (34.1): its id or its name (case and
+ * diacritics aside, a unique start is enough), among the folders of the
+ * active space the account reaches and may put a note into (its own and
+ * those it edits through a share). A folder shared with a group gives every
+ * note in it to the group at once.
+ */
+export async function resolveFolder(ctx: ToolContext, ref: string): Promise<{ id: string; name: string }> {
+  const raw = ref.trim();
+  let folder: { id: string; name: string } | null = null;
+  if (uuid.safeParse(raw).success) {
+    folder = await readFolder(ctx, raw);
+  } else {
+    const { data, error } = await ctx.db
+      .from("note_folders")
+      .select("id, name")
+      .eq("space_id", ctx.workspaceId)
+      .limit(500);
+    if (error) throw error;
+    const key = normalizePersonName(raw);
+    const exact = data.filter((row) => normalizePersonName(row.name) === key);
+    const starts = data.filter((row) => normalizePersonName(row.name).startsWith(key));
+    const found = exact.length > 0 ? exact : starts;
+    if (found.length > 1) {
+      throw new ToolError("folderAmbiguous", `Several folders match "${raw}"; give the folder's id.`);
+    }
+    folder = found[0] ?? null;
+  }
+  if (!folder) throw new ToolError("folderNotFound", `No folder "${raw}" in this company.`);
+  const { data: writable, error } = await ctx.db.rpc("note_folder_writable", {
+    _folder: folder.id,
+    _space: ctx.workspaceId,
+  });
+  if (error) throw error;
+  if (!writable) {
+    throw new ToolError("noteReadOnly", "The folder is shared with the user for reading only.");
+  }
+  return folder;
+}
+
 /** A note bigger than this is changed, but its old text is not kept for Undo. */
 const UNDO_CONTENT_MAX = 100_000;
 
@@ -128,19 +169,21 @@ export const noteTools = [
     kind: "write",
     risk: "instant",
     description:
-      "Create a note: a text note (plain text, lines starting with '- ' become bullets) or a mind map with branches under the title. Optionally tie it to a milestone, task or deal.",
+      "Create a note: a text note (plain text, lines starting with '- ' become bullets) or a mind map with branches under the title. Optionally put it into a folder (its id or name: a note in a shared folder is shared with whoever the folder is, at once) and tie it to a milestone, task or deal.",
     input: z.object({
       title: z.string().trim().min(1).max(200),
       kind: z.enum(["text", "mindmap"]).optional(),
       text: z.string().max(TEXT_MAX).optional(),
       branches: z.array(z.string().trim().min(1).max(300)).max(40).optional(),
       linkTo: z.object({ kind: z.enum(["task", "milestone", "deal"]), id: uuid }).optional(),
+      folder: z.string().trim().min(1).max(80).optional().describe("A folder of notes: its id or its name."),
     }),
     describe: (input, t) => t("create_note", { title: quoted(input.title) }),
     async execute(ctx, input) {
       if (input.linkTo && ctx.workspace.id !== ctx.userId) {
         throw new ToolError("ownSpaceOnly", "Notes are tied to milestones, tasks and deals only in the user's own space.");
       }
+      const folder = input.folder ? await resolveFolder(ctx, input.folder) : null;
       const id = crypto.randomUUID();
       const kind = input.kind ?? "text";
       const draft = checked(
@@ -151,7 +194,7 @@ export const noteTools = [
       await writeNote(ops(ctx), {
         userId: ctx.userId,
         id,
-        draft: { ...draft, place: { spaceId: ctx.workspace.id, folderId: null } },
+        draft: { ...draft, place: { spaceId: ctx.workspace.id, folderId: folder?.id ?? null } },
       });
       ctx.track("note_created", { source: "blank", where: "jarvis", kind });
       const records: UndoRecord[] = [inserted("notes", id)];
@@ -159,7 +202,11 @@ export const noteTools = [
         const link = await linkNote(ops(ctx), { noteId: id, target: input.linkTo, how: "write" });
         if (link.id) records.push(inserted("note_links", link.id));
       }
-      return { output: { noteId: id }, records, href: hrefs.note(id) };
+      return {
+        output: { noteId: id, ...(folder ? { folderId: folder.id, folder: folder.name } : {}) },
+        records,
+        href: hrefs.note(id),
+      };
     },
     undoable: true,
     invalidates: ["notes", "note-links"],

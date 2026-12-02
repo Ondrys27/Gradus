@@ -208,7 +208,8 @@ export function accessLabel(people: readonly AccessPerson[]): { shared: boolean;
 }
 
 export type AccessEntry = {
-  entry: "owner" | "share" | "folder_owner";
+  /** "author": who made a milestone (34.1), an editor of it. */
+  entry: "owner" | "share" | "folder_owner" | "author";
   source: "direct" | "folder";
   shareId: string | null;
   targetKind: ShareTarget;
@@ -227,7 +228,7 @@ export function sortAccess(entries: readonly AccessEntry[]): AccessEntry[] {
   const order = (entry: AccessEntry) =>
     entry.entry === "owner"
       ? 0
-      : entry.entry === "folder_owner"
+      : entry.entry === "folder_owner" || entry.entry === "author"
         ? 1
         : entry.targetKind === "space"
           ? 2
@@ -264,8 +265,13 @@ export function availableTargets<P extends { userId: string }, G extends { id: s
 export function sharingErrorKey(error: unknown): "denied" | "target" | "readOnly" | "folder" | "generic" {
   const message = error && typeof error === "object" && "message" in error ? String(error.message) : "";
   if (message.includes("read_only")) return "readOnly";
-  if (message.includes("note_share_denied") || message.includes("note_owner_only")) return "denied";
-  if (message.includes("note_share_target")) return "target";
+  if (
+    message.includes("note_share_denied") ||
+    message.includes("milestone_share_denied") ||
+    message.includes("note_owner_only")
+  )
+    return "denied";
+  if (message.includes("note_share_target") || message.includes("milestone_share_target")) return "target";
   if (message.includes("note_folder")) return "folder";
   return "generic";
 }
