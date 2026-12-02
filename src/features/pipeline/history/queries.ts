@@ -60,6 +60,10 @@ export function useAddDealEntry(dealId: string) {
       return result.data;
     },
     onMutate: async (input) => {
+      // Cancelling a list that is still loading for the first time leaves it
+      // without data and without a fetch (pending for good, the history stays
+      // a skeleton); so the entry goes in anyway and the list is read again
+      // once the server has it (`partial`).
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<DealActivity[]>(key);
       const now = new Date().toISOString();
@@ -75,27 +79,24 @@ export function useAddDealEntry(dealId: string) {
         actor_id: user.id,
         attachments: input.files.map((file) => ({ ...file, size: 1 })) as unknown as NonNullable<Json>,
       };
-      if (previous) {
-        queryClient.setQueryData<DealActivity[]>(
-          key,
-          sorted([optimistic, ...previous.filter((row) => row.id !== input.id)]),
-        );
-      }
-      return { previous };
+      queryClient.setQueryData<DealActivity[]>(key, (list) =>
+        sorted([optimistic, ...(list ?? []).filter((row) => row.id !== input.id)]),
+      );
+      return { previous, partial: !previous };
     },
     onError: (_error, input, context) => {
       // Back as it was: the entry was not written.
-      if (context?.previous) {
-        queryClient.setQueryData<DealActivity[]>(
-          key,
-          context.previous.filter((row) => row.id !== input.id),
-        );
-      }
-    },
-    onSuccess: (row) => {
       queryClient.setQueryData<DealActivity[]>(key, (list) =>
-        list ? sorted([row, ...list.filter((item) => item.id !== row.id)]) : list,
+        list?.filter((row) => row.id !== input.id),
       );
+      if (context?.partial) void queryClient.invalidateQueries({ queryKey: key });
+    },
+    onSuccess: (row, _input, context) => {
+      queryClient.setQueryData<DealActivity[]>(key, (list) =>
+        sorted([row, ...(list ?? []).filter((item) => item.id !== row.id)]),
+      );
+      // Only the new entry is known: the rest of the history is read now.
+      if (context?.partial) void queryClient.invalidateQueries({ queryKey: key });
       refreshAround(queryClient, user.id);
     },
   });
