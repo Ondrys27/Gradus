@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import {
   ExternalLinkIcon,
   FileIcon,
@@ -769,10 +769,7 @@ function ThreadSection({
   const addLink = useAddLink(task);
   const names = useThreadNames(comments);
   const listEnd = useRef<HTMLDivElement | null>(null);
-  const shown = useMemo(
-    () => comments.filter((comment) => !comment.deleted_at || comments.length < 50),
-    [comments],
-  );
+  const shown = comments;
 
   const extras = (commentId: string): ReactNode => {
     const ownFiles = files.filter((file) => file.comment_id === commentId);
