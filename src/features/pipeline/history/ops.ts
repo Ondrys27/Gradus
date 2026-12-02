@@ -125,7 +125,7 @@ export async function addDealEntry(
       type: input.type,
       content,
       occurred_at: occurred,
-      attachments: files as unknown as Json,
+      attachments: files as unknown as NonNullable<Json>,
     })
     .select(DEAL_ENTRY_COLUMNS)
     .single();
@@ -165,7 +165,7 @@ export async function updateDealEntry(
   if (patch.type) values.type = patch.type;
   if (patch.content !== undefined) values.content = patch.content.trim();
   if (patch.occurredAt) values.occurred_at = patch.occurredAt;
-  if (patch.files) values.attachments = patch.files as unknown as Json;
+  if (patch.files) values.attachments = patch.files as unknown as NonNullable<Json>;
   const { data, error } = await db
     .from("contact_activities")
     .update(values)

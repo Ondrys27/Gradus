@@ -73,7 +73,7 @@ export function useAddDealEntry(dealId: string) {
         created_at: now,
         edited_at: null,
         actor_id: user.id,
-        attachments: input.files.map((file) => ({ ...file, size: 1 })) as unknown as Json,
+        attachments: input.files.map((file) => ({ ...file, size: 1 })) as unknown as NonNullable<Json>,
       };
       if (previous) {
         queryClient.setQueryData<DealActivity[]>(
