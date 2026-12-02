@@ -8,16 +8,17 @@ import { useSession } from "@/features/account/queries";
 import { formatNumber } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
-import { openTasksByAssignee, type AssigneeFilter } from "./assignee";
+import { openTasksByAssignee, showsTeamBar, type AssigneeFilter } from "./assignee";
 import { AssigneePicker } from "./assignee-picker";
 import type { Task } from "./types";
 
 const chip =
-  "flex h-11 cursor-pointer items-center rounded-[10px] px-3 text-sm font-medium text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8";
+  "flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] px-3 text-sm font-medium text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8";
 
 /**
  * Above the tasks of a milestone (34.1): "All · Mine · Nobody's" and a
- * person, and choosing several tasks to give them to someone at once.
+ * person, and choosing several tasks to give them to someone at once. Hidden
+ * while the account is alone in the company (`showsTeamBar`).
  */
 export function TaskTeamBar({
   tasks,
@@ -46,6 +47,7 @@ export function TaskTeamBar({
   const people = (members.data ?? []).filter((member) => member.userId !== user.id);
   const anyAssigned = tasks.some((task) => task.assignee_id);
   if (!anyAssigned && !canAssign) return null;
+  if (!showsTeamBar(tasks, filter, user.id, people.length)) return null;
 
   const options = [
     { key: "all", filter: { kind: "all" } as const, label: t("all") },

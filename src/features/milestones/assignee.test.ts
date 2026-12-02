@@ -7,6 +7,7 @@ import {
   openTasksByAssignee,
   parseAssigneeFilter,
   resolveAssignee,
+  showsTeamBar,
   type AssigneeCandidate,
 } from "./assignee";
 
@@ -110,5 +111,24 @@ describe("filterByAssignee", () => {
       const value = assigneeFilterValue(filter);
       expect(parseAssigneeFilter(new URLSearchParams(value ? { who: value } : {}))).toEqual(filter);
     }
+  });
+});
+
+describe("showsTeamBar", () => {
+  const all = { kind: "all" } as const;
+
+  it("stays hidden for an account alone in its company", () => {
+    expect(showsTeamBar([], all, ME, 0)).toBe(false);
+    expect(showsTeamBar([{ assignee_id: null }, { assignee_id: ME }], all, ME, 0)).toBe(false);
+  });
+
+  it("shows with someone else in the company or a task of someone else", () => {
+    expect(showsTeamBar([], all, ME, 1)).toBe(true);
+    expect(showsTeamBar([{ assignee_id: ONDRA }], all, ME, 0)).toBe(true);
+  });
+
+  it("shows while a filter from the address is on, so it can be turned off", () => {
+    expect(showsTeamBar([], { kind: "mine" }, ME, 0)).toBe(true);
+    expect(showsTeamBar([], { kind: "person", userId: ONDRA }, ME, 0)).toBe(true);
   });
 });

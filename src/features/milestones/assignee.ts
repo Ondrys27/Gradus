@@ -158,3 +158,20 @@ export function openTasksByAssignee(
   }
   return counts;
 }
+
+/**
+ * Whether the milestone shows "All · Mine · Nobody's" and choosing several
+ * tasks: only when there is someone else to give a task to or whose task it
+ * is. Alone in the company everything is one's own, so the bar is only noise;
+ * a filter already in the address keeps it, so it can be turned off again.
+ */
+export function showsTeamBar(
+  tasks: readonly { assignee_id?: string | null }[],
+  filter: AssigneeFilter,
+  me: string,
+  otherMembers: number,
+): boolean {
+  if (filter.kind !== "all") return true;
+  if (otherMembers > 0) return true;
+  return tasks.some((task) => task.assignee_id != null && task.assignee_id !== me);
+}
