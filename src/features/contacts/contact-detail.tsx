@@ -10,6 +10,7 @@ import {
   GlobeIcon,
   MailIcon,
   MapPinIcon,
+  NotebookPenIcon,
   PencilIcon,
   PhoneIcon,
   PlusIcon,
@@ -52,6 +53,7 @@ import { MeetingNotesButton } from "@/features/meeting-notes/meeting-notes-dialo
 import { emailSummary } from "@/features/email/types";
 import { MentionedInNotes } from "@/features/notes/mentioned-in-notes";
 import { ActivityPanel } from "./activity-panel";
+import { DealEntryDialog } from "@/features/pipeline/history/entry-dialog";
 import { EmailLookupBanner, FindEmailButton, WebEmailBadge } from "./emails/ui";
 import { isWebEmail } from "./emails/types";
 import { TargetTasks } from "@/features/crm-tasks/target-tasks";
@@ -632,9 +634,21 @@ function DealsCard({ contact }: { contact: Contact }) {
   const now = useMinuteClock();
   const nameOf = useAssigneeName();
   const canCreate = useCan("pipeline", "create");
+  const canWriteEntry = useCan("pipeline", "update");
   const seeAmounts = useCan("pipeline", "see_amounts");
   const deals = useContactDeals(contact.id);
   const [creating, setCreating] = useState(false);
+  // The quick entry (33.1): into the contact's deal, picked when there are more.
+  const [writing, setWriting] = useState(false);
+  const entryChoices = useMemo(
+    () =>
+      (deals.data ?? []).map((deal) => ({
+        id: deal.id,
+        title: deal.title,
+        open: deal.won_at === null && deal.lost_at === null,
+      })),
+    [deals.data],
+  );
   const summary = useMemo(() => summarizeContactDeals(deals.data ?? []), [deals.data]);
   const money = (totals: CurrencyTotal[]) =>
     totals.length === 0
@@ -657,6 +671,17 @@ function DealsCard({ contact }: { contact: Contact }) {
           <Link href="/app/pipeline" className={buttonVariants({ variant: "ghost", size: "sm" })}>
             {t("openPipeline")}
           </Link>
+          {canWriteEntry && entryChoices.length > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              data-tutorial="contact-deal-entry"
+              onClick={() => setWriting(true)}
+            >
+              <NotebookPenIcon aria-hidden data-icon="inline-start" />
+              {t("writeEntry")}
+            </Button>
+          )}
           {canCreate && (
             <Button size="sm" variant="outline" onClick={() => setCreating(true)}>
               <PlusIcon aria-hidden data-icon="inline-start" />
@@ -665,6 +690,13 @@ function DealsCard({ contact }: { contact: Contact }) {
           )}
         </div>
       </div>
+      <DealEntryDialog
+        open={writing}
+        onOpenChange={setWriting}
+        choices={entryChoices}
+        contactId={contact.id}
+        from="contact"
+      />
       {deals.isPending ? (
         <Skeleton className="h-12 rounded-xl" />
       ) : deals.isError ? (

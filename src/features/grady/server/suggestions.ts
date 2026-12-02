@@ -86,6 +86,7 @@ export async function loadRuleInputs(
     invites,
     hosted,
     calendarRequests,
+    endedMeetings,
   ] = await Promise.all([
     client
       .from("deals")
@@ -171,6 +172,20 @@ export async function loadRuleInputs(
       .limit(PER_RULE_LIMIT * 2),
     // Someone of a company asks to see this account's calendar (30.3).
     client.rpc("calendar_requests_waiting", { _user: userId }),
+    // Meetings of the user's own deals that ended lately (33.1).
+    client
+      .from("calendar_events")
+      .select("id, title, starts_at, ends_at, deal_id")
+      .eq("user_id", userId)
+      .eq("is_demo", false)
+      .not("deal_id", "is", null)
+      .in("kind", ["meeting", "call"])
+      .eq("all_day", false)
+      .neq("source", "deal_deadline")
+      .lt("ends_at", now.toISOString())
+      .gt("ends_at", new Date(now.getTime() - MEETING_NOTE_HOURS * 3_600_000).toISOString())
+      .order("ends_at", { ascending: false })
+      .limit(PER_RULE_LIMIT * 2),
   ]);
 
   const stageNames = new Map(list(stages).map((stage) => [stage.id, stage.name]));
@@ -215,7 +230,10 @@ export async function loadRuleInputs(
     followUps.firstName = data[0]?.contact ? contactName(data[0].contact) : null;
   }
 
+  const meetingsToNote = await loadMeetingsToNote(client, userId, list(endedMeetings));
+
   return {
+    meetingsToNote,
     wonDeals: list(won).map((deal) => ({
       id: deal.id,
       title: deal.title,
@@ -295,6 +313,60 @@ export async function loadRuleInputs(
         startsAt: row.starts_at,
       })),
   };
+}
+
+/** A meeting of a deal is "just over" this long; then the moment to write it down has passed. */
+const MEETING_NOTE_HOURS = 24;
+
+/**
+ * The ended meetings whose deal got no entry since the meeting began, with
+ * the deal's name: nothing for a deal in the trash or of the tutorial.
+ */
+async function loadMeetingsToNote(
+  client: Client,
+  userId: string,
+  meetings: { id: string; title: string; starts_at: string; deal_id: string | null }[],
+): Promise<NonNullable<RuleInputs["meetingsToNote"]>> {
+  const withDeal = meetings.filter(
+    (meeting): meeting is typeof meeting & { deal_id: string } => meeting.deal_id !== null,
+  );
+  if (!withDeal.length) return [];
+  const dealIds = [...new Set(withDeal.map((meeting) => meeting.deal_id))];
+  const since = new Date(
+    Math.min(...withDeal.map((meeting) => Date.parse(meeting.starts_at))),
+  ).toISOString();
+  const [deals, entries] = await Promise.all([
+    client
+      .from("deals")
+      .select("id, title")
+      .eq("user_id", userId)
+      .eq("is_demo", false)
+      .is("deleted_at", null)
+      .in("id", dealIds),
+    client
+      .from("contact_activities")
+      .select("deal_id, occurred_at, created_at")
+      .eq("user_id", userId)
+      .in("deal_id", dealIds)
+      .gte("created_at", since)
+      .limit(200),
+  ]);
+  const titles = new Map(list(deals).map((deal) => [deal.id, deal.title]));
+  const written = list(entries);
+  const seen = new Set<string>();
+  return withDeal.flatMap((meeting) => {
+    const title = titles.get(meeting.deal_id);
+    if (!title || seen.has(meeting.deal_id)) return [];
+    const noted = written.some(
+      (entry) =>
+        entry.deal_id === meeting.deal_id &&
+        (Date.parse(entry.created_at) >= Date.parse(meeting.starts_at) ||
+          Date.parse(entry.occurred_at) >= Date.parse(meeting.starts_at)),
+    );
+    if (noted) return [];
+    seen.add(meeting.deal_id);
+    return [{ eventId: meeting.id, dealId: meeting.deal_id, deal: title, meeting: meeting.title }];
+  });
 }
 
 /** A hold turns into a booking within its five minutes (and a little more). */

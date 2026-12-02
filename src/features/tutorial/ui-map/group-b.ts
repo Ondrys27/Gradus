@@ -69,6 +69,8 @@ export const GROUP_B_ELEMENTS: readonly UiElement[] = [
   { key: "contact-activity", section: "contacts", path: CONTACTS, via: detail },
   { key: "contact-notes", section: "contacts", path: CONTACTS, via: detail, input: true },
   { key: "contact-deals", section: "contacts", path: CONTACTS, via: detail, needs: [pipelineView] },
+  // A quick entry into the contact's deal (33.1)
+  { key: "contact-deal-entry", section: "contacts", path: CONTACTS, via: detail, needs: [pipelineUpdate], safe: true },
   { key: "contact-delete", section: "contacts", path: CONTACTS, via: detail, needs: [contactsDelete] },
 
   // Cold Calling
@@ -102,6 +104,9 @@ export const GROUP_B_ELEMENTS: readonly UiElement[] = [
   { key: "pipeline-edit-stages", section: "pipeline", path: PIPELINE, via: ["pipeline-more"], needs: [pipelineUpdate], safe: true },
   { key: "pipeline-add-stage", section: "pipeline", path: PIPELINE, via: ["pipeline-more"], needs: [pipelineUpdate], safe: true },
   { key: "deal-card", section: "pipeline", path: PIPELINE, safe: true },
+  // The card's ⋯ (33.1): a quick entry into the deal's history without opening it
+  { key: "deal-card-more", section: "pipeline", path: PIPELINE, needs: [pipelineUpdate], safe: true },
+  { key: "deal-card-entry", section: "pipeline", path: PIPELINE, via: ["deal-card-more"], needs: [pipelineUpdate], safe: true },
   { key: "deal-tabs", section: "pipeline", path: PIPELINE, via: deal, safe: true },
   { key: "deal-title", section: "pipeline", path: PIPELINE, via: deal, needs: [pipelineUpdate], input: true },
   { key: "deal-stage", section: "pipeline", path: PIPELINE, via: deal, needs: [pipelineStage], safe: true },
@@ -110,6 +115,10 @@ export const GROUP_B_ELEMENTS: readonly UiElement[] = [
   { key: "deal-contacts", section: "pipeline", path: PIPELINE, via: deal },
   { key: "deal-tasks", section: "pipeline", path: PIPELINE, via: deal },
   { key: "deal-history", section: "pipeline", path: PIPELINE, via: deal },
+  // "Zapiš, co se stalo…" on top of the history, its filter and search (33.1)
+  { key: "deal-history-entry", section: "pipeline", path: PIPELINE, via: deal, needs: [pipelineUpdate], input: true },
+  { key: "deal-history-filter", section: "pipeline", path: PIPELINE, via: deal, safe: true },
+  { key: "deal-history-search", section: "pipeline", path: PIPELINE, via: deal, safe: true },
   { key: "deal-notes", section: "pipeline", path: PIPELINE, via: deal, needs: [pipelineUpdate], input: true },
   { key: "deal-email", section: "pipeline", path: PIPELINE, via: deal, needs: [pipelineUpdate, contactsUpdate], safe: true },
   { key: "deal-create-invoice", section: "pipeline", path: PIPELINE, via: deal, needs: [invoicesIssue] },
@@ -179,6 +188,7 @@ export const GROUP_B_GUIDES: readonly SectionGuideDef[] = [
       { el: "contact-activity" },
       { el: "contact-notes" },
       { el: "contact-deals" },
+      { el: "contact-deal-entry" },
       { el: "contact-delete" },
       { el: "contact-tables-edit" },
       { el: "contact-table-add" },
@@ -209,7 +219,7 @@ export const GROUP_B_GUIDES: readonly SectionGuideDef[] = [
   },
   {
     section: "pipeline",
-    quick: ["pipeline-health", "pipeline-filters", "deal-card", "pipeline-new-deal", "pipeline-column-add-deal", "pipeline-more"],
+    quick: ["pipeline-health", "pipeline-filters", "deal-card", "deal-card-more", "pipeline-new-deal", "pipeline-column-add-deal", "pipeline-more"],
     full: [
       { el: "pipeline-health", act: "do" },
       { el: "pipeline-filters", act: "do" },
@@ -221,6 +231,8 @@ export const GROUP_B_GUIDES: readonly SectionGuideDef[] = [
       { el: "pipeline-more" },
       { el: "pipeline-edit-stages" },
       { el: "pipeline-add-stage" },
+      { el: "deal-card-more" },
+      { el: "deal-card-entry" },
       { el: "deal-card", act: "do" },
       { el: "deal-title" },
       { el: "deal-stage" },
@@ -229,6 +241,9 @@ export const GROUP_B_GUIDES: readonly SectionGuideDef[] = [
       { el: "deal-contacts" },
       { el: "deal-tasks" },
       { el: "deal-history" },
+      { el: "deal-history-entry", act: "do" },
+      { el: "deal-history-filter" },
+      { el: "deal-history-search" },
       { el: "deal-notes" },
       { el: "deal-email" },
       { el: "deal-create-invoice" },

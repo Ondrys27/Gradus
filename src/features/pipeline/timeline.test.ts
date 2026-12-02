@@ -121,7 +121,18 @@ describe("buildDealTimeline", () => {
           }),
         ],
         activities: [
-          { id: "a1", type: "email_sent", content: "Nabídka", occurred_at: "2026-10-05T08:00:00Z" },
+          {
+            id: "a1",
+            type: "email_sent",
+            content: "Nabídka",
+            occurred_at: "2026-10-05T08:00:00Z",
+            created_at: "2026-10-05T08:00:00Z",
+            deal_id: "d1",
+            contact_id: null,
+            edited_at: null,
+            actor_id: "owner",
+            attachments: [],
+          },
         ],
         meetings: [
           {

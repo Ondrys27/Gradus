@@ -86,7 +86,7 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Přesunout obchod do fáze (výhra, prohra) | `move_deal_stage` | pipeline.change_stage | write | ano | ano | ne |
 | Přidat kontakt k obchodu | `add_deal_contact` | pipeline.update | write | ano | ano | ne |
 | Smazat obchod (do koše) | `delete_deal` | pipeline.delete | delete | ano | ano | ne |
-| Zápis do historie obchodu (shrnutí schůzky) | `add_deal_history_entry` | contacts.update | write | ano | ano | ano |
+| Zápis do historie obchodu (poznámka, hovor, schůzka, e-mail, jiné) | `add_deal_history_entry` | pipeline.update | write | ano | ano | ne |
 | Přepis schůzky jako příloha obchodu | `save_deal_attachment` | pipeline.update | write | ano | ano | ne |
 | Nový obchodní úkol | `create_crm_task` | tasks.create | write | ano | ano | ano |
 | Upravit obchodní úkol | `update_crm_task` | tasks.update | write | ano | ano | ano |
@@ -139,10 +139,13 @@ Poznámky k právům:
   plánovače hostitele; otevře je i `contacts.update`. Rezervace e-mailuje hosta, proto
   úroveň `delete` a Potvrdit; obsazený termín jen s `force` na pokyn uživatele.
 - **Kontakty a Cold Calling** sdílejí tabulky: `list_contact_tables` otevře i
-  `cold_calling.view`, `move_contact`, `add_contact_activity` a
-  `add_deal_history_entry` i `cold_calling.call` (stejně jako ochrana řádků
-  `contact_activities`). Zápis do historie obchodu navíc čte obchod přes RLS,
-  takže bez práva vidět obchod skončí `notFound`.
+  `cold_calling.view`, `move_contact` a `add_contact_activity` i
+  `cold_calling.call` (stejně jako ochrana řádků `contact_activities`).
+- **Historie obchodu** (33.1): `add_deal_history_entry` je totéž co pole
+  „Zapiš, co se stalo…“ (`pipeline/history/ops.ts`): zapisuje, kdo smí obchod
+  upravovat, a čte obchod přes RLS, takže bez práva vidět obchod skončí
+  `notFound`. Kontakt je nepovinný (zápis patří obchodu); `get_record` obchodu
+  vrací posledních 10 zápisů jako data.
 - **Poznámky, přehled a nastavení** nemají řádek v katalogu práv: poznámky jsou
   vlastní a sdílené (role čtenář / editor se ověřuje u každé poznámky),
   přehled je osobní, nastavení jen ve vlastním prostoru. `link_note` jen ve

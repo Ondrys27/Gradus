@@ -67,6 +67,7 @@ export type Database = {
           booking_id: string | null
           calendar_request_id: string | null
           created_at: string
+          deal_id: string | null
           event_id: string | null
           folder_id: string | null
           id: string
@@ -86,6 +87,7 @@ export type Database = {
           booking_id?: string | null
           calendar_request_id?: string | null
           created_at?: string
+          deal_id?: string | null
           event_id?: string | null
           folder_id?: string | null
           id?: string
@@ -104,6 +106,7 @@ export type Database = {
           booking_id?: string | null
           calendar_request_id?: string | null
           created_at?: string
+          deal_id?: string | null
           event_id?: string | null
           folder_id?: string | null
           id?: string
@@ -130,6 +133,13 @@ export type Database = {
             columns: ["calendar_request_id"]
             isOneToOne: false
             referencedRelation: "calendar_share_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_notifications_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
             referencedColumns: ["id"]
           },
           {
@@ -2161,10 +2171,12 @@ export type Database = {
       contact_activities: {
         Row: {
           actor_id: string | null
-          contact_id: string
+          attachments: NonNullable<Json>
+          contact_id: string | null
           content: string | null
           created_at: string
           deal_id: string | null
+          edited_at: string | null
           id: string
           occurred_at: string
           type: Database["public"]["Enums"]["contact_activity_type"]
@@ -2174,10 +2186,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           actor_id?: string | null
-          contact_id: string
+          attachments?: NonNullable<Json>
+          contact_id?: string | null
           content?: string | null
           created_at?: string
           deal_id?: string | null
+          edited_at?: string | null
           id?: string
           occurred_at?: string
           type: Database["public"]["Enums"]["contact_activity_type"]
@@ -2186,10 +2200,12 @@ export type Database = {
         }
         Update: {
           actor_id?: string | null
-          contact_id?: string
+          attachments?: NonNullable<Json>
+          contact_id?: string | null
           content?: string | null
           created_at?: string
           deal_id?: string | null
+          edited_at?: string | null
           id?: string
           occurred_at?: string
           type?: Database["public"]["Enums"]["contact_activity_type"]
@@ -9601,6 +9617,29 @@ export type Database = {
         Args: { _space: string }
         Returns: number
       }
+      contact_history: {
+        Args: { _contact: string }
+        Returns: {
+          actor_id: string | null
+          attachments: NonNullable<Json>
+          contact_id: string | null
+          content: string | null
+          created_at: string
+          deal_id: string | null
+          edited_at: string | null
+          id: string
+          occurred_at: string
+          type: Database["public"]["Enums"]["contact_activity_type"]
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "contact_activities"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       contact_in_scope: {
         Args: { _contact: string; _created_by: string; _tables: string[] }
         Returns: boolean
@@ -9710,6 +9749,25 @@ export type Database = {
       }
       dashboard_context: { Args: { _space: string }; Returns: Json }
       dashboard_items_valid: { Args: { _items: Json }; Returns: boolean }
+      deal_entry_attachments_valid: { Args: { _value: Json }; Returns: boolean }
+      deal_entry_file_deal: { Args: { _path: string }; Returns: string }
+      deal_entry_mentions: { Args: { _text: string }; Returns: string[] }
+      deal_entry_orphan_files: {
+        Args: { _limit?: number }
+        Returns: {
+          path: string
+        }[]
+      }
+      deal_entry_visible: { Args: { _deal: string }; Returns: boolean }
+      deal_entry_writable: { Args: { _deal: string }; Returns: boolean }
+      deal_notification_labels: {
+        Args: { _ids: string[] }
+        Returns: {
+          actor_name: string
+          deal_title: string
+          id: string
+        }[]
+      }
       deal_set_assignees: {
         Args: { _assignees: string[]; _deal: string }
         Returns: string[]
@@ -12086,6 +12144,7 @@ export type Database = {
         | "move"
         | "sms"
         | "email_sent"
+        | "other"
       contact_field_type:
         | "text"
         | "long_text"
@@ -12301,6 +12360,7 @@ export const Constants = {
         "move",
         "sms",
         "email_sent",
+        "other",
       ],
       contact_field_type: [
         "text",

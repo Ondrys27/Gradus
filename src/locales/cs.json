@@ -338,7 +338,8 @@
       "newMilestone": "Nový milník",
       "newEvent": "Nová událost",
       "startTimer": "Spustit časovač",
-      "generateContacts": "Generovat kontakty"
+      "generateContacts": "Generovat kontakty",
+      "dealEntry": "Zápis k obchodu"
     },
     "keywords": {
       "newContact": "přidat vytvořit založit osoba firma klient",
@@ -346,7 +347,8 @@
       "newMilestone": "přidat vytvořit založit cíl plán",
       "newEvent": "přidat vytvořit naplánovat schůzka termín kalendář hovor",
       "startTimer": "cold calling volání stopky čas prospecting",
-      "generateContacts": "najít vyhledat google firmy import"
+      "generateContacts": "najít vyhledat google firmy import",
+      "dealEntry": "zapsat zapis poznamka historie obchod hovor schuzka co se stalo"
     },
     "sections": {
       "dashboard": "domů přehled dnes",
@@ -528,6 +530,9 @@
       "calendarShareRequest": {
         "text": "{who} chce vidět tvůj kalendář ({level}). Povolíš to?",
         "someone": "Někdo z firmy"
+      },
+      "dealMeetingOutcome": {
+        "text": "Schůzka „{meeting}“ k obchodu {deal} skončila. Zapíšeš, jak to dopadlo?"
       }
     },
     "proactive": {
@@ -2944,7 +2949,10 @@
       "open": "Otevřít obchod {title}",
       "noContact": "Bez kontaktu",
       "relaunch": "Možné znovu oslovit",
-      "people": "Na obchodu: {people}"
+      "people": "Na obchodu: {people}",
+      "more": "Další možnosti obchodu {title}",
+      "writeEntry": "Zapsat do historie",
+      "openDeal": "Otevřít obchod"
     },
     "stage": {
       "rename": "Název fáze (nyní {name})",
@@ -3215,6 +3223,83 @@
       "label": "Lidé na obchodu: {people}",
       "nobody": "Nikdo",
       "andMore": "{name} a {count, plural, one {# další} few {# další} other {# dalších}}"
+    },
+    "history": {
+      "placeholder": "Zapiš, co se stalo…",
+      "fieldLabel": "Zápis do historie obchodu",
+      "save": "Zapsat",
+      "saveHint": "Zapsat (Enter)",
+      "saveEdit": "Uložit úpravu",
+      "cancelEdit": "Zrušit",
+      "mentionPeople": "Zmínit kolegu",
+      "mentionContacts": "Kontakty obchodu",
+      "files": "Přílohy",
+      "pastedImage": "Vložený obrázek",
+      "fileFailed": "{name} se nenahrál",
+      "removeFile": "Odebrat {name}",
+      "typeLabel": "Druh zápisu",
+      "anotherTime": "Stalo se jindy",
+      "attach": "Příloha",
+      "mention": "Zmínit",
+      "contact": "Kontakt",
+      "time": "Čas",
+      "when": {
+        "today": "dnes {time}",
+        "yesterday": "včera {time}"
+      },
+      "me": "Ty",
+      "someone": "Někdo",
+      "someContact": "kontakt",
+      "edited": "upraveno",
+      "editedAt": "Upraveno {when}",
+      "entryActions": "Možnosti zápisu",
+      "edit": "Upravit",
+      "delete": "Přesunout do koše",
+      "showAll": "Zobrazit vše",
+      "showLess": "Sbalit",
+      "deleteTitle": "Přesunout zápis do koše?",
+      "deleteDescription": "Zápis zmizí z historie obchodu. Obnovíš ho v Nastavení → Koš.",
+      "deleteConfirm": "Přesunout do koše",
+      "cancel": "Zrušit",
+      "close": "Zavřít",
+      "filterLabel": "Co ukázat v historii",
+      "filter": {
+        "all": "Vše",
+        "entries": "Jen zápisy",
+        "changes": "Jen změny"
+      },
+      "search": "Hledat v historii",
+      "searchPlaceholder": "Hledat v historii obchodu…",
+      "noMatch": "V historii obchodu nic takového není.",
+      "empty": {
+        "all": "Zatím tu nic není.",
+        "entries": "Zatím tu není žádný zápis.",
+        "changes": "Zatím žádné změny."
+      },
+      "dialogTitle": "Zápis k obchodu",
+      "pickDeal": "Ke kterému obchodu? Napiš název…",
+      "noDeals": "Žádný obchod tomu neodpovídá.",
+      "closedDeal": "uzavřený",
+      "otherDeal": "Jiný obchod",
+      "saved": "Zapsáno.",
+      "done": "Hotovo",
+      "errors": {
+        "tooManyFiles": "K jednomu zápisu jde přiložit nejvýš {max} souborů.",
+        "fileType": "Tenhle druh souboru přiložit nejde.",
+        "fileTooLarge": "Soubor je větší než 10 MB.",
+        "uploading": "Počkej, soubor se ještě nahrává.",
+        "tooLong": "Zápis je delší než {max} znaků.",
+        "future": "Zapsat jde jen to, co už se stalo.",
+        "failed": "Zápis se nepodařilo uložit. Text máš zpátky v poli.",
+        "notFound": "Ten obchod tu už není.",
+        "forbidden": "Do historie tohoto obchodu zapisovat nesmíš.",
+        "readOnly": "Aplikace je teď jen pro čtení.",
+        "empty": "Napiš, co se stalo.",
+        "contactNotOnDeal": "Ten kontakt na obchodu není.",
+        "fileMissing": "Příloha se nenahrála, přidej ji znovu.",
+        "fileOpen": "Přílohu se nepodařilo otevřít.",
+        "deleteFailed": "Zápis se nepodařilo přesunout do koše."
+      }
     }
   },
   "crmTasks": {
@@ -3513,7 +3598,8 @@
       "wonOn": "Vyhráno {date}",
       "lostOn": "Ztraceno {date}",
       "open": "Otevřít obchod {title}",
-      "assignee": "Na obchodu: {name}"
+      "assignee": "Na obchodu: {name}",
+      "writeEntry": "Zápis k obchodu"
     },
     "activity": {
       "title": "Historie aktivit",
@@ -3530,7 +3616,8 @@
         "meeting": "Schůzka",
         "sms": "SMS",
         "note": "Poznámka",
-        "move": "Přesun"
+        "move": "Přesun",
+        "other": "Jiné"
       },
       "when": "Kdy",
       "time": "Čas",
@@ -3538,7 +3625,10 @@
       "contentPlaceholder": "O čem jste mluvili, co bude dál",
       "save": "Uložit",
       "cancel": "Zrušit",
-      "saveFailed": "Aktivitu se nepodařilo uložit. Zkus to znovu."
+      "saveFailed": "Aktivitu se nepodařilo uložit. Zkus to znovu.",
+      "ofDeal": "k obchodu „{title}“",
+      "someDeal": "obchodu",
+      "thisContact": "tento kontakt"
     },
     "tables": {
       "label": "Tabulky kontaktů",
@@ -5195,7 +5285,8 @@
           "newMilestone": "Nový milník",
           "newNote": "Nová poznámka",
           "startTimer": "Spustit časovač",
-          "generateContacts": "Najít kontakty"
+          "generateContacts": "Najít kontakty",
+          "dealEntry": "Zápis k obchodu"
         },
         "settings": {
           "actions": {
@@ -6215,7 +6306,13 @@
             "lost": "{who} prohrál(a) obchod{title, select, none {} other { „{title}“}}",
             "stage_changed": "{who} přesunul(a) obchod{title, select, none {} other { „{title}“}}{stage, select, none {} other { do fáze {stage}}}",
             "amount_changed": "{who} změnil(a) částku obchodu{title, select, none {} other { „{title}“}}",
-            "deleted": "{who} smazal(a) obchod{title, select, none {} other { „{title}“}}"
+            "deleted": "{who} smazal(a) obchod{title, select, none {} other { „{title}“}}",
+            "logged_note": "{who} zapsal(a) poznámku k obchodu{title, select, none {} other { „{title}“}}",
+            "logged_call": "{who} zapsal(a) hovor k obchodu{title, select, none {} other { „{title}“}}",
+            "logged_meeting": "{who} zapsal(a) schůzku k obchodu{title, select, none {} other { „{title}“}}",
+            "logged_email": "{who} zapsal(a) e-mail k obchodu{title, select, none {} other { „{title}“}}",
+            "logged_sms": "{who} zapsal(a) SMS k obchodu{title, select, none {} other { „{title}“}}",
+            "logged_other": "{who} zapsal(a) do historie obchodu{title, select, none {} other { „{title}“}}"
           },
           "contact": {
             "created": "{who} přidal(a) kontakt{title, select, none {} other { „{title}“}}",
@@ -8989,6 +9086,10 @@
           "calendarShareRequest": {
             "label": "Žádost o sdílení kalendáře",
             "description": "Někdo z firmy chce vidět kalendář uživatele a žádost čeká na odpověď."
+          },
+          "dealMeetingOutcome": {
+            "label": "Po schůzce: jak to dopadlo",
+            "description": "Schůzka nebo hovor v kalendáři spojený s obchodem skončil a do historie obchodu od té doby nikdo nic nezapsal; bublina má rovnou pole pro zápis."
           }
         },
         "questions": {
@@ -15065,6 +15166,37 @@
         "name": "Oznámení v telefonu",
         "purpose": "Místo pro oznámení v telefonu; zatím je připravujeme.",
         "keywords": "oznámení notifikace upozornění push telefon"
+      },
+      "deal-history-entry": {
+        "name": "Zápis do historie",
+        "purpose": "Pole „Zapiš, co se stalo…“: napiš, co proběhlo na schůzce nebo co klient řekl, a Enter. Klávesa N do něj skočí.",
+        "keywords": "zapsat zapis poznamka historie co se stalo schuzka hovor enter",
+        "try": "**Napiš** jednu větu o obchodu a stiskni Enter."
+      },
+      "deal-history-filter": {
+        "name": "Filtr historie",
+        "purpose": "Vše, jen to, co lidé zapsali, nebo jen změny obchodu (fáze, částka, úkoly, faktury).",
+        "keywords": "filtr historie zapisy zmeny"
+      },
+      "deal-history-search": {
+        "name": "Hledat v historii",
+        "purpose": "Najde slovo v zápisech i změnách obchodu, bez diakritiky.",
+        "keywords": "hledat historie zapisy najit"
+      },
+      "deal-card-more": {
+        "name": "Možnosti obchodu na kartě",
+        "purpose": "Zápis do historie rovnou z tabule, bez otevírání obchodu (nebo klávesa N na vybrané kartě).",
+        "keywords": "karta moznosti zapsat historie tri tecky"
+      },
+      "deal-card-entry": {
+        "name": "Zapsat do historie",
+        "purpose": "Otevře malé okno jen s polem pro zápis k tomuto obchodu.",
+        "keywords": "zapsat zapis historie karta"
+      },
+      "contact-deal-entry": {
+        "name": "Zápis k obchodu",
+        "purpose": "Zapíše, co se stalo, k obchodu kontaktu; má-li kontakt víc obchodů, nejdřív si jeden vybereš.",
+        "keywords": "zapsat zapis obchod kontakt historie"
       }
     },
     "guides": {
@@ -15472,6 +15604,10 @@
     "access": {
       "access_requested": "{name} žádá o přístup do sekce {section}",
       "access_granted": "{company}: máš přístup do sekce {section}"
+    },
+    "deal": {
+      "deal_mention": "{name} tě zmínil(a) u obchodu „{title}“",
+      "deal_mention_gone": "{name} tě zmínil(a) u obchodu"
     }
   },
   "billing": {
@@ -16419,7 +16555,8 @@
         "task": "Úkol milníku",
         "event": "Událost",
         "transaction": "Transakce",
-        "recurring_payment": "Automatická platba"
+        "recurring_payment": "Automatická platba",
+        "deal_entry": "Zápis v historii obchodu"
       },
       "via": {
         "app": "v aplikaci",

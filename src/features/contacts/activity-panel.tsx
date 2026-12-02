@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   ArrowRightLeftIcon,
   CalendarCheckIcon,
+  CircleEllipsisIcon,
   HistoryIcon,
   MailIcon,
   MessageSquareIcon,
@@ -20,6 +22,8 @@ import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ActorAvatar } from "@/features/account/members";
+import { useActiveMembers } from "@/features/account/active-members";
+import { EntryTextView } from "@/features/pipeline/history/entry-text-view";
 import { TaskHistoryItem, useFinishedTasks } from "@/features/crm-tasks/history";
 import { useContactBookings } from "@/features/scheduler/booking-queries";
 import { BookingHistoryItem } from "@/features/scheduler/ui/booking-history-item";
@@ -27,7 +31,7 @@ import { useCan } from "@/features/account/workspace-queries";
 import { formatDateTime } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
-import { useActivities, useAddActivity, useDeleteActivity } from "./queries";
+import { useActivities, useAddActivity, useContactDeals, useDeleteActivity } from "./queries";
 import { ACTIVITY_MAX, activitySchema, fieldErrors, type ContactErrorKey } from "./schemas";
 import { MANUAL_ACTIVITY_TYPES, type ActivityType } from "./types";
 
@@ -40,6 +44,7 @@ export const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
   sms: MessageSquareIcon,
   note: StickyNoteIcon,
   move: ArrowRightLeftIcon,
+  other: CircleEllipsisIcon,
 };
 const ICONS = ACTIVITY_ICONS;
 
@@ -57,6 +62,18 @@ export function ActivityPanel({ contactId }: { contactId: string }) {
   const canCall = useCan("cold_calling", "call");
   const canEdit = canUpdate || canCall;
   const [adding, setAdding] = useState(false);
+  // Entries of the contact's deals (33.1): named by their deal, changed in the deal.
+  const canSeeDeals = useCan("pipeline", "view");
+  const deals = useContactDeals(contactId, canSeeDeals);
+  const members = useActiveMembers();
+  const dealTitle = useMemo(
+    () => new Map((deals.data ?? []).map((deal) => [deal.id, deal.title])),
+    [deals.data],
+  );
+  const personName = useMemo(() => {
+    const people = new Map((members.data ?? []).map((member) => [member.userId, member.name]));
+    return (id: string) => people.get(id) || null;
+  }, [members.data]);
 
   return (
     <section
@@ -117,13 +134,30 @@ export function ActivityPanel({ contactId }: { contactId: string }) {
                         {formatDateTime(new Date(activity.occurred_at), settings)}
                       </time>
                     </p>
-                    {activity.content && (
-                      <p className="text-sm whitespace-pre-line text-ink-soft">
-                        {activity.content}
-                      </p>
+                    {activity.deal_id && (
+                      <Link
+                        href={`/app/pipeline?deal=${activity.deal_id}`}
+                        className="self-start text-xs text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
+                      >
+                        {t("ofDeal", { title: dealTitle.get(activity.deal_id) ?? t("someDeal") })}
+                      </Link>
                     )}
+                    {activity.content &&
+                      (activity.deal_id ? (
+                        <div className="text-ink-soft">
+                          <EntryTextView
+                            text={activity.content}
+                            personName={personName}
+                            contactName={(id) => (id === contactId ? t("thisContact") : null)}
+                          />
+                        </div>
+                      ) : (
+                        <p className="text-sm whitespace-pre-line text-ink-soft">
+                          {activity.content}
+                        </p>
+                      ))}
                   </div>
-                  {activity.type !== "move" && canEdit && (
+                  {activity.type !== "move" && !activity.deal_id && canEdit && (
                     <button
                       type="button"
                       aria-label={t("delete")}

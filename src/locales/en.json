@@ -338,7 +338,8 @@
       "newMilestone": "New milestone",
       "newEvent": "New event",
       "startTimer": "Start timer",
-      "generateContacts": "Generate contacts"
+      "generateContacts": "Generate contacts",
+      "dealEntry": "Deal entry"
     },
     "keywords": {
       "newContact": "add create person company lead client",
@@ -346,7 +347,8 @@
       "newMilestone": "add create goal plan",
       "newEvent": "add create meeting appointment calendar call",
       "startTimer": "cold calling prospecting stopwatch time",
-      "generateContacts": "find leads google places import"
+      "generateContacts": "find leads google places import",
+      "dealEntry": "write note history deal call meeting log what happened"
     },
     "sections": {
       "dashboard": "home overview today",
@@ -528,6 +530,9 @@
       "calendarShareRequest": {
         "text": "{who} wants to see your calendar ({level}). Will you allow it?",
         "someone": "Someone in the company"
+      },
+      "dealMeetingOutcome": {
+        "text": "The meeting “{meeting}” of the deal {deal} is over. Will you write down how it went?"
       }
     },
     "proactive": {
@@ -2944,7 +2949,10 @@
       "open": "Open deal {title}",
       "noContact": "No contact",
       "relaunch": "Could be approached again",
-      "people": "On it: {people}"
+      "people": "On it: {people}",
+      "more": "More options for the deal {title}",
+      "writeEntry": "Write into history",
+      "openDeal": "Open deal"
     },
     "stage": {
       "rename": "Stage name (currently {name})",
@@ -3215,6 +3223,83 @@
       "label": "People on the deal: {people}",
       "nobody": "Nobody",
       "andMore": "{name} and {count} more"
+    },
+    "history": {
+      "placeholder": "Write what happened…",
+      "fieldLabel": "Entry in the deal's history",
+      "save": "Save entry",
+      "saveHint": "Save (Enter)",
+      "saveEdit": "Save changes",
+      "cancelEdit": "Cancel",
+      "mentionPeople": "Mention a colleague",
+      "mentionContacts": "Contacts of the deal",
+      "files": "Files",
+      "pastedImage": "Pasted image",
+      "fileFailed": "{name} did not upload",
+      "removeFile": "Remove {name}",
+      "typeLabel": "Kind of entry",
+      "anotherTime": "Happened another time",
+      "attach": "Attach",
+      "mention": "Mention",
+      "contact": "Contact",
+      "time": "Time",
+      "when": {
+        "today": "today {time}",
+        "yesterday": "yesterday {time}"
+      },
+      "me": "You",
+      "someone": "Someone",
+      "someContact": "a contact",
+      "edited": "edited",
+      "editedAt": "Edited {when}",
+      "entryActions": "Entry options",
+      "edit": "Edit",
+      "delete": "Move to trash",
+      "showAll": "Show all",
+      "showLess": "Show less",
+      "deleteTitle": "Move the entry to the trash?",
+      "deleteDescription": "The entry leaves the deal's history. You can restore it in Settings → Trash.",
+      "deleteConfirm": "Move to trash",
+      "cancel": "Cancel",
+      "close": "Close",
+      "filterLabel": "What to show in the history",
+      "filter": {
+        "all": "All",
+        "entries": "Only entries",
+        "changes": "Only changes"
+      },
+      "search": "Search the history",
+      "searchPlaceholder": "Search the deal's history…",
+      "noMatch": "Nothing like that in the deal's history.",
+      "empty": {
+        "all": "Nothing here yet.",
+        "entries": "No entries yet.",
+        "changes": "No changes yet."
+      },
+      "dialogTitle": "Deal entry",
+      "pickDeal": "Which deal? Type its name…",
+      "noDeals": "No deal matches.",
+      "closedDeal": "closed",
+      "otherDeal": "Another deal",
+      "saved": "Saved.",
+      "done": "Done",
+      "errors": {
+        "tooManyFiles": "One entry takes at most {max} files.",
+        "fileType": "This kind of file can't be attached.",
+        "fileTooLarge": "The file is larger than 10 MB.",
+        "uploading": "Wait, a file is still uploading.",
+        "tooLong": "The entry is longer than {max} characters.",
+        "future": "Only what has already happened can be written down.",
+        "failed": "The entry could not be saved. Your text is back in the field.",
+        "notFound": "That deal is not here any more.",
+        "forbidden": "You may not write into this deal's history.",
+        "readOnly": "The app is read-only right now.",
+        "empty": "Write what happened.",
+        "contactNotOnDeal": "That contact is not on the deal.",
+        "fileMissing": "A file did not upload; add it again.",
+        "fileOpen": "The file could not be opened.",
+        "deleteFailed": "The entry could not be moved to the trash."
+      }
     }
   },
   "crmTasks": {
@@ -3513,7 +3598,8 @@
       "wonOn": "Won {date}",
       "lostOn": "Lost {date}",
       "open": "Open deal {title}",
-      "assignee": "On it: {name}"
+      "assignee": "On it: {name}",
+      "writeEntry": "Deal entry"
     },
     "activity": {
       "title": "Activity history",
@@ -3530,7 +3616,8 @@
         "meeting": "Meeting",
         "sms": "Text message",
         "note": "Note",
-        "move": "Moved"
+        "move": "Moved",
+        "other": "Other"
       },
       "when": "When",
       "time": "Time",
@@ -3538,7 +3625,10 @@
       "contentPlaceholder": "What you talked about, what comes next",
       "save": "Save",
       "cancel": "Cancel",
-      "saveFailed": "The activity could not be saved. Try again."
+      "saveFailed": "The activity could not be saved. Try again.",
+      "ofDeal": "on the deal “{title}”",
+      "someDeal": "a deal",
+      "thisContact": "this contact"
     },
     "tables": {
       "label": "Contact tables",
@@ -5195,7 +5285,8 @@
           "newMilestone": "New milestone",
           "newNote": "New note",
           "startTimer": "Start timer",
-          "generateContacts": "Find contacts"
+          "generateContacts": "Find contacts",
+          "dealEntry": "Deal entry"
         },
         "settings": {
           "actions": {
@@ -6215,7 +6306,13 @@
             "lost": "{who} lost the deal{title, select, none {} other { “{title}”}}",
             "stage_changed": "{who} moved the deal{title, select, none {} other { “{title}”}}{stage, select, none {} other { to {stage}}}",
             "amount_changed": "{who} changed the amount of the deal{title, select, none {} other { “{title}”}}",
-            "deleted": "{who} deleted the deal{title, select, none {} other { “{title}”}}"
+            "deleted": "{who} deleted the deal{title, select, none {} other { “{title}”}}",
+            "logged_note": "{who} wrote a note on the deal{title, select, none {} other { “{title}”}}",
+            "logged_call": "{who} logged a call on the deal{title, select, none {} other { “{title}”}}",
+            "logged_meeting": "{who} logged a meeting on the deal{title, select, none {} other { “{title}”}}",
+            "logged_email": "{who} logged an e-mail on the deal{title, select, none {} other { “{title}”}}",
+            "logged_sms": "{who} logged a text message on the deal{title, select, none {} other { “{title}”}}",
+            "logged_other": "{who} wrote into the deal's history{title, select, none {} other { “{title}”}}"
           },
           "contact": {
             "created": "{who} added the contact{title, select, none {} other { “{title}”}}",
@@ -8989,6 +9086,10 @@
           "calendarShareRequest": {
             "label": "Calendar sharing request",
             "description": "Someone in the company wants to see the user's calendar and the request waits for an answer."
+          },
+          "dealMeetingOutcome": {
+            "label": "After a meeting: how it went",
+            "description": "A meeting or call in the calendar linked to a deal ended and nobody has written into the deal's history since; the bubble has the field to write it."
           }
         },
         "questions": {
@@ -15065,6 +15166,37 @@
         "name": "Notifications on your phone",
         "purpose": "The place for notifications on your phone; they're coming soon.",
         "keywords": "notifications alerts push phone"
+      },
+      "deal-history-entry": {
+        "name": "Entry in the history",
+        "purpose": "The field “Write what happened…”: what came out of a meeting or what the client said, then Enter. The N key jumps into it.",
+        "keywords": "write note log history what happened meeting call enter",
+        "try": "**Write** one sentence about the deal and press Enter."
+      },
+      "deal-history-filter": {
+        "name": "History filter",
+        "purpose": "All, only what people wrote, or only the deal's changes (stage, amount, tasks, invoices).",
+        "keywords": "filter history entries changes"
+      },
+      "deal-history-search": {
+        "name": "Search the history",
+        "purpose": "Finds a word in the entries and changes of the deal, accents or not.",
+        "keywords": "search history entries find"
+      },
+      "deal-card-more": {
+        "name": "Deal options on the card",
+        "purpose": "Write into the history right from the board, without opening the deal (or press N on a chosen card).",
+        "keywords": "card options write history three dots"
+      },
+      "deal-card-entry": {
+        "name": "Write into history",
+        "purpose": "Opens a small window with only the field for an entry to this deal.",
+        "keywords": "write entry history card"
+      },
+      "contact-deal-entry": {
+        "name": "Deal entry",
+        "purpose": "Writes what happened to the contact's deal; with more deals you pick one first.",
+        "keywords": "write entry deal contact history note"
       }
     },
     "guides": {
@@ -15472,6 +15604,10 @@
     "access": {
       "access_requested": "{name} asks for access to {section}",
       "access_granted": "{company}: you now have access to {section}"
+    },
+    "deal": {
+      "deal_mention": "{name} mentioned you on the deal “{title}”",
+      "deal_mention_gone": "{name} mentioned you on a deal"
     }
   },
   "billing": {
@@ -16419,7 +16555,8 @@
         "task": "Milestone task",
         "event": "Event",
         "transaction": "Transaction",
-        "recurring_payment": "Recurring payment"
+        "recurring_payment": "Recurring payment",
+        "deal_entry": "Entry in a deal's history"
       },
       "via": {
         "app": "in the app",

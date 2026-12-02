@@ -402,6 +402,37 @@ export function formatEditedAt(
 }
 
 /**
+ * When an entry of a history happened, as the timeline says it (33.1): "today"
+ * or "yesterday" with the clock time, else the date and time. Days in the
+ * user's zone; the words come from the translations, the rest is formatted
+ * here. `exact` is the full date and time for the hover title.
+ */
+export type DayMoment = {
+  day: "today" | "yesterday" | null;
+  time: string;
+  date: string;
+  exact: string;
+};
+
+export function dayMoment(
+  instant: Date,
+  now: Date,
+  settings: FormatSettings = DEFAULT_FORMAT_SETTINGS,
+): DayMoment {
+  const day = todayIsoDate(settings, instant);
+  const today = todayIsoDate(settings, now);
+  const days = Math.round(
+    (isoDateToLocal(today).getTime() - isoDateToLocal(day).getTime()) / 86_400_000,
+  );
+  return {
+    day: days === 0 ? "today" : days === 1 ? "yesterday" : null,
+    time: formatTime(instant, settings),
+    date: formatDate(instant, settings),
+    exact: formatDateTime(instant, settings),
+  };
+}
+
+/**
  * When someone was last in the app, the way people say it (30.5): a moment
  * ago (under 5 minutes), minutes under an hour, hours the same day (or under
  * 6 hours, past midnight), yesterday, the weekday within a week, then only

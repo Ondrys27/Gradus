@@ -8,7 +8,8 @@ import type { Json } from "@/types/database";
  * deletes are kept here as their Undo records and come back through the
  * person's own client. Everything is restorable for the retention set in
  * the administration (TRASH_RETENTION_DEFAULT days), then purge_trash()
- * removes it for good. Notes keep their own trash (30 days).
+ * removes it for good. Notes keep their own trash (30 days). An entry of a
+ * deal's history deleted in the app waits here too (kept by the server).
  */
 
 export const TRASH_KINDS = [
@@ -19,6 +20,8 @@ export const TRASH_KINDS = [
   "event",
   "transaction",
   "recurring_payment",
+  /** An entry of a deal's history deleted in the app (33.1). */
+  "deal_entry",
 ] as const;
 export type TrashKind = (typeof TRASH_KINDS)[number];
 

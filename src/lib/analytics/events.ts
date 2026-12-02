@@ -712,6 +712,25 @@ export const EVENTS = {
   }),
   deal_contact_updated: event("pipeline", "client", true, { what: oneOf(["note", "primary"]) }),
   deal_contact_removed: event("pipeline", "client", true, { primary: bool() }),
+  /**
+   * Quick entry into a deal's history (33.1): where it was written, its kind,
+   * whether it happened another time, how many files, colleagues and contacts
+   * it names. Never the text.
+   */
+  deal_entry_created: event("pipeline", "server", true, {
+    from: oneOf(["detail", "card", "contact", "quick", "search", "grady", "bubble"]),
+    type: oneOf(ACTIVITY_TYPES),
+    backdated: bool(),
+    files: count(),
+    mentions: count(),
+    contacts: count(),
+  }),
+  deal_entry_updated: event("pipeline", "server", true, {
+    type: oneOf(ACTIVITY_TYPES),
+    own: bool(),
+    files: count(),
+  }),
+  deal_entry_deleted: event("pipeline", "server", true, { own: bool() }),
   pipeline_stage_edited: event("pipeline", "client", true, {
     action: oneOf(["create", "rename", "reorder", "remove", "deposit"]),
   }),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { FileTextIcon, MailIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -40,8 +40,9 @@ import { CurrencyPicker } from "@/components/ui/currency-picker";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useIsPhone } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
-import { DealActivityTimeline } from "./deal-activity-timeline";
 import { DealContacts } from "./deal-contacts";
+import { DealHistory } from "./history/deal-history";
+import { isTypingTarget } from "./history/shortcut";
 import { DealPeopleSelect } from "./deal-people";
 import { CompletionReward } from "@/features/workers/rewards/completion-reward";
 import { DealRewardSplit } from "@/features/workers/rewards/deal-split-card";
@@ -174,17 +175,30 @@ function DetailBody({
     </div>
   );
   const notes = <DealNotes deal={deal} canEdit={canEdit} onSave={save} onClose={onClose} />;
+  const entryField = useRef<HTMLTextAreaElement | null>(null);
+  const [focusEntry, setFocusEntry] = useState(0);
+  // N in an open deal jumps into "Zapiš, co se stalo…" (on a phone through its tab).
+  useEffect(() => {
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.key.toLowerCase() !== "n" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || isTypingTarget(event.target)) return;
+      if (!entryField.current && !isPhone) return;
+      event.preventDefault();
+      setTab("history");
+      setFocusEntry((value) => value + 1);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isPhone]);
+  useEffect(() => {
+    if (!focusEntry) return;
+    const node = entryField.current;
+    if (!node) return;
+    node.scrollIntoView({ block: "center", behavior: "smooth" });
+    node.focus({ preventScroll: true });
+  }, [focusEntry, tab]);
   const history = (
-    <section
-      aria-labelledby={`deal-history-${deal.id}`}
-      data-tutorial="deal-history"
-      className="flex flex-col gap-3"
-    >
-      <h3 id={`deal-history-${deal.id}`} className="micro-label">
-        {t("history")}
-      </h3>
-      <DealActivityTimeline deal={deal} />
-    </section>
+    <DealHistory deal={deal} headingId={`deal-history-${deal.id}`} inputRef={entryField} />
   );
   const actions = (
     <div className="flex flex-col gap-4">

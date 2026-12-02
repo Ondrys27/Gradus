@@ -2,7 +2,14 @@
 
 import type { KeyboardEvent } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { CalendarIcon, RotateCcwIcon } from "lucide-react";
+import { Menu } from "@base-ui/react/menu";
+import {
+  CalendarIcon,
+  EllipsisIcon,
+  NotebookPenIcon,
+  RotateCcwIcon,
+  SquareArrowOutUpRightIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -15,6 +22,8 @@ import { contactLabel } from "./board-logic";
 import { dealAssigneeIds } from "./assignees";
 import { PeopleFaces, usePeopleLabel } from "./deal-people";
 import { useAssignees } from "@/features/crm-tasks/queries";
+import { useDealEntryOpener } from "./history/entry-opener";
+import { isTypingTarget } from "./history/shortcut";
 import type { Deal } from "./types";
 
 type BodyProps = {
@@ -22,11 +31,13 @@ type BodyProps = {
   relaunchable: boolean;
   /** Cards of a lost stage are dimmed. */
   muted: boolean;
+  /** Room in the corner for the card's ⋯ menu. */
+  menuRoom?: boolean;
   className?: string;
 };
 
 /** What a card shows: title, amount, contact avatar and date. Also drawn inside the drag overlay. */
-export function DealCardBody({ deal, relaunchable, muted, className }: BodyProps) {
+export function DealCardBody({ deal, relaunchable, muted, menuRoom, className }: BodyProps) {
   const t = useTranslations("pipeline.card");
   const settings = useFormatSettings();
   const seeAmounts = useCan("pipeline", "see_amounts");
@@ -44,7 +55,7 @@ export function DealCardBody({ deal, relaunchable, muted, className }: BodyProps
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className={cn("flex items-start justify-between gap-2", menuRoom && "pr-10 mouse:pr-7")}>
         <span className="min-w-0 text-sm font-semibold break-words text-ink">
           {deal.title}
           <DemoBadge show={deal.is_demo} className="ml-1.5 align-middle" />
@@ -89,41 +100,99 @@ type CardProps = BodyProps & {
 
 export function DealCard({ deal, relaunchable, muted, draggable, onOpen }: CardProps) {
   const t = useTranslations("pipeline.card");
+  const openEntry = useDealEntryOpener();
+  // Writing into the history needs the right to update the deal (read-only: none).
+  const canWrite = useCan("pipeline", "update");
+  const writeEntry = openEntry && canWrite ? () => openEntry(deal.id) : null;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: deal.id,
     disabled: !draggable,
     data: { type: "deal", deal },
   });
 
-  // Space belongs to the keyboard drag; Enter opens the deal.
+  // Space belongs to the keyboard drag; Enter opens the deal; N writes into its history.
   function handleKeyDown(event: KeyboardEvent) {
     listeners?.onKeyDown?.(event);
-    if (event.key === "Enter" && !event.defaultPrevented) onOpen(deal);
+    if (event.defaultPrevented) return;
+    if (event.key === "Enter") onOpen(deal);
+    else if (
+      writeEntry &&
+      event.key.toLowerCase() === "n" &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !isTypingTarget(event.target)
+    ) {
+      event.preventDefault();
+      writeEntry();
+    }
   }
 
   return (
-    <div
-      ref={setNodeRef}
-      {...attributes}
-      // Only dragging may be off; the card always opens the deal.
-      aria-disabled={undefined}
-      {...listeners}
-      onKeyDown={handleKeyDown}
-      onClick={() => onOpen(deal)}
-      data-tutorial="deal-card"
-      aria-label={t("open", { title: deal.title })}
-      className={cn(
-        "cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-violet/40",
-        draggable && "mouse:cursor-grab",
-        isDragging && "opacity-30",
+    <div className="relative">
+      <div
+        ref={setNodeRef}
+        {...attributes}
+        // Only dragging may be off; the card always opens the deal.
+        aria-disabled={undefined}
+        {...listeners}
+        onKeyDown={handleKeyDown}
+        onClick={() => onOpen(deal)}
+        data-tutorial="deal-card"
+        aria-label={t("open", { title: deal.title })}
+        aria-keyshortcuts={writeEntry ? "N" : undefined}
+        className={cn(
+          "cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-violet/40",
+          draggable && "mouse:cursor-grab",
+          isDragging && "opacity-30",
+        )}
+      >
+        <DealCardBody
+          deal={deal}
+          relaunchable={relaunchable}
+          muted={muted}
+          menuRoom={Boolean(writeEntry)}
+          className="hover:border-line-strong"
+        />
+      </div>
+      {writeEntry && !isDragging && (
+        <Menu.Root>
+          <Menu.Trigger
+            aria-label={t("more", { title: deal.title })}
+            title={t("more", { title: deal.title })}
+            data-tutorial="deal-card-more"
+            // In the card's corner on purpose: the card keeps room for it (menuRoom).
+            data-mobile-ok="overlap"
+            className="absolute top-0 right-0 grid size-11 cursor-pointer place-items-center rounded-xl text-ink-muted outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40 aria-expanded:text-ink mouse:top-1.5 mouse:right-1.5 mouse:size-7"
+          >
+            <EllipsisIcon aria-hidden className="size-4" />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner sideOffset={4} align="end" className="z-popover">
+              <Menu.Popup className="min-w-52 rounded-xl border border-line-strong bg-surface p-1.5 shadow-popover outline-none">
+                <Menu.Item
+                  onClick={writeEntry}
+                  data-tutorial="deal-card-entry"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-ink-soft outline-none data-highlighted:bg-surface-hover data-highlighted:text-ink mouse:min-h-9"
+                >
+                  <NotebookPenIcon aria-hidden className="size-4" />
+                  <span className="flex-1">{t("writeEntry")}</span>
+                  <kbd className="rounded border border-line px-1 text-[10px] text-ink-muted">
+                    N
+                  </kbd>
+                </Menu.Item>
+                <Menu.Item
+                  onClick={() => onOpen(deal)}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-ink-soft outline-none data-highlighted:bg-surface-hover data-highlighted:text-ink mouse:min-h-9"
+                >
+                  <SquareArrowOutUpRightIcon aria-hidden className="size-4" />
+                  {t("openDeal")}
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       )}
-    >
-      <DealCardBody
-        deal={deal}
-        relaunchable={relaunchable}
-        muted={muted}
-        className="hover:border-line-strong"
-      />
     </div>
   );
 }

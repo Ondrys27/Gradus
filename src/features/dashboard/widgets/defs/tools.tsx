@@ -6,6 +6,7 @@ import {
   CalendarPlusIcon,
   FlagIcon,
   ListPlusIcon,
+  MessageSquareTextIcon,
   NotebookPenIcon,
   PinIcon,
   PlayIcon,
@@ -267,6 +268,7 @@ const ACTION_ICONS: Record<QuickActionKey, LucideIcon> = {
   newNote: NotebookPenIcon,
   startTimer: PlayIcon,
   generateContacts: SparklesIcon,
+  dealEntry: MessageSquareTextIcon,
 };
 
 function QuickActions({ size, settings }: { size: WidgetSize; settings: WidgetSettings }) {

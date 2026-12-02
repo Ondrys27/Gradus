@@ -145,6 +145,12 @@ export type RuleInputs = {
    * callers from before the plan.
    */
   cashLow?: CashLowInput | null;
+  /**
+   * Meetings of the user's deals that ended lately with nothing written into
+   * the deal's history since they began (33.1): "Zapsat, jak to dopadlo?".
+   * Optional for callers from before.
+   */
+  meetingsToNote?: { eventId: string; dealId: string; deal: string; meeting: string }[];
 };
 
 export type RuleSuggestion = {
@@ -321,6 +327,20 @@ export function ruleSuggestions(inputs: RuleInputs): RuleSuggestion[] {
         kind: "open",
         href: bookingAppPath(booking.id),
         params: { guest: booking.guest, type: booking.type, startsAt: booking.startsAt },
+      },
+    });
+  }
+
+  // After a meeting of a deal: one line written now is worth more than a memory tomorrow.
+  for (const meeting of (inputs.meetingsToNote ?? []).slice(0, PER_RULE_LIMIT)) {
+    out.push({
+      type: "dealMeetingOutcome",
+      dedupeKey: `dealMeetingOutcome:${meeting.eventId}`,
+      text: `How did the meeting go: ${meeting.deal}`,
+      action: {
+        kind: "open",
+        href: `/app/pipeline?deal=${meeting.dealId}`,
+        params: { deal: meeting.deal, meeting: meeting.meeting, dealId: meeting.dealId },
       },
     });
   }

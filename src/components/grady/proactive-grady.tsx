@@ -30,6 +30,7 @@ import { Grady, GRADY_SIZES, type GradyState } from "./grady";
 import { NoticePager, NoticeSlide, queueKeyDown } from "./notice-queue";
 import { SpeechBubble, TypedText } from "./speech-bubble";
 import { useSuggestionText } from "./suggestion-card";
+import { EntryField } from "@/features/pipeline/history/entry-dialog";
 
 /** How often the browser looks whether Grady may appear; the check itself is local. */
 const TICK_MS = 5_000;
@@ -306,6 +307,7 @@ function ProactiveBody({
   const router = useRouter();
   const reaction = useProactiveReaction();
   const suggestionText = useSuggestionText();
+  const { user } = useSession();
   const [added, setAdded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [answer, setAnswer] = useState("");
@@ -409,6 +411,24 @@ function ProactiveBody({
           ))}
         </ul>
       )}
+
+      {!added &&
+        item.type === "dealMeetingOutcome" &&
+        typeof item.action.params?.dealId === "string" && (
+          <div className="mt-3">
+            <EntryField
+              dealId={item.action.params.dealId}
+              spaceId={user.id}
+              from="bubble"
+              compact
+              autoFocus={false}
+              onSaved={() => {
+                reaction.mutate({ id: item.id, reaction: "open" });
+                finished();
+              }}
+            />
+          </div>
+        )}
 
       {!added && question && (
         <div className="mt-3 flex flex-col gap-2">

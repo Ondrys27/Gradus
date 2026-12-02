@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CheckIcon, KanbanIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -36,6 +36,8 @@ import {
 import { isHealthTile, type HealthTile } from "./health";
 import { PipelineHealthPanel } from "./health-tiles";
 import { DealFormDialog } from "./deal-form-dialog";
+import { DealEntryDialog } from "./history/entry-dialog";
+import { DealEntryOpener } from "./history/entry-opener";
 import { LostReasonDialog } from "./lost-reason-dialog";
 import {
   useContactDealIds,
@@ -95,7 +97,23 @@ export function PipelineView() {
     setSeenRequest(requestedDeal);
     if (requestedDeal) setOpenId(requestedDeal);
   }
+  // The quick entry (33.1): a card's ⋯ menu and N give the deal; "Zápis k
+  // obchodu" (dashboard, ⌘K) comes as ?new=entry and lets the deal be picked.
+  const canWriteEntry = useCan("pipeline", "update");
+  const [entryFor, setEntryFor] = useState<{ dealId: string | null; from: "card" | "quick" } | null>(
+    null,
+  );
+  const openEntryFor = useCallback(
+    (dealId: string) => setEntryFor({ dealId, from: "card" }),
+    [],
+  );
   useUrlIntent("new", (value) => {
+    if (value === "entry") {
+      if (!canWriteEntry) return;
+      if (dealsQuery.isPending) return false;
+      setEntryFor({ dealId: null, from: "quick" });
+      return;
+    }
     if (value !== "deal" || !canCreate) return;
     if (stagesQuery.isPending) return false;
     if (stagesQuery.data?.length) setCreating({ stageId: null });
@@ -277,10 +295,20 @@ export function PipelineView() {
       </>
     );
 
+  const entryChoices = useMemo(
+    () =>
+      deals.map((deal) => ({
+        id: deal.id,
+        title: deal.title,
+        open: deal.won_at === null && deal.lost_at === null,
+      })),
+    [deals],
+  );
   const loading = stagesQuery.isPending || dealsQuery.isPending;
   const failed = stagesQuery.isError || dealsQuery.isError;
 
   return (
+    <DealEntryOpener.Provider value={openEntryFor}>
     <div className="flex flex-col gap-6">
       <MarkSeenOnVisit section="pipeline" />
       <PageHeader title={tNav("pipeline")} description={t("description")} actions={headerActions} />
@@ -419,6 +447,16 @@ export function PipelineView() {
         dealCount={removing ? deals.filter((deal) => deal.stage_id === removing.id).length : 0}
         onClose={() => setRemoving(null)}
       />
+      <DealEntryDialog
+        open={entryFor !== null}
+        onOpenChange={(open) => {
+          if (!open) setEntryFor(null);
+        }}
+        choices={entryChoices}
+        dealId={entryFor?.dealId ?? null}
+        from={entryFor?.from ?? "card"}
+      />
     </div>
+    </DealEntryOpener.Provider>
   );
 }

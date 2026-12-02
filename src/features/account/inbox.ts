@@ -71,7 +71,9 @@ export type AccountNotification = {
     | "booking_scheduled"
     /** A worker asks the owner for a section; the owner opened one to the worker (32.1). */
     | "access_requested"
-    | "access_granted";
+    | "access_granted"
+    /** A colleague mentioned the account in a deal's history (33.1). */
+    | "deal_mention";
   workerId: string | null;
   workerName: string | null;
   createdAt: string;
@@ -93,6 +95,8 @@ export type AccountNotification = {
   bookingId?: string | null;
   /** The section asked for or opened (32.1). */
   section?: string | null;
+  /** The deal of a mention (33.1); its title in `title` while the account sees it. */
+  dealId?: string | null;
 };
 
 export type Inbox = { invites: PendingInvite[]; notifications: AccountNotification[] };
@@ -122,6 +126,7 @@ const KINDS = new Set([
   "booking_scheduled",
   "access_requested",
   "access_granted",
+  "deal_mention",
 ]);
 
 const CALENDAR_KINDS = new Set([
@@ -184,6 +189,18 @@ export function bookingNotificationHref(
   return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
 }
 
+/** Where a mention in a deal's history leads: the deal, through its company when that is not the open one. */
+export function dealNotificationHref(
+  note: Pick<AccountNotification, "spaceId" | "dealId">,
+  activeSpace: string,
+): string {
+  const path = note.dealId
+    ? `/app/pipeline?deal=${encodeURIComponent(note.dealId)}`
+    : "/app/pipeline";
+  if (!note.spaceId || note.spaceId === activeSpace) return path;
+  return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
+}
+
 /** Where a notification of notes leads: the note or folder, through its company when that is not the open one. */
 export function noteNotificationHref(
   note: Pick<AccountNotification, "spaceId" | "noteId" | "folderId">,
@@ -215,7 +232,7 @@ export function useInbox() {
         supabase
           .from("account_notifications")
           .select(
-            "id, kind, worker_id, created_at, read_at, space_id, note_id, folder_id, item_count, calendar_request_id, event_id, share_level, booking_id, section",
+            "id, kind, worker_id, created_at, read_at, space_id, note_id, folder_id, item_count, calendar_request_id, event_id, share_level, booking_id, section, deal_id",
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
@@ -283,6 +300,18 @@ export function useInbox() {
           });
         }
       }
+      // Mentions in a deal's history: who wrote it and the deal, while the account sees it (33.1).
+      const dealIds = notes.data
+        .filter((note) => note.kind === "deal_mention")
+        .map((note) => note.id);
+      const dealLabels = new Map<string, { actor: string | null; title: string | null }>();
+      if (dealIds.length) {
+        const { data, error } = await supabase.rpc("deal_notification_labels", { _ids: dealIds });
+        if (error) throw error;
+        for (const row of data ?? []) {
+          dealLabels.set(row.id, { actor: row.actor_name || null, title: row.deal_title ?? null });
+        }
+      }
       // The people the notifications are about are the account's own workers.
       const workerIds = [
         ...new Set(notes.data.flatMap((note) => (note.worker_id ? [note.worker_id] : []))),
@@ -345,11 +374,13 @@ export function useInbox() {
                     labels.get(note.id)?.actor ??
                     calendarLabels.get(note.id)?.actor ??
                     bookingLabels.get(note.id)?.actor ??
+                    dealLabels.get(note.id)?.actor ??
                     null,
                   title:
                     labels.get(note.id)?.title ??
                     calendarLabels.get(note.id)?.title ??
                     bookingLabels.get(note.id)?.guest ??
+                    dealLabels.get(note.id)?.title ??
                     null,
                   itemCount: note.item_count ?? null,
                   calendarRequestId: note.calendar_request_id ?? null,
@@ -360,6 +391,7 @@ export function useInbox() {
                     null,
                   bookingId: note.booking_id ?? null,
                   section: note.section ?? null,
+                  dealId: note.deal_id ?? null,
                   shareLevel: note.share_level ?? null,
                   requestStatus: calendarLabels.get(note.id)?.status ?? null,
                 },

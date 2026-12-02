@@ -93,6 +93,7 @@ export const PROACTIVE_SUGGESTION_TYPES = [
   "bookingPending",
   "bookingNew",
   "calendarShareRequest",
+  "dealMeetingOutcome",
 ] as const;
 export type ProactiveSuggestionType = (typeof PROACTIVE_SUGGESTION_TYPES)[number];
 
