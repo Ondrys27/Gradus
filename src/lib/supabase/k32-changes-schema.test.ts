@@ -476,6 +476,23 @@ describe("trusted devices", () => {
     expect(audit.n).toBeGreaterThan(3);
   });
 
+  it("go with the role: a removed admin invited back has no trusted browser left (K32)", async () => {
+    await asUser(owner);
+    await db.query(`select public.admin_set_trusted_devices(true)`);
+    const device = await addDevice(admin);
+    await asUser(owner);
+    await db.query(`select public.admin_remove($1)`, [admin]);
+    await asServer();
+    await db.query(`insert into public.user_roles (user_id, role, level) values ($1, 'admin', 'full')`, [admin]);
+    const { revoked } = await one<{ revoked: boolean }>(
+      `select revoked_at is not null as revoked from public.admin_trusted_devices where id = $1`,
+      [device.id],
+    );
+    expect(revoked).toBe(true);
+    const { opened } = await openTrusted(admin, device);
+    expect(opened).toBe(false);
+  });
+
   it("are closed to clients", async () => {
     await asUser(owner);
     await expect(db.query(`select 1 from public.admin_trusted_devices limit 1`)).rejects.toThrow(/permission denied/);

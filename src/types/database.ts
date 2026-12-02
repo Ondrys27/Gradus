@@ -8261,6 +8261,10 @@ export type Database = {
         Args: { _kind: string; _space: string; _summary: Json }
         Returns: Json
       }
+      activity_masked_scope: {
+        Args: { _kind: string; _object: string; _space: string; _summary: Json }
+        Returns: Json
+      }
       activity_mcp_grant: { Args: Record<PropertyKey, never>; Returns: string }
       activity_title: { Args: { _text: string }; Returns: string }
       activity_via: { Args: Record<PropertyKey, never>; Returns: string }

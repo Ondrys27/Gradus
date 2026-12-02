@@ -556,9 +556,19 @@ export function faqPlanFor(
   );
 }
 
-/** Whether a question and its answer belong in the FAQ: about the app, of its users, nothing personal. */
+/**
+ * Whether a question and its answer may start an entry of the FAQ: about the
+ * app, of its users, nothing personal. A question the cleaning changed (a
+ * name, a number, a quote) is not: the model saw it and its answer may
+ * repeat it, and the entry keeps the answer for everyone. "You do not have
+ * it" is not either: it is the answer for one person's rights, not for the
+ * people who later read it (an owner would be told to ask the owner).
+ */
 export function faqEligible(input: { question: string; audience: GuideAudience; kind: GuidePlan["kind"] | "failed" }) {
-  return input.audience.kind !== "admin" && input.kind !== "chat" && input.kind !== "failed" && !hasPersonalData(input.question);
+  if (input.audience.kind === "admin" || hasPersonalData(input.question)) return false;
+  if (input.kind === "chat" || input.kind === "failed" || input.kind === "noRight") return false;
+  const asked = input.question.replace(/\s+/g, " ").trim();
+  return !scrubQuestion(asked, guideKeepWords()).includes("…") || asked.includes("…");
 }
 
 /**

@@ -397,6 +397,11 @@ describe("the same question in other words (32.3)", () => {
     expect(faqEligible({ question: "Jak přidám obchod?", audience: OWNER, kind: "failed" })).toBe(false);
     expect(faqEligible({ question: "Jak přidám uživatele?", audience: FULL_ADMIN, kind: "steps" })).toBe(false);
     expect(faqEligible({ question: "Jak pošlu fakturu na jan@firma.cz?", audience: OWNER, kind: "steps" })).toBe(false);
+    // The model saw the name or the number; its answer may repeat it.
+    expect(faqEligible({ question: "Jak přesunu Honzu Nováka do Klientů?", audience: OWNER, kind: "steps" })).toBe(false);
+    expect(faqEligible({ question: "Jak přidám 3 úkoly najednou?", audience: OWNER, kind: "steps" })).toBe(false);
+    // An answer for one person's rights only.
+    expect(faqEligible({ question: "Jak přidám obchod?", audience: OWNER, kind: "noRight" })).toBe(false);
   });
 
   it("keeps the question for the FAQ without names", () => {
