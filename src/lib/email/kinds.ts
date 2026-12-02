@@ -28,6 +28,8 @@ export const EMAIL_KINDS = [
   "booking_guest",
   "booking_host",
   "booking_reminder",
+  "task_notification",
+  "task_digest",
 ] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 

@@ -10,6 +10,9 @@ import { Input, Textarea } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { useTaskNoteTemplates } from "@/features/notes/link-queries";
 import { WorkNotes } from "@/features/notes/work-notes";
+import { useWorkspaceId } from "@/features/account/workspace-queries";
+import { TaskCollabPanel } from "@/features/task-collab/task-collab-panel";
+import { ViaBadge } from "@/features/task-collab/via-badge";
 import { RewardPriceField, useRewardPrice } from "@/features/workers/rewards/reward-price-field";
 import { useCreateTask, useUpdateTask } from "./queries";
 import {
@@ -82,13 +85,16 @@ function TaskFields({
   // The reward for completion (28.2): whoever of the workers ticks the task off gets it.
   const price = useRewardPrice(
     { kind: "task" },
-    editing ? { amount: editing.reward_amount ?? null, currency: editing.reward_currency ?? null } : null,
+    editing
+      ? { amount: editing.reward_amount ?? null, currency: editing.reward_currency ?? null }
+      : null,
   );
   const [savedId, setSavedId] = useState<string | null>(null);
   const [priceFailed, setPriceFailed] = useState(false);
   const pending = create.isPending || update.isPending;
   const locked = editing ? openSubtasks(tasks, editing.id) > 0 : false;
   const noteTemplates = useTaskNoteTemplates(milestoneId, !!editing);
+  const space = useWorkspaceId();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -129,59 +135,81 @@ function TaskFields({
   const descriptionError = errors.description && t(`errors.${errors.description}`);
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <FormField id="task-title" label={t("tasks.form.name")} error={titleError}>
-        <Input
-          {...fieldA11y("task-title", titleError)}
-          value={title}
-          maxLength={TITLE_MAX + 20}
-          autoFocus
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      </FormField>
-      <FormField id="task-description" label={t("tasks.form.description")} error={descriptionError}>
-        <Textarea
-          {...fieldA11y("task-description", descriptionError)}
-          value={description}
-          maxLength={DESCRIPTION_MAX + 100}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </FormField>
-      <FormField
-        id="task-status"
-        label={t("tasks.form.status")}
-        hint={locked ? t("tasks.form.statusLocked") : undefined}
-      >
-        <TaskStatusSwitch id="task-status" value={status} locked={locked} onChange={setStatus} />
-      </FormField>
-      <FormField id="task-due" label={t("tasks.form.dueDate")}>
-        <DatePicker
-          id="task-due"
-          value={dueDate}
-          onValueChange={setDueDate}
-          placeholder={t("tasks.form.dueDatePlaceholder")}
-        />
-      </FormField>
-      <RewardPriceField state={price} id="task-reward" />
+    <div className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <FormField id="task-title" label={t("tasks.form.name")} error={titleError}>
+          <Input
+            {...fieldA11y("task-title", titleError)}
+            value={title}
+            maxLength={TITLE_MAX + 20}
+            autoFocus
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </FormField>
+        <FormField
+          id="task-description"
+          label={t("tasks.form.description")}
+          error={descriptionError}
+        >
+          <Textarea
+            {...fieldA11y("task-description", descriptionError)}
+            value={description}
+            maxLength={DESCRIPTION_MAX + 100}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </FormField>
+        <FormField
+          id="task-status"
+          label={t("tasks.form.status")}
+          hint={locked ? t("tasks.form.statusLocked") : undefined}
+        >
+          <TaskStatusSwitch id="task-status" value={status} locked={locked} onChange={setStatus} />
+        </FormField>
+        <FormField id="task-due" label={t("tasks.form.dueDate")}>
+          <DatePicker
+            id="task-due"
+            value={dueDate}
+            onValueChange={setDueDate}
+            placeholder={t("tasks.form.dueDatePlaceholder")}
+          />
+        </FormField>
+        <RewardPriceField state={price} id="task-reward" />
+        {editing && (
+          <WorkNotes
+            target={{ kind: "task", id: editing.id, milestoneId }}
+            title={editing.title}
+            template={noteTemplates.data?.[editing.id] ?? null}
+            onOpenNote={onDone}
+            className="border-t border-line pt-4"
+          />
+        )}
+        {failed && <FormAlert>{t("tasks.errors.saveFailed")}</FormAlert>}
+        {priceFailed && <FormAlert>{tPrice("saveFailed")}</FormAlert>}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+          {editing && (
+            <ViaBadge
+              via={editing.created_via}
+              client={editing.created_via_client}
+              className="sm:mr-auto"
+            />
+          )}
+          <Button type="button" variant="ghost" onClick={onDone}>
+            {t("tasks.form.cancel")}
+          </Button>
+          <Button type="submit" disabled={pending}>
+            {editing ? t("tasks.form.save") : t("tasks.form.create")}
+          </Button>
+        </div>
+      </form>
       {editing && (
-        <WorkNotes
-          target={{ kind: "task", id: editing.id, milestoneId }}
-          title={editing.title}
-          template={noteTemplates.data?.[editing.id] ?? null}
-          onOpenNote={onDone}
+        <TaskCollabPanel
+          task={{ kind: "milestone", id: editing.id }}
+          space={space}
+          assigneeId={editing.assignee_id ?? null}
+          canEdit
           className="border-t border-line pt-4"
         />
       )}
-      {failed && <FormAlert>{t("tasks.errors.saveFailed")}</FormAlert>}
-      {priceFailed && <FormAlert>{tPrice("saveFailed")}</FormAlert>}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="ghost" onClick={onDone}>
-          {t("tasks.form.cancel")}
-        </Button>
-        <Button type="submit" disabled={pending}>
-          {editing ? t("tasks.form.save") : t("tasks.form.create")}
-        </Button>
-      </div>
-    </form>
+    </div>
   );
 }

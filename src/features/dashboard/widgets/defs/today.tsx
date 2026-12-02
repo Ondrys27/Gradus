@@ -35,6 +35,7 @@ import { TodayCard, useTodayOverview } from "@/features/dashboard/today-card";
 import { useWaitingItems, WaitingCompact, WaitingForYou } from "@/features/dashboard/waiting-for-you";
 import { CallWindowNotice } from "@/features/grady/call-window";
 import { TaskCheckbox } from "@/features/milestones/task-checkbox";
+import { useReviewGate } from "@/features/task-collab/review-gate";
 import {
   formatNumber,
   formatTime,
@@ -111,14 +112,16 @@ function useWhenLabel(namespace: "dashboard.widgets.meetings" | "dashboard.widge
 function useTaskTick() {
   const toggle = useToggleDashTask();
   const [failed, setFailed] = useState(false);
+  // A comment that still asks for work is handled before the task is done (34.2).
+  const gate = useReviewGate();
   const tick = (task: DashTask) => {
     setFailed(false);
-    toggle.mutate(
-      { task, done: task.status !== "done" },
-      { onError: () => setFailed(true) },
-    );
+    const run = () =>
+      toggle.mutate({ task, done: task.status !== "done" }, { onError: () => setFailed(true) });
+    if (task.status === "done") run();
+    else gate.guard({ kind: "milestone", id: task.id }, run);
   };
-  return { tick, failed };
+  return { tick, failed, gateDialog: gate.dialog };
 }
 
 /** Open tasks first, then today's done ones (struck through) up to the limit. */
@@ -131,10 +134,13 @@ function TaskRows({
   tasks,
   onTick,
   failed,
+  dialog,
 }: {
   tasks: DashTask[];
   onTick: (task: DashTask) => void;
   failed: boolean;
+  /** "The comments are handled?" before a task with open ones is ticked. */
+  dialog?: ReactNode;
 }) {
   const t = useTranslations("dashboard.today");
   const { today } = useToday();
@@ -162,6 +168,11 @@ function TaskRows({
             >
               {task.title}
             </Link>
+            {task.unblocked && !done && (
+              <span className="shrink-0 text-xs font-medium text-green" data-testid="today-unblocked">
+                {t("canStart")}
+              </span>
+            )}
             {overdue && (
               <span className="shrink-0 text-xs font-medium text-pink">{t("overdue")}</span>
             )}
@@ -169,6 +180,7 @@ function TaskRows({
         );
       })}
       {failed && <li className="pt-1 text-xs text-pink">{t("saveFailed")}</li>}
+      {dialog}
     </ul>
   );
 }
@@ -305,7 +317,7 @@ function EventRows({ events, limit }: { events: CalendarEvent[]; limit: number }
 /** L: the tasks to tick, then the day's events. */
 function TodayL({ overview, tone }: { overview: Overview; tone: Tone }) {
   const t = useTranslations("dashboard.today");
-  const { tick, failed } = useTaskTick();
+  const { tick, failed, gateDialog } = useTaskTick();
   const open = overview.tasks.data?.open ?? [];
   const done = overview.tasks.data?.done ?? [];
   const events = overview.events.data ?? [];
@@ -315,7 +327,7 @@ function TodayL({ overview, tone }: { overview: Overview; tone: Tone }) {
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
       {taskRows.length > 0 && (
         <Part icon={CircleCheckIcon} title={t("tasks")} count={overview.counts.tasks} tone={tone}>
-          <TaskRows tasks={taskRows} onTick={tick} failed={failed} />
+          <TaskRows tasks={taskRows} onTick={tick} failed={failed} dialog={gateDialog} />
         </Part>
       )}
       {events.length > 0 && (
@@ -331,7 +343,7 @@ function TodayL({ overview, tone }: { overview: Overview; tone: Tone }) {
 function TodayXL({ overview, tone }: { overview: Overview; tone: Tone }) {
   const t = useTranslations("dashboard.today");
   const settings = useFormatSettings();
-  const { tick, failed } = useTaskTick();
+  const { tick, failed, gateDialog } = useTaskTick();
   const actions = useTodayActions();
   const { from } = useToday();
   const open = overview.tasks.data?.open ?? [];
@@ -350,7 +362,7 @@ function TodayXL({ overview, tone }: { overview: Overview; tone: Tone }) {
       <div className="grid min-h-0 flex-1 gap-x-6 gap-y-3 overflow-hidden @3xl:grid-cols-2">
         <Part icon={CircleCheckIcon} title={t("tasks")} count={overview.counts.tasks} tone={tone}>
           {taskRows.length > 0 ? (
-            <TaskRows tasks={taskRows} onTick={tick} failed={failed} />
+            <TaskRows tasks={taskRows} onTick={tick} failed={failed} dialog={gateDialog} />
           ) : (
             <Sub>{t("emptyTitle")}</Sub>
           )}
@@ -1096,7 +1108,7 @@ function DoneView({ size, data, tone }: { size: string; data: DoneData; tone: To
   const t = useTranslations("dashboard.tiles.tasks");
   const tWidget = useTranslations("dashboard.widgets.tasksDone");
   const settings = useFormatSettings();
-  const { tick, failed } = useTaskTick();
+  const { tick, failed, gateDialog } = useTaskTick();
   const done = data.done.length;
   const total = done + data.openTotal;
   const left = total - done;
@@ -1127,7 +1139,7 @@ function DoneView({ size, data, tone }: { size: string; data: DoneData; tone: To
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
       <div className="shrink-0">{side}</div>
-      {rows.length > 0 && <TaskRows tasks={rows} onTick={tick} failed={failed} />}
+      {rows.length > 0 && <TaskRows tasks={rows} onTick={tick} failed={failed} dialog={gateDialog} />}
     </div>
   );
 }

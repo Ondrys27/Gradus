@@ -96,6 +96,8 @@ type Props<T> = {
   /** A file dropped onto the map (e.g. a mind map to import); `fileDropLabel` is shown meanwhile. */
   onFileDrop?: (file: File) => void;
   fileDropLabel?: string;
+  /** Thin arrows between nodes besides the tree (relays of tasks, 34.2). */
+  links?: readonly { from: string; to: string }[];
 };
 
 const noop = () => {};
@@ -121,6 +123,7 @@ export function MindMap<T>({
   contentKey,
   renderNode,
   overlay,
+  links,
   orientation,
   drag: dragConfig,
   selectedId = null,
@@ -248,6 +251,7 @@ export function MindMap<T>({
       label={label}
       contentKey={contentKey}
       overlay={overlay}
+      links={links}
       orientation={orientation}
       locked={drag !== null}
       alignKey={alignKey}

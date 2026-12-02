@@ -95,6 +95,8 @@ export type DashTask = {
   milestoneTitle: string | null;
   /** Open direct subtasks; while there are any the task cannot be ticked. */
   openSubtasks: number;
+  /** Its last blocker was ticked off today: "you can start" (34.2). */
+  unblocked?: boolean;
 };
 
 export type TodayTasks = {
@@ -148,6 +150,31 @@ export function useTodayTasks() {
       if (open.error) throw open.error;
       if (done.error) throw done.error;
 
+      // Tasks whose last blocker was ticked off today join the day (34.2), whatever their due date.
+      const unblockedIds = new Set<string>();
+      const relays = await supabase.rpc("task_unblocked_for_me", {
+        _space: workspaceId,
+        _since: from,
+      });
+      if (!relays.error) {
+        const known = new Set(open.data.map((task) => task.id));
+        const ids = (relays.data ?? [])
+          .filter((row) => row.task_kind === "milestone")
+          .map((row) => row.task_id);
+        for (const id of ids) unblockedIds.add(id);
+        const missing = ids.filter((id) => !known.has(id));
+        if (missing.length) {
+          const extra = await supabase
+            .from("tasks")
+            .select(`${TASK_COLUMNS}, milestones!inner(title, status)`)
+            .in("id", missing)
+            .neq("status", "done")
+            .eq("milestones.status", "active")
+            .limit(OPEN_TASK_LIMIT);
+          if (!extra.error) open.data.unshift(...extra.data);
+        }
+      }
+
       const remaining = new Map<string, number>();
       if (open.data.length) {
         const { data, error } = await supabase
@@ -174,6 +201,7 @@ export function useTodayTasks() {
           ...task,
           milestoneTitle: milestones?.title ?? null,
           openSubtasks: remaining.get(row.id) ?? 0,
+          ...(unblockedIds.has(row.id) ? { unblocked: true } : {}),
         };
       };
       return {

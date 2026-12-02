@@ -6,6 +6,13 @@ import { Menu } from "@base-ui/react/menu";
 import {
   AtSignIcon,
   BellIcon,
+  CircleCheckIcon,
+  ClipboardCheckIcon,
+  ClockAlertIcon,
+  LockIcon,
+  LockOpenIcon,
+  MessageSquareTextIcon,
+  UserRoundPlusIcon,
   CalendarCheckIcon,
   CalendarClockIcon,
   CalendarHeartIcon,
@@ -26,6 +33,8 @@ import {
   bookingNotificationHref,
   dealNotificationHref,
   calendarNotificationHref,
+  isTaskNotification,
+  taskNotificationHref,
   inboxCount,
   inviterName,
   isCalendarNotification,
@@ -59,6 +68,16 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   access_requested: KeyRoundIcon,
   access_granted: KeyRoundIcon,
   deal_mention: AtSignIcon,
+  task_assigned: UserRoundPlusIcon,
+  task_comment: MessageSquareTextIcon,
+  task_mention: AtSignIcon,
+  task_due_changed: CalendarClockIcon,
+  task_due_soon: CalendarClockIcon,
+  task_overdue: ClockAlertIcon,
+  task_review: ClipboardCheckIcon,
+  task_review_resolved: CircleCheckIcon,
+  task_unblocked: LockOpenIcon,
+  task_blocked: LockIcon,
 };
 
 const itemClass =
@@ -165,13 +184,18 @@ export function InboxBell({ className }: { className?: string }) {
                   : "";
               const aboutBooking = note.kind === "booking_scheduled";
               const aboutDeal = note.kind === "deal_mention";
+              const aboutTask = isTaskNotification(note.kind);
               const aboutAccess =
                 note.kind === "access_requested" || note.kind === "access_granted";
               const company =
                 spaces.find((space) => space.spaceId === note.spaceId)?.companyName ??
                 spaces.find((space) => space.spaceId === note.spaceId)?.ownerName ??
                 t("someone");
-              const text = aboutDeal
+              const text = aboutTask
+                ? note.title
+                  ? t(`tasks.${note.kind}`, { name: who, title: note.title })
+                  : t("tasks.gone", { name: who })
+                : aboutDeal
                 ? note.title
                   ? t("deal.deal_mention", { name: who, title: note.title })
                   : t("deal.deal_mention_gone", { name: who })
@@ -222,7 +246,9 @@ export function InboxBell({ className }: { className?: string }) {
                   render={
                     <Link
                       href={
-                        aboutDeal
+                        aboutTask
+                          ? taskNotificationHref(note, spaceId)
+                          : aboutDeal
                           ? dealNotificationHref(note, spaceId)
                           : aboutAccess
                           ? accessNotificationHref(note, spaceId)
@@ -260,6 +286,12 @@ export function InboxBell({ className }: { className?: string }) {
                         : aboutNotes || aboutCalendar || aboutBooking
                           ? "text-teal"
                           : aboutDeal
+                            ? "text-violet"
+                          : note.kind === "task_overdue"
+                            ? "text-pink"
+                          : note.kind === "task_unblocked" || note.kind === "task_review_resolved"
+                            ? "text-green"
+                          : aboutTask
                             ? "text-violet"
                           : "text-ink-muted",
                     )}

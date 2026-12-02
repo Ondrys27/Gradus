@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ViaBadge } from "@/features/task-collab/via-badge";
 import { Menu } from "@base-ui/react/menu";
 import { EllipsisIcon, FileIcon, ImageIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -144,6 +145,7 @@ export function DealEntryItem({
             {when}
           </time>
           {edited && <span title={t("editedAt", { when: edited.exact })}>· {t("edited")}</span>}
+          <ViaBadge via={entry.created_via} client={entry.created_via_client} compact />
           {manage && !editing && (
             <Menu.Root>
               <Menu.Trigger

@@ -62,6 +62,8 @@ export async function createToolContext(args: {
   locale: string;
   country: string | null;
   workspace?: Workspace;
+  /** Grady (default) or a connected app (MCP). */
+  via?: "grady" | "mcp";
 }): Promise<ToolContext> {
   const workspace = args.workspace ?? (await loadToolWorkspace(args.db, args.userId, args.spaceId));
   return {
@@ -74,6 +76,7 @@ export async function createToolContext(args: {
     locale: args.locale,
     country: args.country,
     t: await toolTranslator(args.locale),
+    via: args.via ?? "grady",
     track: (event, props) =>
       trackLater(event, props, {
         userId: args.userId,

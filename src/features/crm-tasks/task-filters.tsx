@@ -16,6 +16,7 @@ import { useSession } from "@/features/account/queries";
 import { contactName } from "@/features/contacts/types";
 import { formatCalendarDate, todayIsoDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
+import { track } from "@/lib/analytics/client";
 import { cn } from "@/lib/utils";
 import {
   applyQuickView,
@@ -33,7 +34,7 @@ import { useAssigneeName } from "./use-assignee-name";
 
 const ANY = "__any";
 
-type FilterKey = "due" | "who" | "status" | "duration" | "deal" | "contact";
+type FilterKey = "due" | "who" | "status" | "duration" | "deal" | "contact" | "ai";
 
 /** A filter as it is set now, without the others. */
 function cleared(filters: TaskFilters, key: FilterKey): TaskFilters {
@@ -50,6 +51,8 @@ function cleared(filters: TaskFilters, key: FilterKey): TaskFilters {
       return { ...filters, deal: null };
     case "contact":
       return { ...filters, contact: null };
+    case "ai":
+      return { ...filters, ai: false };
   }
 }
 
@@ -61,6 +64,7 @@ function activeKeys(filters: TaskFilters): FilterKey[] {
   if (filters.duration) keys.push("duration");
   if (filters.deal) keys.push("deal");
   if (filters.contact) keys.push("contact");
+  if (filters.ai) keys.push("ai");
   return keys;
 }
 
@@ -153,6 +157,8 @@ export function TaskFilterBar({
               ? contactName(contactNameQuery.data.contact)
               : "…",
         };
+      case "ai":
+        return { name: t("origin"), value: t("originAi") };
     }
   }
 
@@ -231,6 +237,20 @@ export function TaskFilterBar({
             value={filters.status}
             items={statusItems}
             onChange={(value) => onChange({ ...filters, status: value as TaskFilters["status"] })}
+          />
+          <FilterSelect
+            id="crm-filter-origin"
+            label={t("origin")}
+            value={filters.ai ? "ai" : ANY}
+            items={[
+              { value: ANY, label: t("originAny") },
+              { value: "ai", label: t("originAi") },
+            ]}
+            onChange={(value) => {
+              const ai = value === "ai";
+              if (ai) track("task_created_via_filtered", { where: "tasks" });
+              onChange({ ...filters, ai });
+            }}
           />
           <FilterSelect
             id="crm-filter-duration"

@@ -30,6 +30,9 @@ import { TaskStatePill } from "./task-status-ui";
 import { openSubtasks, type FlatTask, type MoveDirection } from "./task-tree";
 import { RewardChip } from "@/features/workers/rewards/reward-chip";
 import type { Task } from "./types";
+import { TaskBadges } from "@/features/task-collab/task-badges";
+import type { TaskBadge } from "@/features/task-collab/types";
+import { ViaBadge } from "@/features/task-collab/via-badge";
 
 export type TaskHandlers = {
   tasks: Task[];
@@ -61,6 +64,10 @@ export type TaskHandlers = {
   allTasks?: Task[];
   /** No dragging or ⌘ + arrows (a filter shows only a part of the tree). */
   noDrag?: boolean;
+  /** Opens the task (its form, or its thread for who only reads it; 34.2). */
+  onOpen?: (task: Task) => void;
+  /** Comments, files and relays of a task (34.2). */
+  badgeOf?: (id: string) => TaskBadge;
 };
 
 /** The direction of ⌘/Ctrl + an arrow, or null for any other key; the same as in the map. */
@@ -202,14 +209,34 @@ export function TaskRow({
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-1 py-2 pl-2">
-          <span
-            className={cn(
-              "text-[15px] leading-snug break-words text-ink",
-              done && "text-ink-muted line-through",
-            )}
-          >
-            {task.title}
-          </span>
+          {handlers.onOpen ? (
+            <button
+              type="button"
+              onClick={() => handlers.onOpen?.(task)}
+              data-testid="task-open"
+              className={cn(
+                "-my-0.5 cursor-pointer self-start rounded-md text-left text-[15px] leading-snug break-words text-ink outline-none hover:text-violet focus-visible:ring-3 focus-visible:ring-violet/40",
+                done && "text-ink-muted line-through",
+              )}
+            >
+              {task.title}
+            </button>
+          ) : (
+            <span
+              className={cn(
+                "text-[15px] leading-snug break-words text-ink",
+                done && "text-ink-muted line-through",
+              )}
+            >
+              {task.title}
+            </span>
+          )}
+          {(handlers.badgeOf || (task.created_via && task.created_via !== "app")) && (
+            <span className="flex flex-wrap items-center gap-2">
+              <ViaBadge via={task.created_via} client={task.created_via_client} compact />
+              {handlers.badgeOf && <TaskBadges badge={handlers.badgeOf(task.id)} />}
+            </span>
+          )}
           {(inProgress || task.due_date || childCount > 0 || task.reward_amount != null) && (
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
               {inProgress && <TaskStatePill state="in_progress" />}

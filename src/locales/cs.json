@@ -848,7 +848,16 @@
         "list_assigned_tasks": "Čtu úkoly člověka…",
         "assign_tasks": "Přiřazuji úkoly…",
         "create_week_milestone": "Zakládám milník na týden…",
-        "share_milestone": "Připravuji sdílení milníku…"
+        "share_milestone": "Připravuji sdílení milníku…",
+        "list_task_comments": "Čtu komentáře úkolu…",
+        "add_task_comment": "Píšu komentář…",
+        "resolve_task_comment": "Označuju připomínku…",
+        "list_my_comments_to_work_on": "Hledám, co máš zapracovat…",
+        "add_task_link": "Přidávám odkaz…",
+        "add_task_attachment": "Přikládám soubor…",
+        "list_task_attachments": "Čtu soubory úkolu…",
+        "set_task_dependency": "Propojuju úkoly…",
+        "clear_task_dependency": "Ruším návaznost…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -864,7 +873,24 @@
       "created_week_milestone": "Založil jsem milník „{title}“{count, plural, =0 {} one { s # nedokončeným úkolem z minulého týdne} few { s # nedokončenými úkoly z minulého týdne} other { s # nedokončenými úkoly z minulého týdne}}",
       "week_title": "Týden {week} ({when})",
       "share_milestone": "Sdílet milník „{title}“",
-      "shared_milestone": "Změnil jsem, kdo vidí milník „{title}“"
+      "shared_milestone": "Změnil jsem, kdo vidí milník „{title}“",
+      "list_task_comments": "Čtu komentáře úkolu",
+      "add_task_comment": "Napsat komentář k úkolu{title}",
+      "added_task_comment": "Napsal jsem komentář k „{title}“",
+      "resolve_task_comment": "Označit připomínku jako vyřízenou",
+      "reopen_task_comment": "Vrátit připomínku k zapracování",
+      "resolved_task_comment": "Připomínka je vyřízená",
+      "reopened_task_comment": "Připomínka zase čeká na zapracování",
+      "list_my_comments_to_work_on": "Hledám připomínky, které máš zapracovat",
+      "add_task_link": "Přidat odkaz {title}",
+      "added_task_link": "Přidal jsem odkaz k „{title}“",
+      "add_task_attachment": "Přiložit soubor {title}",
+      "added_task_attachment": "Přiložil jsem „{title}“",
+      "list_task_attachments": "Čtu soubory a odkazy úkolu",
+      "set_task_dependency": "Navázat úkol na jiný",
+      "set_task_dependency_done": "„{title}“ teď čeká na „{name}“",
+      "clear_task_dependency": "Zrušit návaznost dvou úkolů",
+      "cleared_task_dependency": "Úkol už na ten druhý nečeká"
     },
     "actions": {
       "status": {
@@ -1650,6 +1676,10 @@
       "install": {
         "title": "{appName} jako aplikace",
         "description": "Přidání na plochu telefonu nebo do Docku a oznámení v telefonu."
+      },
+      "notifications": {
+        "title": "Oznámení",
+        "description": "E-maily o úkolech: zmínky, komentáře, termíny a navazující úkoly. Ve zvonku jsou vždy."
       }
     },
     "items": {
@@ -1860,6 +1890,10 @@
       "phoneNotifications": {
         "label": "Oznámení v telefonu",
         "keywords": "oznámení notifikace upozornění push telefon"
+      },
+      "taskEmails": {
+        "label": "E-maily o úkolech",
+        "keywords": "oznámení upozornění e-mail zvonek komentář zmínka termín souhrn úkoly"
       }
     },
     "work": {
@@ -2133,6 +2167,26 @@
         "sidebar": "Menu",
         "phoneBar": "Lišta na telefonu"
       }
+    },
+    "notifications": {
+      "title": "E-maily o úkolech",
+      "description": "Co se děje u úkolů ve tvých firmách, vždy uvidíš ve zvonku. Tady si vybereš e-mail. Nikdy o tom, co uděláš sám; víc kroků u jednoho úkolu během 10 minut je jeden e-mail.",
+      "mentions": {
+        "label": "Když tě někdo zmíní",
+        "hint": "@zmínka v komentářích úkolu."
+      },
+      "other": {
+        "label": "Všechno ostatní",
+        "hint": "Úkol pro tebe, nový komentář, změna termínu, termín zítra a po termínu, připomínka k zapracování, „Můžeš začít“."
+      },
+      "modes": {
+        "instant": "Hned",
+        "instantHint": "E-mail hned, jak se to stane.",
+        "digest": "Denní souhrn",
+        "digestHint": "Jeden e-mail ráno se vším od včerejška.",
+        "off": "Vypnuto",
+        "offHint": "Jen zvonek v aplikaci."
+      }
     }
   },
   "milestones": {
@@ -2293,7 +2347,8 @@
         "tooDeep": "Tak hluboko úkoly vnořit nejde (nejvýš {max} úrovní). Úkol zůstal na místě.",
         "cycle": "Úkol nejde přesunout pod jeho vlastní podúkol.",
         "readOnly": "Zkušební období skončilo. Vyber si tarif a můžeš pokračovat.",
-        "assigneeInvalid": "Ten člověk už v téhle firmě nepracuje."
+        "assigneeInvalid": "Ten člověk už v téhle firmě nepracuje.",
+        "blocked": "Tenhle úkol čeká na jiný. Odemkne se, až bude ten hotový."
       },
       "view": {
         "label": "Zobrazit úkoly jako",
@@ -2334,7 +2389,8 @@
       },
       "select": "Vybrat „{title}“",
       "emptyFilteredTitle": "Tady nejsou žádné úkoly",
-      "emptyFilteredDescription": "V tomhle filtru nikdo úkol z milníku nemá. Zobraz všechny úkoly."
+      "emptyFilteredDescription": "V tomhle filtru nikdo úkol z milníku nemá. Zobraz všechny úkoly.",
+      "relayArrows": "Štafeta"
     },
     "map": {
       "label": "Mapa úkolů",
@@ -3459,7 +3515,10 @@
       },
       "activeLabel": "Použité filtry",
       "remove": "Odebrat filtr {filter}",
-      "clear": "Zrušit filtry"
+      "clear": "Zrušit filtry",
+      "origin": "Kdo založil",
+      "originAny": "Kdokoli",
+      "originAi": "Vytvořeno AI"
     },
     "row": {
       "complete": "Označit „{title}“ jako hotové",
@@ -3559,7 +3618,8 @@
       "deleteTitle": "Smazat úkol?",
       "deleteDescription": "Úkol „{title}“ zmizí i z historie obchodu a kontaktu.",
       "deleteFailed": "Úkol se nepodařilo smazat. Zkus to znovu.",
-      "cancel": "Zrušit"
+      "cancel": "Zrušit",
+      "historyCreatedVia": "Založil(a) {name} {via}"
     },
     "section": {
       "title": "Úkoly",
@@ -4776,7 +4836,8 @@
       "emptyTitle": "Na dnes je čisto",
       "emptyDescription": "Nečekají žádné úkoly, události ani hovory. Využij čas k hledání nových klientů.",
       "saveFailed": "Úkol se nepodařilo uložit. Zkus to znovu.",
-      "loadFailed": "Některé dnešní položky se nepodařilo načíst."
+      "loadFailed": "Některé dnešní položky se nepodařilo načíst.",
+      "canStart": "Můžeš začít"
     },
     "detail": {
       "income": {
@@ -5795,6 +5856,30 @@
       },
       "open": "Otevřít administraci",
       "footer": "Čas, vypnutí nebo „jen když je co hlásit“ nastavíš v Administrace → Nastavení → Upozornění:"
+    },
+    "tasks": {
+      "someone": "Někdo",
+      "untitled": "úkol",
+      "intro": "Tohle se stalo u tvých úkolů v {appName}:",
+      "introDigest": "Dobré ráno. Tohle se od včerejška stalo u tvých úkolů v {appName}:",
+      "open": "Otevřít",
+      "settings": "Změnit, jaké e-maily chodí",
+      "times": "{line} ({count}×)",
+      "subject": "{appName}: {count} novinek u úkolů",
+      "subjectOne": "{appName}: {title}",
+      "subjectDigest": "{appName}: tvoje úkoly od včerejška ({count})",
+      "lines": {
+        "task_assigned": "{name} ti dal(a) úkol „{title}“",
+        "task_comment": "{name} napsal(a) komentář k „{title}“",
+        "task_mention": "{name} tě zmínil(a) u „{title}“",
+        "task_due_changed": "{name} změnil(a) termín „{title}“",
+        "task_due_soon": "„{title}“ má termín zítra",
+        "task_overdue": "„{title}“ je po termínu",
+        "task_review": "{name} chce, abys zapracoval(a) připomínku u „{title}“",
+        "task_review_resolved": "{name} vyřídil(a) tvou připomínku u „{title}“",
+        "task_unblocked": "Můžeš začít: „{title}“",
+        "task_blocked": "„{title}“ zase čeká: {name} vrátil(a) úkol před ním mezi nehotové"
+      }
     }
   },
   "workers": {
@@ -15707,6 +15792,19 @@
     "deal": {
       "deal_mention": "{name} tě zmínil(a) u obchodu „{title}“",
       "deal_mention_gone": "{name} tě zmínil(a) u obchodu"
+    },
+    "tasks": {
+      "gone": "{name} změnil(a) úkol, který už nevidíš",
+      "task_assigned": "{name} ti dal(a) úkol „{title}“",
+      "task_comment": "{name} napsal(a) komentář k „{title}“",
+      "task_mention": "{name} tě zmínil(a) u „{title}“",
+      "task_due_changed": "{name} změnil(a) termín „{title}“",
+      "task_due_soon": "„{title}“ má termín zítra",
+      "task_overdue": "„{title}“ je po termínu",
+      "task_review": "{name} chce, abys zapracoval(a) připomínku u „{title}“",
+      "task_review_resolved": "{name} vyřídil(a) tvou připomínku u „{title}“",
+      "task_unblocked": "Můžeš začít: „{title}“",
+      "task_blocked": "„{title}“ zase čeká"
     }
   },
   "billing": {
@@ -16806,6 +16904,139 @@
         "hint": "Připravujeme. Upozornění na úkoly, zprávy a schůzky přijdou do telefonu, i když aplikaci nemáš otevřenou.",
         "soon": "Připravujeme"
       }
+    }
+  },
+  "taskCollab": {
+    "via": {
+      "grady": "přes Gradyho",
+      "mcp": "přes {client}"
+    },
+    "badges": {
+      "waitsFor": "Čeká na: {title}",
+      "waitsForWho": "Čeká na: {title} ({name})",
+      "waitsHidden": "Čeká na jiný úkol",
+      "reviews": "{count, plural, one {# k zapracování} few {# k zapracování} other {# k zapracování}}",
+      "comments": "{count, plural, one {# komentář} few {# komentáře} other {# komentářů}}",
+      "commentsNew": "{count, plural, one {# komentář} few {# komentáře} other {# komentářů}}, {unread} nových od poslední návštěvy",
+      "attachments": "{count, plural, one {# soubor nebo odkaz} few {# soubory a odkazy} other {# souborů a odkazů}}"
+    },
+    "thread": {
+      "title": "Komentáře",
+      "loading": "Načítám komentáře…",
+      "empty": "Zatím žádný komentář. Napiš, co udělat jinak nebo co potřebuješ.",
+      "someone": "Někdo",
+      "someRecord": "záznam",
+      "placeholder": "Napiš komentář…",
+      "send": "Odeslat",
+      "sendHint": "Odeslat (Enter)",
+      "saveEdit": "Uložit změnu",
+      "cancelEdit": "Zrušit",
+      "mentionPeople": "Lidé, kteří úkol vidí",
+      "mentionRecords": "Kontakty, obchody a poznámky",
+      "mention": "Zmínit",
+      "record": "Kontakt, obchod nebo poznámka",
+      "attach": "Přiložit",
+      "pendingFiles": "Soubory k odeslání",
+      "pastedFile": "Vložený soubor",
+      "removePending": "Odebrat {name}",
+      "needsAction": "K zapracování",
+      "needsActionHint": "Řešitel úkolu ho odškrtne, až to zapracuje",
+      "filesOnly": "Přiložené soubory",
+      "edited": "upraveno",
+      "deleted": "Komentář smazán",
+      "markResolved": "Vyřízeno",
+      "toWorkOn": "K zapracování",
+      "resolved": "Vyřízeno",
+      "edit": "Upravit komentář",
+      "delete": "Smazat komentář",
+      "deleteTitle": "Smazat komentář?",
+      "deleteDescription": "Ve vlákně zůstane řádek, že byl komentář smazán.",
+      "cancel": "Zrušit",
+      "errors": {
+        "tooLong": "Komentář může mít nejvýš {max} znaků.",
+        "saveFailed": "Komentář se neuložil. Zkus to znovu."
+      }
+    },
+    "files": {
+      "title": "Soubory a odkazy",
+      "empty": "Přidej smlouvu, video nebo odkaz na Google Disk: tlačítkem, přetažením nebo vložením.",
+      "dropHere": "Pusť a přiloží se k úkolu",
+      "addFile": "Soubor",
+      "addLink": "Odkaz",
+      "url": "Adresa",
+      "urlPlaceholder": "https://drive.google.com/…",
+      "name": "Název",
+      "namePlaceholder": "Název (nepovinný)",
+      "saveLink": "Přidat odkaz",
+      "preview": "Otevřít",
+      "download": "Stáhnout",
+      "removeLink": "Odebrat odkaz {name}",
+      "removeFile": "Odebrat {name}",
+      "kinds": {
+        "google_drive": "Google Disk",
+        "google_docs": "Google Dokumenty",
+        "youtube": "YouTube",
+        "figma": "Figma",
+        "canva": "Canva",
+        "dropbox": "Dropbox",
+        "web": "Webová stránka"
+      },
+      "errors": {
+        "type": "{name}: takový soubor přiložit nejde.",
+        "size": "{name} je větší než 25 MB.",
+        "notHttps": "Přidat jde jen zabezpečená adresa začínající https://.",
+        "invalidLink": "Tohle nevypadá jako webová adresa."
+      }
+    },
+    "errors": {
+      "empty": "Nejdřív něco napiš.",
+      "tooLong": "Je to moc dlouhé.",
+      "invalidLink": "Tohle nevypadá jako webová adresa.",
+      "notHttps": "Přidat jde jen zabezpečená adresa začínající https://.",
+      "fileType": "Takový soubor přiložit nejde.",
+      "fileSize": "Soubor je větší než 25 MB.",
+      "notFound": "Úkol už není, nebo ho už nevidíš.",
+      "forbidden": "Tohle změnit nemůžeš.",
+      "cycle": "Úkoly by na sebe čekaly navzájem.",
+      "space": "Oba úkoly musí být ve stejné firmě.",
+      "readOnly": "Firma je teď jen pro čtení.",
+      "failed": "Nepovedlo se. Zkus to znovu."
+    },
+    "relay": {
+      "title": "Štafeta",
+      "waitsFor": "Čeká na",
+      "opens": "Po dokončení odemkne",
+      "hidden": "Úkol, který nevidíš",
+      "taskWho": "{title} ({name})",
+      "remove": "Zrušit návaznost na {title}",
+      "add": "Vybrat úkol",
+      "search": "Najít úkol",
+      "candidates": "Úkoly",
+      "kindCrm": "Obchodní úkol",
+      "kindMilestone": "Milník {milestone}",
+      "none": "Žádný úkol nenalezen.",
+      "cancel": "Zrušit",
+      "cycle": "Tenhle úkol už na tenhle čeká (přímo nebo přes jiné).",
+      "forbidden": "Ani jeden z úkolů změnit nemůžeš.",
+      "failed": "Návaznost se neuložila. Zkus to znovu."
+    },
+    "reviewGate": {
+      "title": "Připomínky vyřízeny?",
+      "description": "{count, plural, one {U úkolu čeká připomínka k zapracování.} few {U úkolu čekají # připomínky k zapracování.} other {U úkolu čeká # připomínek k zapracování.}} Označit je jako vyřízené a úkol dokončit?",
+      "confirm": "Ano, vyřízeno",
+      "cancel": "Ještě ne",
+      "failed": "Nepovedlo se. Zkus to znovu."
+    },
+    "dialog": {
+      "title": "Úkol",
+      "close": "Zavřít",
+      "loading": "Načítám…",
+      "gone": "Úkol už není, nebo ho už nevidíš.",
+      "someone": "Někdo",
+      "done": "Hotovo",
+      "open": "Otevřený",
+      "due": "Termín {date}",
+      "openMilestone": "Otevřít v milníku"
     }
   }
 }

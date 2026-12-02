@@ -42,6 +42,10 @@ import {
   useToggleAssignedTask,
 } from "@/features/milestones/assigned-queries";
 import { itemTiming } from "./timing";
+import { useTaskBadges } from "@/features/task-collab/queries";
+import { useReviewGate } from "@/features/task-collab/review-gate";
+import { TaskThreadDialog } from "@/features/task-collab/task-thread-dialog";
+import type { TaskRef } from "@/features/task-collab/types";
 import type { ListItem } from "./types";
 import { useMinuteClock, useTaskDialogs } from "./use-task-dialogs";
 
@@ -77,6 +81,12 @@ export function TasksView() {
   // Tasks of milestones given to the account (34.1), with the milestone's label.
   const assigned = useAssignedMilestoneTasks();
   const toggleAssigned = useToggleAssignedTask();
+  // Comments, files and relays (34.2): the thread of a task without its own detail, the
+  // badges of every row, and "the comments are handled?" before a task is done.
+  const [thread, setThread] = useState<TaskRef | null>(null);
+  const gate = useReviewGate();
+  useUrlIntent("milestoneTask", (id) => setThread({ kind: "milestone", id }));
+  useUrlIntent("ownerTask", (id) => setThread({ kind: "owner", id }));
 
   // A link to one task (from Grady, the calendar) opens its detail.
   useUrlIntent("task", (id) => {
@@ -132,6 +142,28 @@ export function TasksView() {
     // `passes` reads the same filters, user and clock listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open.data, ownerOpen.data, assigned.data, wantsOpen, worker, filters, now, settings, user.id]);
+
+  const crmIds = useMemo(
+    () => [...(open.data ?? []), ...(done.data?.rows ?? [])].map((task) => task.id),
+    [open.data, done.data],
+  );
+  const crmBadges = useTaskBadges("crm", crmIds);
+  const milestoneBadges = useTaskBadges(
+    "milestone",
+    useMemo(() => (assigned.data ?? []).map((task) => task.id), [assigned.data]),
+  );
+  const ownerBadges = useTaskBadges(
+    "owner",
+    useMemo(
+      () => [...(ownerOpen.data ?? []), ...(ownerDone.data?.rows ?? [])].map((task) => task.id),
+      [ownerOpen.data, ownerDone.data],
+    ),
+  );
+  const toggleOwner = (task: { id: string; status: string }, status: "todo" | "done") => {
+    const run = () => setOwnerStatus.mutate({ id: task.id, status });
+    if (status === "done") gate.guard({ kind: "owner", id: task.id }, run);
+    else run();
+  };
 
   const doneCrm = wantsDone ? (done.data?.rows ?? []) : [];
   const doneOwner = wantsDone && worker ? (ownerDone.data?.rows ?? []).filter(passes) : [];
@@ -219,24 +251,29 @@ export function TasksView() {
                     onOpen={actions.open}
                     onComplete={actions.complete}
                     onReopen={actions.reopen}
+                    badge={crmBadges.badgeOf(item.task.id)}
                   />
                 ) : item.kind === "milestone" ? (
                   <MilestoneTaskRow
                     key={item.key}
                     task={item.task}
-                    onToggle={(task) =>
-                      toggleAssigned.mutate({ task, done: task.status !== "done" })
-                    }
+                    badge={milestoneBadges.badgeOf(item.task.id)}
+                    onOpen={(task) => setThread({ kind: "milestone", id: task.id })}
+                    onToggle={(task) => {
+                      const run = () =>
+                        toggleAssigned.mutate({ task, done: task.status !== "done" });
+                      if (task.status === "done") run();
+                      else gate.guard({ kind: "milestone", id: task.id }, run);
+                    }}
                   />
                 ) : (
                   <OwnerTaskRow
                     key={item.key}
                     task={item.task}
+                    badge={ownerBadges.badgeOf(item.task.id)}
+                    onOpen={(task) => setThread({ kind: "owner", id: task.id })}
                     onToggle={(task) =>
-                      setOwnerStatus.mutate({
-                        id: task.id,
-                        status: task.status === "done" ? "todo" : "done",
-                      })
+                      toggleOwner(task, task.status === "done" ? "todo" : "done")
                     }
                   />
                 ),
@@ -285,6 +322,7 @@ export function TasksView() {
                         onOpen={actions.open}
                         onComplete={actions.complete}
                         onReopen={actions.reopen}
+                        badge={crmBadges.badgeOf(task.id)}
                       />
                     ))}
                   </ul>
@@ -299,9 +337,9 @@ export function TasksView() {
                         <OwnerTaskRow
                           key={task.id}
                           task={task}
-                          onToggle={(item) =>
-                            setOwnerStatus.mutate({ id: item.id, status: "todo" })
-                          }
+                          badge={ownerBadges.badgeOf(task.id)}
+                          onOpen={(item) => setThread({ kind: "owner", id: item.id })}
+                          onToggle={(item) => toggleOwner(item, "todo")}
                         />
                       ))}
                     </ul>
@@ -327,6 +365,8 @@ export function TasksView() {
         origin="tasks"
       />
       {actions.dialogs}
+      <TaskThreadDialog task={thread} onClose={() => setThread(null)} />
+      {gate.dialog}
     </div>
   );
 }

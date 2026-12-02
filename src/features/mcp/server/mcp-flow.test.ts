@@ -379,6 +379,56 @@ describe("an MCP client end to end", () => {
     expect(app.state.tokens).toBeDefined();
   }, 30_000);
 
+  it("offers and runs every operation of 34.2 (comments, files, links, relays) for a writing client", async () => {
+    const { client } = await connect({ userId: OWNER, level: "write", spaces: [OWNER] });
+    const names = (await client.listTools()).tools.map((tool) => tool.name);
+    const task = crypto.randomUUID();
+    const calls: Array<[string, Record<string, unknown>]> = [
+      ["list_task_comments", { taskKind: "milestone", taskId: task }],
+      [
+        "add_task_comment",
+        {
+          taskKind: "crm",
+          taskId: task,
+          text: "Zkrať úvod",
+          mentions: ["@ondra"],
+          needsWork: true,
+        },
+      ],
+      ["resolve_task_comment", { commentId: task }],
+      ["list_my_comments_to_work_on", {}],
+      ["add_task_link", { taskKind: "owner", taskId: task, url: "https://drive.google.com/x" }],
+      [
+        "add_task_attachment",
+        { taskKind: "milestone", taskId: task, fileName: "a.txt", text: "x" },
+      ],
+      ["list_task_attachments", { taskKind: "milestone", taskId: task }],
+      [
+        "set_task_dependency",
+        {
+          blockerKind: "milestone",
+          blockerId: task,
+          blockedKind: "crm",
+          blockedId: crypto.randomUUID(),
+        },
+      ],
+      ["clear_task_dependency", { dependencyId: task }],
+    ];
+    for (const [name, args] of calls) {
+      expect(names, name).toContain(name);
+      const result = await client.callTool({ name, arguments: args });
+      // The person's client here is a stub: what matters is that the call passed the
+      // level, the rights and the input schema and ran (its effects are the tools' tests).
+      const content = result.structuredContent as { error?: string } | undefined;
+      expect(
+        ["unknownTool", "insufficientLevel", "forbidden", "mcpDisabled", "readOnly", "invalid"],
+        name,
+      ).not.toContain(content?.error);
+    }
+    const recorded = (tables.get("mcp_calls") ?? []).map((row) => row.tool);
+    for (const [name] of calls) expect(recorded, name).toContain(name);
+  }, 30_000);
+
   it("rotates refresh tokens and refuses a replayed one", async () => {
     const { app } = await connect({ userId: OWNER, level: "write", spaces: [OWNER] });
     const clientId = app.state.info!.client_id;

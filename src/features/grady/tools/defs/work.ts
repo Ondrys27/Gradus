@@ -25,6 +25,7 @@ import {
 import { EVENT_KINDS } from "@/features/calendar/types";
 import { zonedWallClockToInstant } from "@/lib/format";
 import { defineTool, ToolError, type ToolContext } from "../types";
+import { checkReviews } from "./task-extras";
 import {
   deleted,
   hrefs,
@@ -188,12 +189,27 @@ export const crmTaskTools = [
     kind: "write",
     risk: "instant",
     description:
-      "Mark a sales task done, with an optional note on how it went (it shows in the deal's and contact's history).",
-    input: z.object({ taskId: uuid, note: z.string().trim().max(NOTE_MAX).optional() }),
+      "Mark a sales task done, with an optional note on how it went (it shows in the deal's and contact's history). A task that waits for another one (relay) can not be done yet. When comments on it still ask for work, ask the user whether they are handled and pass reviewsHandled true (they are then marked resolved).",
+    input: z.object({
+      taskId: uuid,
+      note: z.string().trim().max(NOTE_MAX).optional(),
+      reviewsHandled: z.boolean().optional(),
+    }),
     describe: (_input, t) => t("complete_crm_task", { title: "" }),
     async execute(ctx, input) {
       const task = await readCrmTask(ctx, input.taskId);
       if (task.status === "done") throw new ToolError("alreadyDone");
+      const { data: blockers } = await ctx.db.rpc("task_open_blockers", {
+        _kind: "crm",
+        _id: task.id,
+      });
+      if ((blockers ?? 0) > 0) {
+        throw new ToolError(
+          "blocked",
+          "The task waits for another task (a relay); that one must be done first.",
+        );
+      }
+      await checkReviews(ctx, { kind: "crm", id: task.id }, input.reviewsHandled);
       await completeCrmTask(ops(ctx), task, input.note ?? "");
       return {
         output: { taskId: task.id, status: "done" },

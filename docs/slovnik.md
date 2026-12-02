@@ -17,6 +17,13 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Úkol milníku (`tasks`) | **úkol** | **task** | krok, položka, to-do |
 | Obchodní úkol (`crm_tasks`) | **úkol** (u obchodu / kontaktu) | **task** | CRM úkol, aktivita, activity |
 | Úkol od majitele pracovníkovi (`worker_tasks`) | **úkol** se štítkem původu | **task** | zadání, assignment |
+| Zpráva pod úkolem (`task_comments`) | **komentář** | **comment** | poznámka (to je sekce Poznámky), zpráva (to jsou Zprávy) |
+| Komentář, který chce práci (`needs_action`) | **připomínka k zapracování**, krátce **k zapracování**; hotová = **vyřízeno** | **to work on**; **done** | úkol, todo, review |
+| Soubor u úkolu (`task_attachments`) | **soubor** | **file** | příloha (jen v e-mailu), dokument, upload |
+| Adresa u úkolu (`task_links`) | **odkaz** | **link** | URL, linka |
+| Návaznost úkolů (`task_dependencies`) | **štafeta**; čekající úkol **čeká na …**, hotový **odemkne …** | **relay**; **waits for …**, **opens …** | závislost, dependency, blokace |
+| Původ záznamu (`created_via`) | **přes Gradyho**, **přes Claude** (název připojené aplikace); filtr **Vytvořeno AI** | **through Grady**, **through Claude**; **Made by AI** | MCP, konektor (na obrazovce), via |
+| E-maily o úkolech (Nastavení) | **Oznámení**: **hned** · **denní souhrn** · **vypnuto** | **Notifications**: **at once** · **daily digest** · **off** | notifikace, digest |
 | Kdo na úkolu milníku pracuje (`tasks.assignee_id`, 34.1) | **řešitel**, „řeší“, **přiřadit** | „works on it“, **give to** | odpovědná osoba, vykonavatel, owner |
 | Kdo milník vidí (34.1) | **sdílet** (celá firma · lidé · skupiny, číst / upravovat) | **share** (whole company · people · groups, read / edit) | oprávnění, ACL, visibility |
 | Milník | **milník** | **milestone** | cíl, goal, projekt |

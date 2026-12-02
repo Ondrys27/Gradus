@@ -71,6 +71,7 @@ type FilterBuilder = {
   gt(column: string, value: number): FilterBuilder;
   gte(column: string, value: string): FilterBuilder;
   lt(column: string, value: string): FilterBuilder;
+  in(column: string, values: readonly string[]): FilterBuilder;
 };
 
 /** The filters every list applies in the database (who, length, deal, contact, due). */
@@ -89,6 +90,7 @@ function applyFilters<Q>(
   if (length.over !== null) q = q.gt("duration_minutes", length.over);
   if (filters.deal) q = q.eq("deal_id", filters.deal);
   if (filters.contact) q = q.eq("contact_id", filters.contact);
+  if (filters.ai) q = q.in("created_via", ["grady", "mcp"]);
   const range = dueRange(filters, now, settings);
   if (range.from) q = q.gte("due_at", range.from.toISOString());
   if (range.to) q = q.lt("due_at", range.to.toISOString());

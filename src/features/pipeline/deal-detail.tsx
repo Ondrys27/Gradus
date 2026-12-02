@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { RecordOrigin } from "@/features/task-collab/record-origin";
 import { Dialog } from "@base-ui/react/dialog";
 import { FileTextIcon, MailIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -321,6 +322,7 @@ function DealHeader({
     <div className="flex flex-col gap-2">
       <TitleField deal={deal} canEdit={canEdit} onSave={onSave} />
       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+        <RecordOrigin table="deals" id={deal.id} />
         {compact && stage && (
           <StageSelect
             deal={deal}

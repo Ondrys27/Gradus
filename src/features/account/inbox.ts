@@ -20,6 +20,13 @@ import {
   isRequestableSection,
 } from "@/features/workers/access-request/sections";
 import { COMPANY_PATH } from "@/lib/routes";
+import {
+  TASK_NOTIFICATION_KINDS,
+  isTaskNotificationKind,
+  taskPath,
+  type TaskNotificationKind,
+} from "@/features/task-collab/notify-logic";
+import { isTaskKind, type TaskKind } from "@/features/task-collab/types";
 import { createClient } from "@/lib/supabase/client";
 import { useSession } from "./queries";
 
@@ -73,7 +80,9 @@ export type AccountNotification = {
     | "access_requested"
     | "access_granted"
     /** A colleague mentioned the account in a deal's history (33.1). */
-    | "deal_mention";
+    | "deal_mention"
+    /** Tasks of every kind (34.2): assignment, thread, due dates, relays. */
+    | TaskNotificationKind;
   workerId: string | null;
   workerName: string | null;
   createdAt: string;
@@ -97,6 +106,10 @@ export type AccountNotification = {
   section?: string | null;
   /** The deal of a mention (33.1); its title in `title` while the account sees it. */
   dealId?: string | null;
+  /** The task of a task notification (34.2); its title in `title` while the account sees it. */
+  taskKind?: TaskKind | null;
+  taskId?: string | null;
+  milestoneId?: string | null;
 };
 
 export type Inbox = { invites: PendingInvite[]; notifications: AccountNotification[] };
@@ -127,6 +140,7 @@ const KINDS = new Set([
   "access_requested",
   "access_granted",
   "deal_mention",
+  ...TASK_NOTIFICATION_KINDS,
 ]);
 
 const CALENDAR_KINDS = new Set([
@@ -201,6 +215,20 @@ export function dealNotificationHref(
   return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
 }
 
+export function isTaskNotification(kind: AccountNotification["kind"]): boolean {
+  return isTaskNotificationKind(kind);
+}
+
+/** Where a task notification leads: the task, through its company when that is not the open one. */
+export function taskNotificationHref(
+  note: Pick<AccountNotification, "spaceId" | "taskKind" | "taskId" | "milestoneId">,
+  activeSpace: string,
+): string {
+  const path = note.taskKind && note.taskId ? taskPath(note.taskKind, note.taskId) : "/app/ukoly-crm";
+  if (!note.spaceId || note.spaceId === activeSpace) return path;
+  return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
+}
+
 /** Where a notification of notes leads: the note or folder, through its company when that is not the open one. */
 export function noteNotificationHref(
   note: Pick<AccountNotification, "spaceId" | "noteId" | "folderId">,
@@ -232,7 +260,7 @@ export function useInbox() {
         supabase
           .from("account_notifications")
           .select(
-            "id, kind, worker_id, created_at, read_at, space_id, note_id, folder_id, item_count, calendar_request_id, event_id, share_level, booking_id, section, deal_id",
+            "id, kind, worker_id, created_at, read_at, space_id, note_id, folder_id, item_count, calendar_request_id, event_id, share_level, booking_id, section, deal_id, task_kind, task_id",
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false })
@@ -312,6 +340,25 @@ export function useInbox() {
           dealLabels.set(row.id, { actor: row.actor_name || null, title: row.deal_title ?? null });
         }
       }
+      // Tasks (34.2): who did it, the task's title and milestone, while the account sees it.
+      const taskIds = notes.data
+        .filter((note) => isTaskNotificationKind(note.kind))
+        .map((note) => note.id);
+      const taskLabels = new Map<
+        string,
+        { actor: string | null; title: string | null; milestone: string | null }
+      >();
+      if (taskIds.length) {
+        const { data, error } = await supabase.rpc("task_notification_labels", { _ids: taskIds });
+        if (error) throw error;
+        for (const row of data ?? []) {
+          taskLabels.set(row.id, {
+            actor: row.actor_name || null,
+            title: row.task_title ?? null,
+            milestone: row.milestone_id ?? null,
+          });
+        }
+      }
       // The people the notifications are about are the account's own workers.
       const workerIds = [
         ...new Set(notes.data.flatMap((note) => (note.worker_id ? [note.worker_id] : []))),
@@ -375,12 +422,14 @@ export function useInbox() {
                     calendarLabels.get(note.id)?.actor ??
                     bookingLabels.get(note.id)?.actor ??
                     dealLabels.get(note.id)?.actor ??
+                    taskLabels.get(note.id)?.actor ??
                     null,
                   title:
                     labels.get(note.id)?.title ??
                     calendarLabels.get(note.id)?.title ??
                     bookingLabels.get(note.id)?.guest ??
                     dealLabels.get(note.id)?.title ??
+                    taskLabels.get(note.id)?.title ??
                     null,
                   itemCount: note.item_count ?? null,
                   calendarRequestId: note.calendar_request_id ?? null,
@@ -392,6 +441,9 @@ export function useInbox() {
                   bookingId: note.booking_id ?? null,
                   section: note.section ?? null,
                   dealId: note.deal_id ?? null,
+                  taskKind: isTaskKind(note.task_kind) ? note.task_kind : null,
+                  taskId: note.task_id ?? null,
+                  milestoneId: taskLabels.get(note.id)?.milestone ?? null,
                   shareLevel: note.share_level ?? null,
                   requestStatus: calendarLabels.get(note.id)?.status ?? null,
                 },

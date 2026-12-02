@@ -8,6 +8,7 @@ import { TaskMapDragPreview, TaskMapNode, TaskMapRoot } from "./task-map-node";
 import { TaskStateLegend } from "./task-status-ui";
 import { buildTree, keyboardTarget, mapDropTarget, planMove, type MoveTarget } from "./task-tree";
 import type { Milestone, Task } from "./types";
+import type { TaskBadge } from "@/features/task-collab/types";
 
 type Props = {
   milestone: Milestone;
@@ -31,6 +32,10 @@ type Props = {
   onAssign?: (task: Task, userId: string | null) => void;
   /** Whether a task may be ticked although read-only (one's own assigned task). */
   tickable?: (task: Task) => boolean;
+  /** Comments, files and relays of a task (34.2). */
+  badgeOf?: (id: string) => TaskBadge;
+  /** Relays between tasks of the map, drawn as thin arrows when shown (34.2). */
+  links?: readonly { from: string; to: string }[];
 };
 
 const noop = () => {};
@@ -58,6 +63,8 @@ export function TaskMap({
   onFileDrop,
   onAssign,
   tickable,
+  badgeOf,
+  links,
 }: Props) {
   const t = useTranslations("milestones.map");
   const tm = useTranslations("milestones.tasks.move");
@@ -120,6 +127,7 @@ export function TaskMap({
       label={t("label")}
       contentKey={`${milestone.title}|${milestone.status}`}
       overlay={<TaskStateLegend />}
+      links={links}
       drag={drag}
       selectedId={selectedId}
       onSelectedChange={onSelectedChange}
@@ -148,12 +156,13 @@ export function TaskMap({
             hiddenCount={node.hiddenCount}
             collapsed={node.collapsed}
             onOpen={
-              node.measuring || readOnly
+              node.measuring
                 ? noop
                 : () => {
                     if (!justDragged.current) onOpen(task);
                   }
             }
+            badge={badgeOf?.(id)}
             onToggleDone={
               node.measuring || (readOnly && !tickable?.(task)) ? noop : () => onToggleDone(task)
             }

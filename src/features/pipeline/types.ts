@@ -10,7 +10,7 @@ export const DEAL_COLUMNS =
   "id, contact_id, stage_id, title, description, value, currency, expected_close_date, deadline_date, assignee_id, created_by, last_activity_at, position, entered_stage_at, won_at, lost_at, lost_reason, created_at, is_demo, reward_amount, reward_currency, contact:contacts(id, company_name, first_name, last_name), assignees:deal_assignees(assignee_id, created_at), contacts:deal_contacts(contact_id, is_primary, position, note, contact:contacts(id, company_name, first_name, last_name))";
 /** Activities tied to one deal (e.g. an e-mail sent from its detail), oldest last. */
 export const DEAL_ACTIVITY_COLUMNS =
-  "id, deal_id, contact_id, type, content, occurred_at, created_at, edited_at, actor_id, attachments";
+  "id, deal_id, contact_id, type, content, occurred_at, created_at, edited_at, actor_id, attachments, created_via, created_via_client";
 
 export type Stage = Pick<
   Tables["pipeline_stages"]["Row"],
@@ -40,7 +40,9 @@ export type DealActivity = Pick<
   | "edited_at"
   | "actor_id"
   | "attachments"
->;
+> &
+  /** Where it came from (34.2): app | grady | mcp; absent in older reads. */
+  Partial<Pick<Tables["contact_activities"]["Row"], "created_via" | "created_via_client">>;
 
 export type Deal = Pick<
   Tables["deals"]["Row"],

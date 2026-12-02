@@ -104,9 +104,28 @@ type Props = {
    */
   alignKey?: unknown;
   onAligned?: () => void;
+  /**
+   * Thin arrows between nodes that are not parent and child (34.2: a relay,
+   * "when this one is done, that one may start"). Drawn only between nodes
+   * on the map now, under the nodes, dashed in gold.
+   */
+  links?: readonly { from: string; to: string }[];
 };
 
 const noop = () => {};
+
+/** A gentle curve from the side of one box to the side of the other, for a link. */
+function linkPath(from: Box, to: Box): string {
+  const forward = to.x >= from.x + from.width / 2;
+  const x1 = forward ? from.x + from.width : from.x;
+  const y1 = from.y + from.height / 2;
+  const x2 = forward ? to.x : to.x + to.width;
+  const y2 = to.y + to.height / 2;
+  const bend = Math.max(40, Math.abs(x2 - x1) / 2);
+  const c1 = forward ? x1 + bend : x1 - bend;
+  const c2 = forward ? x2 - bend : x2 + bend;
+  return `M ${x1} ${y1} C ${c1} ${y1}, ${c2} ${y2}, ${x2} ${y2}`;
+}
 
 function shift(box: Box): Box {
   return { ...box, x: box.x + CANVAS_PAD, y: box.y + CANVAS_PAD };
@@ -132,6 +151,7 @@ export function TreeMap({
   orientation = "horizontal",
   alignKey,
   onAligned,
+  links,
 }: Props) {
   const t = useTranslations("treeMap");
   const instanceId = useId();
@@ -594,6 +614,41 @@ export function TreeMap({
                     );
                   })}
                 </AnimatePresence>
+                {links && links.length > 0 && (
+                  <g data-map-links="" data-map-capture-skip="">
+                    <defs>
+                      <marker
+                        id={`${edgePrefix}-arrow`}
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="7"
+                        markerHeight="7"
+                        orient="auto-start-reverse"
+                      >
+                        <path d="M 0 0 L 8 4 L 0 8 z" fill="var(--color-gold)" />
+                      </marker>
+                    </defs>
+                    {links.map(({ from, to }) => {
+                      const a = current.boxes.get(from);
+                      const b = current.boxes.get(to);
+                      if (!a || !b) return null;
+                      return (
+                        <path
+                          key={`${from}>${to}`}
+                          d={linkPath(shift(a), shift(b))}
+                          fill="none"
+                          stroke="var(--color-gold)"
+                          strokeOpacity={0.75}
+                          strokeWidth={1.5}
+                          strokeDasharray="5 4"
+                          markerEnd={`url(#${edgePrefix}-arrow)`}
+                          data-testid="map-relay-arrow"
+                        />
+                      );
+                    })}
+                  </g>
+                )}
               </svg>
 
               <AnimatePresence>

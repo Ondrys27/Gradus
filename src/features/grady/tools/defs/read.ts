@@ -6,6 +6,7 @@ import { findCommonWindows, splitBusy } from "@/features/calendar/sharing/common
 import { FIELD_COLUMNS, TABLE_COLUMNS } from "@/features/contacts/types";
 import { defineTool, ToolError, type ToolContext } from "../types";
 import { isoDate, mustFind, READ_LIMIT, today, uuid } from "./shared";
+import { taskExtras } from "./task-extras";
 
 /**
  * The reading tools: Grady finds the ids before he changes anything, and
@@ -339,7 +340,7 @@ export const readTools = [
     kind: "read",
     risk: "instant",
     description:
-      "List tasks of milestones: of one milestone (milestoneId, with parent ids for the tree), or across all milestones those overdue or due today (in the user's time zone); each with its description, due date and assignee (user id, see list_people). For the tasks of a person use list_assigned_tasks. 25 at a time; use offset for more.",
+      "List tasks of milestones: of one milestone (milestoneId, with parent ids for the tree), or across all milestones those overdue or due today (in the user's time zone); each with its description, due date, assignee (user id, see list_people), number of comments and of those to work on, its links, the tasks it waits for (blockedBy) and where it came from (createdVia). For the tasks of a person use list_assigned_tasks. 25 at a time; use offset for more.",
     input: z.object({
       milestoneId: uuid.optional(),
       due: z.enum(["overdue", "today"]).optional(),
@@ -351,9 +352,10 @@ export const readTools = [
       const { day } = today(ctx);
       let query = ctx.db
         .from("tasks")
-        .select("id, milestone_id, parent_task_id, title, description, status, due_date, assignee_id, position", {
-          count: "exact",
-        })
+        .select(
+          "id, milestone_id, parent_task_id, title, description, status, due_date, assignee_id, position, created_via, created_via_client",
+          { count: "exact" },
+        )
         .eq("user_id", ctx.workspaceId)
         .order("position")
         .order("created_at");
@@ -366,7 +368,19 @@ export const readTools = [
       const offset = input.offset ?? 0;
       const { data, error, count } = await query.range(offset, offset + READ_LIMIT - 1);
       if (error) throw error;
-      return { output: { tasks: data, total: count ?? data.length, offset } };
+      const extras = await taskExtras(ctx.db, "milestone", data.map((task) => task.id));
+      return {
+        output: {
+          tasks: data.map(({ created_via, created_via_client, ...task }) => ({
+            ...task,
+            createdVia: created_via,
+            ...(created_via === "mcp" && created_via_client ? { createdViaClient: created_via_client } : {}),
+            ...extras.get(task.id),
+          })),
+          total: count ?? data.length,
+          offset,
+        },
+      };
     },
     undoable: false,
     invalidates: [],
@@ -379,7 +393,7 @@ export const readTools = [
     kind: "read",
     risk: "instant",
     description:
-      "List sales tasks (tasks of deals and contacts): overdue (to the minute), due today, open or done, optionally of one deal or contact. 25 at a time.",
+      "List sales tasks (tasks of deals and contacts): overdue (to the minute), due today, open or done, optionally of one deal or contact; each with its assignee, due time, number of comments and of those to work on, links, the tasks it waits for (blockedBy) and where it came from (createdVia). 25 at a time.",
     input: z.object({
       due: z.enum(["overdue", "today", "open", "done"]),
       dealId: uuid.optional(),
@@ -391,9 +405,10 @@ export const readTools = [
       const { from, to } = today(ctx);
       let query = ctx.db
         .from("crm_tasks")
-        .select("id, title, due_at, duration_minutes, status, assignee_id, deal_id, contact_id", {
-          count: "exact",
-        })
+        .select(
+          "id, title, due_at, duration_minutes, status, assignee_id, deal_id, contact_id, created_via, created_via_client",
+          { count: "exact" },
+        )
         .eq("user_id", ctx.workspaceId)
         .order("due_at");
       if (input.due === "done") query = query.eq("status", "done");
@@ -405,7 +420,19 @@ export const readTools = [
       const offset = input.offset ?? 0;
       const { data, error, count } = await query.range(offset, offset + READ_LIMIT - 1);
       if (error) throw error;
-      return { output: { tasks: data, total: count ?? data.length, offset } };
+      const extras = await taskExtras(ctx.db, "crm", data.map((task) => task.id));
+      return {
+        output: {
+          tasks: data.map(({ created_via, created_via_client, ...task }) => ({
+            ...task,
+            createdVia: created_via,
+            ...(created_via === "mcp" && created_via_client ? { createdViaClient: created_via_client } : {}),
+            ...extras.get(task.id),
+          })),
+          total: count ?? data.length,
+          offset,
+        },
+      };
     },
     undoable: false,
     invalidates: [],

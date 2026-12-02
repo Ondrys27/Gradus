@@ -848,7 +848,16 @@
         "list_assigned_tasks": "Reading the person's tasks…",
         "assign_tasks": "Giving the tasks to someone…",
         "create_week_milestone": "Creating the milestone of the week…",
-        "share_milestone": "Preparing to share the milestone…"
+        "share_milestone": "Preparing to share the milestone…",
+        "list_task_comments": "Reading the comments of the task…",
+        "add_task_comment": "Writing the comment…",
+        "resolve_task_comment": "Marking the comment…",
+        "list_my_comments_to_work_on": "Looking for what you should work on…",
+        "add_task_link": "Adding the link…",
+        "add_task_attachment": "Attaching the file…",
+        "list_task_attachments": "Reading the files of the task…",
+        "set_task_dependency": "Linking the tasks…",
+        "clear_task_dependency": "Cancelling the relay…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -864,7 +873,24 @@
       "created_week_milestone": "Created the milestone “{title}”{count, plural, =0 {} one { with # unfinished task from last week} other { with # unfinished tasks from last week}}",
       "week_title": "Week {week} ({when})",
       "share_milestone": "Share the milestone “{title}”",
-      "shared_milestone": "Changed who sees the milestone “{title}”"
+      "shared_milestone": "Changed who sees the milestone “{title}”",
+      "list_task_comments": "Reading the comments of a task",
+      "add_task_comment": "Write a comment on the task{title}",
+      "added_task_comment": "Wrote a comment on “{title}”",
+      "resolve_task_comment": "Mark the comment as done",
+      "reopen_task_comment": "Mark the comment as to work on again",
+      "resolved_task_comment": "Marked the comment as done",
+      "reopened_task_comment": "The comment waits to be worked on again",
+      "list_my_comments_to_work_on": "Looking for comments you should work on",
+      "add_task_link": "Add the link {title}",
+      "added_task_link": "Added a link to “{title}”",
+      "add_task_attachment": "Attach the file {title}",
+      "added_task_attachment": "Attached “{title}”",
+      "list_task_attachments": "Reading the files and links of a task",
+      "set_task_dependency": "Let one task wait for another",
+      "set_task_dependency_done": "“{title}” now waits for “{name}”",
+      "clear_task_dependency": "Cancel the relay of two tasks",
+      "cleared_task_dependency": "The task no longer waits for the other one"
     },
     "actions": {
       "status": {
@@ -1650,6 +1676,10 @@
       "install": {
         "title": "{appName} as an app",
         "description": "Add it to your phone's home screen or the Dock, and notifications on your phone."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "E-mails about tasks: mentions, comments, due dates and relays. The bell always shows them."
       }
     },
     "items": {
@@ -1860,6 +1890,10 @@
       "phoneNotifications": {
         "label": "Notifications on your phone",
         "keywords": "notifications alerts push phone"
+      },
+      "taskEmails": {
+        "label": "E-mails about tasks",
+        "keywords": "notifications e-mail bell comment mention due digest tasks"
       }
     },
     "work": {
@@ -2133,6 +2167,26 @@
         "sidebar": "Menu",
         "phoneBar": "Phone bar"
       }
+    },
+    "notifications": {
+      "title": "E-mails about tasks",
+      "description": "What you hear about tasks of your companies always shows in the bell. Here you choose the e-mail. Never about what you did yourself; several steps on one task within 10 minutes make one e-mail.",
+      "mentions": {
+        "label": "When someone mentions you",
+        "hint": "An @mention in the comments of a task."
+      },
+      "other": {
+        "label": "Everything else",
+        "hint": "A task given to you, a new comment, a change of due date, due tomorrow and overdue, a comment to work on, “you can start”."
+      },
+      "modes": {
+        "instant": "At once",
+        "instantHint": "An e-mail right after it happens.",
+        "digest": "Daily digest",
+        "digestHint": "One e-mail in the morning with everything since yesterday.",
+        "off": "Off",
+        "offHint": "Only the bell in the app."
+      }
     }
   },
   "milestones": {
@@ -2293,7 +2347,8 @@
         "tooDeep": "Tasks cannot nest that deep (at most {max} levels). The task stayed where it was.",
         "cycle": "A task cannot move under its own subtask.",
         "readOnly": "Your trial has ended. Choose a plan to carry on.",
-        "assigneeInvalid": "That person does not work in this company any more."
+        "assigneeInvalid": "That person does not work in this company any more.",
+        "blocked": "This task waits for another one. It opens once that one is done."
       },
       "view": {
         "label": "Show tasks as",
@@ -2334,7 +2389,8 @@
       },
       "select": "Choose “{title}”",
       "emptyFilteredTitle": "No tasks here",
-      "emptyFilteredDescription": "Nobody has a task of this milestone in this filter. Show all tasks."
+      "emptyFilteredDescription": "Nobody has a task of this milestone in this filter. Show all tasks.",
+      "relayArrows": "Relays"
     },
     "map": {
       "label": "Task map",
@@ -3459,7 +3515,10 @@
       },
       "activeLabel": "Active filters",
       "remove": "Remove filter {filter}",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "origin": "Made",
+      "originAny": "By anyone",
+      "originAi": "Made by AI"
     },
     "row": {
       "complete": "Mark “{title}” as done",
@@ -3559,7 +3618,8 @@
       "deleteTitle": "Delete the task?",
       "deleteDescription": "“{title}” also disappears from the history of the deal and the contact.",
       "deleteFailed": "The task couldn't be deleted. Try again.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "historyCreatedVia": "Created by {name} {via}"
     },
     "section": {
       "title": "Tasks",
@@ -4776,7 +4836,8 @@
       "emptyTitle": "All clear for today",
       "emptyDescription": "No tasks, events or calls waiting. Use the time to find new clients.",
       "saveFailed": "The task could not be saved. Try again.",
-      "loadFailed": "Some of today's items could not be loaded."
+      "loadFailed": "Some of today's items could not be loaded.",
+      "canStart": "You can start"
     },
     "detail": {
       "income": {
@@ -5795,6 +5856,30 @@
       },
       "open": "Open the administration",
       "footer": "Change the time, turn it off or choose \"only when there is news\" in Administration → Settings → Notifications:"
+    },
+    "tasks": {
+      "someone": "Someone",
+      "untitled": "a task",
+      "intro": "Here's what happened to your tasks in {appName}:",
+      "introDigest": "Good morning. Here's what happened to your tasks in {appName} since yesterday:",
+      "open": "Open",
+      "settings": "Change which e-mails you get",
+      "times": "{line} ({count}×)",
+      "subject": "{appName}: {count} updates on your tasks",
+      "subjectOne": "{appName}: {title}",
+      "subjectDigest": "{appName}: your tasks since yesterday ({count})",
+      "lines": {
+        "task_assigned": "{name} gave you the task “{title}”",
+        "task_comment": "{name} commented on “{title}”",
+        "task_mention": "{name} mentioned you in “{title}”",
+        "task_due_changed": "{name} changed the due date of “{title}”",
+        "task_due_soon": "“{title}” is due tomorrow",
+        "task_overdue": "“{title}” is overdue",
+        "task_review": "{name} asks you to work on a comment in “{title}”",
+        "task_review_resolved": "{name} resolved your comment in “{title}”",
+        "task_unblocked": "You can start: “{title}”",
+        "task_blocked": "“{title}” waits again: {name} reopened the task before it"
+      }
     }
   },
   "workers": {
@@ -15707,6 +15792,19 @@
     "deal": {
       "deal_mention": "{name} mentioned you on the deal “{title}”",
       "deal_mention_gone": "{name} mentioned you on a deal"
+    },
+    "tasks": {
+      "gone": "{name} changed a task you no longer see",
+      "task_assigned": "{name} gave you “{title}”",
+      "task_comment": "{name} commented on “{title}”",
+      "task_mention": "{name} mentioned you in “{title}”",
+      "task_due_changed": "{name} changed the due date of “{title}”",
+      "task_due_soon": "“{title}” is due tomorrow",
+      "task_overdue": "“{title}” is overdue",
+      "task_review": "{name} asks you to work on a comment in “{title}”",
+      "task_review_resolved": "{name} resolved your comment in “{title}”",
+      "task_unblocked": "You can start: “{title}”",
+      "task_blocked": "“{title}” waits again"
     }
   },
   "billing": {
@@ -16806,6 +16904,139 @@
         "hint": "Coming soon. Reminders about tasks, messages and meetings will reach your phone even when the app isn't open.",
         "soon": "Coming soon"
       }
+    }
+  },
+  "taskCollab": {
+    "via": {
+      "grady": "through Grady",
+      "mcp": "through {client}"
+    },
+    "badges": {
+      "waitsFor": "Waits for: {title}",
+      "waitsForWho": "Waits for: {title} ({name})",
+      "waitsHidden": "Waits for another task",
+      "reviews": "{count, plural, one {# to work on} other {# to work on}}",
+      "comments": "{count, plural, one {# comment} other {# comments}}",
+      "commentsNew": "{count, plural, one {# comment} other {# comments}}, {unread} new since your last visit",
+      "attachments": "{count, plural, one {# file or link} other {# files and links}}"
+    },
+    "thread": {
+      "title": "Comments",
+      "loading": "Loading comments…",
+      "empty": "No comments yet. Write what should be done differently or what you need.",
+      "someone": "Someone",
+      "someRecord": "a record",
+      "placeholder": "Write a comment…",
+      "send": "Send",
+      "sendHint": "Send (Enter)",
+      "saveEdit": "Save the change",
+      "cancelEdit": "Cancel",
+      "mentionPeople": "People who see the task",
+      "mentionRecords": "Contacts, deals and notes",
+      "mention": "Mention",
+      "record": "Contact, deal or note",
+      "attach": "Attach",
+      "pendingFiles": "Files to send",
+      "pastedFile": "Pasted file",
+      "removePending": "Remove {name}",
+      "needsAction": "To work on",
+      "needsActionHint": "Whoever works on the task ticks it when it's done",
+      "filesOnly": "Files attached",
+      "edited": "edited",
+      "deleted": "Comment deleted",
+      "markResolved": "Mark as done",
+      "toWorkOn": "To work on",
+      "resolved": "Done",
+      "edit": "Edit comment",
+      "delete": "Delete comment",
+      "deleteTitle": "Delete the comment?",
+      "deleteDescription": "The thread keeps a line saying a comment was deleted.",
+      "cancel": "Cancel",
+      "errors": {
+        "tooLong": "A comment can have at most {max} characters.",
+        "saveFailed": "The comment wasn't saved. Try again."
+      }
+    },
+    "files": {
+      "title": "Files and links",
+      "empty": "Add a contract, a video or a link to Google Drive: a button, drag and drop, or paste.",
+      "dropHere": "Drop to attach to the task",
+      "addFile": "File",
+      "addLink": "Link",
+      "url": "Address",
+      "urlPlaceholder": "https://drive.google.com/…",
+      "name": "Name",
+      "namePlaceholder": "Name (optional)",
+      "saveLink": "Add link",
+      "preview": "Open",
+      "download": "Download",
+      "removeLink": "Remove link {name}",
+      "removeFile": "Remove {name}",
+      "kinds": {
+        "google_drive": "Google Drive",
+        "google_docs": "Google Docs",
+        "youtube": "YouTube",
+        "figma": "Figma",
+        "canva": "Canva",
+        "dropbox": "Dropbox",
+        "web": "Web page"
+      },
+      "errors": {
+        "type": "{name}: this kind of file can't be attached.",
+        "size": "{name} is larger than 25 MB.",
+        "notHttps": "Only secure addresses starting with https:// can be added.",
+        "invalidLink": "That doesn't look like a web address."
+      }
+    },
+    "errors": {
+      "empty": "Write something first.",
+      "tooLong": "That's too long.",
+      "invalidLink": "That doesn't look like a web address.",
+      "notHttps": "Only secure addresses starting with https:// can be added.",
+      "fileType": "This kind of file can't be attached.",
+      "fileSize": "The file is larger than 25 MB.",
+      "notFound": "The task is gone or you no longer see it.",
+      "forbidden": "You can't change this.",
+      "cycle": "That would make the tasks wait for each other.",
+      "space": "Both tasks must be in the same company.",
+      "readOnly": "The company is read-only now.",
+      "failed": "It didn't work. Try again."
+    },
+    "relay": {
+      "title": "Relay",
+      "waitsFor": "Waits for",
+      "opens": "When done, opens",
+      "hidden": "A task you don't see",
+      "taskWho": "{title} ({name})",
+      "remove": "Remove the relay to {title}",
+      "add": "Choose a task",
+      "search": "Find a task",
+      "candidates": "Tasks",
+      "kindCrm": "Sales task",
+      "kindMilestone": "Milestone {milestone}",
+      "none": "No task found.",
+      "cancel": "Cancel",
+      "cycle": "That task already waits for this one (directly or through others).",
+      "forbidden": "You can't change either of the tasks.",
+      "failed": "The relay wasn't saved. Try again."
+    },
+    "reviewGate": {
+      "title": "Comments handled?",
+      "description": "{count, plural, one {A comment still asks for work.} other {# comments still ask for work.}} Mark them as done and finish the task?",
+      "confirm": "Yes, handled",
+      "cancel": "Not yet",
+      "failed": "It didn't work. Try again."
+    },
+    "dialog": {
+      "title": "Task",
+      "close": "Close",
+      "loading": "Loading…",
+      "gone": "The task is gone or you no longer see it.",
+      "someone": "Someone",
+      "done": "Done",
+      "open": "Open",
+      "due": "Due {date}",
+      "openMilestone": "Open in the milestone"
     }
   }
 }
