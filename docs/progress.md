@@ -191,6 +191,12 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 33.2 | designer | 2026-12-02 Sdílená komponenta AvatarGroup (překryv o čtvrtinu s okrajem podkladu, +N, seznam se jmény a rolí), řešitelé a kontakty klienta odlišené v kartě i detailu obchodu, poznámkách a skupinách.
 - [x] K33 | reviewer | 2026-12-02 Kontrola fáze 33: zápisy historie obchodu s kontaktem už nejdou psát, měnit ani mazat přes práva ke kontaktům, jen s právem upravit obchod (restriktivní pravidla s deal_entry_writable(), PGlite test).
 - [x] STOP | Konec fáze 33. Otevři obchod, napiš do historie tři zápisy za sebou jen klávesnicí, jeden z karty v pipeline klávesou N a jeden přes Gradyho. Přidej na obchod tři lidi a zkontroluj avatary v pipeline i v detailu na počítači a telefonu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-02, zkontroluj ručně (.noc/zkontroluj.md)
+- [ ] 34.1 | architect |
+- [ ] 34.2 | architect | env: RESEND_API_KEY
+- [ ] 34.3 | architect |
+- [ ] 34.4 | architect |
+- [ ] K34 | reviewer |
+- [ ] STOP | Konec fáze 34. Přečti v souhrnu 34.1 odpovědi na Vášovy čtyři otázky. Založ týdenní milník, přiřaď v něm úkoly sobě a Yvett, napiš komentář se zmínkou a připomínku k zapracování, přilož odkaz na Disk, nastav štafetu dvou úkolů a odškrtni první. Nasdílej složku Marketing skupině. Pak totéž zkus z Clauda přes konektor: „založ v milníku Týden 50 úkol pro Ondru s popisem a odkazem, napiš k němu komentář" a ověř štítek „přes Claude". V administraci vytvoř sledovaný odkaz, otevři ho v anonymním okně, přihlas se na čekací listinu a zeptej se Clauda na počty registrací podle zdroje. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
 - [ ] 23.4 | RUČNĚ | Spuštění prodeje podle docs/spusteni.md: Vercel Pro, ověřený Stripe účet, live klíče a webhook ve Vercelu (Production), Invoicing s patičkou „Nejsem plátce DPH.", doplněné [DOPLNIT] v podmínkách, SMTP a potvrzení e-mailu v Supabase, PUBLIC_SIGNUP_ENABLED=true. Udělej jeden ostrý nákup vlastní kartou a vrať si peníze. Pak tuhle položku zaškrtni.
 - [ ] 7.1 | RUČNĚ | Aplikace běží na Vercel Hobby a každý push na main se nasadí sám. Až budeš mít doménu: nastav ji ve Vercelu, změň NEXT_PUBLIC_SITE_URL ve Vercelu, uprav Site URL a Redirect URLs v Supabase → URL Configuration a dej Redeploy. Projdi produkci v anonymním okně a pak tuhle položku zaškrtni ručně.
 
