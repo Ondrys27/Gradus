@@ -68,6 +68,7 @@ let stranger: string;
 let viewer: string; // pipeline: view only
 let editor: string; // pipeline: view and edit
 let caller: string; // contacts only, no pipeline
+let seer: string; // pipeline: view only, contacts: view and edit
 
 async function rows<T = Row>(sql: string, params?: unknown[]): Promise<T[]> {
   return (await db.query<T>(sql, params as never)).rows;
@@ -160,9 +161,14 @@ beforeAll(async () => {
   viewer = await createAuthUser();
   editor = await createAuthUser();
   caller = await createAuthUser();
+  seer = await createAuthUser();
   await addWorker(owner, viewer, [["pipeline", true, false]]);
   await addWorker(owner, editor, [["pipeline", true, true]]);
   await addWorker(owner, caller, [["contacts", true, true]]);
+  await addWorker(owner, seer, [
+    ["pipeline", true, false],
+    ["contacts", true, true],
+  ]);
 });
 
 afterAll(async () => {
@@ -210,6 +216,39 @@ describe("an entry of a deal", () => {
     await expect(writeEntry(viewer, deal, "Nesmím")).rejects.toThrow(/row-level security/);
     await expect(writeEntry(caller, deal, "Nesmím")).rejects.toThrow(/row-level security/);
     await expect(writeEntry(stranger, deal, "Nesmím")).rejects.toThrow();
+  });
+
+  it("is not written, changed or deleted through a contact by who may not update the deal (K33)", async () => {
+    const anna = await addContact("Anna");
+    const deal = await addDeal("Přes kontakt", anna);
+    const withContact = (uid: string, content: string) =>
+      as(uid, () =>
+        one<EntryRow>(
+          `insert into contact_activities (user_id, contact_id, deal_id, type, content)
+           values ($1, $2, $3, 'call', $4) returning *`,
+          [owner, anna, deal, content],
+        ),
+      );
+    await expect(withContact(seer, "Nesmím")).rejects.toThrow(/row-level security/);
+    const byOwner = await withContact(owner, "Od majitele");
+    expect(await seen(seer, byOwner.id)).toHaveLength(1);
+    const changed = await as(seer, () =>
+      rows(`update contact_activities set type = 'note' where id = $1 returning id`, [byOwner.id]),
+    );
+    expect(changed).toHaveLength(0);
+    const removed = await as(seer, () =>
+      rows(`delete from contact_activities where id = $1 returning id`, [byOwner.id]),
+    );
+    expect(removed).toHaveLength(0);
+    // What the contacts' rights always allowed stays: an activity of the contact alone.
+    const own = await as(seer, () =>
+      one<EntryRow>(
+        `insert into contact_activities (user_id, contact_id, type, content)
+         values ($1, $2, 'call', 'Jen kontakt') returning *`,
+        [owner, anna],
+      ),
+    );
+    expect(own.deal_id).toBeNull();
   });
 
   it("is changed and deleted only by its author or the owner, stamping when it was edited", async () => {
