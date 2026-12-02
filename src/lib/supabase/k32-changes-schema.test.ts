@@ -237,6 +237,13 @@ describe("the origin of an error", () => {
     await recordError({ fingerprint: devOnly, userId: tester, version: "dev" });
     await recordError({ fingerprint: mixed, userId: tester, version: "dev" });
     await recordError({ fingerprint: mixed, userId: user, version: "fff0001" });
+    // Back to back the two get the same time here; the first version came first.
+    await asServer();
+    await db.query(
+      `update public.error_events set created_at = created_at - interval '1 minute'
+        where fingerprint = $1 and app_version = 'fff0001'`,
+      [mixed],
+    );
     await recordError({ fingerprint: mixed, userId: user, version: "fff0002" });
 
     await asServer();

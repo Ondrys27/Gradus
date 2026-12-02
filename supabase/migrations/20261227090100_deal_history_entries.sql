@@ -30,6 +30,10 @@
 -- policies and constraints replaced with new definitions, a bucket.
 -- =============================================================================
 
+-- search_matches (section 8) sets pg_trgm.word_similarity_threshold; a push
+-- session may set it only once the pg_trgm library is loaded.
+select extensions.similarity('', '');
+
 -- -----------------------------------------------------------------------------
 -- 1. The row of an entry
 -- -----------------------------------------------------------------------------
