@@ -6709,6 +6709,25 @@ export type Database = {
         }
         Relationships: []
       }
+      server_via_keys: {
+        Row: {
+          created_at: string
+          id: number
+          secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          secret: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          secret?: string
+        }
+        Relationships: []
+      }
       signup_attribution: {
         Row: {
           channel: string
@@ -12529,6 +12548,7 @@ export type Database = {
         Args: { _level: string; _section: string }
         Returns: string[]
       }
+      server_via_key: { Args: Record<PropertyKey, never>; Returns: string }
       set_deposit_stage: {
         Args: { _percent?: number; _stage_id: string }
         Returns: undefined
@@ -12720,8 +12740,10 @@ export type Database = {
           task_title: string
         }[]
       }
-      server_via_key: { Args: never; Returns: string }
-      task_notifications_visible: { Args: { _ids: string[] }; Returns: string[] }
+      task_notifications_visible: {
+        Args: { _ids: string[] }
+        Returns: string[]
+      }
       task_notify: {
         Args: {
           _comment?: string
