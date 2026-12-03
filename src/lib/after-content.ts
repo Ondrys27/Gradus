@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { whenContentHydrated } from "./content-hydrated";
 import { whenIdle } from "./idle";
 
 /**
- * Whether the app's first content is on screen and the browser has a moment
- * (35.1). What runs in the background (Grady's dock, chat sync, online
+ * Whether the app's first page is on screen (hydrated, content-hydrated.ts)
+ * and the browser has a moment (35.1). What runs in the background (Grady's dock, chat sync, online
  * status, the install offer) waits for it, so the first page never shares the
  * network and the main thread with them. Once true it stays true for the
  * life of the page: a change of page does not wait again.
@@ -31,11 +32,14 @@ function markReady() {
 function schedule() {
   if (scheduled || ready) return;
   scheduled = true;
-  // Two frames: the first content has been painted, then wait for the main thread.
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      whenIdle(markReady, AFTER_CONTENT_TIMEOUT_MS);
-    }),
+  // The page under its skeleton has hydrated, two frames later it has been
+  // painted, then wait for the main thread.
+  void whenContentHydrated().then(() =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        whenIdle(markReady, AFTER_CONTENT_TIMEOUT_MS);
+      }),
+    ),
   );
 }
 
