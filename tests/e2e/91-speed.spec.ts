@@ -9,6 +9,7 @@ import {
   menuItem,
   otherNote,
   seedSpeedNotes,
+  SPEED_NOTES,
   SPEED_SECTIONS,
   type Timing,
 } from "./support/speed";
@@ -84,7 +85,10 @@ test("91 · speed: the menu, a deal, a note and the start stay within the budget
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await menuItem(page, "/app/poznamky").click();
-  await expect(page.locator('[data-tutorial="note-item"]')).toHaveCount(2);
+  // The shared seed adds a pinned note of its own; wait for this test's two.
+  for (const seeded of SPEED_NOTES) {
+    await expect(page.locator('[data-tutorial="note-item"]', { hasText: seeded.title })).toHaveCount(1);
+  }
   await expect(page.locator('[data-tutorial="note-item"][aria-current="true"]')).toHaveCount(1);
   const note = await otherNote(page);
   const opened = await measureClick(page, note.item, { ready: ".ProseMirror", text: note.text }, { hoverMs: HOVER_MS });

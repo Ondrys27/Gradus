@@ -255,8 +255,10 @@ export async function seedSpeedNotes(account: Account) {
 
 /** The note of the list that is not open now (a computer opens the first one), and its line of text. */
 export async function otherNote(page: Page) {
-  const item = page.locator('[data-tutorial="note-item"]:not([aria-current="true"])').first();
-  const label = (await item.textContent()) ?? "";
-  const note = SPEED_NOTES.find((candidate) => label.includes(candidate.title)) ?? SPEED_NOTES[0];
-  return { item, text: note.text };
+  const closed = page.locator('[data-tutorial="note-item"]:not([aria-current="true"])');
+  for (const note of SPEED_NOTES) {
+    const item = closed.filter({ hasText: note.title }).first();
+    if ((await item.count()) > 0) return { item, text: note.text };
+  }
+  throw new Error("no closed speed note in the list");
 }
