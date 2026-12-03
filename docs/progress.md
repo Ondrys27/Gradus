@@ -192,7 +192,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] K33 | reviewer | 2026-12-02 Kontrola fáze 33: zápisy historie obchodu s kontaktem už nejdou psát, měnit ani mazat přes práva ke kontaktům, jen s právem upravit obchod (restriktivní pravidla s deal_entry_writable(), PGlite test).
 - [x] STOP | Konec fáze 33. Otevři obchod, napiš do historie tři zápisy za sebou jen klávesnicí, jeden z karty v pipeline klávesou N a jeden přes Gradyho. Přidej na obchod tři lidi a zkontroluj avatary v pipeline i v detailu na počítači a telefonu. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-02, zkontroluj ručně (.noc/zkontroluj.md)
 - [x] 34.1 | architect | 2026-12-02 Úkoly v milníku mají řešitele (filtr Vše · Moje · Bez řešitele, hromadné přiřazení), milníky jde sdílet s lidmi ve firmě a vznikají týdenní milníky; vše umí i Grady.
-- [ ] 34.2 | architect | env: RESEND_API_KEY
+- [x] 34.2 | architect | env: RESEND_API_KEY 2026-12-03 Úkoly mají komentáře se zmínkami a připomínkami k zapracování, soubory a odkazy, štafety (úkol čeká na jiný) a oznámení ve zvonku i e-mailem; vše umí i Grady.
 - [ ] 34.3 | architect |
 - [ ] 34.4 | architect |
 - [ ] K34 | reviewer |
