@@ -22,6 +22,9 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Soubor u úkolu (`task_attachments`) | **soubor** | **file** | příloha (jen v e-mailu), dokument, upload |
 | Adresa u úkolu (`task_links`) | **odkaz** | **link** | URL, linka |
 | Návaznost úkolů (`task_dependencies`) | **štafeta**; čekající úkol **čeká na …**, hotový **odemkne …** | **relay**; **waits for …**, **opens …** | závislost, dependency, blokace |
+| Seznam zájemců před spuštěním (`waitlist`) | **čekací listina** | **waitlist** | waiting list, pořadník, lead |
+| Odkud člověk přišel (34.3) | **zdroj** (kanál: Instagram, Google…); první návštěva = **první dotek** jen v administraci | **source**; **first touch** | atribuce, attribution, referrer (na obrazovce) |
+| Odkaz z generátoru marketingu (`tracked_links`) | **odkaz** (s UTM), **krátký odkaz** | **link**, **short link** | tracking link, trackovací odkaz |
 | Původ záznamu (`created_via`) | **přes Gradyho**, **přes Claude** (název připojené aplikace); filtr **Vytvořeno AI** | **through Grady**, **through Claude**; **Made by AI** | MCP, konektor (na obrazovce), via |
 | E-maily o úkolech (Nastavení) | **Oznámení**: **hned** · **denní souhrn** · **vypnuto** | **Notifications**: **at once** · **daily digest** · **off** | notifikace, digest |
 | Kdo na úkolu milníku pracuje (`tasks.assignee_id`, 34.1) | **řešitel**, „řeší“, **přiřadit** | „works on it“, **give to** | odpovědná osoba, vykonavatel, owner |

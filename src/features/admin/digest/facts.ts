@@ -43,6 +43,15 @@ export type DigestFacts = {
     resolved: number;
   };
   feedback: { reports: number; ideas: number; survey: number };
+  /**
+   * Where people came from (34.3): the day's new waitlist entries and new
+   * accounts and the sources with the most of both; absent when not read.
+   */
+  marketing?: {
+    waitlist: number;
+    accounts: number;
+    top: { source: string; count: number }[];
+  } | null;
   /** What waits for an administrator's decision now. */
   waiting: { errors: number; reports: number; payouts: number; draft: number };
   /** Systems that are not fine now (health widget); empty when all is well. */

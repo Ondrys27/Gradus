@@ -16,6 +16,13 @@ import {
   promoCodeFromParam,
 } from "@/features/promo/link";
 import {
+  ATTRIBUTION_COOKIE,
+  ATTRIBUTION_MAX_AGE,
+  attributionFromRequest,
+  encodeAttribution,
+  mayTakeFirstTouch,
+} from "@/features/marketing/attribution/attribution";
+import {
   CURRENCY_COOKIE_MAX_AGE,
   GEO_CURRENCY_COOKIE,
   geoCurrency,
@@ -35,7 +42,8 @@ import type { Database } from "@/types/database";
  * page change never waits on a round trip to the auth server.
  */
 export async function middleware(request: NextRequest) {
-  const response = await route(request);
+  const session = { signedIn: false };
+  const response = await route(request, session);
   // The public booking pages (24.4) store nothing but the guest's own language and zone.
   if (isBookingPath(request.nextUrl.pathname)) {
     if (request.nextUrl.pathname.startsWith("/s/r/")) {
@@ -50,6 +58,31 @@ export async function middleware(request: NextRequest) {
     response.cookies.set(PROMO_COOKIE, promo, {
       path: "/",
       maxAge: PROMO_COOKIE_MAX_AGE,
+      sameSite: "lax",
+      httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
+    });
+  }
+  // Where a visitor came from (34.3): the first touch, 30 days, only on the website.
+  if (
+    mayTakeFirstTouch({
+      method: request.method,
+      pathname: request.nextUrl.pathname,
+      signedIn: session.signedIn,
+      hasCookie: request.cookies.has(ATTRIBUTION_COOKIE),
+      routerRequest: request.headers.has("rsc") || request.headers.has("next-router-prefetch"),
+      userAgent: request.headers.get("user-agent"),
+    })
+  ) {
+    const first = attributionFromRequest({
+      url: request.nextUrl,
+      referer: request.headers.get("referer"),
+      country: request.headers.get("x-vercel-ip-country"),
+      userAgent: request.headers.get("user-agent"),
+    });
+    response.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution(first), {
+      path: "/",
+      maxAge: ATTRIBUTION_MAX_AGE,
       sameSite: "lax",
       httpOnly: true,
       secure: request.nextUrl.protocol === "https:",
@@ -77,7 +110,7 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-async function route(request: NextRequest) {
+async function route(request: NextRequest, session: { signedIn: boolean }) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(supabaseUrl(), supabasePublicKey(), {
@@ -96,6 +129,7 @@ async function route(request: NextRequest) {
   // Nothing may run between creating the client and this call.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
+  session.signedIn = signedIn;
 
   const { pathname, search } = request.nextUrl;
 

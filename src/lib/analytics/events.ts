@@ -58,6 +58,7 @@ import { THEME_BASES } from "@/features/appearance/custom-tokens";
 import { DETECTED_PLATFORMS } from "@/features/pwa/platform";
 import { DAY_PERIODS, SCHEDULE_MODES } from "@/features/appearance/schedule";
 import { Constants } from "@/types/database";
+import { TRACKED_CHANNEL_KEYS } from "@/features/marketing/attribution/links";
 import { field, isSafeField, isScrubbedTextField } from "./fields";
 import { APP_ROUTES, ANALYTICS_SECTIONS, type AnalyticsSection } from "./routes";
 
@@ -1645,6 +1646,22 @@ export const EVENTS = {
    * their hour, a calm day or not, with money or without (limited admin),
    * left out by "only when there is news", or a preview from the settings.
    */
+  /**
+   * A tracked link of the marketing (34.3), made in the administration or
+   * through the connector; `reused` = the same channel, campaign, content and
+   * page already had one. Never the campaign's or content's text.
+   */
+  marketing_link_created: event("platform", "server", false, {
+    channel: oneOf(TRACKED_CHANNEL_KEYS),
+    via: oneOf(["admin", "mcp"]),
+    reused: bool(),
+  }),
+  /** One batch of the waitlist's invitation (34.3): how many went out, never who. */
+  waitlist_invites_sent: event("platform", "server", false, {
+    sent: count(1000),
+    failed: count(1000),
+    promo: bool(),
+  }),
   admin_digest_sent: event("platform", "server", false, {
     outcome: oneOf(["scheduled", "sent", "skipped", "failed"]),
     calm: bool(),

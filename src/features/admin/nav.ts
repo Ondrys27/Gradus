@@ -19,6 +19,8 @@ export const SECURITY_PATH = `${ADMIN_PATH}/zabezpeceni`;
 export const ADMIN_SECTIONS = [
   { key: "overview", group: "overview", href: ADMIN_PATH, ready: true },
   { key: "growth", group: "people", href: `${ADMIN_PATH}/rust`, ready: true },
+  // Where people come from: sources, tracked links, the waitlist (step 34.3).
+  { key: "marketing", group: "people", href: `${ADMIN_PATH}/marketing`, ready: true },
   { key: "activation", group: "people", href: `${ADMIN_PATH}/aktivace`, ready: true },
   { key: "retention", group: "people", href: `${ADMIN_PATH}/retence`, ready: true },
   { key: "users", group: "people", href: `${ADMIN_PATH}/uzivatele`, ready: true },

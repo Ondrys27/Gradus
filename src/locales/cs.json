@@ -5855,7 +5855,13 @@
         }
       },
       "open": "Otevřít administraci",
-      "footer": "Čas, vypnutí nebo „jen když je co hlásit“ nastavíš v Administrace → Nastavení → Upozornění:"
+      "footer": "Čas, vypnutí nebo „jen když je co hlásit“ nastavíš v Administrace → Nastavení → Upozornění:",
+      "marketing": {
+        "title": "Marketing",
+        "summary": "Čekací listina: {waitlist} nových · nové účty: {accounts}",
+        "top": "Nejvíc z: {sources}",
+        "source": "{source} {count}"
+      }
     },
     "tasks": {
       "someone": "Někdo",
@@ -5880,6 +5886,13 @@
         "task_unblocked": "Můžeš začít: „{title}“",
         "task_blocked": "„{title}“ zase čeká: {name} vrátil(a) úkol před ním mezi nehotové"
       }
+    },
+    "waitlistInvite": {
+      "subject": "{appName} je otevřený: tvoje pozvánka",
+      "intro": "Zapsal ses na čekací listinu {appName}. Teď je otevřený všem a ty můžeš začít jako jeden z prvních.",
+      "promo": "Tvůj kód {code}: {benefit}. V registraci je už vyplněný.",
+      "button": "Založit účet",
+      "why": "Píšeme ti, protože jsi potvrdil, že chceš vědět o spuštění. Další e-maily z listiny už nepošleme."
     }
   },
   "workers": {
@@ -7810,6 +7823,7 @@
           "processors": "Komu údaje předáváme",
           "retention": "Jak dlouho je uchováváme",
           "rights": "Tvoje práva",
+          "attribution": "Odkud na web přicházíš",
           "cookies": "Cookies",
           "contact": "Kontakt"
         }
@@ -7952,8 +7966,12 @@
             "p2": "Přímo v aplikaci: kopii všech svých dat stáhneš v Nastavení → Soukromí a data → Exportovat moje data (ZIP s tabulkami CSV) a účet se všemi daty smažeš v Nastavení → Soukromí a data → Smazat účet. Údaje účtu opravíš v Nastavení → Účet.",
             "p3": "Ostatní práva uplatníš e-mailem na {email}, odpovíme nejpozději do 30 dní. Máš také právo podat stížnost u Úřadu pro ochranu osobních údajů (www.uoou.cz)."
           },
+          "attribution": {
+            "p1": "Abychom věděli, které příspěvky a odkazy fungují, zapamatujeme si při tvé první návštěvě webu, odkud jsi přišel: parametry odkazu (utm_source, utm_medium, utm_campaign, utm_content, utm_term), jen doménu stránky, která tě poslala (třeba instagram.com, nikdy celou adresu), první otevřenou stránku, zemi podle sítě, zda jde o telefon nebo počítač, a kód partnera nebo našeho krátkého odkazu.",
+            "p2": "Uloží se to do jedné vlastní cookie na 30 dní a k záznamu jen tehdy, když se zapíšeš na čekací listinu nebo si založíš účet. Neukládáme IP adresu, nesledujeme tě na jiných webech a nepoužíváme k tomu žádné služby třetích stran. Krátké odkazy počítají jen počet kliknutí za den. Údaje zůstávají u záznamu na listině nebo u účtu a smažou se s ním."
+          },
           "cookies": {
-            "p1": "Používáme jen nezbytné cookies: přihlášení do aplikace a administrace, zvolený jazyk a kód partnera z jeho odkazu (30 dní, jen aby se ti při registraci předvyplnil). Žádné reklamní ani sledovací cookies a žádné analytické služby třetích stran.",
+            "p1": "Používáme jen nezbytné cookies a jednu vlastní pro měření odkud lidé přicházejí: přihlášení do aplikace a administrace, zvolený jazyk, kód partnera z jeho odkazu (30 dní, jen aby se ti při registraci předvyplnil) a první dotek (30 dní, viz Odkud na web přicházíš). Žádné reklamní ani sledovací cookies a žádné analytické služby třetích stran.",
             "p2": "Aplikace si v prohlížeči ukládá rozepsané poznámky a podobné pomocné údaje, aby se ti neztratily. Platební stránka Stripe používá své vlastní cookies podle zásad Stripe."
           },
           "contact": {
@@ -8894,7 +8912,8 @@
         "notifications": "Upozornění",
         "questions": "Otázky uživatelů",
         "models": "Modely AI",
-        "security": "Zabezpečení"
+        "security": "Zabezpečení",
+        "marketing": "Marketing"
       },
       "soon": "Brzy",
       "groups": {
@@ -10955,7 +10974,8 @@
         "notifications": "Denní souhrn „Gradus včera“ e-mailem každému administrátorovi: zapnout, čas, pásmo a jen když je co hlásit.",
         "questions": "Na co se lidé ptají Gradyho v nápovědě: oprava odpovědí a zveřejnění na webu.",
         "models": "Na jakém AI modelu běží každá funkce Gradyho, přednastavení Úsporné / Vyvážené / Kvalitní, úsporný režim a porovnání modelů. Změna platí do minuty.",
-        "security": "Důvěryhodná zařízení: majitel zapíná, aby se kód z aplikace na zapamatovaném prohlížeči 7 dní nezadával. Každý tu vidí a odebírá svá zařízení."
+        "security": "Důvěryhodná zařízení: majitel zapíná, aby se kód z aplikace na zapamatovaném prohlížeči 7 dní nezadával. Každý tu vidí a odebírá svá zařízení.",
+        "marketing": "Odkud lidé přicházejí: zdroje registrací na čekací listinu a nových účtů, generátor odkazů s UTM a QR kódem a pozvánka pro lidi z listiny."
       },
       "items": {
         "overviewNumbers": {
@@ -11269,6 +11289,18 @@
         "trustedDevices": {
           "title": "Důvěryhodná zařízení",
           "keywords": "zařízení odebrat důvěryhodné přihlášení kód zabezpečení"
+        },
+        "marketingSources": {
+          "title": "Zdroje registrací",
+          "keywords": "zdroj utm kampaň odkud čekací listina registrace konverze instagram"
+        },
+        "marketingLinks": {
+          "title": "Odkaz s UTM a QR kódem",
+          "keywords": "odkaz utm krátký qr kód kampaň generátor kliknutí"
+        },
+        "waitlistInvite": {
+          "title": "Pozvat lidi z čekací listiny",
+          "keywords": "pozvánka čekací listina hromadný e-mail spuštění promo kód"
         }
       }
     },
@@ -11668,6 +11700,16 @@
           "name": "Modely AI",
           "shortName": "Modely AI",
           "description": "Kolik funkcí Gradyho běží na kterém modelu a co stály. Upravit jedním klikem."
+        },
+        "waitlist": {
+          "name": "Čekací listina",
+          "shortName": "Listina",
+          "description": "Noví na čekací listině za období a kolik jich čeká na pozvánku."
+        },
+        "signupSources": {
+          "name": "Zdroje registrací",
+          "shortName": "Zdroje",
+          "description": "Odkud přišli noví na listině a nové účty."
         }
       },
       "errors": {
@@ -11973,6 +12015,21 @@
         "jobs": "{count, plural, one {# funkce} few {# funkce} other {# funkcí}}",
         "edit": "Upravit modely",
         "perModel": "Podle modelu"
+      },
+      "waitlist": {
+        "figures": {
+          "joined": "nových na listině",
+          "confirmed": "potvrdilo e-mail",
+          "total": "celkem na listině",
+          "invitable": "čeká na pozvánku"
+        }
+      },
+      "signupSources": {
+        "figures": {
+          "accounts": "nových účtů",
+          "waitlist": "nových na listině"
+        },
+        "top": "Nejvíc lidí z"
       }
     },
     "digest": {
@@ -12126,6 +12183,177 @@
         "admins": "Správa administrátorů chce kód z aplikace i na důvěryhodném zařízení.",
         "plans": "Úpravy a zveřejnění tarifů chtějí kód z aplikace i na důvěryhodném zařízení.",
         "payouts": "Výplaty partnerům chtějí kód z aplikace i na důvěryhodném zařízení."
+      }
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Odkud lidé přicházejí: čekací listina, nové účty a odkazy s UTM.",
+      "tabs": "Části marketingu",
+      "tab": {
+        "sources": "Zdroje",
+        "links": "Odkazy",
+        "waitlist": "Čekací listina"
+      },
+      "series": {
+        "waitlist": "Čekací listina",
+        "accounts": "Nové účty",
+        "clicks": "Kliknutí na odkazy"
+      },
+      "funnel": {
+        "title": "Od kliknutí k platbě",
+        "clicks": "Kliknutí na odkazy",
+        "waitlist": "Na čekací listinu",
+        "accounts": "Nové účty",
+        "paying": "Z nich platí",
+        "rate": "{rate} z předchozího kroku",
+        "clicksNote": "na krátké odkazy z generátoru",
+        "note": "Z listiny za období potvrdilo e-mail {confirmed}, účet už má {withAccount}. Kroky jsou počty za období, ne jeden člověk krok za krokem."
+      },
+      "chartTitle": "Po dnech",
+      "chartDescription": "Nové na čekací listině a nové účty každý den období.",
+      "table": {
+        "title": "Odkud přišli",
+        "description": "První dotek: odkud člověk na web přišel poprvé (pamatuje se 30 dní).",
+        "groupBy": "Seskupit podle",
+        "empty": "Za toto období nic.",
+        "none": "(neuvedeno)"
+      },
+      "groups": {
+        "source": "Zdroj",
+        "campaign": "Kampaň",
+        "content": "Obsah",
+        "day": "Den"
+      },
+      "columns": {
+        "clicks": "Kliknutí",
+        "waitlist": "Listina",
+        "confirmed": "Potvrzeno",
+        "accounts": "Účty",
+        "paying": "Platící"
+      },
+      "sources": {
+        "direct": "Přímo (bez zdroje)",
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "threads": "Threads",
+        "google": "Google",
+        "seznam": "Seznam",
+        "bing": "Bing",
+        "duckduckgo": "DuckDuckGo",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "claude": "Claude",
+        "email": "E-mail",
+        "partner": "Partner",
+        "qr": "QR kód",
+        "podcast": "Podcast",
+        "whatsapp": "WhatsApp",
+        "telegram": "Telegram",
+        "reddit": "Reddit",
+        "pinterest": "Pinterest",
+        "ads": "Placená reklama",
+        "other": "Jiné"
+      },
+      "links": {
+        "generatorTitle": "Nový odkaz",
+        "generatorDescription": "Vyber kanál, kampaň a obsah. Dostaneš odkaz s UTM, krátký odkaz, který počítá kliknutí, a QR kód.",
+        "channel": "Kanál",
+        "page": "Kam odkaz vede",
+        "campaign": "Kampaň",
+        "campaignHint": "Např. spuštění nebo jméno partnera.",
+        "campaignPlaceholder": "spusteni-prosinec",
+        "content": "Obsah",
+        "contentHint": "Nepovinné: které video nebo příspěvek.",
+        "contentPlaceholder": "video-boss-employee",
+        "savedAs": "Uloží se jako {key}",
+        "create": "Vytvořit odkaz",
+        "createdNew": "Odkaz je hotový.",
+        "createdExisting": "Tenhle odkaz už máš, tady je.",
+        "short": "Krátký odkaz (počítá kliknutí)",
+        "full": "Celý odkaz s UTM",
+        "copy": "Kopírovat",
+        "copied": "Zkopírováno",
+        "copyShort": "Krátký",
+        "copyFull": "S UTM",
+        "downloadQr": "Stáhnout QR kód",
+        "qrTitle": "QR kód odkazu",
+        "qrFor": "QR kód odkazu {code}",
+        "close": "Zavřít",
+        "target": "{page} ({locale})",
+        "targets": {
+          "home": "Úvodní stránka",
+          "pricing": "Ceník",
+          "register": "Registrace"
+        },
+        "channels": {
+          "instagram": "Instagram",
+          "facebook": "Facebook",
+          "tiktok": "TikTok",
+          "youtube": "YouTube",
+          "linkedin": "LinkedIn",
+          "x": "X (Twitter)",
+          "email": "E-mail a newsletter",
+          "partner": "Partner",
+          "podcast": "Podcast",
+          "qr": "QR kód (tisk, akce)",
+          "ads": "Placená reklama",
+          "other": "Jiné"
+        },
+        "errors": {
+          "campaign": "Napiš kampaň: písmena, číslice nebo pomlčky.",
+          "invalid": "Kampaň nebo obsah nejde použít. Zkus písmena, číslice a pomlčky.",
+          "forbidden": "Na tohle teď nemáš oprávnění. Přihlas se do administrace znovu.",
+          "failed": "Odkaz se nepodařilo vytvořit. Zkus to znovu."
+        },
+        "listTitle": "Vytvořené odkazy",
+        "listDescription": "Kliknutí, zápisy na listinu, nové účty a platící za období.",
+        "empty": "Zatím žádný odkaz. Vytvoř první nahoře.",
+        "columns": {
+          "link": "Odkaz",
+          "campaign": "Kampaň a obsah",
+          "created": "Vytvořen",
+          "clicks": "Kliknutí",
+          "waitlist": "Listina",
+          "accounts": "Účty",
+          "paying": "Platící",
+          "actions": "Akce"
+        }
+      },
+      "waitlist": {
+        "figures": {
+          "total": "Na listině",
+          "confirmed": "Potvrdili e-mail",
+          "withAccount": "Už mají účet",
+          "invited": "Pozvaní",
+          "invitable": "Čekají na pozvánku"
+        },
+        "inviteTitle": "Pozvat lidi z listiny",
+        "inviteDescription": "Po spuštění registrace pošle lidem s potvrzeným e-mailem, kteří ještě nemají účet, pozvánku s odkazem na registraci a promo kódem. Každý ji dostane nejvýš jednou; jedno kliknutí pošle jednu dávku podle limitu e-mailů.",
+        "inviteLimited": "Pozvánky posílá majitel nebo plný administrátor."
+      },
+      "invite": {
+        "code": "Promo kód v pozvánce",
+        "codeHint": "Jen aktivní kódy. Kód se předvyplní v registraci.",
+        "noCode": "Bez kódu",
+        "send": "{count, plural, =0 {Nikdo nečeká na pozvánku} one {Pozvat # člověka} few {Pozvat # lidi} other {Pozvat # lidí}}",
+        "closed": "Pozvánky z listiny jdou poslat až po spuštění veřejné registrace.",
+        "sent": "Odesláno {sent}, nepodařilo se {failed}. Na pozvánku ještě čeká {remaining}; další dávka dalším kliknutím.",
+        "confirmTitle": "Poslat pozvánky?",
+        "confirmText": "Odejde dávka pozvánek lidem z listiny (čeká jich {count}), kód: {code}. E-mail už nejde vzít zpět.",
+        "confirm": "Poslat pozvánky",
+        "cancel": "Zrušit",
+        "errors": {
+          "forbidden": "Pozvánky posílá majitel nebo plný administrátor s kódem z aplikace.",
+          "signupClosed": "Veřejná registrace ještě není spuštěná.",
+          "promo": "Tenhle kód teď nejde použít. Vyber jiný nebo pošli bez kódu.",
+          "nobody": "Nikdo nečeká na pozvánku.",
+          "emailLimit": "Dnešní limit e-mailů je vyčerpaný. Další dávku pošli zítra.",
+          "failed": "Pozvánky se nepodařilo poslat. Zkus to znovu."
+        }
       }
     }
   },

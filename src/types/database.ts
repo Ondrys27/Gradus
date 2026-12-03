@@ -6703,6 +6703,61 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_attribution: {
+        Row: {
+          channel: string
+          country: string | null
+          created_at: string
+          device: string | null
+          first_touch_at: string | null
+          landing_page: string | null
+          link_code: string | null
+          promo_code: string | null
+          referrer_domain: string | null
+          user_id: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel?: string
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          first_touch_at?: string | null
+          landing_page?: string | null
+          link_code?: string | null
+          promo_code?: string | null
+          referrer_domain?: string | null
+          user_id: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          channel?: string
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          first_touch_at?: string | null
+          landing_page?: string | null
+          link_code?: string | null
+          promo_code?: string | null
+          referrer_domain?: string | null
+          user_id?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       signup_code_attempts: {
         Row: {
           account_hash: string | null
@@ -7237,6 +7292,67 @@ export type Database = {
           },
         ]
       }
+      tracked_link_clicks: {
+        Row: {
+          clicks: number
+          day: string
+          link_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clicks?: number
+          day: string
+          link_id: string
+        }
+        Update: {
+          clicks?: number
+          day?: string
+          link_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracked_link_clicks_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "tracked_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracked_links: {
+        Row: {
+          campaign: string
+          channel: string
+          code: string
+          content: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          target_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign: string
+          channel: string
+          code: string
+          content?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          target_path?: string
+        }
+        Update: {
+          campaign?: string
+          channel?: string
+          code?: string
+          content?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          target_path?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -7696,35 +7812,80 @@ export type Database = {
       }
       waitlist: {
         Row: {
+          channel: string | null
           confirm_sent_at: string | null
           confirm_token_hash: string | null
           confirmed_at: string | null
+          country: string | null
           created_at: string
+          device: string | null
           email: string
+          first_touch_at: string | null
           id: string
+          invite_promo_code: string | null
+          invited_at: string | null
+          landing_page: string | null
+          link_code: string | null
           locale: string
+          promo_code: string | null
+          referrer_domain: string | null
           source: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         ComputedFields: never
         Insert: {
+          channel?: string | null
           confirm_sent_at?: string | null
           confirm_token_hash?: string | null
           confirmed_at?: string | null
+          country?: string | null
           created_at?: string
+          device?: string | null
           email: string
+          first_touch_at?: string | null
           id?: string
+          invite_promo_code?: string | null
+          invited_at?: string | null
+          landing_page?: string | null
+          link_code?: string | null
           locale?: string
+          promo_code?: string | null
+          referrer_domain?: string | null
           source?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
+          channel?: string | null
           confirm_sent_at?: string | null
           confirm_token_hash?: string | null
           confirmed_at?: string | null
+          country?: string | null
           created_at?: string
+          device?: string | null
           email?: string
+          first_touch_at?: string | null
           id?: string
+          invite_promo_code?: string | null
+          invited_at?: string | null
+          landing_page?: string | null
+          link_code?: string | null
           locale?: string
+          promo_code?: string | null
+          referrer_domain?: string | null
           source?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: []
       }
@@ -9195,6 +9356,16 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_tracked_link_create: {
+        Args: {
+          _campaign: string
+          _channel: string
+          _content: string
+          _ip_hash?: string
+          _target: string
+        }
+        Returns: Json
+      }
       admin_trusted_device_add: {
         Args: {
           _ip_hash?: string
@@ -10616,6 +10787,55 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      marketing_link_stats: {
+        Args: {
+          _from: string
+          _include_internal?: boolean
+          _to: string
+          _tz?: string
+        }
+        Returns: {
+          accounts: number
+          campaign: string
+          channel: string
+          clicks: number
+          code: string
+          content: string
+          created_at: string
+          id: string
+          paying: number
+          target_path: string
+          waitlist: number
+        }[]
+      }
+      marketing_stats: {
+        Args: {
+          _from: string
+          _group: string
+          _include_internal?: boolean
+          _to: string
+          _tz?: string
+        }
+        Returns: {
+          accounts: number
+          clicks: number
+          confirmed: number
+          key: string
+          paying: number
+          waitlist: number
+          with_account: number
+        }[]
+      }
+      marketing_waitlist_overview: {
+        Args: { _include_internal?: boolean }
+        Returns: {
+          confirmed: number
+          invitable: number
+          invited: number
+          total: number
+          with_account: number
+        }[]
       }
       mcp_rate_hit: { Args: { _grant: string }; Returns: number }
       mcp_space_open: { Args: { _space: string }; Returns: boolean }
@@ -12539,6 +12759,28 @@ export type Database = {
         Args: { _browser: string; _device: string; _user_id: string }
         Returns: string
       }
+      tracked_link_click: {
+        Args: { _code: string; _count?: boolean }
+        Returns: {
+          campaign: string
+          channel: string
+          code: string
+          content: string
+          target_path: string
+        }[]
+      }
+      tracked_link_create: {
+        Args: {
+          _by: string
+          _campaign: string
+          _channel: string
+          _content: string
+          _ip_hash?: string
+          _target: string
+          _via: string
+        }
+        Returns: Json
+      }
       trash_mark_restored: { Args: { _id: string }; Returns: boolean }
       trash_may_delete: {
         Args: { _id: string; _kind: string }
@@ -12585,6 +12827,15 @@ export type Database = {
       valid_trash_retention: { Args: { _value: Json }; Returns: boolean }
       valid_tutorial_state: { Args: { _state: Json }; Returns: boolean }
       valid_worker_billing: { Args: { _value: Json }; Returns: boolean }
+      waitlist_invite_claim: {
+        Args: { _include_internal?: boolean; _limit: number; _promo: string }
+        Returns: {
+          email: string
+          id: string
+          locale: string
+        }[]
+      }
+      waitlist_invite_release: { Args: { _ids: string[] }; Returns: number }
       work_seconds_between: {
         Args: { _from: string; _to: string; _worker_id: string }
         Returns: number

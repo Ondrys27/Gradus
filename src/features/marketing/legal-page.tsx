@@ -46,6 +46,8 @@ export const LEGAL_SECTIONS: Record<LegalKind, Record<string, readonly string[]>
     processors: ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"],
     retention: ["p1", "p2", "p3", "p4"],
     rights: ["p1", "p2", "p3"],
+    // Where a visitor came from (34.3): the first touch with the waitlist and the account.
+    attribution: ["p1", "p2"],
     cookies: ["p1", "p2"],
     contact: ["p1"],
   },

@@ -208,6 +208,35 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `remove_worker` | Odstranit z firmy | company.update |
 | `add_manual_reward` | Odměny: přidat ručně (i srážka) | company.rewards |
 
+## Pro provozovatele (34.3)
+
+Nástroje s daty **provozovatele Gradusu** (čekací listina, nové účty, sledované odkazy), ne s daty
+firmy uživatele. Dostane je jen připojení účtu s rolí **owner nebo admin aplikace** (`user_roles`):
+server to ověří při každém požadavku (`isOperator` přes `has_role`, `src/features/mcp/server/operator.ts`),
+takže odebraný administrátor je ztratí hned. Běžný uživatel je v `tools/list` nevidí a volání vrátí
+`unknownTool`, jako by neexistovaly. Na aktivní firmě ani přepínači připojených aplikací nezáleží.
+Vrací jen souhrnná čísla, nikdy e-maily; každé čtení jde do `admin_audit` (`marketing.mcp`) a `mcp_calls`.
+Interní a testovací účty (@gradus.local) jsou vynechané, dokud volání nepošle `includeTests: true`.
+Dny jsou kalendářní dny v Europe/Prague, výchozí období posledních 30 dní, nejvýš 400 dní.
+
+| Nástroj | Úroveň | Co vrací |
+|---|---|---|
+| `waitlist_stats` | Jen čtení | `from`, `to`, `groupBy` (`day` · `source` · `campaign` · `content` · `link`, výchozí `source`), `includeTests` → zápisy na čekací listinu: `joined`, `confirmed`, `withAccount` (mají už účet), `clicks` sledovaných odkazů se stejným klíčem; součet za období |
+| `signup_stats` | Jen čtení | totéž pro nové účty podle prvního doteku: `accounts`, `paying` (mají zaplacenou platbu), `payingPercent` |
+| `link_stats` | Jen čtení | `from`, `to`, `includeTests` → každý sledovaný odkaz (kód, krátký odkaz, kanál, kampaň, obsah, stránka, vytvořen): `clicks`, `waitlist`, `accounts`, `paying` a konverze každého kroku v procentech |
+| `create_tracked_link` | Čtení a zápis | `channel` (instagram · facebook · tiktok · youtube · linkedin · x · email · partner · podcast · qr · ads · other), `campaign`, `content` (nepovinné), `page` (home · pricing · register), `language` (cs · en) → `fullLink` s UTM, `shortLink` (`/x/<kód>`, počítá kliknutí) a `code`; stejná kombinace vrátí existující odkaz. Kampaň a obsah se uloží jako klíče („Video Boss“ → `video-boss`). Zápis přes `tracked_link_create` (DB znovu ověří roli), audit `marketing.links` s `via: mcp` |
+
+Zdroj (`source`) je sjednocený kanál z `src/features/marketing/attribution/sources.ts`
+(`ig`, `l.instagram.com` → `instagram`; Google všech zemí → `google`; bez UTM a odkazující stránky
+`direct`). Stejná čísla ukazuje Administrace → Lidé → Marketing.
+
+Příklady vět:
+
+- „Kolik lidí se tento týden zapsalo na čekací listinu a odkud?“ → `waitlist_stats` (`groupBy: "source"`)
+- „Které video přivedlo nejvíc účtů?“ → `signup_stats` (`groupBy: "content"`)
+- „Jak si vedou naše odkazy?“ → `link_stats`
+- „Udělej mi odkaz na Instagram pro kampaň spuštění, video boss-employee.“ → `create_tracked_link`
+
 ## Úkoly: komentáře, soubory, štafeta a původ (34.2)
 
 - **Výstupy úkolů** (`list_milestone_tasks`, `list_crm_tasks`, `list_assigned_tasks`) mají u každého úkolu
@@ -254,3 +283,5 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 - `src/lib/supabase/mcp-schema.test.ts`: tabulky jen pro server, vlastní řádky, přepínač firmy,
   právo, aktivita s klientem, koš (skrytí, obnova, mazání po době).
 - `src/features/mcp/oauth.test.ts`, `output.test.ts`, `src/features/trash/trash.test.ts`.
+- `src/features/mcp/operator-tools.test.ts`: nástroje provozovatele jen pro operátora, odkaz jen se
+  zápisem, jen počty; `src/lib/supabase/marketing-attribution-schema.test.ts`: tabulky a funkce jen pro server.

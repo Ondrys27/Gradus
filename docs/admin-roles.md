@@ -35,6 +35,10 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | `plans-actions.publishPlanCatalog`, `restorePlanVersion` | ✓ | ✓ | čte | zveřejnění a vrácení verze; po něm e-mail ostatním (`plansPublished` / `plansRestored`) |
 | `promo-actions.savePromoCode`, `setPromoCodeActive` | ✓ | ✓ | ✓ | promo kódy partnerů; DB ověří znovu (`admin_promo_code_save` / `_set_active`), audit `settings.promo_codes` bez jména a e-mailu partnera |
 | `promo-actions.setPayoutStatus` | ✓ | ✓ | čte | výplaty provizí (`managePayouts`) |
+| `marketing-actions.createTrackedLink` (Marketing → Odkazy, 34.3) | ✓ | ✓ | ✓ | sledovaný odkaz s UTM, krátký odkaz a QR jako promo kódy všichni; DB ověří znovu (`admin_tracked_link_create`, živá relace), audit `marketing.links` (kanál, kampaň, obsah, `via: admin`) |
+| `marketing-actions.sendWaitlistInvites` (Marketing → Čekací listina, 34.3) | ✓ | ✓ | – | `inviteWaitlist`: jedna dávka pozvánek lidem z listiny (potvrzení bez účtu, každý jednou, s promo kódem), jen se spuštěnou veřejnou registrací; audit `marketing.waitlist_invite` (velikost dávky, kód) před odesláním, adresy nikdy; omezenému se karta ukáže jen s čísly |
+| Konektor MCP: `waitlist_stats`, `signup_stats`, `link_stats` (34.3) | ✓ | ✓ | ✓ | jen účet s rolí owner / admin (server ověří při každém požadavku přes `has_role`), jen počty, nikdy e-maily; každé volání do `admin_audit` `marketing.mcp` |
+| Konektor MCP: `create_tracked_link` (34.3) | ✓ | ✓ | ✓ | totéž a úroveň připojení aspoň Čtení a zápis; `tracked_link_create` ověří roli v DB, audit `marketing.links` s `via: mcp` |
 | `GET /admin/promo-kody/[id]/export` | ✓ | ✓ | – | jméno a e-mail partnera (`promo_payouts` v `PERSONAL_DATA_EXPORTS`) |
 | `subscription-actions.saveUserSubscription` | ✓ | ✓ | čte | předplatné účtu ručně; u předplatného ve Stripe varuje, že ruční změna Stripe nezmění |
 | `subscription-actions.syncUserSubscriptionWithStripe` | ✓ | ✓ | – | `editSubscriptions`, aal2, živá relace; řádek `admin_audit` `users.subscription_sync` před akcí |
@@ -87,6 +91,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | Tarify — Účty na tarifech | ✓ | ✓ | ✓ | |
 | Tarify (`/admin/tarify`) | ✓ | ✓ | čte | upravuje a zveřejňuje M a P, omezený čte zveřejněnou verzi a historii |
 | Promo kódy (`/admin/promo-kody`, detail) | ✓ | ✓ | ✓ / čte | kódy zakládají, upravují a deaktivují všichni; výplaty schvaluje, označuje a exportuje jen M a P |
+| Lidé → Marketing (`/admin/marketing`, záložky Zdroje · Odkazy · Čekací listina, 34.3) | ✓ | ✓ | ✓ / čte | zdroje a odkazy všichni (jen počty, období a interní z horní lišty); pozvánku z listiny posílá jen M a P (`inviteWaitlist`); widgety Čekací listina a Zdroje registrací všichni |
 | Zpětná vazba — karta Záznam chyby (hledání podle kódu) | ✓ | ✓ | ✓ | |
 | Zpětná vazba → Hlášení (seznam, filtry, detail, změna stavu, „Obnovit · N nových“) | ✓ | ✓ | ✓ | všichni vidí totéž; snímek obrazovky v detailu jen M a P (`viewScreenshots`), omezený vidí, že je přiložen |
 | Administrátoři (`/admin/administratori`) | ✓ | – | – | plnému i omezenému 404, v menu chybí; na důvěryhodném zařízení nejdřív kód |

@@ -59,6 +59,12 @@ type Loader = (q: AdminQuery) => Promise<unknown>;
 const PAGE_LOADERS: Record<AdminSectionKey, Loader[]> = {
   overview: [pd.overviewTiles, pd.overviewChart],
   growth: [pd.growthTiles, pd.growthCharts, pd.growthFields, pd.growthDistributions],
+  // Sources (by channel and by day), the tracked links, the waitlist now (34.3).
+  marketing: [
+    (q) => import("./marketing-data").then((m) => m.loadMarketingSources(q, "source")),
+    (q) => import("./marketing-data").then((m) => m.loadTrackedLinks(m.rangeOf(q))),
+    (q) => import("./marketing-data").then((m) => m.loadWaitlistOverview(q.view.internal)),
+  ],
   activation: [pd.activationTiles, pd.activationFunnel, pd.activationBreakdowns],
   retention: [
     pd.retentionTiles,
@@ -148,6 +154,7 @@ const EXCEPTIONS: { fn: string; filters: readonly AdminFilter[]; reason: string 
     reason: "an anonymous daily aggregate without accounts",
   },
   { fn: "metric_cron_runs", filters: ["period"], reason: "the last run and the last 7 days of each job" },
+  { fn: "marketing_waitlist_overview", filters: ["period"], reason: "the waitlist as it is now (the card says so)" },
   { fn: "admin_feature_requests", filters: ["period"], reason: "the backlog now, like its status counts" },
 ];
 
