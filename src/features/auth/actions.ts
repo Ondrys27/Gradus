@@ -169,7 +169,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     email: parsed.data.email,
     password: parsed.data.password,
     email_confirm: !confirmEmail,
-    user_metadata: { locale },
+    // The name lets the database pick the @username from it (34.4), not from the e-mail.
+    user_metadata: { locale, ...(parsed.data.displayName ? { display_name: parsed.data.displayName } : {}) },
   });
   if (createError || !created.user) {
     const key = authErrorKey(createError);

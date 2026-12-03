@@ -623,6 +623,12 @@
       "open": "Open Notes",
       "close": "Close"
     },
+    "usernameNotice": {
+      "heading": "New",
+      "text": "You have a new username, @{username} — you can change it in Settings. Colleagues add you to their company and mention you in messages by it.",
+      "open": "Open Settings",
+      "close": "Close"
+    },
     "callWindow": {
       "closed": {
         "afterHours": "It's after working hours now, people mostly don't pick up.",
@@ -1123,9 +1129,11 @@
         "tooLong": "At most 20 characters.",
         "invalidChars": "Only lowercase letters, digits, dot and underscore.",
         "taken": "This username is taken or reserved.",
+        "notAllowed": "This name is reserved or not suitable. Try another one.",
         "available": "Available.",
         "checking": "Checking availability…",
         "checkFailed": "Availability could not be checked right now.",
+        "suggestions": "Free:",
         "locked": "You can change it again on {date}."
       },
       "email": "E-mail",
@@ -7498,6 +7506,12 @@
       "title": "Welcome to {appName}!",
       "description": "{appName} turns building a business into a game — milestones, XP and things to unlock. Let's set up your account in a few short steps."
     },
+    "username": {
+      "title": "Your name in {appName}",
+      "description": "Colleagues add you to their company and mention you in messages by it.",
+      "hint": "We picked it for you. Change it if you like: 3–20 characters, lowercase letters, digits, dot and underscore.",
+      "keep": "Keep @{username}"
+    },
     "industry": {
       "title": "What do you do?",
       "description": "We'll use it to suggest your first milestone and its tasks.",
@@ -9947,7 +9961,7 @@
     "users": {
       "title": "Users",
       "description": "Search by name, e-mail (or part of it) or id, sort by activity or cost. No data content.",
-      "searchPlaceholder": "Search by name, e-mail or id…",
+      "searchPlaceholder": "Search by name, @username, e-mail or ID…",
       "sortBy": "Sort by",
       "sort": {
         "activity": "Activity",
@@ -10162,6 +10176,7 @@
         "copy": "Copy",
         "copied": "Copied",
         "unconfirmed": "Unconfirmed",
+        "username": "Username",
         "signedUp": "Signed up",
         "lastSignIn": "Last sign-in",
         "device": "Device (last visit)",

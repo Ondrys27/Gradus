@@ -150,6 +150,7 @@ test("17 · milestones scroll right after onboarding and Grady's tour", async ({
   const wizard = page.getByRole("dialog", { name: t("onboarding.title") });
   const next = wizard.getByRole("button", { name: exact(L, "onboarding.actions.next") });
   await wizard.getByRole("button", { name: exact(L, "onboarding.actions.start") }).click();
+  await next.click(); // the @username step keeps the name the database picked
   await wizard.getByRole("radio", { name: new RegExp(t("onboarding.mode.game.title")) }).click();
   await wizard.getByRole("radio", { name: t("onboarding.industry.industries.coaching.label") }).click();
   await next.click();

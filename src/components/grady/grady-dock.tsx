@@ -15,6 +15,7 @@ import { whenIdle } from "@/lib/idle";
 import { useUrlIntent } from "@/lib/use-url-intent";
 import { AutoActionNotice } from "./auto-action-notice";
 import { NotesIntro } from "./notes-intro";
+import { UsernameNotice } from "./username-notice";
 import { DaySummary } from "./day-summary";
 import { ProactiveGrady } from "./proactive-grady";
 
@@ -97,6 +98,7 @@ export function GradyDock() {
       <AnimatePresence>{open && <GradyPanel chat={chat} onClose={close} />}</AnimatePresence>
       <DaySummary panelOpen={open} />
       <ProactiveGrady panelOpen={open} onAsk={ask} />
+      <UsernameNotice panelOpen={open} />
       <NotesIntro panelOpen={open} />
     </>
   );

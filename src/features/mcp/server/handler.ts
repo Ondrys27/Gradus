@@ -117,13 +117,13 @@ async function mySpaces(db: UserDb, grant: GrantRow) {
 
 async function whoami(env: CallEnv, grant: GrantRow, origin: string) {
   const [{ data: profile }, spaces] = await Promise.all([
-    env.db.from("profiles").select("display_name").eq("id", grant.user_id).maybeSingle(),
+    env.db.from("profiles").select("display_name, username").eq("id", grant.user_id).maybeSingle(),
     mySpaces(env.db, grant),
   ]);
   const space = spaces.find((item) => item.spaceId === grant.space_id);
   const tools = mcpTools(GRADY_TOOLS, env.workspace, grant.level as McpLevel, env.open);
   return {
-    user: { id: grant.user_id, name: profile?.display_name ?? null },
+    user: { id: grant.user_id, name: profile?.display_name ?? null, username: profile?.username ?? null },
     company: {
       spaceId: grant.space_id,
       name: space?.companyName ?? space?.ownerName ?? null,

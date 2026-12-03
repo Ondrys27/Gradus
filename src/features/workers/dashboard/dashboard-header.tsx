@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { FormAlert } from "@/components/ui/form-alert";
+import { useActiveMembers } from "@/features/account/active-members";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { formatDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -37,6 +38,11 @@ export function DashboardHeader({
   const workspace = useWorkspace();
   const update = useUpdateCompanyWorker(worker);
   const seats = useCompanySeats();
+  // The person's @username (34.4), as the company's list of members knows it.
+  const members = useActiveMembers();
+  const username = worker.userId
+    ? (members.data?.find((member) => member.userId === worker.userId)?.username ?? null)
+    : null;
   const editable = worker.canEdit && !workspace.readOnly;
   const photo = (worker.canEdit || worker.isSelf) && !workspace.readOnly;
 
@@ -91,6 +97,11 @@ export function DashboardHeader({
             <p className="text-sm text-ink-soft">{worker.jobTitle ?? tCard("noJobTitle")}</p>
           )}
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            {username && (
+              <span data-testid="worker-username" className="font-medium text-ink-soft">
+                @{username}
+              </span>
+            )}
             <PresenceLabel userId={worker.userId} />
             <PersonStatus status={worker.status} />
             <SeatChip workerId={worker.id} status={worker.status} seats={seats} />

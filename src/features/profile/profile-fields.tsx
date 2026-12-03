@@ -1,54 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
-import { useProfile, useUpdateProfile } from "@/features/account/queries";
+import { useProfile, useSession, useUpdateProfile } from "@/features/account/queries";
 import { DISPLAY_NAME_MAX } from "@/features/auth/schemas";
 import { useSaveMarks } from "@/features/settings/save-state";
 import { SettingRow } from "@/features/settings/ui";
 import { formatDate } from "@/lib/format";
-import { createClient } from "@/lib/supabase/client";
-import { useDebouncedValue } from "@/lib/use-debounced-value";
+import { track } from "@/lib/analytics/client";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { normalizeUsernameInput, USERNAME_MAX, usernameProblem, usernameUnlocksAt } from "./username";
-
-type Availability =
-  | "unchanged"
-  | "empty"
-  | "invalid"
-  | "checking"
-  | "available"
-  | "taken"
-  | "error";
-
-function useUsernameAvailability(value: string, current: string | null): Availability {
-  const debounced = useDebouncedValue(value, 350);
-  const valid = value !== "" && usernameProblem(value) === null;
-  const unchanged = value === (current ?? "");
-  const { data, isError } = useQuery({
-    queryKey: ["username-available", debounced],
-    queryFn: async () => {
-      const { data, error } = await createClient().rpc("username_available", {
-        _username: debounced,
-      });
-      if (error) throw error;
-      return data;
-    },
-    enabled: valid && !unchanged && debounced === value,
-    staleTime: 30_000,
-    retry: false,
-  });
-
-  if (unchanged) return "unchanged";
-  if (value === "") return "empty";
-  if (!valid) return "invalid";
-  if (isError) return "error";
-  if (debounced !== value || data === undefined) return "checking";
-  return data ? "available" : "taken";
-}
+import {
+  usernameMetaKey,
+  usernameSaveProblem,
+  useUsernameAvailability,
+  useUsernameMeta,
+} from "./username-queries";
+import { UsernameSuggestions } from "./username-suggestions";
 
 /** Commits on Enter (by leaving the field) and on leaving it. */
 function commitKeys(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -65,8 +36,11 @@ function commitKeys(event: React.KeyboardEvent<HTMLInputElement>) {
 export function ProfileFields() {
   const t = useTranslations("profile.details");
   const profile = useProfile();
+  const { user } = useSession();
   const updateProfile = useUpdateProfile();
   const marks = useSaveMarks();
+  const usernameMeta = useUsernameMeta(user.id);
+  const queryClient = useQueryClient();
 
   const [displayName, setDisplayName] = useState(profile.display_name ?? "");
   useEffect(() => setDisplayName(profile.display_name ?? ""), [profile.display_name]);
@@ -80,36 +54,42 @@ export function ProfileFields() {
   }
 
   const [username, setUsername] = useState(profile.username ?? "");
-  const [usernameSaveError, setUsernameSaveError] = useState<"taken" | "cooldown" | null>(null);
+  const [usernameSaveError, setUsernameSaveError] = useState<
+    "taken" | "cooldown" | "notAllowed" | null
+  >(null);
   const format = useFormatSettings();
   // One change in 30 days (28.1); the database stamps it and refuses earlier ones.
   const unlocksAt = usernameUnlocksAt(profile.username_changed_at, new Date());
   useEffect(() => setUsername(profile.username ?? ""), [profile.username]);
   const availability = useUsernameAvailability(username, profile.username);
-  const problem = username ? usernameProblem(username) : null;
-  async function commitUsername() {
-    if (availability === "unchanged") return;
+  // Every account has a username (34.4): an empty field means "too short", never "none".
+  const problem = usernameProblem(username);
+  async function commitUsername(value = username, suggestion = false) {
+    if (value === (profile.username ?? "")) return;
     // Not sendable: an invalid or taken name stays in the field with its message.
     // A name still being checked is sent anyway (leaving the field right after
     // typing must not drop it); the unique index answers "taken" just the same.
-    if (availability === "invalid" || availability === "taken") return;
+    if (usernameProblem(value) !== null || (value === username && availability === "taken")) return;
     setUsernameSaveError(null);
-    const next = username || null;
-    let taken = false;
+    const wasGenerated = usernameMeta?.generated ?? false;
+    let kept = false;
     const ok = await marks.run(["username"], () =>
-      updateProfile.mutateAsync({ username: next }).catch((error: { code?: string; message?: string }) => {
-        if (error.code === "23505") {
-          taken = true;
-          setUsernameSaveError("taken");
-        } else if (error.message?.includes("username_cooldown")) {
-          taken = true;
-          setUsernameSaveError("cooldown");
+      updateProfile.mutateAsync({ username: value }).catch((error: { code?: string; message?: string }) => {
+        const saveProblem = usernameSaveProblem(error);
+        if (saveProblem) {
+          kept = true;
+          setUsernameSaveError(saveProblem);
         }
         throw error;
       }),
     );
+    if (ok) {
+      track("username_changed", { from: "settings", was_generated: wasGenerated, suggestion });
+      // The database now counts it as chosen (and the notice as said).
+      void queryClient.invalidateQueries({ queryKey: usernameMetaKey(user.id) });
+    }
     // A name somebody took meanwhile stays in the field with its message; any other failure reverts.
-    if (!ok && !taken) setUsername(profile.username ?? "");
+    if (!ok && !kept) setUsername(profile.username ?? "");
   }
 
   const usernameMessage =
@@ -120,8 +100,10 @@ export function ProfileFields() {
             tone: "error",
             text: t("username.locked", { date: formatDate(unlocksAt ?? new Date(), format) }),
           }
-        : availability === "invalid" && problem
+        : (availability === "invalid" || availability === "empty") && problem
       ? { tone: "error", text: t(`username.${problem}`) }
+      : usernameSaveError === "notAllowed"
+        ? { tone: "error", text: t("username.notAllowed") }
       : availability === "taken" || usernameSaveError === "taken"
         ? { tone: "error", text: t("username.taken") }
         : availability === "available"
@@ -212,6 +194,15 @@ export function ProfileFields() {
             )}
           </span>
         </div>
+        <UsernameSuggestions
+          value={username}
+          enabled={availability === "taken" || usernameSaveError === "taken"}
+          onPick={(name) => {
+            setUsernameSaveError(null);
+            setUsername(name);
+            void commitUsername(name, true);
+          }}
+        />
       </SettingRow>
     </>
   );

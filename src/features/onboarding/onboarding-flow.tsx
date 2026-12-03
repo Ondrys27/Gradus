@@ -23,10 +23,12 @@ import { MilestoneStep } from "./steps/milestone-step";
 import { ModeStep } from "./steps/mode-step";
 import { PathStep } from "./steps/path-step";
 import { RegionStep } from "./steps/region-step";
+import { UsernameStep } from "./steps/username-step";
 import { WelcomeStep } from "./steps/welcome-step";
 
 /**
- * First-login wizard: welcome, how to use the app (game or tool), branch,
+ * First-login wizard: welcome, the @username (picked by the database, free to
+ * change), how to use the app (game or tool), branch,
  * then the path (game) or a first milestone (tool), region, first contact and
  * a short Grady intro before the completion celebration. Any step can be
  * bypassed at once with "Skip"; the wizard still finishes (in game mode with
@@ -107,6 +109,7 @@ export function OnboardingFlow() {
           <div className="mx-auto flex w-full max-w-md min-h-0 flex-1 flex-col px-4 py-6 sm:px-8">
             <Dialog.Title className="sr-only">{t("title")}</Dialog.Title>
             {step === "welcome" && <WelcomeStep onNext={() => advance()} />}
+            {step === "username" && <UsernameStep onNext={() => advance()} onBack={back} />}
             {step === "mode" && (
               <ModeStep
                 value={draft.mode}

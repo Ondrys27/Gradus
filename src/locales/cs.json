@@ -623,6 +623,12 @@
       "open": "Otevřít Poznámky",
       "close": "Zavřít"
     },
+    "usernameNotice": {
+      "heading": "Novinka",
+      "text": "Máš nové uživatelské jméno @{username} — změnit ho můžeš v Nastavení. Podle něj tě kolegové přidají do firmy a zmíní ve zprávách.",
+      "open": "Otevřít Nastavení",
+      "close": "Zavřít"
+    },
     "callWindow": {
       "closed": {
         "afterHours": "Teď je po pracovní době, lidé to většinou nezvedají.",
@@ -1123,9 +1129,11 @@
         "tooLong": "Nejvýše 20 znaků.",
         "invalidChars": "Jen malá písmena, číslice, tečka a podtržítko.",
         "taken": "Toto uživatelské jméno už je obsazené nebo rezervované.",
+        "notAllowed": "Tohle jméno je vyhrazené nebo nevhodné. Zkus jiné.",
         "available": "Volné.",
         "checking": "Ověřuji dostupnost…",
         "checkFailed": "Dostupnost se teď nepodařilo ověřit.",
+        "suggestions": "Volná:",
         "locked": "Jméno jde znovu změnit {date}."
       },
       "email": "E-mail",
@@ -7498,6 +7506,12 @@
       "title": "Vítej v {appName}!",
       "description": "{appName} mění budování byznysu ve hru — milníky, XP a odemykání. Pojďme za pár kroků nastavit tvůj účet."
     },
+    "username": {
+      "title": "Tvoje jméno v {appName}",
+      "description": "Podle něj tě kolegové přidají do firmy a zmíní ve zprávách.",
+      "hint": "Navrhli jsme ho za tebe. Můžeš ho přepsat: 3–20 znaků, malá písmena, číslice, tečka a podtržítko.",
+      "keep": "Nechat @{username}"
+    },
     "industry": {
       "title": "Čím se zabýváš?",
       "description": "Podle toho ti navrhneme první milník a jeho úkoly.",
@@ -9947,7 +9961,7 @@
     "users": {
       "title": "Uživatelé",
       "description": "Hledání podle jména, e-mailu (i jeho části) nebo ID, řazení podle aktivity nebo nákladů. Žádný obsah dat.",
-      "searchPlaceholder": "Hledat podle jména, e-mailu nebo ID…",
+      "searchPlaceholder": "Hledat podle jména, @jména, e-mailu nebo ID…",
       "sortBy": "Řadit podle",
       "sort": {
         "activity": "Aktivity",
@@ -10162,6 +10176,7 @@
         "copy": "Kopírovat",
         "copied": "Zkopírováno",
         "unconfirmed": "Neověřený",
+        "username": "Uživatelské jméno",
         "signedUp": "Registrace",
         "lastSignIn": "Poslední přihlášení",
         "device": "Zařízení (poslední návštěva)",

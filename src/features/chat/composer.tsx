@@ -13,6 +13,7 @@ import {
 } from "react";
 import { FileTextIcon, PaperclipIcon, PencilIcon, ReplyIcon, SendHorizontalIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useActiveMembers } from "@/features/account/active-members";
 import { useSession } from "@/features/account/queries";
 import { formatNumber } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -124,6 +125,18 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const settings = useFormatSettings();
   const { user } = useSession();
   const { byMember, nameOf } = usePeople();
+  // The @username of each member (34.4): "@jana" finds Jana by it too.
+  const members = useActiveMembers(space);
+  const usernameOf = useMemo(
+    () =>
+      new Map(
+        (members.data ?? []).flatMap((member) => {
+          const token = member.isOwner ? member.userId : member.workerId;
+          return token && member.username ? [[token, member.username] as const] : [];
+        }),
+      ),
+    [members.data],
+  );
   const draftKey = `${DRAFT_PREFIX}${user.id}.${channelId ?? `to:${to}`}`;
   const [text, setText] = useState("");
   const [mentions, setMentions] = useState<ComposerMention[]>([]);
@@ -200,10 +213,15 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     if (!query) return [];
     const needle = fold(query.query);
     return candidates
-      .map((member) => ({ member, label: nameOf(member) }))
-      .filter((item) => !needle || fold(item.label).includes(needle))
+      .map((member) => ({ member, label: nameOf(member), username: usernameOf.get(member) ?? null }))
+      .filter(
+        (item) =>
+          !needle ||
+          fold(item.label).includes(needle) ||
+          (item.username !== null && item.username.startsWith(needle)),
+      )
       .slice(0, 6);
-  }, [query, candidates, nameOf]);
+  }, [query, candidates, nameOf, usernameOf]);
   const menuOpen = suggestions.length > 0;
 
   useEffect(() => setHighlighted(0), [query?.start, query?.query]);
@@ -381,6 +399,9 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
               >
                 <PersonAvatar person={byMember.get(item.member)} name={item.label} className="size-7 text-xs" />
                 <span className="truncate">{item.label}</span>
+                {item.username && (
+                  <span className="ml-auto shrink-0 truncate text-xs text-ink-muted">@{item.username}</span>
+                )}
               </button>
             </li>
           ))}
