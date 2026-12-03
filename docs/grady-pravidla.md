@@ -70,6 +70,10 @@ Návrhy, které znamenají někomu zavolat nebo se sejít (Komu se dnes ozvat, p
 
 Jednou za život účtu, jen majiteli, po onboardingu a dokončené prohlídce. Pevný text z překladů, bez modelu. Vyskočí, až je stránka 4 s v klidu a nic jiného není na obrazovce, a bere si jediné vyskočení sezení.
 
+### Nové uživatelské jméno (34.4)
+
+Jednou za život účtu, jen účtům, kterým @jméno doplnila migrace (`profiles.username_notice_pending`), majiteli po onboardingu, pracovníkovi v cizí firmě hned. „Máš nové uživatelské jméno @… — změnit ho můžeš v Nastavení“ s tlačítkem Otevřít Nastavení. Pevný text z překladů (`grady.usernameNotice`), bez modelu. Čeká jako Představení Poznámek (4 s klidu, nic jiného na obrazovce) a bere si jediné vyskočení sezení; při zobrazení se příznak vypne, takže se nevrátí.
+
 ---
 
 ## b) Co říká

@@ -31,7 +31,7 @@ const INITIAL: State = {
 };
 
 let state: State = INITIAL;
-type NoticeSource = "proactive" | "notesIntro";
+type NoticeSource = "proactive" | "notesIntro" | "usernameNotice";
 const openNotices = new Set<NoticeSource>();
 const listeners = new Set<() => void>();
 
@@ -56,7 +56,7 @@ export const gradyOverlay = {
   setSummaryOpen: (summaryOpen: boolean) => {
     if (state.summaryOpen !== summaryOpen) set({ summaryOpen });
   },
-  /** One source (the proactive card, the Notes introduction) came on screen or left it. */
+  /** One source (the proactive card, the Notes introduction, the username notice) came on screen or left it. */
   setNoticeOpen: (source: NoticeSource, open: boolean) => {
     if (open) openNotices.add(source);
     else openNotices.delete(source);

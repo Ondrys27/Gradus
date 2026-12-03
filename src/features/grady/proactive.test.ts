@@ -18,6 +18,7 @@ import {
   summaryDue,
   summaryPeriodOf,
   toGradyFrequency,
+  usernameNoticeDue,
   type ProactiveCandidate,
   type ProactiveSettings,
 } from "./proactive";
@@ -134,6 +135,21 @@ describe("notesIntroDue", () => {
     expect(notesIntroDue({ ...base, tourCompletedAt: null })).toBe(false);
     expect(notesIntroDue({ ...base, onboardingCompletedAt: null })).toBe(false);
     expect(notesIntroDue({ ...base, worker: true })).toBe(false);
+  });
+});
+
+describe("usernameNoticeDue", () => {
+  const done = "2026-10-17T08:00:00Z";
+
+  it("comes once to an account that got its username from the database", () => {
+    expect(usernameNoticeDue({ noticePending: true, onboardingCompletedAt: done, worker: false })).toBe(true);
+    expect(usernameNoticeDue({ noticePending: false, onboardingCompletedAt: done, worker: false })).toBe(false);
+    expect(usernameNoticeDue({ noticePending: null, onboardingCompletedAt: done, worker: false })).toBe(false);
+  });
+
+  it("waits for the own wizard, but not in somebody else's company", () => {
+    expect(usernameNoticeDue({ noticePending: true, onboardingCompletedAt: null, worker: false })).toBe(false);
+    expect(usernameNoticeDue({ noticePending: true, onboardingCompletedAt: null, worker: true })).toBe(true);
   });
 });
 

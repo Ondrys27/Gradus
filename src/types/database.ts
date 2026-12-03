@@ -5912,8 +5912,10 @@ export type Database = {
           tour_completed_at: string | null
           tutorial: Json | null
           updated_at: string
-          username: string | null
+          username: string
           username_changed_at: string | null
+          username_generated: boolean
+          username_notice_pending: boolean
         }
         ComputedFields: never
         Insert: {
@@ -5942,8 +5944,10 @@ export type Database = {
           tour_completed_at?: string | null
           tutorial?: Json | null
           updated_at?: string
-          username?: string | null
+          username: string
           username_changed_at?: string | null
+          username_generated?: boolean
+          username_notice_pending?: boolean
         }
         Update: {
           avatar_url?: string | null
@@ -5971,8 +5975,10 @@ export type Database = {
           tour_completed_at?: string | null
           tutorial?: Json | null
           updated_at?: string
-          username?: string | null
+          username?: string
           username_changed_at?: string | null
+          username_generated?: boolean
+          username_notice_pending?: boolean
         }
         Relationships: [
           {
@@ -12810,6 +12816,29 @@ export type Database = {
       }
       user_today: { Args: { _user_id: string }; Returns: string }
       username_available: { Args: { _username: string }; Returns: boolean }
+      username_blocked: { Args: { _name: string }; Returns: boolean }
+      username_fit: { Args: { _value: string }; Returns: string }
+      username_generate: {
+        Args: { _email: string; _name: string; _self: string }
+        Returns: string
+      }
+      username_name_of: {
+        Args: { _display_name: string; _meta: Json }
+        Returns: string
+      }
+      username_rule_words: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          kind: string
+          word: string
+        }[]
+      }
+      username_slug: { Args: { _value: string }; Returns: string }
+      username_suggestions: { Args: { _wanted: string }; Returns: string[] }
+      username_taken: {
+        Args: { _name: string; _self: string }
+        Returns: boolean
+      }
       valid_ai_caps: { Args: { _value: Json }; Returns: boolean }
       valid_calendar_sync: { Args: { _value: Json }; Returns: boolean }
       valid_custom_theme_tokens: { Args: { _t: Json }; Returns: boolean }

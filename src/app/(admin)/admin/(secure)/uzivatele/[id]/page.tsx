@@ -399,6 +399,7 @@ function AccountFacts({
         )}
       </div>
       <dl className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+        <Info label={t("account.username")} value={account.username ? `@${account.username}` : "–"} />
         <Info label={t("account.signedUp")} value={date(account.createdAt)} />
         <Info label={t("account.lastSignIn")} value={date(account.lastSignInAt)} />
         <Info label={t("account.device")} value={device} />

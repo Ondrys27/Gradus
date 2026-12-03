@@ -12,6 +12,8 @@ import { parseAdminLevel, parseAdminRole, type AdminActor, type AdminRole } from
 
 export type UserAccount = {
   email: string | null;
+  /** The @username (34.4); every account has one. */
+  username: string | null;
   emailConfirmed: boolean;
   createdAt: string;
   lastSignInAt: string | null;
@@ -23,7 +25,7 @@ export type UserAccount = {
 
 export async function loadUserAccount(userId: string): Promise<UserAccount | null> {
   const admin = createAdminClient();
-  const [user, session, roles, settings] = await Promise.all([
+  const [user, session, roles, settings, profile] = await Promise.all([
     admin.auth.admin.getUserById(userId),
     admin
       .from("app_sessions")
@@ -34,12 +36,14 @@ export async function loadUserAccount(userId: string): Promise<UserAccount | nul
       .maybeSingle(),
     loadAdminRoles(userId),
     admin.from("user_settings").select("locale").eq("user_id", userId).maybeSingle(),
+    admin.from("profiles").select("username").eq("id", userId).maybeSingle(),
   ]);
   const account = user.data.user;
   if (user.error || !account) return null;
   const metadataLocale = (account.user_metadata as Record<string, unknown> | null)?.locale;
   return {
     email: account.email?.trim() || null,
+    username: profile.data?.username ?? null,
     emailConfirmed: Boolean(account.email_confirmed_at),
     createdAt: account.created_at,
     lastSignInAt: account.last_sign_in_at ?? null,

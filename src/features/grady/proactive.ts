@@ -248,6 +248,20 @@ export function notesIntroDue(input: {
 }
 
 /**
+ * Grady's one-time "you have a new username" (34.4): for accounts that got
+ * their @username from the database when every account got one, in any
+ * space, never during the first-login wizard. Once shown, never again.
+ */
+export function usernameNoticeDue(input: {
+  noticePending: boolean | null | undefined;
+  onboardingCompletedAt: string | null;
+  worker: boolean;
+}): boolean {
+  // A worker's own wizard waits for their own space; in a company they hear it at once.
+  return Boolean(input.noticePending) && (input.worker || !!input.onboardingCompletedAt);
+}
+
+/**
  * The introduction waits until nothing else is on screen (the tour, its
  * celebration or any dialog, Grady's panel, a running call timer) and the
  * page has been calm this long, so it always comes after them.

@@ -270,17 +270,29 @@ export function CommentComposer({
     const allowed = viewers ? new Set(viewers) : null;
     return (members.data ?? [])
       .filter((member) => member.userId !== user.id && (!allowed || allowed.has(member.userId)))
-      .map((member) => ({ id: member.userId, label: member.name, avatar: member.avatarUrl }));
+      .map((member) => ({
+        id: member.userId,
+        label: member.name,
+        avatar: member.avatarUrl,
+        username: member.username,
+      }));
   }, [members.data, viewers, user.id]);
 
   const options = useMemo(() => {
     if (!suggest) return [];
     if (suggest.kind === "record") {
-      return (recordSearch.data ?? []).slice(0, 8).map((option) => ({ ...option, avatar: null }));
+      return (recordSearch.data ?? [])
+        .slice(0, 8)
+        .map((option) => ({ ...option, avatar: null, username: null as string | null }));
     }
     const query = normalizeText(suggest.query);
+    // The @username finds the person too (34.4).
     return people
-      .filter((person) => person.label && normalizeText(person.label).includes(query))
+      .filter(
+        (person) =>
+          (person.label && normalizeText(person.label).includes(query)) ||
+          (person.username !== null && person.username.startsWith(query)),
+      )
       .slice(0, 6)
       .map((person) => ({ ...person, kind: "person" as const }));
   }, [suggest, people, recordSearch.data]);
@@ -525,6 +537,11 @@ export function CommentComposer({
                       <Icon aria-hidden className="size-4 text-teal" />
                     )}
                     <span className="truncate">{option.label}</span>
+                    {option.username && (
+                      <span className="ml-auto shrink-0 truncate text-xs text-ink-muted">
+                        @{option.username}
+                      </span>
+                    )}
                   </button>
                 </li>
               );

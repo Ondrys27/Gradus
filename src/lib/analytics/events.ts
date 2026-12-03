@@ -102,6 +102,7 @@ const MODES = ["game", "tool"] as const;
 const GUIDE_SECTION_KEYS = ["none", ...GUIDE_SECTIONS] as const;
 const ONBOARDING_STEPS = [
   "welcome",
+  "username",
   "mode",
   "industry",
   "path",
@@ -254,6 +255,16 @@ export const EVENTS = {
   }),
   signed_in: event("account", "server", false, {}),
   signed_out: event("account", "client", false, {}),
+  /**
+   * The person changed their @username (34.4): in the wizard or in Settings,
+   * whether it was the name the database picked and whether they took one of
+   * the suggestions. Never the name.
+   */
+  username_changed: event("account", "client", true, {
+    from: oneOf(["onboarding", "settings"]),
+    was_generated: bool(),
+    suggestion: bool(),
+  }),
   /** The active space changed (step 22.4): whose, never which (no ids). */
   space_switched: event("account", "server", false, {
     from: oneOf(["own", "foreign"]),
@@ -1499,6 +1510,10 @@ export const EVENTS = {
   jarvis_message_rated: event("jarvis", "server", false, { rating: oneOf(["up", "down"]) }),
   /** Grady's one-time introduction of Notes: shown, then opened or closed. */
   jarvis_notes_intro: event("jarvis", "client", false, {
+    action: oneOf(["shown", "open", "close"]),
+  }),
+  /** Grady's one-time "you have a new username" to accounts from before 34.4. */
+  jarvis_username_notice: event("jarvis", "client", false, {
     action: oneOf(["shown", "open", "close"]),
   }),
 

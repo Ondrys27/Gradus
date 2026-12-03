@@ -23,6 +23,7 @@ export const STEP_PARAM = "krok";
 /** The step's name in the address; the app's routes are Czech. */
 export const STEP_SLUGS: Record<WizardStep, string> = {
   welcome: "uvod",
+  username: "jmeno",
   mode: "rezim",
   industry: "obor",
   path: "cesta",
@@ -132,7 +133,16 @@ export function withPath(draft: WizardDraft, pathKey: string): WizardDraft {
   return draft.pathKey === pathKey ? draft : { ...draft, pathKey };
 }
 
-const STEP_VALUES = ["welcome", "mode", "industry", "path", "region", "milestone", "contact"] as const;
+const STEP_VALUES = [
+  "welcome",
+  "username",
+  "mode",
+  "industry",
+  "path",
+  "region",
+  "milestone",
+  "contact",
+] as const;
 
 const draftSchema = z.object({
   mode: z.enum(["game", "tool"]).nullable().catch(null),
