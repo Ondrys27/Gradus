@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { admin, seedContacts, signIn } from "./support/accounts";
+import { admin, seedContacts, signIn, skipCompanyTutorial } from "./support/accounts";
 import { expect, test } from "./support/fixtures";
 import { exact, text } from "./support/i18n";
 import { openApp } from "./support/ui";
@@ -152,6 +152,7 @@ test("57 · a worker without the pipeline right is never offered a pipeline tool
     })),
   );
   if (granted.error) throw granted.error;
+  await skipCompanyTutorial(person.id, boss.id);
 
   await signIn(page, person);
   await openApp(page, "/app");

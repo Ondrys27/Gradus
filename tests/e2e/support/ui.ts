@@ -107,10 +107,22 @@ export async function dismissCelebrationsAutomatically(page: Page, locale: Local
  * page load is not lost on server-rendered markup.
  */
 export async function waitForApp(page: Page) {
-  await page.waitForFunction(() => {
-    const menu = document.querySelector('[data-tour="account"]');
-    return Boolean(menu && Object.keys(menu).some((key) => key.startsWith("__reactProps$")));
-  });
+  await page.waitForFunction((since) => {
+    const hydrated = (element: Element | null) =>
+      Boolean(element && Object.keys(element).some((key) => key.startsWith("__reactProps$")));
+    if (!hydrated(document.querySelector('[data-tour="account"]'))) return false;
+    // The page itself streams in under its skeleton (loading.tsx, 35.1) and
+    // hydrates after the frame, part by part; a dialog opened before that
+    // marks the rest aria-hidden and React reports a hydration mismatch. So
+    // every element React drew in <main> has to be live (what an editor or a
+    // library draws itself is not React's). Never longer than 10 s.
+    const main = document.querySelector("main");
+    if (!main || main.querySelector("[data-route-loading]")) return false;
+    if (Date.now() - since > 10_000) return true;
+    return [...main.querySelectorAll("*")].every(
+      (element) => hydrated(element) || element.closest("[contenteditable], svg, canvas") !== null,
+    );
+  }, Date.now());
 }
 
 /**

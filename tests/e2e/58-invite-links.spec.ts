@@ -268,6 +268,10 @@ test("58d · an unknown or cancelled link says so without the registration form"
   if (removed.error) throw removed.error;
 
   const context = page.context();
+  // The app's last analytics leave with the session (as when the page is hidden),
+  // not with the next page after the cookies are gone (that would be a 401).
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await page.waitForTimeout(500);
   await context.clearCookies();
   await page.goto(pathOf(link));
   await expect(page.getByTestId("invite-problem")).toHaveAttribute("data-state", "revoked");

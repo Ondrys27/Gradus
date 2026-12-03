@@ -6,6 +6,7 @@ import { loadAccount } from "@/features/account/load-account";
 import { SessionProvider } from "@/features/account/session-provider";
 import { getLocale } from "next-intl/server";
 import { loginPath } from "@/lib/auth/routes";
+import { APP_OMITTED_NAMESPACES } from "@/i18n/client-messages";
 
 export { rootViewport as viewport } from "@/components/root-document";
 export const generateMetadata = appRootMetadata;
@@ -21,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const appearance = await initialAppearance(account);
 
   return (
-    <AppRoot appearance={appearance}>
+    <AppRoot appearance={appearance} omitMessages={APP_OMITTED_NAMESPACES}>
       <SessionProvider initial={account}>
         <AppShell>{children}</AppShell>
       </SessionProvider>

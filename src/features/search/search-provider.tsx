@@ -10,9 +10,20 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useCloseOnErrorScreen } from "@/features/errors/error-screen-state";
 import { track } from "@/lib/analytics/client";
-import { SearchPalette } from "./search-palette";
+import { whenIdle } from "@/lib/idle";
+
+const loadPalette = () => import("./search-palette");
+
+/**
+ * The search window is not part of the first load (35.1): its code comes
+ * once the browser is idle, so ⌘K still opens it at once.
+ */
+const SearchPalette = dynamic(() => loadPalette().then((module) => module.SearchPalette), {
+  ssr: false,
+});
 
 type SearchContextValue = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -61,11 +72,16 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Mounted from the first opening on, so closing still animates.
+  const [used, setUsed] = useState(false);
+  if (open && !used) setUsed(true);
+  useEffect(() => whenIdle(loadPalette), []);
+
   const value = useMemo(() => ({ open, setOpen }), [open, setOpen]);
   return (
     <SearchContext.Provider value={value}>
       {children}
-      <SearchPalette open={open} onOpenChange={setOpen} />
+      {used && <SearchPalette open={open} onOpenChange={setOpen} />}
     </SearchContext.Provider>
   );
 }

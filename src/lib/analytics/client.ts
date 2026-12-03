@@ -86,6 +86,12 @@ export function flush(options: { beacon?: boolean; heartbeat?: boolean } = {}): 
     timer = null;
   }
   if (!queue.length && !options.heartbeat) return;
+  // Offline nothing would arrive (and the browser logs the failed request):
+  // the events wait for the connection. A closing page still tries its beacon.
+  if (!options.beacon && isOffline()) {
+    flushWhenOnline();
+    return;
+  }
   const events = queue.splice(0, BATCH_MAX);
   const body = JSON.stringify(options.heartbeat ? { events, heartbeat: true } : { events });
   send(body, options.beacon === true);
@@ -139,6 +145,25 @@ export async function endTracking(timeoutMs = END_TIMEOUT_MS): Promise<void> {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function isOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+let waitingForOnline = false;
+
+function flushWhenOnline() {
+  if (waitingForOnline || typeof window === "undefined") return;
+  waitingForOnline = true;
+  window.addEventListener(
+    "online",
+    () => {
+      waitingForOnline = false;
+      flush();
+    },
+    { once: true },
+  );
 }
 
 function listen() {

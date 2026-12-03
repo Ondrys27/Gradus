@@ -19,10 +19,13 @@ import { useStage } from "@/features/tutorial/showcase/stage-store";
 import { SearchProvider } from "@/features/search/search-provider";
 import { AnalyticsProvider } from "@/lib/analytics/analytics-provider";
 import { AppearanceSync } from "@/features/appearance/appearance-sync";
+import { useAfterContent } from "@/lib/after-content";
 import { PreviewBar } from "@/features/workers/preview/preview-bar";
 import { BottomNav } from "./bottom-nav";
 import { useClearNavigatingOnArrival, usePendingHref } from "./nav-pending";
 import { PageLockGuard } from "./page-lock-guard";
+import { PrefetchHost } from "./prefetch/prefetch-host";
+import { ScrollMemory } from "./scroll-memory";
 
 /** The showcase (27.4) plays only on its stage account; nobody else downloads it. */
 const ShowcaseHost = dynamic(
@@ -55,6 +58,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // content dims a little (only after 150 ms, so a fast change never flickers).
   useClearNavigatingOnArrival();
   const navigating = usePendingHref() !== null;
+  // Grady, chat and the install tracker connect once the first page is on screen (35.1).
+  const background = useAfterContent();
   if (stage && curtain) return <ShowcaseHost />;
   return (
     <PresenceProvider>
@@ -80,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </main>
             </div>
             <BottomNav />
-            <GradyDock />
+            {background && <GradyDock />}
             <GameSessionStart />
             <AppearanceSync />
             {!errorShown && <OnboardingGate />}
@@ -92,9 +97,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             {stage && <ShowcaseHost />}
             <AnalyticsProvider />
-            <ChatSync />
-            <PwaInstallTracker />
+            {background && <ChatSync />}
+            {background && <PwaInstallTracker />}
             <PageLockGuard />
+            <ScrollMemory />
+            {background && <PrefetchHost />}
           </div>
         </ReportProvider>
       </SearchProvider>

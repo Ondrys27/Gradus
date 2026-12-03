@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   keepPreviousData,
   useMutation,
@@ -8,6 +9,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { invalidateTaskRelays } from "@/features/task-collab/invalidate";
+import { applyTaskChange, type TaskChange } from "./optimistic";
 import { useSession } from "@/features/account/queries";
 import { useWorkspace, useWorkspaceId } from "@/features/account/workspace-queries";
 import { clientOps } from "@/lib/ops-client";
@@ -361,6 +363,30 @@ export function useUpdateTask() {
 
 type Snapshot = [readonly unknown[], unknown][];
 
+/** Shows a task's change in every cached list at once and can put them back (35.1). */
+function useOptimisticTaskChange() {
+  const { user } = useSession();
+  const queryClient = useQueryClient();
+  return useMemo(
+    () => ({
+      apply: async (change: TaskChange): Promise<{ snapshot: Snapshot }> => {
+        const filter = { queryKey: crmTaskKeys.all(user.id) };
+        await queryClient.cancelQueries(filter);
+        const snapshot = queryClient.getQueriesData<unknown>(filter);
+        for (const [key, data] of snapshot) {
+          const next = applyTaskChange(data, change);
+          if (next !== data) queryClient.setQueryData(key, next);
+        }
+        return { snapshot };
+      },
+      revert: (context: { snapshot: Snapshot } | undefined) => {
+        for (const [key, data] of context?.snapshot ?? []) queryClient.setQueryData(key, data);
+      },
+    }),
+    [queryClient, user.id],
+  );
+}
+
 /**
  * A task moved in the calendar: only its due moment changes. The calendar
  * shows it at once and puts it back if the save fails.
@@ -391,9 +417,13 @@ export function useMoveTask() {
 export function useCompleteTask() {
   const { user } = useSession();
   const queryClient = useQueryClient();
+  const optimistic = useOptimisticTaskChange();
   return useMutation({
     mutationFn: ({ task, note }: { task: CrmTask; note: string }) =>
       completeCrmTask(clientOps(), task, note),
+    onMutate: ({ task, note }) =>
+      optimistic.apply({ kind: "complete", id: task.id, note, at: new Date().toISOString(), by: user.id }),
+    onError: (_error, _variables, context) => optimistic.revert(context),
     onSettled: () => invalidateTasks(queryClient, user.id),
   });
 }
@@ -402,8 +432,11 @@ export function useCompleteTask() {
 export function useReopenTask() {
   const { user } = useSession();
   const queryClient = useQueryClient();
+  const optimistic = useOptimisticTaskChange();
   return useMutation({
     mutationFn: (id: string) => reopenCrmTask(clientOps(), id),
+    onMutate: (id) => optimistic.apply({ kind: "reopen", id }),
+    onError: (_error, _variables, context) => optimistic.revert(context),
     onSettled: () => invalidateTasks(queryClient, user.id),
   });
 }
@@ -411,8 +444,11 @@ export function useReopenTask() {
 export function useDeleteTask() {
   const { user } = useSession();
   const queryClient = useQueryClient();
+  const optimistic = useOptimisticTaskChange();
   return useMutation({
     mutationFn: (id: string) => deleteCrmTask(clientOps(), id),
+    onMutate: (id) => optimistic.apply({ kind: "delete", id }),
+    onError: (_error, _variables, context) => optimistic.revert(context),
     onSettled: () => invalidateTasks(queryClient, user.id),
   });
 }

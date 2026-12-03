@@ -21,6 +21,7 @@ import { daySummaryParts, greetingPart } from "./dashboard-logic";
 import { SatisfactionCard } from "./satisfaction-card";
 import { useTodayOverview } from "./today-card";
 import { systemDefault } from "./widgets/defaults";
+import { loadWidget } from "./widgets/registry";
 import { MAX_LAYOUTS, type LayoutItem } from "@/features/widgets/grid";
 import {
   useCreateLayout,
@@ -85,6 +86,10 @@ export function DashboardHome() {
       systemDefault({ role: workspace.role, playing, industry: industryKeyOf(profile.industry) }),
     [workspace.role, playing, profile.industry],
   );
+  // The default board's widget code loads together with the board's data, not after it (35.1).
+  useEffect(() => {
+    for (const item of system) void loadWidget(item.widget).catch(() => undefined);
+  }, [system]);
   const contextReady = context.data !== undefined || context.isError;
   const resolution = useMemo(
     () =>

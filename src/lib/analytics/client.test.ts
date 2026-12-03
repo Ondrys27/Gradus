@@ -85,4 +85,18 @@ describe("endTracking", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("keeps the events while offline and sends them when the connection is back", async () => {
+    const analytics = await load();
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    analytics.track("signed_out", {});
+    analytics.flush();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(fetchMock).not.toHaveBeenCalled();
+    online.mockReturnValue(true);
+    window.dispatchEvent(new Event("online"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bodies()[0].events.map((item) => item.event)).toEqual(["signed_out"]);
+    online.mockRestore();
+  });
 });

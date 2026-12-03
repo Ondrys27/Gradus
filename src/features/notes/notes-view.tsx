@@ -26,7 +26,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageHeader } from "@/components/ui/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useProfile, useSession } from "@/features/account/queries";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { industryKeyOf, type IndustryKey } from "@/features/onboarding/industries";
@@ -90,24 +89,9 @@ import {
 } from "./sharing/queries";
 import { ShareDialog, type ShareDialogTarget } from "./sharing/share-dialog";
 import { VersionsDialog } from "./sharing/versions-dialog";
+import { EditorSkeleton, NoteEditor } from "./note-editor-lazy";
 
 const UNDO_MS = 6000;
-
-function EditorSkeleton() {
-  return (
-    <div className="flex flex-col gap-3 pt-16" aria-hidden>
-      <Skeleton className="h-8 w-1/2" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-5/6" />
-    </div>
-  );
-}
-
-/** The editor (Tiptap) loads only once a note is open, so the list is never kept waiting. */
-const NoteEditor = dynamic(() => import("./note-editor").then((m) => m.NoteEditor), {
-  ssr: false,
-  loading: EditorSkeleton,
-});
 
 /** A map note: the shared mind map loads only once one is open. */
 const MapNoteEditor = dynamic(
