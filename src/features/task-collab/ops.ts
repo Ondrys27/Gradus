@@ -1,4 +1,5 @@
 import type { Db, OpsEnv } from "@/lib/ops";
+import type { TablesInsert } from "@/types/database";
 import { mentionsIn, recordsIn } from "./comment-text";
 import { previewKind, taskFilePath, taskFileProblem, taskFileType } from "./files";
 import { linkKind, normalizeLinkUrl } from "./links";
@@ -74,14 +75,16 @@ export async function addComment(
   const body = input.body.trim();
   if (!body) throw new TaskCollabError("empty");
   if (body.length > COMMENT_MAX) throw new TaskCollabError("tooLong");
+  // space_id is stamped by the database from the task.
+  const row: Omit<TablesInsert<"task_comments">, "space_id"> = {
+    task_kind: input.task.kind,
+    task_id: input.task.id,
+    body,
+    needs_action: Boolean(input.needsAction),
+  };
   const { data, error } = await env.db
     .from("task_comments")
-    .insert({
-      task_kind: input.task.kind,
-      task_id: input.task.id,
-      body,
-      needs_action: Boolean(input.needsAction),
-    })
+    .insert(row as TablesInsert<"task_comments">)
     .select(COMMENT_COLUMNS)
     .single();
   if (error) throw collabErrorOf(error);
@@ -188,15 +191,17 @@ export async function addLink(
     throw new TaskCollabError(normalized.problem === "notHttps" ? "notHttps" : "invalidLink");
   }
   const title = input.title?.trim().slice(0, 200) || null;
+  // space_id is stamped by the database from the task.
+  const row: Omit<TablesInsert<"task_links">, "space_id"> = {
+    task_kind: input.task.kind,
+    task_id: input.task.id,
+    url: normalized.url,
+    title,
+    comment_id: input.commentId ?? null,
+  };
   const { data, error } = await env.db
     .from("task_links")
-    .insert({
-      task_kind: input.task.kind,
-      task_id: input.task.id,
-      url: normalized.url,
-      title,
-      comment_id: input.commentId ?? null,
-    })
+    .insert(row as TablesInsert<"task_links">)
     .select(LINK_COLUMNS)
     .single();
   if (error) throw collabErrorOf(error);
@@ -244,18 +249,20 @@ export async function addFile(
     .from(TASK_FILES_BUCKET)
     .upload(path, input.file, { contentType: mime, upsert: false });
   if (upload.error) throw collabErrorOf(upload.error);
+  // space_id is stamped by the database from the task.
+  const row: Omit<TablesInsert<"task_attachments">, "space_id"> = {
+    id,
+    task_kind: input.task.kind,
+    task_id: input.task.id,
+    path,
+    name: input.name.slice(0, 200) || "file",
+    mime,
+    size_bytes: input.file.size,
+    comment_id: input.commentId ?? null,
+  };
   const { data, error } = await env.db
     .from("task_attachments")
-    .insert({
-      id,
-      task_kind: input.task.kind,
-      task_id: input.task.id,
-      path,
-      name: input.name.slice(0, 200) || "file",
-      mime,
-      size_bytes: input.file.size,
-      comment_id: input.commentId ?? null,
-    })
+    .insert(row as TablesInsert<"task_attachments">)
     .select(ATTACHMENT_COLUMNS)
     .single();
   if (error) {
