@@ -7,6 +7,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { invalidateTaskRelays } from "@/features/task-collab/invalidate";
 import { useSession } from "@/features/account/queries";
 import { useWorkspace, useWorkspaceId } from "@/features/account/workspace-queries";
 import { clientOps } from "@/lib/ops-client";
@@ -61,6 +62,7 @@ export const crmTaskKeys = {
 };
 
 function invalidateTasks(queryClient: QueryClient, userId: string) {
+  invalidateTaskRelays(queryClient);
   return queryClient.invalidateQueries({ queryKey: crmTaskKeys.all(userId) });
 }
 

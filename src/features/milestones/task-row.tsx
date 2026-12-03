@@ -215,7 +215,7 @@ export function TaskRow({
               onClick={() => handlers.onOpen?.(task)}
               data-testid="task-open"
               className={cn(
-                "-my-0.5 cursor-pointer self-start rounded-md text-left text-[15px] leading-snug break-words text-ink outline-none hover:text-violet focus-visible:ring-3 focus-visible:ring-violet/40",
+                "-my-2 cursor-pointer self-start rounded-md py-3 text-left text-[15px] leading-snug break-words text-ink outline-none hover:text-violet focus-visible:ring-3 focus-visible:ring-violet/40 mouse:-my-0.5 mouse:py-0",
                 done && "text-ink-muted line-through",
               )}
             >
