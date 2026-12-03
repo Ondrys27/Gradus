@@ -159,6 +159,19 @@ Poznámky k právům:
   upravovat, a čte obchod přes RLS, takže bez práva vidět obchod skončí
   `notFound`. Kontakt je nepovinný (zápis patří obchodu); `get_record` obchodu
   vrací posledních 10 zápisů jako data.
+- **Řešitel úkolu milníku** (34.1): `set_task_status` a `update_task` otevře i
+  `tasks.view`, stejně jako sekce Úkoly: kdo na úkolu jen pracuje (bez práva
+  na milníky nebo v milníku, který mu nikdo nesdílel), ho odškrtne a změní mu
+  popis a termín; název, řešitele, místo ve stromu a nic dalšího v milníku DB
+  odmítne (`tasks_assignee_guard`, `task_assignee_only`). Přiřadit
+  (`assign_tasks`, `add_tasks`) jde jen v milníku, který uživatel upravuje
+  (RLS `milestone_reach('edit')`), a jen aktivnímu členovi prostoru
+  (`task_assignee_valid`).
+- **Komentáře, soubory, odkazy a štafety úkolů** (34.2) jdou jen na úkoly
+  aktivního prostoru (u MCP firmy, do které je připojení přepnuté), i když
+  účet vidí úkoly i v jiné firmě. Odkaz jen https, soubor přes
+  `add_task_attachment` nejvýš 5 MB a typ se ověří podle prvních bajtů
+  (`file-check.ts`; video, zvuk a HEIC podle přípony).
 - **Poznámky, přehled a nastavení** nemají řádek v katalogu práv: poznámky jsou
   vlastní a sdílené (role čtenář / editor se ověřuje u každé poznámky),
   přehled je osobní, nastavení jen ve vlastním prostoru. `link_note` jen ve
@@ -208,4 +221,7 @@ Každý zápis z tabulky (i ruční v aplikaci) zapisuje DB do `activity_log`
 (triggery u obchodů, kontaktů, přesunů, aktivit, úkolů, milníků, událostí,
 faktur a transakcí). Klient Gradyho posílá hlavičku `x-gradus-via: grady`,
 MCP (28.8) `mcp`; časová osa ve Správě firmy → Aktivita je označí „přes
-Gradyho“ / „přes Claude“.
+Gradyho“ / „přes Claude“. Hlavička platí jen s tajným klíčem serveru
+`x-gradus-via-key` (`server_via_key()`, jen service role, `src/lib/supabase/via-key.ts`;
+K34) a `mcp` navíc jen s živým připojením účtu, jinak je krok „v aplikaci“: štítek
+z prohlížeče podvrhnout nejde.

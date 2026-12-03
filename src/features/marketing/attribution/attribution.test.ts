@@ -119,6 +119,11 @@ describe("the cookie", () => {
     expect(decodeAttribution("a".repeat(4000))).toBeNull();
   });
 
+  it("cleans a forged value like a fresh visit", () => {
+    const forged = btoa(JSON.stringify({ v: 1, ch: "direct", at: NOW.toISOString(), c: " Launch\u0007 " }));
+    expect(decodeAttribution(forged)?.utmCampaign).toBe("launch");
+  });
+
   it("lets the first touch win over later visits", () => {
     const first = visit("https://gradusgo.com/?utm_source=ig&utm_campaign=one");
     const later = visit("https://gradusgo.com/cenik?utm_source=facebook&utm_campaign=two");

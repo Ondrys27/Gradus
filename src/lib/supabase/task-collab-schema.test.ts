@@ -90,6 +90,11 @@ async function as<T>(
   run: () => Promise<T>,
   headers: Record<string, string> = {},
 ): Promise<T> {
+  if (headers["x-gradus-via"] && headers["x-gradus-via-key"] === undefined) {
+    // The server's own clients send the key with the label (K34).
+    const key = (await db.query<{ k: string }>(`select public.server_via_key() as k`)).rows[0]?.k;
+    headers = { ...headers, "x-gradus-via-key": key ?? "" };
+  }
   await asUser(uid, headers);
   try {
     return await run();
@@ -729,3 +734,90 @@ describe("who sees a task, for mentions and the bell", () => {
   });
 });
 
+
+describe("K34: what a client can not do", () => {
+  it("a 'grady' header without the server's key is an ordinary step in the app", async () => {
+    for (const key of ["", "wrong"]) {
+      const t = await as(
+        owner,
+        () =>
+          one<Row>(
+            `insert into tasks (user_id, milestone_id, title) values ($1, $2, 'Podvrh Gradyho') returning created_via`,
+            [owner, milestoneId],
+          ),
+        { "x-gradus-via": "grady", "x-gradus-via-key": key },
+      );
+      expect(t.created_via).toBe("app");
+    }
+    // The key itself is out of a client's reach.
+    expect(await fails(owner, `select public.server_via_key()`)).toMatch(/permission denied/);
+    expect(await fails(owner, `select secret from public.server_via_keys`)).toMatch(/permission denied/);
+  });
+
+  it("a bare 'mcp' header without a live connection is an ordinary step in the app", async () => {
+    const t = await as(
+      owner,
+      () =>
+        one<Row>(
+          `insert into tasks (user_id, milestone_id, title) values ($1, $2, 'Podvrh') returning created_via, created_via_client`,
+          [owner, milestoneId],
+        ),
+      { "x-gradus-via": "mcp" },
+    );
+    expect(t).toEqual({ created_via: "app", created_via_client: null });
+    const fake = await as(
+      owner,
+      () =>
+        one<Row>(
+          `insert into contacts (user_id, company_name) values ($1, 'Podvrh') returning created_via`,
+          [owner],
+        ),
+      { "x-gradus-via": "mcp", "x-gradus-mcp-grant": crypto.randomUUID() },
+    );
+    expect(fake.created_via).toBe("app");
+  });
+
+  it("a worker who left neither edits their comments nor deletes their files; their mail no longer names the task", async () => {
+    const leaver = await createAuthUser();
+    await hire(leaver, "Lenka", [["milestones", "view"]]);
+    const t = await task("Po odchodu");
+    const c = await comment(leaver, "milestone", t, "Můj komentář");
+    await comment(owner, "milestone", t, `Ahoj <@${leaver}>`);
+    await asServer();
+    await db.query(
+      `insert into storage.objects (bucket_id, name, owner) values ('task-files', $1, $2)`,
+      [`${owner}/milestone/${t}/${crypto.randomUUID()}/a.pdf`, leaver],
+    );
+    const mention = await one<{ id: string }>(
+      `select id from account_notifications where user_id = $1 and task_id = $2 and kind = 'task_mention'`,
+      [leaver, t],
+    );
+    expect(
+      (await rows(`select public.task_notifications_visible(array[$1]::uuid[])`, [mention.id]))
+        .length,
+    ).toBe(1);
+
+    await db.query(`update memberships set status = 'left' where user_id = $1 and space_id = $2`, [
+      leaver,
+      owner,
+    ]);
+    await as(leaver, () =>
+      db.query(`update task_comments set body = 'Přepsáno' where id = $1`, [c]),
+    );
+    expect((await one<Row>(`select body from task_comments where id = $1`, [c])).body).toBe(
+      "Můj komentář",
+    );
+    await as(leaver, () =>
+      db.query(`delete from storage.objects where bucket_id = 'task-files' and owner = $1`, [
+        leaver,
+      ]),
+    );
+    expect(
+      (await rows(`select id from storage.objects where owner = $1`, [leaver])).length,
+    ).toBe(1);
+    expect(
+      (await rows(`select public.task_notifications_visible(array[$1]::uuid[])`, [mention.id]))
+        .length,
+    ).toBe(0);
+  });
+});

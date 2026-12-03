@@ -207,10 +207,13 @@ export async function assignTasks(
   return data.map((row) => row.id);
 }
 
-export async function updateTask(env: OpsEnv, id: string, input: TaskInput): Promise<void> {
-  const { error } = await env.db.from("tasks").update(toTaskRow(input)).eq("id", id);
+/** Whether the row changed: false when the account may not change it (RLS matched nothing). */
+export async function updateTask(env: OpsEnv, id: string, input: TaskInput): Promise<boolean> {
+  const { data, error } = await env.db.from("tasks").update(toTaskRow(input)).eq("id", id).select("id");
   if (error) throw error;
+  if (data.length === 0) return false;
   env.track("task_updated", {});
+  return true;
 }
 
 /**
@@ -226,9 +229,15 @@ export async function setTaskStatus(
     depth: number;
     where: "milestone" | "dashboard";
   },
-): Promise<void> {
-  const { error } = await env.db.from("tasks").update({ status: args.status }).eq("id", args.id);
+): Promise<boolean> {
+  const { data, error } = await env.db
+    .from("tasks")
+    .update({ status: args.status })
+    .eq("id", args.id)
+    .select("id");
   if (error) throw error;
+  // Nothing matched: the account may not change this task (RLS).
+  if (data.length === 0) return false;
   if (args.status === "done" && args.previous !== "done") {
     env.track("task_completed", {
       depth: Math.min(args.depth, 100),
@@ -238,6 +247,7 @@ export async function setTaskStatus(
   } else if (args.status !== "done" && args.previous === "done") {
     env.track("task_reopened", { where: args.where });
   }
+  return true;
 }
 
 /** Subtasks go with their task (cascade in the database). */

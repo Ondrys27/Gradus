@@ -71,6 +71,8 @@ class Fake {
           created_at: new Date().toISOString(),
           deleted_at: null,
           resolved_at: null,
+          // The database stamps the task's space on the layer's rows.
+          ...(table.startsWith("task_") ? { space_id: ME } : {}),
           ...payload,
         };
         rows.push(row);
@@ -197,6 +199,7 @@ function setup() {
     const id = crypto.randomUUID();
     db.rows("task_dependencies").push({
       id,
+      space_id: ME,
       blocker_kind: args._blocker_kind,
       blocker_id: args._blocker,
       blocked_kind: args._blocked_kind,
@@ -505,5 +508,65 @@ describe("relays", () => {
       () => undefined,
     );
     expect(db.rows("task_comments")[0]!.resolved_at).not.toBeNull();
+  });
+});
+
+describe("only in the active company (K34)", () => {
+  const OTHER = "00000000-0000-4000-8000-0000000000ee";
+  const FOREIGN = "00000000-0000-4000-8000-0000000000f9";
+
+  it("a task of another company the account works in is out of reach", async () => {
+    const { db, ctx } = setup();
+    db.rows("tasks").push({
+      id: FOREIGN,
+      user_id: OTHER,
+      milestone_id: MILESTONE,
+      title: "Cizí úkol",
+      status: "todo",
+      assignee_id: ME,
+    });
+    for (const [name, args] of [
+      ["add_task_comment", { taskKind: "milestone", taskId: FOREIGN, text: "Ahoj" }],
+      ["add_task_link", { taskKind: "milestone", taskId: FOREIGN, url: "https://example.com" }],
+      ["list_task_comments", { taskKind: "milestone", taskId: FOREIGN }],
+      [
+        "set_task_dependency",
+        { blockerKind: "milestone", blockerId: FOREIGN, blockedKind: "milestone", blockedId: SHOOT },
+      ],
+    ] as const) {
+      await expect(call(ctx, name, args), name).rejects.toMatchObject({ code: "notFound" });
+    }
+    db.rows("task_comments").push({
+      id: "00000000-0000-4000-8000-0000000000c9",
+      space_id: OTHER,
+      task_kind: "milestone",
+      task_id: FOREIGN,
+      needs_action: true,
+      resolved_at: null,
+    });
+    await expect(call(ctx, "resolve_task_comment", { commentId: "00000000-0000-4000-8000-0000000000c9" })).rejects.toMatchObject({ code: "notFound" });
+    expect(db.rows("task_comments")[0]!.resolved_at).toBeNull();
+  });
+
+  it("a file whose bytes are not its type is refused", async () => {
+    const { db, ctx } = setup();
+    await expect(
+      call(ctx, "add_task_attachment", {
+        taskKind: "milestone",
+        taskId: SHOOT,
+        fileName: "smlouva.pdf",
+        base64: Buffer.from("<html><script>alert(1)</script></html>").toString("base64"),
+        mimeType: "application/pdf",
+      }),
+    ).rejects.toMatchObject({ code: "fileType" });
+    expect(db.uploads).toHaveLength(0);
+    await call(ctx, "add_task_attachment", {
+      taskKind: "milestone",
+      taskId: SHOOT,
+      fileName: "smlouva.pdf",
+      base64: Buffer.from("%PDF-1.7\n…").toString("base64"),
+      mimeType: "application/pdf",
+    });
+    expect(db.uploads).toHaveLength(1);
   });
 });

@@ -332,6 +332,9 @@ describe("the assignee of a task", () => {
     expect(await sees(reader, "tasks", mine)).toBe(false);
     const role = await as(doer, () => one<{ role: string }>(`select role from milestone_my_role($1)`, [m]));
     expect(role.role).toBe("assignee");
+    // Nothing more: not who else the milestone is shared with (K34).
+    const access = await as(doer, () => rows(`select entry from milestone_access_list($1)`, [m]));
+    expect(access).toHaveLength(0);
   });
 
   it("ticks it and changes its description and due date, nothing else", async () => {
@@ -389,6 +392,31 @@ describe("the assignee of a task", () => {
     await db.query(`update memberships set status = 'active' where user_id = $1 and space_id = $2`, [doer, owner]);
     expect(doerWorker).toBeTruthy();
   });
+
+  it("the owner ends a worker with an open assigned task even in a read-only space (K34)", async () => {
+    const extra = await createAuthUser();
+    const extraWorker = await hire(extra, "Eva", []);
+    const open = await task(owner, m, "Rozhovor", { assignee: extra });
+    await asServer();
+    await db.query(
+      `update subscriptions set trial_ends_at = now() - interval '1 minute' where user_id = $1`,
+      [owner],
+    );
+    try {
+      expect((await one<{ ro: boolean }>(`select workspace_read_only($1) as ro`, [owner])).ro).toBe(true);
+      // Ending a worker is allowed in a read-only space; the task data stays as it was.
+      expect(
+        await changes(owner, `update workers set status = 'inactive' where id = $1`, [extraWorker]),
+      ).toBe(1);
+      expect(await sees(extra, "tasks", open)).toBe(false);
+    } finally {
+      await asServer();
+      await db.query(
+        `update subscriptions set trial_ends_at = now() + interval '14 days' where user_id = $1`,
+        [owner],
+      );
+    }
+  });
 });
 
 describe("step 28.3 again: a folder of notes shared with a group, once for all", () => {
@@ -435,5 +463,9 @@ describe("step 28.3 again: a folder of notes shared with a group, once for all",
       [team, editorWorker, owner],
     );
     expect(await as(editor, async () => (await rows(`select id from notes where id in ($1, $2)`, [note, own])).length)).toBe(2);
+    // Taken out of the group: the folder's notes are gone for them at once.
+    await asServer();
+    await db.query(`delete from worker_group_members where group_id = $1 and worker_id = $2`, [team, editorWorker]);
+    expect(await as(editor, async () => (await rows(`select id from notes where id in ($1, $2)`, [note, own])).length)).toBe(0);
   });
 });

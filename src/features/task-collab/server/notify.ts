@@ -92,6 +92,29 @@ async function markSkipped(admin: Admin, ids: readonly string[]) {
     .eq("email_state", "pending");
 }
 
+/**
+ * Of the waiting notifications, those whose reader still sees the task: an
+ * e-mail later than the bell (the morning digest) never names a task the
+ * person lost in the meantime (left the company, the milestone no longer
+ * shared). The rest will not be e-mailed. Before the K34 migration all pass.
+ */
+async function stillVisible(
+  admin: Admin,
+  rows: readonly PendingNotification[],
+): Promise<PendingNotification[]> {
+  if (!rows.length) return [];
+  const { data, error } = await admin.rpc("task_notifications_visible", {
+    _ids: rows.map((row) => row.id),
+  });
+  if (error) return [...rows];
+  const visible = new Set((data ?? []) as string[]);
+  await markSkipped(
+    admin,
+    rows.filter((row) => !visible.has(row.id)).map((row) => row.id),
+  );
+  return rows.filter((row) => visible.has(row.id));
+}
+
 type TaskInfo = { title: string | null; milestoneId: string | null };
 
 /** Titles of the tasks the lines name (the reader was told because they see them). */
@@ -232,7 +255,7 @@ async function instantFor(admin: Admin, userId: string, origin: string | null) {
     .not("task_id", "is", null)
     .order("created_at", { ascending: true })
     .limit(PENDING_LIMIT);
-  const rows = asPending(data ?? []);
+  const rows = await stillVisible(admin, asPending(data ?? []));
   if (!rows.length) return;
   const recipient = await recipientOf(admin, userId);
   if (!recipient.mailable) {
@@ -292,10 +315,12 @@ export async function sendTaskDigests(
   }
   let people = 0;
   let sent = 0;
-  for (const [userId, rows] of byUser) {
+  for (const [userId, waiting] of byUser) {
     if (people >= limits.people) break;
     people += 1;
     try {
+      const rows = await stillVisible(admin, waiting);
+      if (!rows.length) continue;
       const recipient = await recipientOf(admin, userId);
       if (!recipient.mailable) {
         await markSkipped(

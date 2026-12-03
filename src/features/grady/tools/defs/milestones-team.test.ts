@@ -29,6 +29,7 @@ vi.mock("@/features/notes/ops", async (original) => {
 
 const { milestoneTools } = await import("./milestones");
 const { noteTools } = await import("./notes");
+const { toolAllowed } = await import("../access");
 
 const ME = "00000000-0000-4000-8000-000000000001";
 const ONDRA = "00000000-0000-4000-8000-000000000002";
@@ -211,5 +212,26 @@ describe("create_note into a folder (step 28.3 through the connector)", () => {
     await expect(
       create.execute(ctx, create.input.parse({ title: "X", folder: "Neexistuje" })),
     ).rejects.toMatchObject({ code: "folderNotFound" });
+  });
+});
+
+describe("a worker who only works on a task (34.1, K34)", () => {
+  // Tasks of a milestone given to a worker without the Milestones right: the
+  // Tasks section lets them tick the task and change its description and due
+  // date, so Grady and the connector offer the same two tools, and nothing
+  // that changes the milestone itself.
+  const worker = workspaceFor(ONDRA, { id: "w1", ownerId: ME }, { tasks: ["view"] });
+
+  it("gets set_task_status and update_task, not adding, assigning, moving or sharing", () => {
+    expect(toolAllowed(worker, tool("set_task_status"))).toBe(true);
+    expect(toolAllowed(worker, tool("update_task"))).toBe(true);
+    for (const name of ["add_tasks", "assign_tasks", "move_task", "delete_task", "share_milestone", "create_milestone"]) {
+      expect(toolAllowed(worker, tool(name)), name).toBe(false);
+    }
+  });
+
+  it("gets neither in a read-only company", () => {
+    const readOnly = workspaceFor(ONDRA, { id: "w1", ownerId: ME }, { tasks: ["view"] }, true);
+    expect(toolAllowed(readOnly, tool("set_task_status"))).toBe(false);
   });
 });

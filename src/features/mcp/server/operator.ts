@@ -12,6 +12,7 @@ import {
   linkStatsInput,
   operatorPeriod,
   operatorToolAllowed,
+  operatorKey,
   operatorToolInput,
   rate,
   statsInput,
@@ -136,7 +137,7 @@ async function run(admin: Admin, grant: GrantRow, name: OperatorTool, input: unk
       rows: rows
         .filter((row) => row.waitlist > 0 || row.clicks > 0)
         .map((row) => ({
-          key: row.key,
+          key: operatorKey(row.key),
           joined: row.waitlist,
           confirmed: row.confirmed,
           withAccount: row.withAccount,
@@ -152,7 +153,7 @@ async function run(admin: Admin, grant: GrantRow, name: OperatorTool, input: unk
     rows: rows
       .filter((row) => row.accounts > 0)
       .map((row) => ({
-        key: row.key,
+        key: operatorKey(row.key),
         accounts: row.accounts,
         paying: row.paying,
         payingPercent: rate(row.paying, row.accounts),

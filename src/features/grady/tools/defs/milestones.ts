@@ -40,6 +40,9 @@ import { addDaysIso } from "@/features/calendar/calendar-logic";
 import { formatDayMonth } from "@/lib/format";
 import { checkReviews, taskExtras } from "./task-extras";
 
+/** The right that opens ticking and editing one's own task of a milestone. */
+const ASSIGNEE_RIGHT = { section: "tasks", action: "view" } as const;
+
 /** Tasks Grady adds with one call; a bigger plan is an import of a mind map. */
 const TASKS_PER_CALL = 50;
 const TREE_TASKS = 2000;
@@ -466,10 +469,14 @@ export const milestoneTools = [
     name: "update_task",
     section: "milestones",
     action: "update",
+    // Whoever works on a task changes its status, description and due date
+    // without the Milestones right, as in the Tasks section (34.1); the
+    // database lets them change nothing else (tasks_assignee_guard).
+    alsoAllowedBy: ASSIGNEE_RIGHT,
     kind: "write",
     risk: "instant",
     description:
-      "Rename a milestone task or change its description, due date or assignee (null = nobody). To tick or untick it use set_task_status; to give several tasks to someone use assign_tasks.",
+      "Rename a milestone task or change its description, due date or assignee (null = nobody). Someone who only works on the task (without the right to change its milestone) changes only its description and due date. To tick or untick it use set_task_status; to give several tasks to someone use assign_tasks.",
     input: z.object({
       taskId: uuid,
       title: title.optional(),
@@ -497,7 +504,9 @@ export const milestoneTools = [
           ? {}
           : { assignee_id: input.assignee === null ? null : (people.get(input.assignee) ?? null) }),
       };
-      await updateTask(ops(ctx), task.id, next);
+      if (!(await updateTask(ops(ctx), task.id, next))) {
+        throw new ToolError("forbidden", "The user may not change this task.");
+      }
       return {
         output: { taskId: task.id, assigneeId: next.assignee_id ?? task.assignee_id },
         records: [
@@ -520,6 +529,10 @@ export const milestoneTools = [
     name: "set_task_status",
     section: "milestones",
     action: "update",
+    // Whoever works on a task changes its status, description and due date
+    // without the Milestones right, as in the Tasks section (34.1); the
+    // database lets them change nothing else (tasks_assignee_guard).
+    alsoAllowedBy: ASSIGNEE_RIGHT,
     kind: "write",
     risk: "instant",
     description:
@@ -551,13 +564,14 @@ export const milestoneTools = [
         await checkReviews(ctx, { kind: "milestone", id: task.id }, input.reviewsHandled);
       }
       const before = await statusSnapshot(ctx, task.milestone_id);
-      await setTaskStatus(ops(ctx), {
+      const changed = await setTaskStatus(ops(ctx), {
         id: task.id,
         status,
         previous: task.status,
         depth: taskDepth(tasks, task.id),
         where: "milestone",
       });
+      if (!changed) throw new ToolError("forbidden", "The user may not change this task.");
       const effects = await sideEffects(ctx, task.milestone_id, before, new Set([task.id]));
       return {
         output: { taskId: task.id, status },

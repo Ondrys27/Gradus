@@ -30,6 +30,7 @@ import { errorMessage, toolError, toolResult, type McpToolResult } from "../outp
 import { isOwnTool, mcpTools, refusalOf, switchSpaceInput } from "../tools";
 import { isOperatorTool, operatorTools } from "../operator-tools";
 import { callOperatorTool, isOperator } from "./operator";
+import { serverViaKey } from "@/lib/supabase/via-key";
 import { grantAccessToken, userClient, type UserDb } from "./session";
 import {
   grantOfAccessToken,
@@ -330,7 +331,12 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   }
   let db: UserDb;
   try {
-    db = userClient(await grantAccessToken(admin, grant), grant.space_id, grant.id);
+    db = userClient(
+      await grantAccessToken(admin, grant),
+      grant.space_id,
+      grant.id,
+      await serverViaKey(admin),
+    );
   } catch (error) {
     console.error("mcp: no session for the grant", error);
     return jsonError(503, {

@@ -4,6 +4,7 @@ import { spaceHeaders } from "@/features/account/space-cookie";
 import { decryptSecret, encryptSecret } from "@/features/scheduler/server/crypto";
 import { supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
 import { VIA_HEADER } from "@/lib/supabase/server";
+import { VIA_KEY_HEADER } from "@/lib/supabase/via-key";
 import type { Database } from "@/types/database";
 
 type Admin = SupabaseClient<Database>;
@@ -108,7 +109,12 @@ export async function grantAccessToken(
  * The person's own client for one call: their session's token, the grant's
  * company as the active space, and the labels of the step ("through Claude").
  */
-export function userClient(accessToken: string, spaceId: string, grantId: string): UserDb {
+export function userClient(
+  accessToken: string,
+  spaceId: string,
+  grantId: string,
+  viaKey?: string | null,
+): UserDb {
   return createSupabaseClient<Database>(supabaseUrl(), supabasePublicKey(), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: {
@@ -117,6 +123,7 @@ export function userClient(accessToken: string, spaceId: string, grantId: string
         ...spaceHeaders(spaceId),
         [VIA_HEADER]: "mcp",
         [MCP_GRANT_HEADER]: grantId,
+        ...(viaKey ? { [VIA_KEY_HEADER]: viaKey } : {}),
       },
     },
   });

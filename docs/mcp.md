@@ -243,7 +243,8 @@ Příklady vět:
   řešitele, termín, `comments` (počet), `toWorkOn` (připomínky k zapracování), `files` (počet),
   `links` (adresa, název, druh), `blockedBy` (na co čeká: druh, id, název, hotový?) a `createdVia`
   (`app` | `grady` | `mcp`; u konektoru i `createdViaClient`, např. „Claude“).
-- **Původ** (`created_via`) razítkuje databáze při založení z hlavičky serveru a už ho nemění: úkoly všech
+- **Původ** (`created_via`) razítkuje databáze při založení z hlavičky serveru (jen s tajným klíčem serveru
+  `x-gradus-via-key` a u `mcp` s živým připojením; z prohlížeče ho podvrhnout nejde) a už ho nemění: úkoly všech
   druhů, komentáře, poznámky, kontakty, obchody, události a zápisy v historii obchodu. Úprava člověkem
   štítek založení nemění; historie úprav je v aktivitě (`activity_log.via`).
 - **Odškrtnutí** úkolu s otevřenou připomínkou vrátí chybu `openComments`; Claude se zeptá, jestli jsou

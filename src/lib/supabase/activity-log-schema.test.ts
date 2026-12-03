@@ -77,7 +77,10 @@ async function one<T = Row>(sql: string, params?: unknown[]): Promise<T> {
   return (await rows<T>(sql, params))[0] as T;
 }
 async function as<T>(uid: string, run: () => Promise<T>, via?: string): Promise<T> {
-  const headers = JSON.stringify(via ? { "x-gradus-via": via } : {});
+  const key = via
+    ? (await db.query<{ k: string }>(`select public.server_via_key() as k`)).rows[0]?.k
+    : undefined;
+  const headers = JSON.stringify(via ? { "x-gradus-via": via, "x-gradus-via-key": key } : {});
   await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [uid]);
   await db.query(`select set_config('request.headers', $1, false)`, [headers]);
   await db.exec(`set role authenticated`);

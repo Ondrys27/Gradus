@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { ACTIVE_SPACE_COOKIE, spaceHeaders } from "@/features/account/space-cookie";
 import type { Database } from "@/types/database";
 import { supabasePublicKey, supabaseUrl } from "./env";
+import { serverViaKey, VIA_KEY_HEADER } from "./via-key";
 
 /** How a write was made, for the company's activity (28.7): Grady's tools or an MCP client. */
 export type WriteVia = "grady" | "mcp";
@@ -20,11 +21,13 @@ export const VIA_HEADER = "x-gradus-via";
  */
 export async function createClient(options: { via?: WriteVia } = {}) {
   const cookieStore = await cookies();
+  const viaKey = options.via ? await serverViaKey() : null;
   return createServerClient<Database>(supabaseUrl(), supabasePublicKey(), {
     global: {
       headers: {
         ...spaceHeaders(cookieStore.get(ACTIVE_SPACE_COOKIE)?.value),
         ...(options.via ? { [VIA_HEADER]: options.via } : {}),
+        ...(options.via && viaKey ? { [VIA_KEY_HEADER]: viaKey } : {}),
       },
     },
     cookies: {

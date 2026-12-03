@@ -211,11 +211,11 @@ export function decodeAttribution(raw: string | null | undefined): Attribution |
   const promo = text(stored.k, 16);
   return {
     channel,
-    utmSource: text(stored.s),
-    utmMedium: text(stored.m),
-    utmCampaign: text(stored.c),
-    utmContent: text(stored.ct),
-    utmTerm: text(stored.t),
+    utmSource: utmValue(text(stored.s)),
+    utmMedium: utmValue(text(stored.m)),
+    utmCampaign: utmValue(text(stored.c)),
+    utmContent: utmValue(text(stored.ct)),
+    utmTerm: utmValue(text(stored.t)),
     referrerDomain: text(stored.r),
     landingPage: text(stored.l, 200),
     country: country && /^[A-Z]{2}$/.test(country) ? country : null,

@@ -149,6 +149,16 @@ export function operatorPeriod(
   return { from, to };
 }
 
+/**
+ * A group's key as the connector returns it. Campaign and content come from
+ * the address a visitor opened (?utm_campaign=…), so anybody can put an
+ * e-mail address there; the operator's numbers never carry one.
+ */
+export const HIDDEN_KEY = "(hidden)";
+export function operatorKey(key: string | null): string | null {
+  return key !== null && key.includes("@") ? HIDDEN_KEY : key;
+}
+
 /** Share of a step, rounded to a tenth of a percent; null without anything before it. */
 export function rate(part: number, whole: number): number | null {
   return whole > 0 ? Math.round((part / whole) * 1000) / 10 : null;

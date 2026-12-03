@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { OPERATOR_TOOLS, operatorPeriod, operatorTools, rate } from "./operator-tools";
+import { HIDDEN_KEY, OPERATOR_TOOLS, operatorKey, operatorPeriod, operatorTools, rate } from "./operator-tools";
 
 vi.mock("server-only", () => ({}));
 const calls = vi.hoisted(() => ({ recorded: [] as Array<Record<string, unknown>>, rpc: [] as string[] }));
@@ -69,6 +69,10 @@ describe("the operator's tools", () => {
     expect(operatorPeriod({ from: "2026-02-30" }, "2026-12-03")).toBeNull();
     expect(operatorPeriod({ from: "2024-01-01" }, "2026-12-03")).toBeNull();
     expect(rate(1, 3)).toBe(33.3);
+    // A visitor can put anything into ?utm_campaign=, an e-mail never leaves as a key.
+    expect(operatorKey("jana@example.com")).toBe(HIDDEN_KEY);
+    expect(operatorKey("launch")).toBe("launch");
+    expect(operatorKey(null)).toBeNull();
     expect(rate(1, 0)).toBeNull();
   });
 

@@ -28,6 +28,7 @@ import {
   type TaskRef,
 } from "@/features/task-collab/types";
 import { fetchActiveMembers } from "@/features/account/active-members-data";
+import { contentMatchesType, SNIFF_BYTES } from "@/features/chat/server/file-check";
 import { readRow } from "../records";
 import { defineTool, ToolError, type AnyTool, type ToolContext } from "../types";
 import { resolvePeople } from "./milestones";
@@ -46,7 +47,12 @@ const taskKind = z
   );
 const relayKind = z.enum(["milestone", "crm"]);
 
-/** The space, title and assignee of a task the user sees, or notFound. */
+/**
+ * The space, title and assignee of a task the user sees in the active
+ * company, or notFound. A task of another company the account works in is
+ * out of reach here too: Grady acts in the active space and a connected app
+ * only in the company it was allowed and switched to.
+ */
 async function findTask(
   ctx: ToolContext,
   task: TaskRef,
@@ -55,6 +61,7 @@ async function findTask(
     const { data, error } = await ctx.db
       .from("tasks")
       .select("id, user_id, title, assignee_id, milestone_id")
+      .eq("user_id", ctx.workspaceId)
       .eq("id", task.id)
       .maybeSingle();
     if (error && error.code !== "22P02") throw error;
@@ -70,6 +77,7 @@ async function findTask(
     const { data, error } = await ctx.db
       .from("crm_tasks")
       .select("id, user_id, title, assignee_id")
+      .eq("user_id", ctx.workspaceId)
       .eq("id", task.id)
       .maybeSingle();
     if (error && error.code !== "22P02") throw error;
@@ -84,6 +92,7 @@ async function findTask(
   const { data, error } = await ctx.db
     .from("worker_tasks")
     .select("id, owner_id, title, workers(user_id)")
+    .eq("owner_id", ctx.workspaceId)
     .eq("id", task.id)
     .maybeSingle();
   if (error && error.code !== "22P02") throw error;
@@ -189,6 +198,12 @@ async function withMentions(ctx: ToolContext, text: string, refs: readonly strin
     body = pattern && pattern.test(body) ? body.replace(pattern, token) : `${token} ${body}`;
   }
   return { body, people };
+}
+
+/** Whether the bytes of a file are what its type says, where the type has a known signature. */
+export function bytesFitType(mime: string, bytes: Uint8Array): boolean {
+  if (/^(video|audio)\//.test(mime) || mime === "image/heic" || mime === "image/heif") return true;
+  return contentMatchesType(mime, bytes.subarray(0, SNIFF_BYTES));
 }
 
 const commentInput = z.object({
@@ -337,6 +352,7 @@ export const taskCollabTools: readonly AnyTool[] = [
       const { data: comment, error } = await ctx.db
         .from("task_comments")
         .select(COMMENT_COLUMNS)
+        .eq("space_id", ctx.workspaceId)
         .eq("id", input.commentId)
         .maybeSingle();
       if (error && error.code !== "22P02") throw error;
@@ -540,6 +556,11 @@ export const taskCollabTools: readonly AnyTool[] = [
         input.mimeType ?? (input.text !== undefined ? "text/plain" : "application/octet-stream");
       const mime = taskFileType({ name: input.fileName, type });
       if (!mime) throw new ToolError("fileType", "This kind of file can not be attached.");
+      // The declared type is the model's claim; the bytes decide (videos,
+      // sound and HEIC have no signature check and go by their name).
+      if (!bytesFitType(mime, bytes)) {
+        throw new ToolError("fileType", "The file's content does not match its type.");
+      }
       let file: TaskAttachment;
       try {
         file = await addFile(ops(ctx), {
@@ -674,7 +695,8 @@ export const taskCollabTools: readonly AnyTool[] = [
     async execute(ctx, input) {
       let query = ctx.db
         .from("task_dependencies")
-        .select("id, blocker_kind, blocker_id, blocked_kind, blocked_id");
+        .select("id, blocker_kind, blocker_id, blocked_kind, blocked_id")
+        .eq("space_id", ctx.workspaceId);
       if (input.dependencyId) query = query.eq("id", input.dependencyId);
       else if (input.blockerKind && input.blockerId && input.blockedKind && input.blockedId) {
         query = query

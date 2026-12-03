@@ -76,6 +76,11 @@ async function as<T>(
   run: () => Promise<T>,
   headers: Record<string, string> = {},
 ): Promise<T> {
+  if (headers["x-gradus-via"] && headers["x-gradus-via-key"] === undefined) {
+    // The server's own clients send the key with the label (K34).
+    const key = (await db.query<{ k: string }>(`select public.server_via_key() as k`)).rows[0]?.k;
+    headers = { ...headers, "x-gradus-via-key": key ?? "" };
+  }
   await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [uid]);
   await db.query(`select set_config('request.headers', $1, false)`, [JSON.stringify(headers)]);
   await db.exec(`set role authenticated`);

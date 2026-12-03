@@ -26,6 +26,8 @@ async function follow(request: NextRequest, code: string, count: boolean) {
   const link = data?.[0];
   if (!link || !isTrackedChannel(link.channel)) return redirect(home);
   const target = new URL(link.target_path, request.url);
+  // Only a page of this site ("//host" would leave it).
+  if (target.origin !== home.origin) return redirect(home);
   const params = utmParams({
     channel: link.channel,
     campaign: link.campaign,

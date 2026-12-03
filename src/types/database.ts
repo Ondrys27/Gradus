@@ -12720,6 +12720,8 @@ export type Database = {
           task_title: string
         }[]
       }
+      server_via_key: { Args: never; Returns: string }
+      task_notifications_visible: { Args: { _ids: string[] }; Returns: string[] }
       task_notify: {
         Args: {
           _comment?: string
