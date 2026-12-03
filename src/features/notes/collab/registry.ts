@@ -11,6 +11,7 @@ import { fromByteaHex, toByteaHex } from "./encoding";
 import { COLLAB } from "./limits";
 import type { CollabSaveResult } from "./persister";
 import { realtimeTransport } from "./realtime-transport";
+import { setLiveHooks } from "./live-hooks";
 import { CollabSession, type LocalReplica, type Me, type SessionIO, type StoredNote } from "./session";
 
 /**
@@ -256,3 +257,5 @@ export function anyLiveTyping(): boolean {
   }
   return false;
 }
+
+setLiveHooks({ typing: anyLiveTyping, pull: pullSessions });

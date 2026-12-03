@@ -1,4 +1,6 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { useIsFirstPaint } from "./first-paint";
 
@@ -31,5 +33,18 @@ describe("useIsFirstPaint", () => {
     const later: boolean[] = [];
     render(<Probe seen={later} />);
     expect(later).toEqual([false]);
+  });
+
+  it("is true for a part hydrated after the app frame (a page streamed under its skeleton)", async () => {
+    // The frame has hydrated already.
+    render(<Probe seen={[]} />);
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(<Probe seen={[]} />);
+    const seen: boolean[] = [];
+    await act(async () => {
+      hydrateRoot(container, <Probe seen={seen} />);
+    });
+    expect(seen[0]).toBe(true);
+    expect(seen.every(Boolean)).toBe(true);
   });
 });

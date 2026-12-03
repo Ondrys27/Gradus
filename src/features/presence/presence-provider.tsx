@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useAfterContent } from "@/lib/after-content";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { PresenceLookupProvider, type PresenceStatus } from "@/components/ui/presence";
@@ -231,7 +232,9 @@ function useChannels(
 export function PresenceProvider({ children }: { children: ReactNode }) {
   const { user, spaceId } = useSession();
   const settings = useUserSettings();
-  const enabled = settings.show_online !== false;
+  // Online status joins its channels once the first page is on screen (35.1).
+  const afterContent = useAfterContent();
+  const enabled = settings.show_online !== false && afterContent;
   const client = useQueryClient();
   const people = usePresencePeople(enabled);
   const list = useMemo(() => (enabled ? (people.data ?? []) : []), [enabled, people.data]);

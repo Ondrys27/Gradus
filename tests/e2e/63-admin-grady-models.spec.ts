@@ -72,6 +72,12 @@ test("63 · the chat on Haiku answers on Haiku, and the Economy preset puts ever
   };
 
   try {
+    // A chat already on Haiku (left by an earlier run) would make Save a no-op:
+    // start from the defaults; the settings before the test come back below.
+    if ((before?.value as Stored | undefined)?.features?.chat === "haiku") {
+      const reset = await db.from("app_settings").delete().eq("key", "grady_models");
+      if (reset.error) throw reset.error;
+    }
     await signInToAdmin(page, boss);
     await page.goto("/admin/modely");
     const form = page.getByTestId("grady-models-form");

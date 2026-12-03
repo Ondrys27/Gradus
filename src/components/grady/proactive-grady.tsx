@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,7 +31,12 @@ import { Grady, GRADY_SIZES, type GradyState } from "./grady";
 import { NoticePager, NoticeSlide, queueKeyDown } from "./notice-queue";
 import { SpeechBubble, TypedText } from "./speech-bubble";
 import { useSuggestionText } from "./suggestion-card";
-import { EntryField } from "@/features/pipeline/history/entry-dialog";
+
+/** The deal's history field (a follow-up bubble): its editor loads only when such a bubble shows. */
+const EntryField = dynamic(
+  () => import("@/features/pipeline/history/entry-dialog").then((module) => module.EntryField),
+  { ssr: false },
+);
 
 /** How often the browser looks whether Grady may appear; the check itself is local. */
 const TICK_MS = 5_000;

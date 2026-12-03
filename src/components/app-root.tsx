@@ -8,6 +8,7 @@ import { RootDocument } from "@/components/root-document";
 import type { AppearanceView } from "@/features/appearance/custom-tokens";
 import { pwaMetadata } from "@/features/pwa/metadata";
 import { PwaRuntime } from "@/features/pwa/pwa-runtime";
+import { withoutNamespaces } from "@/i18n/client-messages";
 import { APP_NAME } from "@/lib/constants";
 import { DEFAULT_THEME, isThemeKey, THEME_COOKIE } from "@/lib/themes";
 
@@ -29,6 +30,7 @@ export async function AppRoot({
   children,
   backdrop = "app",
   appearance,
+  omitMessages,
 }: {
   children: ReactNode;
   /** "app" draws the grid and the glows; "plain" is the bare canvas (the administration). */
@@ -39,6 +41,8 @@ export async function AppRoot({
    * cookie with the theme shown last time.
    */
   appearance?: AppearanceView;
+  /** Namespaces the browser never needs here (the app leaves out the administration's, 35.1). */
+  omitMessages?: readonly string[];
 }) {
   const [locale, messages, timeZone, cookieStore] = await Promise.all([
     getLocale(),
@@ -57,7 +61,11 @@ export async function AppRoot({
       appearance={appearance ? { style: appearance.style, attrs: appearance.attrs } : undefined}
       backdrop={backdrop}
     >
-      <IntlProvider locale={locale} messages={messages} timeZone={timeZone}>
+      <IntlProvider
+        locale={locale}
+        messages={omitMessages ? withoutNamespaces(messages, omitMessages) : messages}
+        timeZone={timeZone}
+      >
         <Providers>{children}</Providers>
         <PwaRuntime />
       </IntlProvider>

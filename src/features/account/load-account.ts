@@ -39,6 +39,14 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
       supabase.rpc("my_spaces"),
     ]);
 
+  // The own space's plan is the usual answer: asked together with the rest
+  // instead of after it (35.1), and asked again only in someone else's company.
+  // (A query builder runs only once awaited or then-ed: `.then` starts it now.)
+  const readOwnPlan = () => supabase.rpc("current_plan", { _user_id: userId }).then((result) => result);
+  let ownPlan = readOwnPlan();
+  // Neither depends on the account's rows; both cached on the server.
+  const workerBillingRead = loadWorkerBillingVisible().catch(() => false);
+
   let [profile, settings, roles, space, spaceRows] = await fetchAll();
 
   // Accounts created before the sign-up trigger existed get initialised on first visit.
@@ -46,6 +54,7 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
     const { error } = await createAdminClient().rpc("initialize_user", { _user_id: userId });
     if (error) throw error;
     [profile, settings, roles, space, spaceRows] = await fetchAll();
+    ownPlan = readOwnPlan();
   }
   if (!profile.data || !settings.data) throw new Error("Account data is missing");
   if (space.error) throw space.error;
@@ -83,20 +92,19 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
     };
   }
 
-  // The active space's plan: in a company, the owner's.
-  const { data: planRows, error: planError } = await supabase.rpc("current_plan", {
-    _user_id: worker?.ownerId ?? userId,
-  });
-  if (planError) console.error("[account] current_plan failed", planError);
-
   const roleNames = (roles.data ?? []).map((row) => row.role);
-  // The showcase (27.4): only the app's owner and admins and a stage account ever get one.
-  const showcase = await showcaseRoleFor({
-    roles: roleNames,
-    email: typeof claims.email === "string" ? claims.email : "",
-    appMetadata: claims.app_metadata,
-  }).catch(() => null);
-  const workerBilling = await loadWorkerBillingVisible().catch(() => false);
+  // The active space's plan: in a company, the owner's.
+  const [{ data: planRows, error: planError }, showcase, workerBilling] = await Promise.all([
+    worker ? supabase.rpc("current_plan", { _user_id: worker.ownerId }) : ownPlan,
+    // The showcase (27.4): only the app's owner and admins and a stage account ever get one.
+    showcaseRoleFor({
+      roles: roleNames,
+      email: typeof claims.email === "string" ? claims.email : "",
+      appMetadata: claims.app_metadata,
+    }).catch(() => null),
+    workerBillingRead,
+  ]);
+  if (planError) console.error("[account] current_plan failed", planError);
 
   return {
     plan: toPlanSnapshot(planRows?.[0] ?? null),

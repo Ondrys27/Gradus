@@ -1,0 +1,272 @@
+{
+  "start": {
+    "none": {
+      "cold": 1333,
+      "warm": 1026
+    },
+    "fast4g": {
+      "cold": 2702,
+      "warm": 869
+    }
+  },
+  "sections": {
+    "none": {
+      "dashboard": {
+        "first": {
+          "firstChange": 36,
+          "content": 50
+        },
+        "again": {
+          "firstChange": 37,
+          "content": 49
+        }
+      },
+      "tasks": {
+        "first": {
+          "firstChange": 38,
+          "content": 217
+        },
+        "again": {
+          "firstChange": 34,
+          "content": 34
+        }
+      },
+      "calendar": {
+        "first": {
+          "firstChange": 52,
+          "content": 215
+        },
+        "again": {
+          "firstChange": 36,
+          "content": 49
+        }
+      },
+      "contacts": {
+        "first": {
+          "firstChange": 38,
+          "content": 217
+        },
+        "again": {
+          "firstChange": 35,
+          "content": 35
+        }
+      },
+      "coldCalling": {
+        "first": {
+          "firstChange": 53,
+          "content": 215
+        },
+        "again": {
+          "firstChange": 45,
+          "content": 45
+        }
+      },
+      "pipeline": {
+        "first": {
+          "firstChange": 49,
+          "content": 49
+        },
+        "again": {
+          "firstChange": 36,
+          "content": 36
+        }
+      },
+      "scheduler": {
+        "first": {
+          "firstChange": 36,
+          "content": 447
+        },
+        "again": {
+          "firstChange": 35,
+          "content": 35
+        }
+      },
+      "milestones": {
+        "first": {
+          "firstChange": 34,
+          "content": 49
+        },
+        "again": {
+          "firstChange": 33,
+          "content": 33
+        }
+      },
+      "notes": {
+        "first": {
+          "firstChange": 40,
+          "content": 233
+        },
+        "again": {
+          "firstChange": 35,
+          "content": 388
+        }
+      },
+      "finance": {
+        "first": {
+          "firstChange": 48,
+          "content": 230
+        },
+        "again": {
+          "firstChange": 35,
+          "content": 35
+        }
+      },
+      "workers": {
+        "first": {
+          "firstChange": 50,
+          "content": 201
+        },
+        "again": {
+          "firstChange": 34,
+          "content": 34
+        }
+      },
+      "messages": {
+        "first": {
+          "firstChange": 32,
+          "content": 331
+        },
+        "again": {
+          "firstChange": 33,
+          "content": 33
+        }
+      }
+    },
+    "fast4g": {
+      "dashboard": {
+        "first": {
+          "firstChange": 100,
+          "content": 116
+        },
+        "again": {
+          "firstChange": 103,
+          "content": 117
+        }
+      },
+      "tasks": {
+        "first": {
+          "firstChange": 200,
+          "content": 386
+        },
+        "again": {
+          "firstChange": 101,
+          "content": 101
+        }
+      },
+      "calendar": {
+        "first": {
+          "firstChange": 237,
+          "content": 484
+        },
+        "again": {
+          "firstChange": 104,
+          "content": 105
+        }
+      },
+      "contacts": {
+        "first": {
+          "firstChange": 203,
+          "content": 400
+        },
+        "again": {
+          "firstChange": 99,
+          "content": 99
+        }
+      },
+      "coldCalling": {
+        "first": {
+          "firstChange": 233,
+          "content": 476
+        },
+        "again": {
+          "firstChange": 110,
+          "content": 110
+        }
+      },
+      "pipeline": {
+        "first": {
+          "firstChange": 215,
+          "content": 215
+        },
+        "again": {
+          "firstChange": 106,
+          "content": 106
+        }
+      },
+      "scheduler": {
+        "first": {
+          "firstChange": 200,
+          "content": 566
+        },
+        "again": {
+          "firstChange": 99,
+          "content": 99
+        }
+      },
+      "milestones": {
+        "first": {
+          "firstChange": 200,
+          "content": 200
+        },
+        "again": {
+          "firstChange": 98,
+          "content": 98
+        }
+      },
+      "notes": {
+        "first": {
+          "firstChange": 200,
+          "content": 349
+        },
+        "again": {
+          "firstChange": 33,
+          "content": 33
+        }
+      },
+      "finance": {
+        "first": {
+          "firstChange": 225,
+          "content": 398
+        },
+        "again": {
+          "firstChange": 99,
+          "content": 99
+        }
+      },
+      "workers": {
+        "first": {
+          "firstChange": 266,
+          "content": 465
+        },
+        "again": {
+          "firstChange": 100,
+          "content": 100
+        }
+      },
+      "messages": {
+        "first": {
+          "firstChange": 100,
+          "content": 399
+        },
+        "again": {
+          "firstChange": 99,
+          "content": 99
+        }
+      }
+    }
+  },
+  "details": {
+    "none": {
+      "deal": 237,
+      "task": 28,
+      "note": 344,
+      "widget": 17
+    },
+    "fast4g": {
+      "deal": 292,
+      "task": 29,
+      "note": 483,
+      "widget": 16
+    }
+  }
+}

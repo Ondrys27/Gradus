@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { formatEditedAt } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
+import { warm } from "@/components/layout/prefetch/prefetch-store";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { groupNotes } from "./notes-logic";
@@ -60,6 +61,10 @@ function NoteRow({
           event.dataTransfer.effectAllowed = "move";
         }}
         onClick={() => onSelect(note.id)}
+        // Pointing at a note reads it (and the editor) ahead (35.1).
+        onMouseEnter={() => warm({ kind: "note", id: note.id })}
+        onFocus={() => warm({ kind: "note", id: note.id })}
+        onTouchStart={() => warm({ kind: "note", id: note.id })}
         onKeyDown={(event) => {
           if (!onRequestDelete || (event.key !== "Delete" && event.key !== "Backspace")) return;
           if (event.metaKey || event.ctrlKey || event.altKey) return;

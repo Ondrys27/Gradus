@@ -6,7 +6,7 @@ import { useSession, useUserSettings } from "@/features/account/queries";
 import { coldCallingKeys } from "@/features/cold-calling/timer-queries";
 import type { TimerReading } from "@/features/cold-calling/timer-logic";
 import { gradyOverlay } from "@/features/grady/overlay-store";
-import { anyLiveTyping } from "@/features/notes/collab/registry";
+import { anyLiveTyping } from "@/features/notes/collab/live-hooks";
 import { track } from "@/lib/analytics/client";
 import { useAnimationsEnabled } from "@/lib/animation-preference";
 import { isSoundEnabled } from "@/lib/sound-preference";

@@ -17,6 +17,7 @@ import { useCan } from "@/features/account/workspace-queries";
 import { formatCalendarDate, formatCurrency } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
+import { warm } from "@/components/layout/prefetch/prefetch-store";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
 import { contactLabel, dealCardContacts } from "./board-logic";
 import { dealAssigneeIds } from "./assignees";
@@ -149,8 +150,10 @@ export function DealCard({ deal, relaunchable, muted, draggable, onOpen }: CardP
     }
   }
 
+  // Pointing at a card reads its detail ahead, so opening it shows everything at once (35.1).
+  const warmDetail = () => warm({ kind: "deal", id: deal.id });
   return (
-    <div className="relative">
+    <div className="relative" onMouseEnter={warmDetail} onFocus={warmDetail} onTouchStart={warmDetail}>
       <div
         ref={setNodeRef}
         {...attributes}
