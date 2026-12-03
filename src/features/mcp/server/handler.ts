@@ -28,6 +28,8 @@ import {
 } from "../oauth";
 import { errorMessage, toolError, toolResult, type McpToolResult } from "../output";
 import { isOwnTool, mcpTools, refusalOf, switchSpaceInput } from "../tools";
+import { isOperatorTool, operatorTools } from "../operator-tools";
+import { callOperatorTool, isOperator } from "./operator";
 import { grantAccessToken, userClient, type UserDb } from "./session";
 import {
   grantOfAccessToken,
@@ -253,16 +255,27 @@ async function callCatalogTool(
 function buildServer(admin: Admin, grant: GrantRow, db: UserDb, origin: string) {
   let env: Promise<CallEnv> | null = null;
   const envOf = () => (env ??= loadEnv(db, grant));
+  // The operator's tools (34.3): only for the owner or an administrator of the app, read per request.
+  let operator: Promise<boolean> | null = null;
+  const operatorOf = () => (operator ??= isOperator(admin, grant.user_id));
   const server = new Server(
     { name: "gradus", title: "Gradus", version: "1.0.0" },
     { capabilities: { tools: { listChanged: false } }, instructions: INSTRUCTIONS },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const { workspace, open } = await envOf();
-    return { tools: mcpTools(GRADY_TOOLS, workspace, grant.level as McpLevel, open) };
+    const [{ workspace, open }, isOp] = await Promise.all([envOf(), operatorOf()]);
+    return {
+      tools: [
+        ...mcpTools(GRADY_TOOLS, workspace, grant.level as McpLevel, open),
+        ...(isOp ? operatorTools(grant.level as McpLevel) : []),
+      ],
+    };
   });
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: input } = request.params;
+    if (isOperatorTool(name)) {
+      return callOperatorTool(admin, grant, await operatorOf(), name, input, origin);
+    }
     const current = await envOf();
     if (isOwnTool(name)) {
       const data =

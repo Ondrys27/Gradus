@@ -19,6 +19,7 @@ import {
   KeyRoundIcon,
   MailIcon,
   LayoutDashboardIcon,
+  MegaphoneIcon,
   LifeBuoyIcon,
   LogOutIcon,
   MessageCircleQuestionIcon,
@@ -63,6 +64,7 @@ import { AdminBell, ErrorCountBadge, ErrorTitleCount } from "../dashboard/error-
 const SECTION_ICONS: Record<AdminSectionKey, LucideIcon> = {
   overview: LayoutDashboardIcon,
   growth: TrendingUpIcon,
+  marketing: MegaphoneIcon,
   activation: SparklesIcon,
   retention: RepeatIcon,
   features: ActivityIcon,

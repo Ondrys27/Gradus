@@ -29,6 +29,7 @@ import { codeGuard, codesLocked, recordWrongCode } from "./code-attempts-server"
 import { decideSignup, signupSource, wantsE2ePublicSignup } from "./signup-mode";
 import { parseSignupPlan } from "./signup-plan";
 import { checkPromo, redeemPromo } from "@/features/promo/server/promo";
+import { saveSignupAttribution } from "@/features/marketing/attribution/server";
 import { findOpenWorkerInvite, type OpenWorkerInvite } from "./worker-invite";
 import { registrationNeedsConfirmation } from "./invite-link";
 import { sendSignupConfirmation } from "./server/confirmation";
@@ -201,6 +202,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     await rollback("recording the consent", consentError);
     return { error: "generic", values };
   }
+  // Where the account came from (34.3): the first touch of the website, never an IP address.
+  await saveSignupAttribution(admin, userId);
 
   // A worker's account is bound to the owner's worker record, or not created at all.
   if (decision.kind === "worker") {

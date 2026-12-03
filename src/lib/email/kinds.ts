@@ -20,6 +20,7 @@ export const EMAIL_KINDS = [
   "bug_report_thanks",
   "welcome_beta",
   "waitlist_confirm",
+  "waitlist_invite",
   "worker_invite",
   "worker_left",
   "chat_notification",

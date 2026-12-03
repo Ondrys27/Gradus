@@ -11,6 +11,7 @@ import {
   type DigestAudience,
   type DigestFacts,
 } from "./facts";
+import { SOURCE_LABEL_KEYS } from "../marketing";
 
 /**
  * The e-mail "Gradus včera" (30.1) for one administrator: a short newsletter
@@ -174,6 +175,28 @@ function sections(facts: DigestFacts, audience: DigestAudience, t: Translate, se
         ),
       ],
     });
+  }
+
+  const marketing = facts.marketing;
+  if (marketing && marketing.waitlist + marketing.accounts > 0) {
+    const lines = [t(`${K}.marketing.summary`, { waitlist: n(marketing.waitlist), accounts: n(marketing.accounts) })];
+    if (marketing.top.length) {
+      lines.push(
+        t(`${K}.marketing.top`, {
+          sources: marketing.top
+            .map((item) =>
+              t(`${K}.marketing.source`, {
+                source: (SOURCE_LABEL_KEYS as readonly string[]).includes(item.source)
+                  ? t(`admin.marketing.sources.${item.source}`)
+                  : item.source,
+                count: n(item.count),
+              }),
+            )
+            .join(", "),
+        }),
+      );
+    }
+    out.push({ title: t(`${K}.marketing.title`), lines });
   }
 
   const { reports, ideas, survey } = facts.feedback;

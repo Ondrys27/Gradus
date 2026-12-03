@@ -14,6 +14,8 @@ import { loadPeriodSpend } from "../../server/ai-caps-data";
 import type { AdminContext } from "../../server/guard";
 import { seriesTile, type AdminQuery } from "../../server/metrics-data";
 import { paymentsByCurrency } from "../../server/page-data";
+import { loadMarketingStats } from "../../server/marketing-data";
+import { topSources, totalOf } from "../../marketing";
 import type { DayTrend, DigestFacts } from "../facts";
 
 /**
@@ -76,6 +78,23 @@ export async function loadDigestFacts(day: IsoDate, owner: AdminContext): Promis
     console.error("[digest] chat message costs failed", error instanceof Error ? error.message : error);
     return null;
   });
+  // Step 34.3: the day's waitlist entries and new accounts by source; a failure leaves the section out.
+  const marketing = await loadMarketingStats({ from: day, to: day, includeInternal: false }, "source")
+    .then((rows) => {
+      const total = totalOf(rows);
+      return {
+        waitlist: total.waitlist,
+        accounts: total.accounts,
+        top: topSources(rows, 3).map((row) => ({
+          source: row.key ?? "direct",
+          count: row.accounts + row.waitlist,
+        })),
+      };
+    })
+    .catch((error) => {
+      console.error("[digest] marketing failed", error instanceof Error ? error.message : error);
+      return null;
+    });
   if (rpc.error) throw new Error(`admin_digest_facts: ${rpc.error.message}`);
   const f = (rpc.data ?? {}) as FactsRpc;
 
@@ -121,6 +140,7 @@ export async function loadDigestFacts(day: IsoDate, owner: AdminContext): Promis
       resolved: num(f.resolved_errors),
     },
     feedback: { reports: num(f.reports), ideas: num(f.ideas), survey: num(f.survey) },
+    marketing,
     waiting: {
       errors: waitingOf("errors"),
       reports: waitingOf("reports"),

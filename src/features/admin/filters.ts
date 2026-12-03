@@ -26,6 +26,9 @@ const METRIC_PAGE: readonly AdminFilter[] = ["period", "compare", "internal", ..
 export const PAGE_FILTERS: Record<AdminSectionKey, readonly AdminFilter[]> = {
   overview: METRIC_PAGE,
   growth: METRIC_PAGE,
+  // Waitlist entries and new accounts of the period (34.3); the waitlist
+  // has no account to segment by, so only the period and the internal ones.
+  marketing: ["period", "internal"],
   activation: METRIC_PAGE,
   retention: METRIC_PAGE,
   features: METRIC_PAGE,

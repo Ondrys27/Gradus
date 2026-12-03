@@ -16,6 +16,7 @@ import {
   type WaitlistState,
 } from "./waitlist";
 import { track } from "@/lib/analytics/track";
+import { currentAttribution } from "./attribution/server";
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -64,9 +65,15 @@ export async function joinWaitlist(
     confirm_token_hash: hashToken(token),
     confirm_sent_at: new Date().toISOString(),
   };
-  const write = existing
+  // Where the person came from (34.3), only with a new entry: the first touch stays.
+  let write = existing
     ? await admin.from("waitlist").update(row).eq("id", existing.id)
-    : await admin.from("waitlist").insert(row);
+    : await admin.from("waitlist").insert({ ...row, ...(await currentAttribution()) });
+  // A source the database refuses never costs the person their place on the list.
+  if (!existing && write.error?.code === "23514") {
+    console.error("[waitlist] source refused, stored without it", write.error.message);
+    write = await admin.from("waitlist").insert(row);
+  }
   if (write.error) {
     // Two submits at once: the other one sends the e-mail.
     if (write.error.code === "23505") return { ok: true };

@@ -75,6 +75,33 @@ describe("composeDigest", () => {
     expect(mail.html).toContain('href="https://www.gradusgo.com/admin"');
   });
 
+  it("says where yesterday's new people came from (34.3), and nothing on a day without any", () => {
+    const day = facts({
+      marketing: {
+        waitlist: 5,
+        accounts: 2,
+        top: [
+          { source: "instagram", count: 4 },
+          { source: "podnikatel.cz", count: 2 },
+          { source: "direct", count: 1 },
+        ],
+      },
+    });
+    const cs = composeDigest({ facts: day, audience: limited, t: tCs, settings: ADMIN_FORMAT_SETTINGS, ...urls });
+    expect(cs.text).toContain("Čekací listina: 5 nových · nové účty: 2");
+    expect(cs.text).toContain("Nejvíc z: Instagram 4, podnikatel.cz 2, Přímo (bez zdroje) 1");
+    const en = composeDigest({ facts: day, audience: full, t: tEn, settings: ADMIN_FORMAT_SETTINGS, ...urls });
+    expect(en.text).toContain("Most from: Instagram 4, podnikatel.cz 2, Direct (no source) 1");
+    const quiet = composeDigest({
+      facts: facts({ marketing: { waitlist: 0, accounts: 0, top: [] } }),
+      audience: full,
+      t: tCs,
+      settings: ADMIN_FORMAT_SETTINGS,
+      ...urls,
+    });
+    expect(quiet.text).not.toContain("Čekací listina");
+  });
+
   it("leaves money and AI costs out for a limited admin", () => {
     const mail = composeDigest({ facts: facts(), audience: limited, t: tCs, settings: ADMIN_FORMAT_SETTINGS, ...urls });
     expect(mail.text).not.toMatch(/Tržby|Náklady AI|Kč|USD/);

@@ -128,7 +128,7 @@ describe("who has which widget", () => {
 });
 
 describe("the default overview and the ready tabs", () => {
-  it("is the overview of step 29.2 with the changes and the models of 32.4, in widgets and sizes the catalog has", () => {
+  it("is the overview of step 29.2 with the changes and the models of 32.4 and the sources of 34.3, in widgets and sizes the catalog has", () => {
     expect(ADMIN_DEFAULT_ENTRIES).toEqual([
       ["errors", "L"],
       ["health", "M"],
@@ -143,6 +143,8 @@ describe("the default overview and the ready tabs", () => {
       ["failedPayments", "S"],
       ["audit", "L"],
       ["aiModels", "M"],
+      ["waitlist", "M"],
+      ["signupSources", "M"],
     ]);
     const layout = adminSystemDefault();
     expect(visibleAdminItems(layout, OWNER)).toHaveLength(layout.length);

@@ -127,6 +127,16 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "plansHistory", href: PLANS, anchor: "plans-history" },
     { key: "plansAccounts", href: PLANS, anchor: "plans-accounts" },
   ],
+  marketing: [
+    { key: "marketingSources", href: `${P}/marketing`, anchor: "marketing-sources" },
+    { key: "marketingLinks", href: `${P}/marketing?tab=links`, anchor: "marketing-links" },
+    {
+      key: "waitlistInvite",
+      href: `${P}/marketing?tab=waitlist`,
+      anchor: "waitlist-invite",
+      power: "inviteWaitlist",
+    },
+  ],
   promoCodes: [
     { key: "promoCreate", href: PROMO, anchor: "promo-codes" },
     { key: "promoPayouts", href: PROMO, anchor: "promo-codes" },

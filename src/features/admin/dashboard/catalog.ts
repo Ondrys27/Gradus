@@ -73,6 +73,9 @@ export const ADMIN_WIDGETS = [
   { key: "trialsEnding", category: "people", sizes: ["S", "M"], defaultSize: "S", href: `${P}/naklady`, ...noSettings },
   { key: "countries", category: "people", sizes: ["M", "L"], defaultSize: "M", href: `${P}/rust`, ...withPeriod },
   { key: "recentSignups", category: "people", sizes: ["M", "L"], defaultSize: "L", href: `${P}/uzivatele?sort=signup`, ...noSettings },
+  // Where people come from (34.3): the waitlist of the period and now, the sources of new people.
+  { key: "waitlist", category: "people", sizes: ["S", "M"], defaultSize: "M", href: `${P}/marketing?tab=waitlist`, ...withPeriod },
+  { key: "signupSources", category: "people", sizes: ["M", "L"], defaultSize: "M", href: `${P}/marketing`, ...withPeriod },
   // --- Money (never for a limited admin) -----------------------------------
   { key: "revenue", category: "money", sizes: ["M", "L", "XL"], defaultSize: "L", live: true, power: "viewMoney", href: `${P}/naklady`, ...withPeriod },
   { key: "payingByPlan", category: "money", sizes: ["S", "M", "L"], defaultSize: "M", power: "viewMoney", href: `${P}/tarify`, ...noSettings },

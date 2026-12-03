@@ -82,7 +82,13 @@ export type AdminPower =
    * Security of the sign-in (32.4): trusted devices on or off and anyone's
    * device removed. The owner's alone; everyone removes their own devices.
    */
-  | "editAdminSecurity";
+  | "editAdminSecurity"
+  /**
+   * The invitation of the waitlist after launch (34.3): one batch of e-mails
+   * with a promo code to the confirmed people without an account; a limited
+   * admin sees the numbers only.
+   */
+  | "inviteWaitlist";
 
 /** The powers that stay with the owner whatever an administrator's level. */
 const OWNER_ALONE: ReadonlySet<AdminPower> = new Set(["manageAdmins", "editAdminSecurity"]);

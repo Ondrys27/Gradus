@@ -27,7 +27,7 @@ export type LegalOperator = {
  * registration (profiles.terms_version). A new date with every change of
  * their content.
  */
-export const TERMS_VERSION = "2026-11-12";
+export const TERMS_VERSION = "2026-12-03";
 
 function read(value: string | undefined): string | null {
   const trimmed = value?.trim();

@@ -57,6 +57,8 @@ import {
 } from "../../server/page-data";
 import { loadCatalogVersions } from "../../server/plans-data";
 import { loadPromoCodes } from "../../server/promo-data";
+import { loadMarketingStats, loadWaitlistOverview, rangeOf } from "../../server/marketing-data";
+import { SOURCE_LABEL_KEYS, totalOf, topSources } from "../../marketing";
 import { peopleNamer } from "../../server/people";
 import { loadUsers } from "../../server/users-data";
 import type { BreakdownData, TileData } from "../../types";
@@ -81,6 +83,9 @@ import type {
 type Loader = (q: AdminQuery, context: AdminContext) => Promise<AdminWidgetData>;
 
 const P = "/admin";
+
+/** Channels the administration names in words (admin.marketing.sources.*); others show as they are. */
+const SOURCE_LABELS: ReadonlySet<string> = new Set(SOURCE_LABEL_KEYS);
 
 // --- Helpers -----------------------------------------------------------------------
 
@@ -1076,6 +1081,51 @@ const game: Loader = async (q) => {
   };
 };
 
+/** The waitlist (34.3): new in the period, confirmed of them, on the list now, waiting for an invite. */
+const waitlist: Loader = async (q) => {
+  const marketing = rangeOf(q);
+  const [period, now] = await Promise.all([
+    loadMarketingStats(marketing, "all"),
+    loadWaitlistOverview(q.view.internal),
+  ]);
+  const total = totalOf(period);
+  return {
+    range: range(q),
+    figures: [
+      figure("waitlist", "joined", total.waitlist),
+      figure("waitlist", "confirmed", total.confirmed),
+      figure("waitlist", "total", now.confirmed),
+      figure("waitlist", "invitable", now.invitable),
+    ],
+  };
+};
+
+/** Where new people came from (34.3): new accounts and waitlist entries of the period by source. */
+const signupSources: Loader = async (q) => {
+  const rows = await loadMarketingStats(rangeOf(q), "source");
+  const total = totalOf(rows);
+  const top = topSources(rows, 8);
+  const max = Math.max(1, ...top.map((row) => row.accounts + row.waitlist));
+  return {
+    range: range(q),
+    figures: [
+      figure("signupSources", "accounts", total.accounts),
+      figure("signupSources", "waitlist", total.waitlist),
+    ],
+    rows: top.map((row) => ({
+      id: row.key ?? "none",
+      ...(row.key && SOURCE_LABELS.has(row.key)
+        ? { label: `admin.marketing.sources.${row.key}` }
+        : { text: row.key ?? "–" }),
+      value: row.accounts + row.waitlist,
+      unit: "count" as const,
+      ratio: (row.accounts + row.waitlist) / max,
+      href: `${P}/marketing`,
+    })),
+    rowsTitle: "admin.widgets.signupSources.top",
+  };
+};
+
 const scheduler: Loader = async (q) => {
   const [created, confirmed, cancelled] = await Promise.all([
     eventTotalCompared(q, "booking_created"),
@@ -1268,6 +1318,8 @@ const LOADERS: Record<Exclude<AdminWidgetKey, "quickActions">, Loader> = {
   trialsEnding,
   countries,
   recentSignups,
+  waitlist,
+  signupSources,
   revenue,
   payingByPlan,
   subscriptions,

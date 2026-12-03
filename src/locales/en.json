@@ -5855,7 +5855,13 @@
         }
       },
       "open": "Open the administration",
-      "footer": "Change the time, turn it off or choose \"only when there is news\" in Administration → Settings → Notifications:"
+      "footer": "Change the time, turn it off or choose \"only when there is news\" in Administration → Settings → Notifications:",
+      "marketing": {
+        "title": "Marketing",
+        "summary": "Waitlist: {waitlist} new · new accounts: {accounts}",
+        "top": "Most from: {sources}",
+        "source": "{source} {count}"
+      }
     },
     "tasks": {
       "someone": "Someone",
@@ -5880,6 +5886,13 @@
         "task_unblocked": "You can start: “{title}”",
         "task_blocked": "“{title}” waits again: {name} reopened the task before it"
       }
+    },
+    "waitlistInvite": {
+      "subject": "{appName} is open: your invitation",
+      "intro": "You joined the {appName} waitlist. It is now open to everyone and you can start among the first.",
+      "promo": "Your code {code}: {benefit}. It is already filled in on sign-up.",
+      "button": "Create your account",
+      "why": "We are writing because you confirmed you wanted to hear about the launch. We won't send any more e-mails from the list."
     }
   },
   "workers": {
@@ -7810,6 +7823,7 @@
           "processors": "Who we share data with",
           "retention": "How long we keep it",
           "rights": "Your rights",
+          "attribution": "Where you come to the website from",
           "cookies": "Cookies",
           "contact": "Contact"
         }
@@ -7952,8 +7966,12 @@
             "p2": "Right in the app: download a copy of all your data under Settings → Privacy and data → Export my data (a ZIP of CSV tables), and delete your account with all its data under Settings → Privacy and data → Delete account. Correct your account details in Settings → Account.",
             "p3": "Exercise your other rights by e-mail at {email}; we will answer within 30 days. You also have the right to lodge a complaint with the Czech Office for Personal Data Protection (www.uoou.cz)."
           },
+          "attribution": {
+            "p1": "To know which posts and links work, on your first visit to the website we remember where you came from: the link's parameters (utm_source, utm_medium, utm_campaign, utm_content, utm_term), only the domain of the page that sent you (e.g. instagram.com, never the whole address), the first page you opened, the country from the network, whether it is a phone or a computer, and a partner's code or the code of our short link.",
+            "p2": "It is kept in one first-party cookie for 30 days and stored only when you join the waitlist or create an account. We do not store your IP address, do not follow you on other websites and use no third-party services for it. Short links count only the number of clicks per day. The data stays with the waitlist entry or the account and is deleted with it."
+          },
           "cookies": {
-            "p1": "We use only necessary cookies: signing in to the app and the administration, your chosen language, and a partner's code from their link (30 days, only to fill it in when you sign up). No advertising or tracking cookies and no third-party analytics.",
+            "p1": "We use only necessary cookies and one of our own to measure where people come from: signing in to the app and the administration, your chosen language, a partner's code from their link (30 days, only to fill it in when you sign up) and the first touch (30 days, see Where you come to the website from). No advertising or tracking cookies and no third-party analytics.",
             "p2": "The app keeps unsaved notes and similar helper data in your browser so they don't get lost. Stripe's payment page uses its own cookies under Stripe's policy."
           },
           "contact": {
@@ -8894,7 +8912,8 @@
         "notifications": "Notifications",
         "questions": "What people ask",
         "models": "AI models",
-        "security": "Security"
+        "security": "Security",
+        "marketing": "Marketing"
       },
       "soon": "Soon",
       "groups": {
@@ -10955,7 +10974,8 @@
         "notifications": "The daily summary \"Gradus yesterday\" by e-mail to each administrator: on, time, zone and only when there is news.",
         "questions": "What people ask Grady in the help: correcting answers and publishing them on the website.",
         "models": "Which AI model each of Grady's jobs runs on, the presets Economy / Balanced / Quality, economy mode and comparing models. A change applies within a minute.",
-        "security": "Trusted devices: the owner switches on that a remembered browser skips the code from the app for 7 days. Everyone sees and removes their own devices here."
+        "security": "Trusted devices: the owner switches on that a remembered browser skips the code from the app for 7 days. Everyone sees and removes their own devices here.",
+        "marketing": "Where people come from: the sources of waitlist entries and new accounts, the generator of links with UTM and a QR code, and the invitation of the waitlist."
       },
       "items": {
         "overviewNumbers": {
@@ -11269,6 +11289,18 @@
         "trustedDevices": {
           "title": "Trusted devices",
           "keywords": "device remove trusted sign-in code security"
+        },
+        "marketingSources": {
+          "title": "Sign-up sources",
+          "keywords": "source utm campaign where from waitlist signups conversion instagram"
+        },
+        "marketingLinks": {
+          "title": "Link with UTM and QR code",
+          "keywords": "link utm short qr code campaign generator clicks tracked"
+        },
+        "waitlistInvite": {
+          "title": "Invite people from the waitlist",
+          "keywords": "invitation waitlist bulk e-mail launch promo code"
         }
       }
     },
@@ -11668,6 +11700,16 @@
           "name": "AI models",
           "shortName": "AI models",
           "description": "How many of Grady's jobs run on which model and what they cost. Edit in one click."
+        },
+        "waitlist": {
+          "name": "Waitlist",
+          "shortName": "Waitlist",
+          "description": "New on the waitlist in the period and how many wait for an invite."
+        },
+        "signupSources": {
+          "name": "Sign-up sources",
+          "shortName": "Sources",
+          "description": "Where new waitlist entries and new accounts came from."
         }
       },
       "errors": {
@@ -11973,6 +12015,21 @@
         "jobs": "{count, plural, one {# job} other {# jobs}}",
         "edit": "Edit models",
         "perModel": "By model"
+      },
+      "waitlist": {
+        "figures": {
+          "joined": "new on the list",
+          "confirmed": "confirmed e-mail",
+          "total": "on the list in total",
+          "invitable": "waiting for an invite"
+        }
+      },
+      "signupSources": {
+        "figures": {
+          "accounts": "new accounts",
+          "waitlist": "new on the list"
+        },
+        "top": "Most people from"
       }
     },
     "digest": {
@@ -12126,6 +12183,177 @@
         "admins": "Managing administrators wants the code from the app even on a trusted device.",
         "plans": "Editing and publishing plans want the code from the app even on a trusted device.",
         "payouts": "Partner payouts want the code from the app even on a trusted device."
+      }
+    },
+    "marketing": {
+      "title": "Marketing",
+      "description": "Where people come from: the waitlist, new accounts and links with UTM.",
+      "tabs": "Parts of marketing",
+      "tab": {
+        "sources": "Sources",
+        "links": "Links",
+        "waitlist": "Waitlist"
+      },
+      "series": {
+        "waitlist": "Waitlist",
+        "accounts": "New accounts",
+        "clicks": "Link clicks"
+      },
+      "funnel": {
+        "title": "From a click to a payment",
+        "clicks": "Link clicks",
+        "waitlist": "Joined the waitlist",
+        "accounts": "New accounts",
+        "paying": "Of them paying",
+        "rate": "{rate} of the step before",
+        "clicksNote": "on short links from the generator",
+        "note": "Of the period's waitlist, {confirmed} confirmed their e-mail and {withAccount} have an account by now. The steps are counts of the period, not one person followed step by step."
+      },
+      "chartTitle": "By day",
+      "chartDescription": "New on the waitlist and new accounts each day of the period.",
+      "table": {
+        "title": "Where they came from",
+        "description": "First touch: where a person first came to the website from (kept for 30 days).",
+        "groupBy": "Group by",
+        "empty": "Nothing in this period.",
+        "none": "(not given)"
+      },
+      "groups": {
+        "source": "Source",
+        "campaign": "Campaign",
+        "content": "Content",
+        "day": "Day"
+      },
+      "columns": {
+        "clicks": "Clicks",
+        "waitlist": "Waitlist",
+        "confirmed": "Confirmed",
+        "accounts": "Accounts",
+        "paying": "Paying"
+      },
+      "sources": {
+        "direct": "Direct (no source)",
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "youtube": "YouTube",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "threads": "Threads",
+        "google": "Google",
+        "seznam": "Seznam",
+        "bing": "Bing",
+        "duckduckgo": "DuckDuckGo",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "claude": "Claude",
+        "email": "E-mail",
+        "partner": "Partner",
+        "qr": "QR code",
+        "podcast": "Podcast",
+        "whatsapp": "WhatsApp",
+        "telegram": "Telegram",
+        "reddit": "Reddit",
+        "pinterest": "Pinterest",
+        "ads": "Paid ads",
+        "other": "Other"
+      },
+      "links": {
+        "generatorTitle": "New link",
+        "generatorDescription": "Pick a channel, a campaign and a content. You get the link with UTM, a short link that counts clicks and a QR code.",
+        "channel": "Channel",
+        "page": "Where the link leads",
+        "campaign": "Campaign",
+        "campaignHint": "E.g. the launch or a partner's name.",
+        "campaignPlaceholder": "launch-december",
+        "content": "Content",
+        "contentHint": "Optional: which video or post.",
+        "contentPlaceholder": "video-boss-employee",
+        "savedAs": "Saved as {key}",
+        "create": "Create link",
+        "createdNew": "The link is ready.",
+        "createdExisting": "You already have this link; here it is.",
+        "short": "Short link (counts clicks)",
+        "full": "Full link with UTM",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyShort": "Short",
+        "copyFull": "With UTM",
+        "downloadQr": "Download QR code",
+        "qrTitle": "QR code of the link",
+        "qrFor": "QR code of link {code}",
+        "close": "Close",
+        "target": "{page} ({locale})",
+        "targets": {
+          "home": "Home page",
+          "pricing": "Pricing",
+          "register": "Sign-up"
+        },
+        "channels": {
+          "instagram": "Instagram",
+          "facebook": "Facebook",
+          "tiktok": "TikTok",
+          "youtube": "YouTube",
+          "linkedin": "LinkedIn",
+          "x": "X (Twitter)",
+          "email": "E-mail and newsletter",
+          "partner": "Partner",
+          "podcast": "Podcast",
+          "qr": "QR code (print, events)",
+          "ads": "Paid ads",
+          "other": "Other"
+        },
+        "errors": {
+          "campaign": "Write a campaign: letters, digits or dashes.",
+          "invalid": "The campaign or content can't be used. Try letters, digits and dashes.",
+          "forbidden": "You may not do this right now. Sign in to the administration again.",
+          "failed": "The link could not be created. Try again."
+        },
+        "listTitle": "Links created",
+        "listDescription": "Clicks, waitlist entries, new accounts and paying ones in the period.",
+        "empty": "No link yet. Create the first one above.",
+        "columns": {
+          "link": "Link",
+          "campaign": "Campaign and content",
+          "created": "Created",
+          "clicks": "Clicks",
+          "waitlist": "Waitlist",
+          "accounts": "Accounts",
+          "paying": "Paying",
+          "actions": "Actions"
+        }
+      },
+      "waitlist": {
+        "figures": {
+          "total": "On the list",
+          "confirmed": "Confirmed e-mail",
+          "withAccount": "Have an account",
+          "invited": "Invited",
+          "invitable": "Waiting for an invite"
+        },
+        "inviteTitle": "Invite people from the list",
+        "inviteDescription": "After sign-up opens, sends people with a confirmed e-mail and no account yet an invitation with a link to sign up and a promo code. Everyone gets it at most once; one click sends one batch within the e-mail limit.",
+        "inviteLimited": "Invitations are sent by the owner or a full administrator."
+      },
+      "invite": {
+        "code": "Promo code in the invitation",
+        "codeHint": "Active codes only. The code is filled in on sign-up.",
+        "noCode": "No code",
+        "send": "{count, plural, =0 {Nobody is waiting for an invite} one {Invite # person} other {Invite # people}}",
+        "closed": "Invitations from the list can be sent once public sign-up is open.",
+        "sent": "Sent {sent}, failed {failed}. {remaining} still waiting; click again for the next batch.",
+        "confirmTitle": "Send the invitations?",
+        "confirmText": "A batch of invitations goes to people on the list ({count} waiting), code: {code}. An e-mail can't be taken back.",
+        "confirm": "Send invitations",
+        "cancel": "Cancel",
+        "errors": {
+          "forbidden": "Invitations are sent by the owner or a full administrator with the authenticator code.",
+          "signupClosed": "Public sign-up is not open yet.",
+          "promo": "This code can't be used now. Pick another or send without a code.",
+          "nobody": "Nobody is waiting for an invite.",
+          "emailLimit": "Today's e-mail limit is used up. Send the next batch tomorrow.",
+          "failed": "The invitations could not be sent. Try again."
+        }
       }
     }
   },
