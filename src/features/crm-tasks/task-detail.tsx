@@ -19,6 +19,8 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useWorkspace } from "@/features/account/workspace-queries";
+import { TaskCollabPanel } from "@/features/task-collab/task-collab-panel";
+import { useViaText, ViaBadge } from "@/features/task-collab/via-badge";
 import { contactName } from "@/features/contacts/types";
 import { formatDateTime, formatNumber, formatRelativeTime } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -94,6 +96,8 @@ function Body({
   const canEdit = canEditTask(workspace, task);
   const canTick = canTickTask(workspace, task);
   const canDelete = canDeleteTask(workspace, task);
+  const viaText = useViaText();
+  const createdVia = viaText(task.created_via, task.created_via_client);
 
   async function confirmDelete() {
     try {
@@ -117,6 +121,7 @@ function Body({
           ) : (
             <StatusPill tone="neutral">{t("statusOpen")}</StatusPill>
           )}
+          <ViaBadge via={task.created_via} client={task.created_via_client} />
         </div>
       </div>
 
@@ -184,11 +189,23 @@ function Body({
           )}
           <HistoryItem
             icon={<PlusCircleIcon aria-hidden className="size-4" />}
-            title={t("historyCreated", { name: nameOf(task.created_by) })}
+            title={
+              createdVia
+                ? t("historyCreatedVia", { name: nameOf(task.created_by), via: createdVia })
+                : t("historyCreated", { name: nameOf(task.created_by) })
+            }
             at={task.created_at}
           />
         </ol>
       </section>
+
+      <TaskCollabPanel
+        task={{ kind: "crm", id: task.id }}
+        space={workspace.id}
+        assigneeId={task.assignee_id}
+        canEdit={canEdit}
+        className="border-t border-line pt-4"
+      />
 
       {(task.deal || task.contact) && (
         <div className="flex flex-wrap gap-2">

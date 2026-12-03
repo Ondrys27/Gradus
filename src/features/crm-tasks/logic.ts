@@ -272,6 +272,8 @@ export type TaskFilters = {
   duration: DurationFilter | null;
   deal: string | null;
   contact: string | null;
+  /** Only what Grady or a connected app made (34.2, `created_via`). */
+  ai?: boolean;
 };
 
 export const DEFAULT_FILTERS: TaskFilters = {
@@ -312,6 +314,7 @@ export function parseFilters(params: URLSearchParams): TaskFilters {
     duration: oneOf(DURATION_FILTERS, params.get("duration")),
     deal: deal && UUID.test(deal) ? deal : null,
     contact: contact && UUID.test(contact) ? contact : null,
+    ...(params.get("ai") === "1" ? { ai: true } : {}),
   };
 }
 
@@ -321,7 +324,7 @@ export function parseFilters(params: URLSearchParams): TaskFilters {
  */
 export function filtersToSearch(filters: TaskFilters, base?: URLSearchParams): string {
   const params = new URLSearchParams(base);
-  for (const key of ["due", "from", "to", "who", "status", "duration", "deal", "contact"]) {
+  for (const key of ["due", "from", "to", "who", "status", "duration", "deal", "contact", "ai"]) {
     params.delete(key);
   }
   if (filters.due) params.set("due", filters.due);
@@ -332,6 +335,7 @@ export function filtersToSearch(filters: TaskFilters, base?: URLSearchParams): s
   if (filters.duration) params.set("duration", filters.duration);
   if (filters.deal) params.set("deal", filters.deal);
   if (filters.contact) params.set("contact", filters.contact);
+  if (filters.ai) params.set("ai", "1");
   const text = params.toString();
   return text ? `?${text}` : "";
 }

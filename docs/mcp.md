@@ -110,6 +110,9 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `list_contact_tables` | Kontakty / Cold Calling: tabulky | contacts.view |
 | `list_people` | Výběr „Kdo“ u úkolu | tasks.view |
 | `list_assigned_tasks` | Moje úkoly z milníků / úkoly člověka X napříč milníky | tasks.view |
+| `list_task_comments` | Komentáře úkolu (všechny druhy), připomínky k zapracování, soubory a odkazy | tasks.view |
+| `list_my_comments_to_work_on` | Co na mě čeká k zapracování (připomínky u mých úkolů) | tasks.view |
+| `list_task_attachments` | Soubory a odkazy úkolu | tasks.view |
 | `list_bookings` | Plánovač: rezervace | scheduler.view |
 | `meeting_times` | Schůzka s kontaktem: komu jde a volné termíny hostitele | cold_calling.call |
 | `list_conversations` | Zprávy: konverzace a lidé | chat |
@@ -130,7 +133,13 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `assign_tasks` | Přiřadit / změnit řešitele úkolů milníku (i víc najednou) | milestones.update |
 | `create_week_milestone` | Nový milník → Týden („Týden 49 (30. 11.–6. 12.)“, cílové datum neděle, nedokončené z minulého týdne) | milestones.update |
 | `share_milestone` | Sdílet milník: celá firma, člověk, skupina; číst / upravovat (Claude se zeptá) | milestones.update |
-| `set_task_status` | Odškrtnout / vrátit úkol milníku | milestones.update |
+| `set_task_status` | Odškrtnout / vrátit úkol milníku (s otevřenou připomínkou jen s `reviewsHandled`, Claude se zeptá; čekající na jiný úkol ne) | milestones.update |
+| `add_task_comment` | Komentář k úkolu, i se @zmínkou (`mentions`) a jako „k zapracování“ (`needsWork`) | tasks.view |
+| `resolve_task_comment` | Odškrtnout připomínku jako vyřízenou / vrátit | tasks.view |
+| `add_task_link` | Odkaz k úkolu (jen https; Gradus obsah nestahuje) | tasks.view |
+| `add_task_attachment` | Soubor k úkolu (`text` nebo `base64`, nejvýš 5 MB voláním) | tasks.view |
+| `set_task_dependency` | Štafeta: úkol čeká na jiný (i mezi milníky a obchodními úkoly) | tasks.view |
+| `clear_task_dependency` | Zrušit návaznost | tasks.view |
 | `move_task` | Přesunout úkol (mapa, seznam) | milestones.update |
 | `complete_milestone` | Dokončit milník | milestones.update |
 | `create_note` | Nová poznámka (text nebo mapa), i rovnou do složky (id nebo název; ve složce sdílené skupině ji hned vidí celá skupina) | notes |
@@ -199,6 +208,22 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `remove_worker` | Odstranit z firmy | company.update |
 | `add_manual_reward` | Odměny: přidat ručně (i srážka) | company.rewards |
 
+## Úkoly: komentáře, soubory, štafeta a původ (34.2)
+
+- **Výstupy úkolů** (`list_milestone_tasks`, `list_crm_tasks`, `list_assigned_tasks`) mají u každého úkolu
+  řešitele, termín, `comments` (počet), `toWorkOn` (připomínky k zapracování), `files` (počet),
+  `links` (adresa, název, druh), `blockedBy` (na co čeká: druh, id, název, hotový?) a `createdVia`
+  (`app` | `grady` | `mcp`; u konektoru i `createdViaClient`, např. „Claude“).
+- **Původ** (`created_via`) razítkuje databáze při založení z hlavičky serveru a už ho nemění: úkoly všech
+  druhů, komentáře, poznámky, kontakty, obchody, události a zápisy v historii obchodu. Úprava člověkem
+  štítek založení nemění; historie úprav je v aktivitě (`activity_log.via`).
+- **Odškrtnutí** úkolu s otevřenou připomínkou vrátí chybu `openComments`; Claude se zeptá, jestli jsou
+  vyřízené, a zavolá znovu s `reviewsHandled: true` (připomínky se označí vyřízené). Úkol, který čeká
+  na jiný (`blocked`), odškrtnout nejde.
+- Komentáře, soubory a odkazy čte a píše každý, kdo úkol vidí (pravidla úkolu); návaznost nastaví,
+  kdo smí změnit jeden z obou úkolů. Upozornění (zvonek, e-mail podle Nastavení → Oznámení) jdou
+  stejně jako z aplikace.
+
 ## Příklady vět
 
 - „Zapiš mi tenhle přepis schůzky k obchodu Novák a založ úkoly.“ → `search_records`, `add_deal_history_entry`, `create_crm_task` ×N
@@ -212,6 +237,10 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 - „Dej úkoly Natočit a Střih Yvett.“ → `list_milestone_tasks`, `assign_tasks`
 - „Nasdílej milník Kampaň skupině Marketing ke čtení.“ → `list_workers`, `share_milestone`
 - „Zapiš do složky Marketing poznámku…“ → `create_note` (`folder: "Marketing"`)
+- „Napiš k úkolu Natočit video, ať @Ondra zkrátí úvod, ať to zapracuje.“ → `list_assigned_tasks`, `add_task_comment` (`mentions: ["@ondra"]`, `needsWork: true`)
+- „Co na mě čeká k zapracování?“ → `list_my_comments_to_work_on`; „Hotovo.“ → `resolve_task_comment`
+- „Přidej k úkolu odkaz na Disk.“ → `add_task_link`
+- „Až bude hotové natáčení, ať může Yvett zveřejnit.“ → `list_milestone_tasks`, `set_task_dependency`
 - „Kolik mám tento měsíc příjmů a výdajů?“ → `finance_month`
 - „Smaž obchod Test.“ (Plný přístup) → `delete_deal` → v koši 7 dní; „Vrať ho.“ → `list_trash`, `restore_from_trash`
 - „Pošli fakturu 2026-0012 e-mailem.“ (Plný přístup, Claude se zeptá) → `send_invoice`

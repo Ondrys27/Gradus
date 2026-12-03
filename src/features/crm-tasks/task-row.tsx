@@ -31,6 +31,9 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
 import { RewardChip } from "@/features/workers/rewards/reward-chip";
+import { TaskBadges } from "@/features/task-collab/task-badges";
+import { EMPTY_BADGE, type TaskBadge } from "@/features/task-collab/types";
+import { ViaBadge } from "@/features/task-collab/via-badge";
 import { canTickTask } from "./access";
 import { isOverdue } from "./logic";
 import { contactHref, dealHref, type CrmTask } from "./types";
@@ -48,6 +51,8 @@ type Props = {
   showOrigin?: boolean;
   /** Inside a deal or a contact: the link back to it is left out. */
   hideTarget?: "deal" | "contact";
+  /** Comments, files and relays of the task (34.2). */
+  badge?: TaskBadge;
 };
 
 /** One sales task: tick, title, what it belongs to, due, length and who does it. */
@@ -59,6 +64,7 @@ export function TaskRow({
   onOpen,
   showOrigin,
   hideTarget,
+  badge = EMPTY_BADGE,
 }: Props) {
   const t = useTranslations("crmTasks.row");
   const tOrigin = useTranslations("crmTasks.origin");
@@ -117,6 +123,8 @@ export function TaskRow({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
           {showOrigin && <StatusPill tone="violet">{tOrigin("crm")}</StatusPill>}
           <DemoBadge show={task.is_demo} />
+          <ViaBadge via={task.created_via} client={task.created_via_client} compact />
+          <TaskBadges badge={badge} />
           <RewardChip amount={task.reward_amount} currency={task.reward_currency} />
           {task.deal && hideTarget !== "deal" && (
             <Link
@@ -178,9 +186,14 @@ export function TaskRow({
 export function OwnerTaskRow({
   task,
   onToggle,
+  onOpen,
+  badge = EMPTY_BADGE,
 }: {
   task: WorkerTask;
   onToggle: (task: WorkerTask) => void;
+  /** Opens the task with its thread (34.2). */
+  onOpen?: (task: WorkerTask) => void;
+  badge?: TaskBadge;
 }) {
   const t = useTranslations("crmTasks.row");
   const tOrigin = useTranslations("crmTasks.origin");
@@ -213,14 +226,7 @@ export function OwnerTaskRow({
         />
       </motion.span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span
-          className={cn(
-            "text-sm font-medium text-ink [overflow-wrap:anywhere]",
-            done && "text-ink-soft line-through decoration-ink-muted/60",
-          )}
-        >
-          {task.title}
-        </span>
+        <TitleButton title={task.title} done={done} onOpen={onOpen ? () => onOpen(task) : undefined} />
         {task.description && (
           <span className="text-xs whitespace-pre-line text-ink-soft [overflow-wrap:anywhere]">
             {task.description}
@@ -228,6 +234,7 @@ export function OwnerTaskRow({
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
           <StatusPill tone="teal">{tOrigin("owner")}</StatusPill>
+          <TaskBadges badge={badge} />
           <RewardChip amount={task.reward_amount} currency={task.reward_currency} />
           {task.due_date && (
             <span className={cn("inline-flex items-center gap-1", overdue && "text-pink")}>
@@ -254,9 +261,14 @@ export function OwnerTaskRow({
 export function MilestoneTaskRow({
   task,
   onToggle,
+  onOpen,
+  badge = EMPTY_BADGE,
 }: {
   task: AssignedMilestoneTask;
   onToggle: (task: AssignedMilestoneTask) => void;
+  /** Opens the task with its thread (34.2). */
+  onOpen?: (task: AssignedMilestoneTask) => void;
+  badge?: TaskBadge;
 }) {
   const t = useTranslations("crmTasks.row");
   const tOrigin = useTranslations("crmTasks.origin");
@@ -284,14 +296,7 @@ export function MilestoneTaskRow({
         />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span
-          className={cn(
-            "text-sm font-medium text-ink [overflow-wrap:anywhere]",
-            done && "text-ink-soft line-through decoration-ink-muted/60",
-          )}
-        >
-          {task.title}
-        </span>
+        <TitleButton title={task.title} done={done} onOpen={onOpen ? () => onOpen(task) : undefined} />
         {task.description && (
           <span className="line-clamp-3 text-xs whitespace-pre-line text-ink-soft [overflow-wrap:anywhere]">
             {task.description}
@@ -316,8 +321,32 @@ export function MilestoneTaskRow({
             </span>
           )}
           {overdue && <StatusPill tone="pink">{t("overdue")}</StatusPill>}
+          <TaskBadges badge={badge} />
         </div>
       </div>
     </li>
+  );
+}
+
+/** The title of a row; a button that opens the task when it can be opened. */
+function TitleButton({ title, done, onOpen }: { title: string; done: boolean; onOpen?: () => void }) {
+  const t = useTranslations("crmTasks.row");
+  const className = cn(
+    "text-left text-sm font-medium text-ink [overflow-wrap:anywhere]",
+    done && "text-ink-soft line-through decoration-ink-muted/60",
+  );
+  if (!onOpen) return <span className={className}>{title}</span>;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={t("open", { title })}
+      className={cn(
+        className,
+        "-my-1 min-h-11 cursor-pointer rounded-lg py-1 outline-none hover:text-violet focus-visible:ring-3 focus-visible:ring-violet/40 mouse:min-h-0",
+      )}
+    >
+      {title}
+    </button>
   );
 }

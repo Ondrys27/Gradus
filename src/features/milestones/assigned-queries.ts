@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { invalidateTaskRelays } from "@/features/task-collab/invalidate";
 import { useSession } from "@/features/account/queries";
 import { useWorkspaceId } from "@/features/account/workspace-queries";
 import { clientOps } from "@/lib/ops-client";
@@ -93,6 +94,7 @@ export function useToggleAssignedTask() {
       void queryClient.invalidateQueries({ queryKey: key });
       void queryClient.invalidateQueries({ queryKey: milestoneKeys.all(user.id) });
       void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      invalidateTaskRelays(queryClient);
     },
   });
 }

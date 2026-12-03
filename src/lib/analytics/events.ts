@@ -25,6 +25,8 @@ import { TUTORIAL_MODES } from "@/features/tutorial/types";
 import { GUIDE_SECTIONS } from "@/features/tutorial/ui-map/types";
 import { GUIDE_ACTIONS, GUIDE_KINDS } from "@/features/tutorial/guide/plan";
 import { SCENARIO_IDS, SHOWCASE_SIZES } from "@/features/tutorial/showcase/params";
+import { RELAY_KINDS, TASK_KINDS } from "@/features/task-collab/types";
+import { LINK_KINDS } from "@/features/task-collab/links";
 import { locales } from "@/i18n/locales";
 import { EXPORT_FORMATS, IMPORT_MODES } from "@/features/milestones/map-io";
 import { MINDMAP_FORMATS } from "@/lib/mindmap/formats";
@@ -185,6 +187,7 @@ const CRON_JOBS = [
   "calendar_subscriptions",
   "admin_digest",
   "contact_emails",
+  "task_notifications",
 ] as const;
 const FILE_ERRORS = [
   "fileType",
@@ -1086,6 +1089,61 @@ export const EVENTS = {
   }),
   crm_task_reopened: event("pipeline", "client", true, {}),
   crm_task_deleted: event("pipeline", "client", true, {}),
+
+  // --- comments, files, links and relays of every kind of task (34.2) --------
+  // Kinds, counts and choices only; never the text, a name, an address or a file name.
+  task_comment_added: event("milestones", "both", true, {
+    kind: oneOf(TASK_KINDS),
+    mentions: count(10),
+    needs_action: bool(),
+    records: count(20),
+    via: oneOf(["app", "grady", "mcp"]),
+  }),
+  task_comment_edited: event("milestones", "both", true, { kind: oneOf(TASK_KINDS) }),
+  task_comment_deleted: event("milestones", "both", true, { kind: oneOf(TASK_KINDS) }),
+  task_comment_resolved: event("milestones", "both", true, {
+    kind: oneOf(TASK_KINDS),
+    resolved: bool(),
+    all: bool(),
+  }),
+  task_link_added: event("milestones", "both", true, {
+    kind: oneOf(TASK_KINDS),
+    link_kind: oneOf(LINK_KINDS),
+    in_comment: bool(),
+    how: oneOf(["button", "paste", "grady", "mcp"]),
+  }),
+  task_link_removed: event("milestones", "both", true, { kind: oneOf(TASK_KINDS) }),
+  task_file_added: event("milestones", "both", true, {
+    kind: oneOf(TASK_KINDS),
+    preview: oneOf(["image", "pdf", "video", "other"]),
+    size_mb: count(25),
+    in_comment: bool(),
+    how: oneOf(["button", "drop", "paste", "grady", "mcp"]),
+  }),
+  task_file_removed: event("milestones", "both", true, { kind: oneOf(TASK_KINDS) }),
+  task_dependency_set: event("milestones", "both", true, {
+    blocker_kind: oneOf(RELAY_KINDS),
+    blocked_kind: oneOf(RELAY_KINDS),
+  }),
+  task_dependency_removed: event("milestones", "both", true, {}),
+  /** "The comments are handled?" before ticking off a task with open ones. */
+  task_review_gate: event("milestones", "client", false, {
+    kind: oneOf(TASK_KINDS),
+    open: count(100),
+    choice: oneOf(["resolve", "cancel"]),
+  }),
+  task_relay_arrows_toggled: event("milestones", "client", false, { on: bool() }),
+  task_notifications_saved: event("settings", "client", true, {
+    mentions: oneOf(["instant", "digest", "off"]),
+    other: oneOf(["instant", "digest", "off"]),
+  }),
+  /** An e-mail about tasks went out: at once or as the morning digest. */
+  task_email_sent: event("email", "server", false, {
+    mode: oneOf(["instant", "digest"]),
+    lines: count(200),
+    tasks: count(200),
+  }),
+  task_created_via_filtered: event("milestones", "client", false, { where: oneOf(["tasks"]) }),
 
   // --- company (the workers section) ---------------------------------------
   /** `target`: the invite waits for an existing account in the app, or a link for a new person (22.5). */

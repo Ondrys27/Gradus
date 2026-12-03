@@ -38,6 +38,7 @@ import {
 import { previousWeek, weekOf } from "@/features/milestones/week-milestone";
 import { addDaysIso } from "@/features/calendar/calendar-logic";
 import { formatDayMonth } from "@/lib/format";
+import { checkReviews, taskExtras } from "./task-extras";
 
 /** Tasks Grady adds with one call; a bigger plan is an import of a mind map. */
 const TASKS_PER_CALL = 50;
@@ -522,8 +523,8 @@ export const milestoneTools = [
     kind: "write",
     risk: "instant",
     description:
-      "Tick a milestone task as done, or put it back to open. A task with open subtasks can not be ticked until they are all done. Never completes the milestone itself.",
-    input: z.object({ taskId: uuid, done: z.boolean() }),
+      "Tick a milestone task as done, or put it back to open. A task with open subtasks can not be ticked until they are all done, nor one that waits for another task (relay). When comments on it still ask for work, ask the user whether they are handled and pass reviewsHandled true (they are then marked resolved). Never completes the milestone itself.",
+    input: z.object({ taskId: uuid, done: z.boolean(), reviewsHandled: z.boolean().optional() }),
     describe: (input, t) => t(input.done ? "task_done" : "task_reopened", { title: "" }),
     async execute(ctx, input) {
       const task = await mustFind(
@@ -538,6 +539,16 @@ export const milestoneTools = [
       const status = input.done ? "done" : "todo";
       if (input.done && openSubtasks(tasks as Task[], task.id) > 0) {
         throw new ToolError("openSubtasks", "The task has open subtasks; they must be done first.");
+      }
+      if (input.done && task.status !== "done") {
+        const { data: blockers } = await ctx.db.rpc("task_open_blockers", {
+          _kind: "milestone",
+          _id: task.id,
+        });
+        if ((blockers ?? 0) > 0) {
+          throw new ToolError("blocked", "The task waits for another task (a relay); that one must be done first.");
+        }
+        await checkReviews(ctx, { kind: "milestone", id: task.id }, input.reviewsHandled);
       }
       const before = await statusSnapshot(ctx, task.milestone_id);
       await setTaskStatus(ops(ctx), {
@@ -970,7 +981,7 @@ export const milestoneTools = [
       let query = ctx.db
         .from("tasks")
         .select(
-          "id, milestone_id, parent_task_id, title, description, status, due_date, assignee_id, milestones!inner(title, status)",
+          "id, milestone_id, parent_task_id, title, description, status, due_date, assignee_id, created_via, milestones!inner(title, status)",
           { count: "exact" },
         )
         .eq("user_id", ctx.workspaceId)
@@ -983,12 +994,15 @@ export const milestoneTools = [
       const offset = input.offset ?? 0;
       const { data, error, count } = await query.range(offset, offset + READ_LIMIT - 1);
       if (error) throw error;
+      const extras = await taskExtras(ctx.db, "milestone", data.map((task) => task.id));
       return {
         output: {
           assigneeId: who,
-          tasks: data.map(({ milestones, ...task }) => ({
+          tasks: data.map(({ milestones, created_via, ...task }) => ({
             ...task,
             milestone: milestones?.title ?? null,
+            createdVia: created_via,
+            ...extras.get(task.id),
           })),
           total: count ?? data.length,
           offset,

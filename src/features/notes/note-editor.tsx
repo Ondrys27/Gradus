@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RecordOrigin } from "@/features/task-collab/record-origin";
 import Link from "next/link";
 import { Extension } from "@tiptap/core";
 import Collaboration from "@tiptap/extension-collaboration";
@@ -76,9 +77,16 @@ export function Backlinks({ noteId }: { noteId: string }) {
   const t = useTranslations("notes");
   const links = useNoteBacklinks(noteId);
   const items = links.data ?? [];
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return (
+      <p className="mt-3 flex justify-center empty:hidden">
+        <RecordOrigin table="notes" id={noteId} />
+      </p>
+    );
+  }
   return (
     <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-ink-muted" data-testid="note-backlinks">
+      <RecordOrigin table="notes" id={noteId} />
       <span>{t("belongsTo")}</span>
       {items.map((item) => (
         <Link

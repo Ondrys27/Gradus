@@ -39,6 +39,8 @@ export type ToolContext = {
   t: Translate;
   /** Server analytics of this user, the same events as the screens record. */
   track: OpsTrack;
+  /** Who acts for the user (34.2, where a record came from): Grady, or a connected app. */
+  via?: "grady" | "mcp";
 };
 
 /** What a tool did, for the model, for Undo and for the card. */

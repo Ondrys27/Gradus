@@ -7,6 +7,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { invalidateTaskRelays } from "@/features/task-collab/invalidate";
 import { useSession, useUserSettings } from "@/features/account/queries";
 import type { IsoDate } from "@/lib/format";
 import { track } from "@/lib/analytics/client";
@@ -85,6 +86,7 @@ export const workerKeys = {
 };
 
 function invalidateAll(queryClient: QueryClient, userId: string) {
+  invalidateTaskRelays(queryClient);
   return queryClient.invalidateQueries({ queryKey: workerKeys.all(userId) });
 }
 

@@ -1,4 +1,5 @@
 import {
+  BellIcon,
   CalendarDaysIcon,
   CreditCardIcon,
   PaletteIcon,
@@ -19,6 +20,7 @@ export const SETTINGS_GROUPS = [
   "account",
   "subscription",
   "grady",
+  "notifications",
   "appearance",
   "work",
   "calendar",
@@ -46,6 +48,8 @@ export const SETTINGS_GROUP_DEFS: readonly SettingsGroupDef[] = [
   { key: "account", href: `${SETTINGS_PATH}/ucet`, icon: UserRoundIcon, who: "all" },
   { key: "subscription", href: PLAN_PATH, icon: CreditCardIcon, who: "owner" },
   { key: "grady", href: `${SETTINGS_PATH}/grady`, icon: SparklesIcon, who: "all" },
+  // E-mails about tasks: mentions and the rest, at once, in a morning digest or never (34.2).
+  { key: "notifications", href: `${SETTINGS_PATH}/oznameni`, icon: BellIcon, who: "all" },
   { key: "appearance", href: `${SETTINGS_PATH}/vzhled`, icon: PaletteIcon, who: "all" },
   { key: "work", href: `${SETTINGS_PATH}/prace`, icon: WrenchIcon, who: "all" },
   // Subscribed calendars (busy times for the scheduler) and the Gradus calendar as a feed.
@@ -105,6 +109,7 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
   { id: "gradyQuiet", group: "grady", target: "settings-grady-quiet", who: "notWorker" },
   { id: "chatEmail", group: "grady", target: "settings-chat-email", who: "all" },
   { id: "chatSound", group: "grady", target: "settings-chat-sound", who: "all" },
+  { id: "taskEmails", group: "notifications", target: "settings-task-emails", who: "all" },
   { id: "tour", group: "grady", target: "settings-help-tour", who: "all" },
   { id: "theme", group: "appearance", target: "settings-theme", who: "all" },
   { id: "themeSchedule", group: "appearance", target: "settings-theme-schedule", who: "all" },

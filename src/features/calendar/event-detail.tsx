@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RecordOrigin } from "@/features/task-collab/record-origin";
 import Link from "next/link";
 import { CalendarClockIcon, HandshakeIcon, PencilIcon, Trash2Icon, UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -117,6 +118,7 @@ export function EventDetail({ event, onClose, onEdit, readOnly = false }: Props)
               <StatusPill tone="neutral">{t("sharing.detail.private")}</StatusPill>
             )}
             <DemoBadge show={current.is_demo} className="h-6 px-2.5 text-xs" />
+            <RecordOrigin table="calendar_events" id={current.id} />
           </div>
           {(ownerName || madeBy) && (
             <p className="text-sm text-ink-soft" data-testid="event-owner-line">

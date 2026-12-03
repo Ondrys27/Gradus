@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useReviewGate } from "@/features/task-collab/review-gate";
 import { CompleteTaskDialog } from "./complete-dialog";
 import { useReopenTask } from "./queries";
 import { TaskDetailDialog } from "./task-detail";
@@ -32,6 +33,10 @@ export function useTaskDialogs(now: Date) {
   const [editOpen, setEditOpen] = useState(false);
   const [completing, setCompleting] = useState<CrmTask | null>(null);
   const reopen = useReopenTask();
+  // A comment that still asks for work is handled before the task is done (34.2).
+  const gate = useReviewGate();
+  const complete = (task: CrmTask) =>
+    gate.guard({ kind: "crm", id: task.id }, () => setCompleting(task));
 
   const dialogs = (
     <>
@@ -46,17 +51,18 @@ export function useTaskDialogs(now: Date) {
         }}
         onComplete={(task) => {
           setDetail(null);
-          setCompleting(task);
+          complete(task);
         }}
       />
       <TaskDialog open={editOpen} onOpenChange={setEditOpen} task={editing} origin="tasks" />
       <CompleteTaskDialog task={completing} onClose={() => setCompleting(null)} />
+      {gate.dialog}
     </>
   );
 
   return {
     open: setDetail,
-    complete: setCompleting,
+    complete,
     reopen: (task: CrmTask) => reopen.mutate(task.id),
     reopenFailed: reopen.isError,
     dialogs,

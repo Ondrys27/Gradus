@@ -13,7 +13,7 @@ import type { EntryFile } from "./entries";
 type Db = SupabaseClient<Database>;
 
 export const DEAL_ENTRY_COLUMNS =
-  "id, deal_id, contact_id, type, content, occurred_at, created_at, edited_at, actor_id, attachments" as const;
+  "id, deal_id, contact_id, type, content, occurred_at, created_at, edited_at, actor_id, attachments, created_via, created_via_client" as const;
 
 export type DealEntryRow = Pick<
   Database["public"]["Tables"]["contact_activities"]["Row"],
@@ -27,7 +27,14 @@ export type DealEntryRow = Pick<
   | "edited_at"
   | "actor_id"
   | "attachments"
->;
+> &
+  /** Where it came from (34.2): app | grady | mcp; absent in older reads. */
+  Partial<
+    Pick<
+      Database["public"]["Tables"]["contact_activities"]["Row"],
+      "created_via" | "created_via_client"
+    >
+  >;
 
 export class DealEntryError extends Error {
   constructor(

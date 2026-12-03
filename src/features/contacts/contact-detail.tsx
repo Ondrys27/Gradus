@@ -1,6 +1,7 @@
 "use client";
 
 import { dealAssigneeIds } from "@/features/pipeline/assignees";
+import { RecordOrigin } from "@/features/task-collab/record-origin";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -179,6 +180,7 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
               {contact.source === "scheduler" && (
                 <StatusPill tone="teal">{t("detail.fromScheduler")}</StatusPill>
               )}
+              <RecordOrigin table="contacts" id={contact.id} />
             </div>
           </div>
         </div>

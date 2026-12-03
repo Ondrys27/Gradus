@@ -12,6 +12,8 @@ import { TaskCheckbox } from "./task-checkbox";
 import { overdueDays, taskCardClass, taskVisualState } from "./task-status";
 import { OverdueBadge } from "./task-status-ui";
 import type { Task } from "./types";
+import { TaskBadges } from "@/features/task-collab/task-badges";
+import type { TaskBadge } from "@/features/task-collab/types";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
 
 /** Shared by the visible node and its hidden twin in the measuring layer. */
@@ -46,6 +48,8 @@ export type TaskMapNodeProps = {
   tickable?: boolean;
   /** Gives the task to someone; absent without the right to change the milestone. */
   onAssign?: (userId: string | null) => void;
+  /** Comments, files and relays (34.2). */
+  badge?: TaskBadge;
 };
 
 export function TaskMapNode({
@@ -61,6 +65,7 @@ export function TaskMapNode({
   readOnly = false,
   tickable = false,
   onAssign,
+  badge,
 }: TaskMapNodeProps) {
   const t = useTranslations("milestones");
   const settings = useFormatSettings();
@@ -140,6 +145,7 @@ export function TaskMapNode({
             {t("tasks.due", { date: formatCalendarDate(task.due_date, settings) })}
           </span>
         )}
+        {badge && <TaskBadges badge={badge} compact className="mt-1 flex" />}
       </button>
 
       {(onAssign || task.assignee_id) && (

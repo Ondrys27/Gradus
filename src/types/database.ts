@@ -66,8 +66,12 @@ export type Database = {
           actor_id: string | null
           booking_id: string | null
           calendar_request_id: string | null
+          comment_id: string | null
           created_at: string
           deal_id: string | null
+          dedupe_key: string | null
+          email_state: string | null
+          emailed_at: string | null
           event_id: string | null
           folder_id: string | null
           id: string
@@ -78,6 +82,8 @@ export type Database = {
           section: string | null
           share_level: string | null
           space_id: string | null
+          task_id: string | null
+          task_kind: string | null
           user_id: string
           worker_id: string | null
         }
@@ -86,8 +92,12 @@ export type Database = {
           actor_id?: string | null
           booking_id?: string | null
           calendar_request_id?: string | null
+          comment_id?: string | null
           created_at?: string
           deal_id?: string | null
+          dedupe_key?: string | null
+          email_state?: string | null
+          emailed_at?: string | null
           event_id?: string | null
           folder_id?: string | null
           id?: string
@@ -98,6 +108,8 @@ export type Database = {
           section?: string | null
           share_level?: string | null
           space_id?: string | null
+          task_id?: string | null
+          task_kind?: string | null
           user_id: string
           worker_id?: string | null
         }
@@ -105,8 +117,12 @@ export type Database = {
           actor_id?: string | null
           booking_id?: string | null
           calendar_request_id?: string | null
+          comment_id?: string | null
           created_at?: string
           deal_id?: string | null
+          dedupe_key?: string | null
+          email_state?: string | null
+          emailed_at?: string | null
           event_id?: string | null
           folder_id?: string | null
           id?: string
@@ -117,6 +133,8 @@ export type Database = {
           section?: string | null
           share_level?: string | null
           space_id?: string | null
+          task_id?: string | null
+          task_kind?: string | null
           user_id?: string
           worker_id?: string | null
         }
@@ -1482,6 +1500,8 @@ export type Database = {
           calendar_owner_id: string | null
           contact_id: string | null
           created_at: string
+          created_via: string
+          created_via_client: string | null
           deal_id: string | null
           description: string | null
           ends_at: string | null
@@ -1504,6 +1524,8 @@ export type Database = {
           calendar_owner_id?: string | null
           contact_id?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           deal_id?: string | null
           description?: string | null
           ends_at?: string | null
@@ -1525,6 +1547,8 @@ export type Database = {
           calendar_owner_id?: string | null
           contact_id?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           deal_id?: string | null
           description?: string | null
           ends_at?: string | null
@@ -2175,6 +2199,8 @@ export type Database = {
           contact_id: string | null
           content: string | null
           created_at: string
+          created_via: string
+          created_via_client: string | null
           deal_id: string | null
           edited_at: string | null
           id: string
@@ -2190,6 +2216,8 @@ export type Database = {
           contact_id?: string | null
           content?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           deal_id?: string | null
           edited_at?: string | null
           id?: string
@@ -2204,6 +2232,8 @@ export type Database = {
           contact_id?: string | null
           content?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           deal_id?: string | null
           edited_at?: string | null
           id?: string
@@ -2557,6 +2587,8 @@ export type Database = {
           country_code: string | null
           created_at: string
           created_by: string | null
+          created_via: string
+          created_via_client: string | null
           deleted_at: string | null
           deleted_by: string | null
           email: string | null
@@ -2591,6 +2623,8 @@ export type Database = {
           country_code?: string | null
           created_at?: string
           created_by?: string | null
+          created_via?: string
+          created_via_client?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
@@ -2623,6 +2657,8 @@ export type Database = {
           country_code?: string | null
           created_at?: string
           created_by?: string | null
+          created_via?: string
+          created_via_client?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
@@ -2658,6 +2694,8 @@ export type Database = {
           contact_id: string | null
           created_at: string
           created_by: string | null
+          created_via: string
+          created_via_client: string | null
           deal_id: string | null
           description: string | null
           due_at: string
@@ -2680,6 +2718,8 @@ export type Database = {
           contact_id?: string | null
           created_at?: string
           created_by?: string | null
+          created_via?: string
+          created_via_client?: string | null
           deal_id?: string | null
           description?: string | null
           due_at: string
@@ -2701,6 +2741,8 @@ export type Database = {
           contact_id?: string | null
           created_at?: string
           created_by?: string | null
+          created_via?: string
+          created_via_client?: string | null
           deal_id?: string | null
           description?: string | null
           due_at?: string
@@ -3043,6 +3085,8 @@ export type Database = {
           contact_id: string | null
           created_at: string
           created_by: string | null
+          created_via: string
+          created_via_client: string | null
           currency: string
           deadline_date: string | null
           deleted_at: string | null
@@ -3071,6 +3115,8 @@ export type Database = {
           contact_id?: string | null
           created_at?: string
           created_by?: string | null
+          created_via?: string
+          created_via_client?: string | null
           currency?: string
           deadline_date?: string | null
           deleted_at?: string | null
@@ -3098,6 +3144,8 @@ export type Database = {
           contact_id?: string | null
           created_at?: string
           created_by?: string | null
+          created_via?: string
+          created_via_client?: string | null
           currency?: string
           deadline_date?: string | null
           deleted_at?: string | null
@@ -5209,6 +5257,8 @@ export type Database = {
           content: NonNullable<Json>
           content_text: string
           created_at: string
+          created_via: string
+          created_via_client: string | null
           deleted_at: string | null
           folder_id: string | null
           folder_private: boolean
@@ -5230,6 +5280,8 @@ export type Database = {
           content?: NonNullable<Json>
           content_text?: string
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           deleted_at?: string | null
           folder_id?: string | null
           folder_private?: boolean
@@ -5250,6 +5302,8 @@ export type Database = {
           content?: NonNullable<Json>
           content_text?: string
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           deleted_at?: string | null
           folder_id?: string | null
           folder_private?: boolean
@@ -6860,6 +6914,231 @@ export type Database = {
           },
         ]
       }
+      task_attachments: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          mime: string
+          name: string
+          path: string
+          size_bytes: number
+          space_id: string
+          task_id: string
+          task_kind: string
+          via: string
+          via_client: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime: string
+          name: string
+          path: string
+          size_bytes: number
+          space_id: string
+          task_id: string
+          task_kind: string
+          via?: string
+          via_client?: string | null
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mime?: string
+          name?: string
+          path?: string
+          size_bytes?: number
+          space_id?: string
+          task_id?: string
+          task_kind?: string
+          via?: string
+          via_client?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_attachments_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "task_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_comments: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          deleted_at: string | null
+          edited_at: string | null
+          id: string
+          mentions: string[]
+          needs_action: boolean
+          resolved_at: string | null
+          resolved_by: string | null
+          space_id: string
+          task_id: string
+          task_kind: string
+          via: string
+          via_client: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          mentions?: string[]
+          needs_action?: boolean
+          resolved_at?: string | null
+          resolved_by?: string | null
+          space_id: string
+          task_id: string
+          task_kind: string
+          via?: string
+          via_client?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
+          id?: string
+          mentions?: string[]
+          needs_action?: boolean
+          resolved_at?: string | null
+          resolved_by?: string | null
+          space_id?: string
+          task_id?: string
+          task_kind?: string
+          via?: string
+          via_client?: string | null
+        }
+        Relationships: []
+      }
+      task_dependencies: {
+        Row: {
+          blocked_id: string
+          blocked_kind: string
+          blocker_id: string
+          blocker_kind: string
+          created_at: string
+          created_by: string | null
+          id: string
+          space_id: string
+          via: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocked_kind: string
+          blocker_id: string
+          blocker_kind: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          space_id: string
+          via?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocked_kind?: string
+          blocker_id?: string
+          blocker_kind?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          space_id?: string
+          via?: string
+        }
+        Relationships: []
+      }
+      task_links: {
+        Row: {
+          comment_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          link_kind: string
+          space_id: string
+          task_id: string
+          task_kind: string
+          title: string | null
+          url: string
+          via: string
+          via_client: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          comment_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link_kind?: string
+          space_id: string
+          task_id: string
+          task_kind: string
+          title?: string | null
+          url: string
+          via?: string
+          via_client?: string | null
+        }
+        Update: {
+          comment_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link_kind?: string
+          space_id?: string
+          task_id?: string
+          task_kind?: string
+          title?: string | null
+          url?: string
+          via?: string
+          via_client?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_links_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "task_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_reads: {
+        Row: {
+          seen_at: string
+          task_id: string
+          task_kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_at?: string
+          task_id: string
+          task_kind: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          task_id?: string
+          task_kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           assigned_at: string | null
@@ -6868,6 +7147,8 @@ export type Database = {
           completed_at: string | null
           completed_by: string | null
           created_at: string
+          created_via: string
+          created_via_client: string | null
           description: string | null
           due_date: string | null
           id: string
@@ -6891,6 +7172,8 @@ export type Database = {
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           description?: string | null
           due_date?: string | null
           id?: string
@@ -6913,6 +7196,8 @@ export type Database = {
           completed_at?: string | null
           completed_by?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           description?: string | null
           due_date?: string | null
           id?: string
@@ -7277,6 +7562,8 @@ export type Database = {
           show_online: boolean
           sidebar_collapsed: boolean
           sound_enabled: boolean
+          task_email_mentions: string
+          task_email_other: string
           theme: string
           theme_override_until: string | null
           theme_schedule: Json | null
@@ -7317,6 +7604,8 @@ export type Database = {
           show_online?: boolean
           sidebar_collapsed?: boolean
           sound_enabled?: boolean
+          task_email_mentions?: string
+          task_email_other?: string
           theme?: string
           theme_override_until?: string | null
           theme_schedule?: Json | null
@@ -7356,6 +7645,8 @@ export type Database = {
           show_online?: boolean
           sidebar_collapsed?: boolean
           sound_enabled?: boolean
+          task_email_mentions?: string
+          task_email_other?: string
           theme?: string
           theme_override_until?: string | null
           theme_schedule?: Json | null
@@ -8046,6 +8337,8 @@ export type Database = {
           assigned_by: string | null
           completed_at: string | null
           created_at: string
+          created_via: string
+          created_via_client: string | null
           description: string | null
           due_date: string | null
           id: string
@@ -8062,6 +8355,8 @@ export type Database = {
           assigned_by?: string | null
           completed_at?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           description?: string | null
           due_date?: string | null
           id?: string
@@ -8077,6 +8372,8 @@ export type Database = {
           assigned_by?: string | null
           completed_at?: string | null
           created_at?: string
+          created_via?: string
+          created_via_client?: string | null
           description?: string | null
           due_date?: string | null
           id?: string
@@ -9701,6 +9998,8 @@ export type Database = {
           contact_id: string | null
           content: string | null
           created_at: string
+          created_via: string
+          created_via_client: string | null
           deal_id: string | null
           edited_at: string | null
           id: string
@@ -11396,7 +11695,18 @@ export type Database = {
       purge_error_events: { Args: Record<PropertyKey, never>; Returns: number }
       purge_guide: { Args: Record<PropertyKey, never>; Returns: number }
       purge_mcp: { Args: Record<PropertyKey, never>; Returns: number }
+      purge_task_leftovers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       purge_trash: { Args: Record<PropertyKey, never>; Returns: number }
+      record_origin: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          client: string
+          via: string
+        }[]
+      }
       record_worker_payment: {
         Args: {
           _amount: number
@@ -12094,8 +12404,135 @@ export type Database = {
         Args: { _space: string; _user: string }
         Returns: boolean
       }
+      task_badges: {
+        Args: { _ids: string[]; _kind: string }
+        Returns: {
+          blocker_assignee: string
+          blocker_id: string
+          blocker_kind: string
+          blocker_title: string
+          blockers_open: number
+          comments: number
+          files: number
+          links: number
+          open_reviews: number
+          task_id: string
+          unread: number
+        }[]
+      }
+      task_comment_resolve: {
+        Args: { _comment: string; _resolved?: boolean }
+        Returns: string
+      }
+      task_comments_resolve_all: {
+        Args: { _id: string; _kind: string }
+        Returns: number
+      }
+      task_deadline_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      task_dependency_remove: { Args: { _id: string }; Returns: boolean }
+      task_dependency_set: {
+        Args: {
+          _blocked: string
+          _blocked_kind: string
+          _blocker: string
+          _blocker_kind: string
+        }
+        Returns: string
+      }
+      task_editable: { Args: { _id: string; _kind: string }; Returns: boolean }
+      task_email_claim: {
+        Args: {
+          _ids: string[]
+          _task_id: string
+          _task_kind: string
+          _user: string
+          _window_minutes?: number
+        }
+        Returns: string[]
+      }
+      task_email_digest_claim: {
+        Args: { _ids: string[]; _user: string }
+        Returns: string[]
+      }
+      task_email_release: { Args: { _ids: string[] }; Returns: undefined }
+      task_facts: {
+        Args: { _id: string; _kind: string }
+        Returns: {
+          assignee: string
+          demo: boolean
+          done: boolean
+          giver: string
+          space_id: string
+          title: string
+        }[]
+      }
+      task_file_space_writable: { Args: { _path: string }; Returns: boolean }
+      task_file_task: {
+        Args: { _path: string }
+        Returns: {
+          task_id: string
+          task_kind: string
+        }[]
+      }
+      task_file_visible: { Args: { _path: string }; Returns: boolean }
+      task_kind_ok: { Args: { _kind: string }; Returns: boolean }
+      task_link_kind: { Args: { _url: string }; Returns: string }
+      task_mark_seen: {
+        Args: { _id: string; _kind: string }
+        Returns: undefined
+      }
       task_mine: { Args: Record<PropertyKey, never>; Returns: string[] }
+      task_notification_labels: {
+        Args: { _ids: string[] }
+        Returns: {
+          actor_name: string
+          id: string
+          milestone_id: string
+          task_title: string
+        }[]
+      }
+      task_notify: {
+        Args: {
+          _comment?: string
+          _dedupe?: string
+          _kind: string
+          _task_id: string
+          _task_kind: string
+          _user: string
+        }
+        Returns: undefined
+      }
+      task_open_blockers: {
+        Args: { _id: string; _kind: string }
+        Returns: number
+      }
+      task_orphan_files: {
+        Args: { _limit?: number }
+        Returns: {
+          path: string
+        }[]
+      }
       task_reach: { Args: Record<PropertyKey, never>; Returns: string[] }
+      task_space: { Args: { _id: string; _kind: string }; Returns: string }
+      task_space_any: { Args: { _id: string; _kind: string }; Returns: string }
+      task_unblocked_for_me: {
+        Args: { _since: string; _space: string }
+        Returns: {
+          task_id: string
+          task_kind: string
+          title: string
+          unblocked_at: string
+        }[]
+      }
+      task_viewers: { Args: { _id: string; _kind: string }; Returns: string[] }
+      task_visible: { Args: { _id: string; _kind: string }; Returns: boolean }
+      task_visible_to: {
+        Args: { _id: string; _kind: string; _user: string }
+        Returns: boolean
+      }
       theme_available: { Args: { _theme: string }; Returns: boolean }
       timer_idle_interval: { Args: Record<PropertyKey, never>; Returns: string }
       touch_app_session: {

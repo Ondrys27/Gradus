@@ -45,6 +45,12 @@ export const UNDO_TABLES = {
   profiles: true,
   event_types: true,
   availability_overrides: false,
+  // Comments, links, files and relays of tasks (34.2): no updated_at; comments and
+  // relays are taken back by their tools' own undo.
+  task_comments: false,
+  task_links: false,
+  task_attachments: false,
+  task_dependencies: false,
 } as const;
 export type UndoTable = keyof typeof UNDO_TABLES;
 

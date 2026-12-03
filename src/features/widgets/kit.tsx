@@ -806,7 +806,7 @@ export function Figure({
   className?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line p-3">
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line px-2 py-3 sm:px-3">
       <span className="micro-label truncate">{label}</span>
       <span className={cn("truncate text-xl font-bold tracking-[-0.02em] text-ink", className)}>
         {value}

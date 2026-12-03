@@ -25,6 +25,9 @@ import {
 } from "../../tools/records";
 import { ToolError, type AnyTool, type ToolContext } from "../../tools/types";
 import { keepInTrash, markRestored } from "@/features/trash/server/keep";
+import { runInBackground } from "@/features/errors/alerts/server/background";
+import { dispatchTaskEmails } from "@/features/task-collab/server/notify";
+import { siteOrigin } from "@/lib/site-origin";
 
 /**
  * Running Grady's tools and keeping their record (grady_actions). The
@@ -153,6 +156,12 @@ function resolve(
 async function runNow(env: ActionEnv, tool: AnyTool, input: unknown) {
   const outcome = await tool.execute(env.ctx, input);
   const records = outcome.records?.length ? await stampRecords(env.ctx.db, outcome.records) : [];
+  // What the step told people about tasks goes out by e-mail to who wants it at once (34.2).
+  if (tool.kind === "write") {
+    runInBackground("task-emails", async () =>
+      dispatchTaskEmails(env.admin, env.ctx.userId, await siteOrigin().catch(() => null)),
+    );
+  }
   return {
     outcome,
     result: {

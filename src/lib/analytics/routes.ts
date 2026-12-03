@@ -51,6 +51,7 @@ const ROUTE_SECTIONS = {
   "/app/nastaveni": "settings",
   "/app/nastaveni/ucet": "settings",
   "/app/nastaveni/grady": "settings",
+  "/app/nastaveni/oznameni": "settings",
   "/app/nastaveni/vzhled": "settings",
   "/app/nastaveni/prace": "settings",
   "/app/nastaveni/kalendar": "settings",

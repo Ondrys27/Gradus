@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { FileUpIcon, ListChecksIcon, ListTreeIcon, NetworkIcon } from "lucide-react";
+import { FileUpIcon, ListChecksIcon, ListTreeIcon, NetworkIcon, WorkflowIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -52,6 +52,10 @@ import { useViewTracking } from "@/lib/analytics/use-view-tracking";
 import { useUrlIntent } from "@/lib/use-url-intent";
 import { MapExportMenu } from "./map-export-menu";
 import { MapImportDialog } from "./map-import-dialog";
+import { useRelaysAmong, useTaskBadges } from "@/features/task-collab/queries";
+import { useReviewGate } from "@/features/task-collab/review-gate";
+import { TaskThreadDialog } from "@/features/task-collab/task-thread-dialog";
+import { useRelayArrows } from "@/features/task-collab/relay-arrows";
 
 type TaskFormState = { open: boolean; mode: TaskFormMode };
 
@@ -140,6 +144,25 @@ export function TasksPanel({
   // A milestone made from an import opens on its map.
   useUrlIntent("imported", () => showImported());
 
+  // Comments, files and relays of the tasks (34.2).
+  const taskIds = useMemo(() => tasks.map((task) => task.id), [tasks]);
+  const badges = useTaskBadges("milestone", taskIds);
+  const relays = useRelaysAmong("milestone", taskIds);
+  const [arrows, setArrows] = useRelayArrows();
+  const gate = useReviewGate();
+  const [reading, setReading] = useState<string | null>(null);
+  const openTask = (task: Task) => {
+    if (canEdit) setForm({ open: true, mode: { kind: "edit", task } });
+    else setReading(task.id);
+  };
+  // A link to one task (a notification, an e-mail) opens it.
+  useUrlIntent("task", (id) => {
+    if (tasks.length === 0) return false;
+    const task = tasks.find((item) => item.id === id);
+    if (task) openTask(task);
+    else setReading(id);
+  });
+
   /** The last move of this visit, for ⌘/Ctrl + Z. */
   const lastMove = useRef<{ taskId: string; from: MoveTarget } | null>(null);
 
@@ -149,6 +172,8 @@ export function TasksPanel({
     setError(
       message.includes("task_has_open_subtasks")
         ? t("errors.openSubtasks")
+        : message.includes("task_blocked")
+          ? t("errors.blocked")
         : message.includes("task_assignee_invalid")
           ? t("errors.assigneeInvalid")
           : t("errors.saveFailed"),
@@ -245,8 +270,12 @@ export function TasksPanel({
     onToggleDone: (task) => {
       const status = task.status === "done" ? "todo" : "done";
       if (status === "done" && openSubtasks(tasks, task.id) > 0) return;
+      if (status === "done" && badges.badgeOf(task.id).blockersOpen > 0) {
+        setError(t("errors.blocked"));
+        return;
+      }
       setError(null);
-      setStatus.mutate(
+      const run = () => setStatus.mutate(
         { id: task.id, status },
         {
           onError: report,
@@ -258,9 +287,13 @@ export function TasksPanel({
           },
         },
       );
+      if (status === "done") gate.guard({ kind: "milestone", id: task.id }, run);
+      else run();
     },
     onAddSubtask: (task) => setForm({ open: true, mode: { kind: "create", parent: task } }),
     onEdit: (task) => setForm({ open: true, mode: { kind: "edit", task } }),
+    onOpen: openTask,
+    badgeOf: badges.badgeOf,
     onKeyMove: (task, direction) => {
       const target = keyboardTarget(tasks, task.id, direction);
       if (target) moveTask(task.id, target, "keyboard");
@@ -313,6 +346,20 @@ export function TasksPanel({
             showMap={() => setView("map")}
             onFailed={() => setError(tio("export.failed"))}
           />
+          {view === "map" && relays.links.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={arrows}
+              onClick={() => setArrows(!arrows)}
+              data-testid="relay-arrows-toggle"
+              className="min-w-11 rounded-xl px-3 text-sm mouse:h-8"
+              title={t("relayArrows")}
+            >
+              <WorkflowIcon aria-hidden data-icon="inline-start" />
+              <span className="max-sm:sr-only">{t("relayArrows")}</span>
+            </Button>
+          )}
           <ViewSwitch view={view} onChange={setView} />
         </div>
       </div>
@@ -343,7 +390,9 @@ export function TasksPanel({
           <TaskMap
             milestone={milestone}
             tasks={shown}
-            onOpen={handlers.onEdit}
+            onOpen={openTask}
+            badgeOf={badges.badgeOf}
+            links={arrows ? relays.links : undefined}
             onToggleDone={handlers.onToggleDone}
             onAddChild={(parent) => setForm({ open: true, mode: { kind: "create", parent } })}
             onMove={canEdit && !filtering ? moveTask : undefined}
@@ -408,6 +457,12 @@ export function TasksPanel({
         tasks={tasks}
         mode={form.mode}
       />
+
+      <TaskThreadDialog
+        task={reading ? { kind: "milestone", id: reading } : null}
+        onClose={() => setReading(null)}
+      />
+      {gate.dialog}
 
       <MoveTaskDialog
         open={moving?.open ?? false}

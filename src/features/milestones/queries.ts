@@ -8,6 +8,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { invalidateTaskRelays } from "@/features/task-collab/invalidate";
 import { useSession } from "@/features/account/queries";
 import { useWorkspaceId } from "@/features/account/workspace-queries";
 import { GradyJobError, postGradyJob } from "@/features/grady/queries";
@@ -324,6 +325,7 @@ function useTaskMutation<V, R = unknown>(
       void queryClient.invalidateQueries({ queryKey: key });
       void queryClient.invalidateQueries({ queryKey: listKey });
       void queryClient.invalidateQueries({ queryKey: detailKey });
+      invalidateTaskRelays(queryClient);
     },
   });
 }

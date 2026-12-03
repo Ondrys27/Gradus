@@ -103,6 +103,9 @@ export const EXPORT_TABLES = [
     "position",
     "created_at",
     "updated_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   table("crm_tasks", "crm_tasks", "user_id", [
     "id",
@@ -117,6 +120,9 @@ export const EXPORT_TABLES = [
     "completion_note",
     "created_at",
     "updated_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   table("contacts", "contacts", "user_id", [
     "id",
@@ -137,6 +143,9 @@ export const EXPORT_TABLES = [
     "source",
     "created_at",
     "updated_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   table("contact_tables", "contact_tables", "user_id", [
     "id",
@@ -159,6 +168,9 @@ export const EXPORT_TABLES = [
     "content",
     "occurred_at",
     "created_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   table("pipeline_stages", "pipeline_stages", "user_id", [
     "id",
@@ -185,6 +197,9 @@ export const EXPORT_TABLES = [
     "last_activity_at",
     "created_at",
     "updated_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   table("deal_contacts", "deal_contacts", "user_id", [
     "deal_id",
@@ -207,6 +222,9 @@ export const EXPORT_TABLES = [
     "task_id",
     "source",
     "created_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   table("transactions", "transactions", "user_id", [
     "id",
@@ -292,6 +310,9 @@ export const EXPORT_TABLES = [
     "deleted_at",
     "created_at",
     "updated_at",
+    // Where it came from (34.2): app | grady | mcp and the connected client.
+    "created_via",
+    "created_via_client",
   ]),
   // The scheduler (24.3): the person's booking pages, meeting types, hours and bookings.
   table("scheduler_profiles", "scheduler_profiles", "user_id", [

@@ -96,6 +96,15 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Upravit obchodní úkol | `update_crm_task` | tasks.update | write | ano | ano | ano |
 | Hotovo s poznámkou | `complete_crm_task` | tasks.view | write | ano | ano | ano |
 | Vrátit mezi otevřené | `reopen_crm_task` | tasks.view | write | ano | ano | ano |
+| Úkol (všechny druhy): komentáře, připomínky, soubory a odkazy | `list_task_comments` | tasks.view | read | ne | ano | ano |
+| Úkol: napsat komentář (se @zmínkou, „k zapracování“) | `add_task_comment` | tasks.view | write | ano | ano | ano |
+| Úkol: odškrtnout připomínku jako vyřízenou / vrátit | `resolve_task_comment` | tasks.view | write | ano | ano | ano |
+| Úkoly: co na mě čeká k zapracování | `list_my_comments_to_work_on` | tasks.view | read | ne | ano | ano |
+| Úkol: přidat odkaz (Google Disk, YouTube, Figma…) | `add_task_link` | tasks.view | write | ano | ano | ano |
+| Úkol: přiložit soubor | `add_task_attachment` | tasks.view | write | ano | ano | ano |
+| Úkol: soubory a odkazy | `list_task_attachments` | tasks.view | read | ne | ano | ano |
+| Úkol: „Po dokončení odemkne“ (štafeta) | `set_task_dependency` | tasks.view | write | ano | ano | ano |
+| Úkol: zrušit návaznost | `clear_task_dependency` | tasks.view | write | ano | ano | ano |
 | Smazat obchodní úkol | `delete_crm_task` | tasks.delete | delete | ano | ano | ne |
 | Nová událost v kalendáři | `create_event` | calendar.create | write | ano | ano | ano |
 | Upravit / přesunout událost | `update_event` | calendar.update | write | ano | ano | ano |

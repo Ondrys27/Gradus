@@ -8,7 +8,7 @@ export type CrmTaskStatus = Database["public"]["Enums"]["crm_task_status"];
 
 /** Every list reads these; the deal and the contact come along for the link. */
 export const CRM_TASK_COLUMNS =
-  "id, title, description, due_at, duration_minutes, assignee_id, deal_id, contact_id, status, completed_at, completed_by, completion_note, created_by, created_at, is_demo, reward_amount, reward_currency, deal:deals(id, title), contact:contacts(id, company_name, first_name, last_name)";
+  "id, title, description, due_at, duration_minutes, assignee_id, deal_id, contact_id, status, completed_at, completed_by, completion_note, created_by, created_at, is_demo, reward_amount, reward_currency, created_via, created_via_client, deal:deals(id, title), contact:contacts(id, company_name, first_name, last_name)";
 
 export type CrmTaskContact = Pick<
   Tables["contacts"]["Row"],
@@ -40,6 +40,9 @@ export type CrmTask = Pick<
   /** The reward for completing it (28.2); absent in older reads. */
   reward_amount?: number | null;
   reward_currency?: string | null;
+  /** Where it came from (34.2): app | grady | mcp, and the connected client's name. */
+  created_via?: string | null;
+  created_via_client?: string | null;
 };
 
 /** Someone a task can be given to: the owner of the space or one of its workers. */

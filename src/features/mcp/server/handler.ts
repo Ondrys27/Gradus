@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { flushUserQuietly } from "@/features/calendar/sync/server/sync";
+import { dispatchTaskEmails } from "@/features/task-collab/server/notify";
 import { runInBackground } from "@/features/errors/alerts/server/background";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
@@ -101,6 +102,7 @@ async function loadEnv(db: UserDb, grant: GrantRow): Promise<CallEnv> {
     locale: row?.locale ?? "en",
     country: row?.country_code ?? null,
     workspace,
+    via: "mcp",
   });
   return { db, workspace, open: open.data === true, ctx };
 }
@@ -215,6 +217,10 @@ async function callCatalogTool(
     }
     // An event changed through MCP reaches the person's Google or Apple calendar (28.10).
     if (tool.kind === "write") runInBackground("calendar-sync", () => flushUserQuietly(admin, grant.user_id));
+    // What the step told people about tasks goes out by e-mail to who wants it at once (34.2).
+    if (tool.kind === "write") {
+      runInBackground("task-emails", () => dispatchTaskEmails(admin, grant.user_id, origin));
+    }
     const summary =
       tool.kind === "write" ? (outcome.summary ?? tool.describe(parsed.data, env.ctx.t)) : null;
     await recordCall(admin, grant, { tool: name, level: toolLevelOf, ok: true, summary });
