@@ -7674,7 +7674,6 @@ export type Database = {
       user_settings: {
         Row: {
           animations_enabled: boolean
-          motion_level: string
           calendar_owner_sees_busy: boolean
           chat_email_notifications: boolean
           chat_sound: boolean
@@ -7696,6 +7695,7 @@ export type Database = {
           jarvis_quiet_to: number | null
           locale: string
           milestone_default_access: string
+          motion_level: string
           nav_prefs: NonNullable<Json>
           number_format: string
           recent_search_items: NonNullable<Json>
@@ -7717,7 +7717,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           animations_enabled?: boolean
-          motion_level?: string
           calendar_owner_sees_busy?: boolean
           chat_email_notifications?: boolean
           chat_sound?: boolean
@@ -7739,6 +7738,7 @@ export type Database = {
           jarvis_quiet_to?: number | null
           locale?: string
           milestone_default_access?: string
+          motion_level?: string
           nav_prefs?: NonNullable<Json>
           number_format?: string
           recent_search_items?: NonNullable<Json>
@@ -7759,7 +7759,6 @@ export type Database = {
         }
         Update: {
           animations_enabled?: boolean
-          motion_level?: string
           calendar_owner_sees_busy?: boolean
           chat_email_notifications?: boolean
           chat_sound?: boolean
@@ -7781,6 +7780,7 @@ export type Database = {
           jarvis_quiet_to?: number | null
           locale?: string
           milestone_default_access?: string
+          motion_level?: string
           nav_prefs?: NonNullable<Json>
           number_format?: string
           recent_search_items?: NonNullable<Json>
