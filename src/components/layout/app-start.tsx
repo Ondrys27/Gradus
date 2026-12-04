@@ -73,6 +73,19 @@ export function holePath(cx: number, cy: number, r: number, viewport: { width: n
   return `path(evenodd, "M0 0H${viewport.width}V${viewport.height}H0Z M${x} ${cy.toFixed(2)}a${radius} ${radius} 0 1 0 ${d} 0a${radius} ${radius} 0 1 0 -${d} 0")`;
 }
 
+/**
+ * Frames per second of the circle from the times of its frames, by the median
+ * gap between them: a device that cannot keep up drops every frame, while a
+ * few stalls (a screenshot, a tab in the background, a burst of hydration)
+ * only lengthen some gaps and do not count. 60 when there is too little to say.
+ */
+export function typicalFps(frameTimes: number[]): number {
+  if (frameTimes.length < 5) return 60;
+  const gaps = frameTimes.slice(1).map((time, index) => time - frameTimes[index]).sort((a, b) => a - b);
+  const median = gaps[Math.floor(gaps.length / 2)];
+  return median > 0 ? 1000 / median : 60;
+}
+
 export function writeStartCookie() {
   document.cookie = `${START_COOKIE}=1; path=/; max-age=${START_COOKIE_MAX_AGE_S}; samesite=lax`;
 }
@@ -142,19 +155,16 @@ export function AppStart() {
         return;
       }
       const full = fullRadius(cx, cy, size) + 2;
-      let frames = 0;
-      const startedAt = performance.now();
+      const frameTimes: number[] = [];
       controls = animate(0, full, {
         duration: APP_START_MS.reveal / 1000,
         ease: EASE.enter,
         onUpdate: (r) => {
-          frames += 1;
+          frameTimes.push(performance.now());
           node.style.clipPath = holePath(cx, cy, r, size);
         },
         onComplete: () => {
-          const elapsed = performance.now() - startedAt;
-          const fps = elapsed > 0 ? (frames / elapsed) * 1000 : 60;
-          if (frames >= 5 && fps < WEAK_FPS) {
+          if (typicalFps(frameTimes) < WEAK_FPS) {
             try {
               window.localStorage.setItem(WEAK_DEVICE_KEY, String(Date.now()));
             } catch {

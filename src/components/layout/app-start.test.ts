@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flightTo, fullRadius, holePath, markBox } from "./app-start";
+import { flightTo, fullRadius, holePath, markBox, typicalFps } from "./app-start";
 
 describe("the start of the app", () => {
   it("finds the three steps inside a lockup", () => {
@@ -24,5 +24,15 @@ describe("the start of the app", () => {
     const path = holePath(40, 36, 10, { width: 1440, height: 900 });
     expect(path.startsWith('path(evenodd, "M0 0H1440V900H0Z M30.00 36.00a10.00 10.00 0 1 0 20.00 0')).toBe(true);
     expect(holePath(40, 36, -5, { width: 10, height: 10 })).toContain("a0.00 0.00");
+  });
+
+  it("judges the frames of the circle by their typical gap, not by a few stalls", () => {
+    // Steady 60 fps with two long stalls (a screenshot): still a fine device.
+    const steady = [0, 16, 32, 48, 64, 280, 296, 312, 328, 560, 576, 592];
+    expect(typicalFps(steady)).toBeCloseTo(62.5, 1);
+    // Every frame late: a weak device.
+    const weak = [0, 40, 80, 120, 160, 200, 240];
+    expect(typicalFps(weak)).toBe(25);
+    expect(typicalFps([0, 16])).toBe(60);
   });
 });

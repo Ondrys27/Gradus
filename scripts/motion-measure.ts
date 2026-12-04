@@ -70,6 +70,13 @@ function probeScript() {
   };
 }
 
+/** A tap on the bar of the phone (Přehled · Milníky · Pipeline · Kalendář); a section missing from it opens by address. */
+async function tapSection(page: Page, href: string) {
+  const link = page.locator(`nav.fixed a[href="${href}"]`).first();
+  if ((await link.count()) > 0) await link.click({ force: true });
+  else await page.goto(`${BASE_URL}${href}`, { waitUntil: "commit" });
+}
+
 async function measure(page: Page, scene: string, ms: number, run: () => Promise<void>): Promise<Sample> {
   await page.evaluate(() => window.__motionProbe!.start());
   await run();
@@ -87,7 +94,7 @@ async function signIn(context: BrowserContext, account: Account) {
   await page.locator("form button[type=submit]").click();
   await page.waitForURL(/\/app(\/?$|\?)/, { timeout: 60_000 });
   await page.waitForTimeout(2_500);
-  for (const route of ["/app/ukoly-crm", "/app/kontakty", "/app/finance?tab=overview", "/app"]) {
+  for (const route of ["/app/pipeline", "/app/kalendar", "/app/finance?tab=overview", "/app"]) {
     await page.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" }).catch(() => {});
   }
   const state = await context.storageState();
@@ -96,7 +103,9 @@ async function signIn(context: BrowserContext, account: Account) {
 }
 
 async function main() {
-  const account = await createAccount({ label: "motion-measure", mode: "game" });
+  // Tool mode: nothing is locked, so every section of the bar is a link and a tap stays on the page
+  // (a full load would replace the document and the probe with it).
+  const account = await createAccount({ label: "motion-measure", mode: "tool" });
   const browser = await chromium.launch();
   const samples: Sample[] = [];
   try {
@@ -129,28 +138,26 @@ async function main() {
     await page.waitForTimeout(1_000);
 
     samples.push(
-      await measure(page, "přechod Přehled → Úkoly", 700, async () => {
-        await page.locator('nav.fixed a[href="/app/ukoly-crm"]').click();
+      await measure(page, "přechod Přehled → Pipeline", 700, async () => {
+        await tapSection(page, "/app/pipeline");
       }),
     );
     await page.waitForTimeout(800);
     samples.push(
-      await measure(page, "přechod Úkoly → Kontakty", 700, async () => {
-        await page.locator('nav.fixed a[href="/app/kontakty"]').click();
+      await measure(page, "přechod Pipeline → Kalendář", 700, async () => {
+        await tapSection(page, "/app/kalendar");
       }),
     );
     await page.waitForTimeout(800);
     samples.push(
       await measure(page, "návrat na Přehled (widgety po řadách)", 700, async () => {
-        await page.locator('nav.fixed a[href="/app"]').click();
+        await tapSection(page, "/app");
       }),
     );
     await page.waitForTimeout(800);
-    samples.push(
-      await measure(page, "Finance → Přehled (čísla a graf)", 900, async () => {
-        await page.goto(`${BASE_URL}/app/finance?tab=overview`, { waitUntil: "commit" });
-      }),
-    );
+    // A full load: the probe starts with the new document, once its first HTML is there.
+    await page.goto(`${BASE_URL}/app/finance?tab=overview`, { waitUntil: "commit" });
+    samples.push(await measure(page, "Finance → Přehled (čísla a graf, 0,9 s od načtení)", 900, async () => {}));
     await context.close();
   } finally {
     await browser.close();
