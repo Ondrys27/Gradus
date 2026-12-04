@@ -45,7 +45,7 @@ export function RewardsTiles({
 
   return (
     <div className="flex flex-col gap-2" data-testid="reward-tiles" data-tutorial="reward-tiles">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-stagger="" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label={t("earned")}
           value={main?.earned ?? 0}

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react";
+import { CountUp } from "@/components/ui/animated-number";
 import { cn } from "@/lib/utils";
 import { formatChange, formatMetricValue } from "../format-metric";
 import { changeTone, percentChange } from "../numbers";
@@ -120,9 +121,18 @@ export function MetricTile({ tile }: { tile: TileData }) {
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-[28px] leading-8 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
-              {formatMetricValue(tile.value, tile.unit, tUnits)}
-            </span>
+            {tile.value === null || !Number.isFinite(tile.value) ? (
+              <span className="text-[28px] leading-8 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
+                {formatMetricValue(tile.value, tile.unit, tUnits)}
+              </span>
+            ) : (
+              // The number counts up when it first appears; the unit and the separators stand still.
+              <CountUp
+                value={tile.value}
+                render={(value) => formatMetricValue(value, tile.unit, tUnits)}
+                className="text-[28px] leading-8 font-semibold tracking-tight whitespace-nowrap text-ink"
+              />
+            )}
             <ChangeBadge
               current={tile.value}
               previous={tile.previous}

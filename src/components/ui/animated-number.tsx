@@ -15,6 +15,12 @@ type CountUpProps = {
   duration?: number;
   /** Where the first count starts (0 by default; the old value when the tile knows it). */
   from?: number;
+  /**
+   * The text for a value, when `formatNumber` with `format` is not the one
+   * (a metric of the administration, a price in a given currency). Called at
+   * every step, so the unit and the separators stand still while the digits move.
+   */
+  render?: (value: number) => string;
   className?: string;
   style?: CSSProperties;
 };
@@ -39,7 +45,7 @@ export function snapToStep(latest: number, step: number): number {
  * jumps. Screen readers get the final value at once. Does not count again on
  * a re-render with the same value; with reduced motion it shows the value.
  */
-export function CountUp({ value, format, duration = MOTION_S.count, from, className, style }: CountUpProps) {
+export function CountUp({ value, format, duration = MOTION_S.count, from, render, className, style }: CountUpProps) {
   const reduceMotion = useMotionReduced();
   const settings = useFormatSettings();
   const ref = useRef<HTMLSpanElement>(null);
@@ -92,10 +98,11 @@ export function CountUp({ value, format, duration = MOTION_S.count, from, classN
   }, [value, duration, reduceMotion, seen, format]);
 
   const shown = seen && !reduceMotion ? display : value;
+  const text = (n: number) => (render ? render(n) : formatNumber(n, format, settings));
   return (
     <span ref={ref} className={cn("tabular-nums", className)} style={style}>
-      <span aria-hidden>{formatNumber(shown, format, settings)}</span>
-      <span className="sr-only">{formatNumber(value, format, settings)}</span>
+      <span aria-hidden>{text(shown)}</span>
+      <span className="sr-only">{text(value)}</span>
     </span>
   );
 }

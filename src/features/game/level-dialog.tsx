@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
 import { ChevronRightIcon, LockIcon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { CountUp } from "@/components/ui/animated-number";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -126,7 +127,7 @@ function LevelHeader({ totalXp, level }: { totalXp: number; level: number }) {
         tone="teal"
       >
         <span className="flex flex-col items-center">
-          <span className="text-5xl font-black text-ink tabular-nums">{n(level)}</span>
+          <CountUp value={level} className="text-5xl font-black text-ink" />
           <span className="micro-label">{t("levelWindow.level")}</span>
         </span>
       </ProgressRing>

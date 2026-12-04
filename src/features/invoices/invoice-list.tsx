@@ -132,7 +132,7 @@ export function InvoiceList() {
                 {t("column.status")}
               </span>
             </div>
-            <div role="rowgroup" className="flex flex-col gap-2 md:gap-0">
+            <div role="rowgroup" data-stagger="" className="flex flex-col gap-2 md:gap-0">
               {query.data.rows.map((invoice) => (
                 <InvoiceRow key={invoice.id} invoice={invoice} today={today} />
               ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AnimatePresence } from "framer-motion";
 import { ChevronDownIcon, ListChecksIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -393,7 +394,10 @@ function GroupSection({
           {formatNumber(count, {}, settings)}
         </span>
       </h2>
-      <ul data-stagger="" className="flex flex-col gap-2">{children}</ul>
+      <ul data-stagger="" className="flex flex-col gap-2">
+        {/* A ticked row leaves to the side; the rows below glide up (task-row.tsx). */}
+        <AnimatePresence initial={false}>{children}</AnimatePresence>
+      </ul>
     </section>
   );
 }
