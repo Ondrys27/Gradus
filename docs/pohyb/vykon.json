@@ -1,0 +1,46 @@
+{
+  "cpu": 4,
+  "baseUrl": "http://localhost:3100",
+  "samples": [
+    {
+      "scene": "start (1,3 s od načtení)",
+      "ms": 1304,
+      "frames": 57,
+      "fps": 44,
+      "longTasks": 4,
+      "longestMs": 120
+    },
+    {
+      "scene": "přechod Přehled → Pipeline",
+      "ms": 816,
+      "frames": 41,
+      "fps": 50,
+      "longTasks": 0,
+      "longestMs": 0
+    },
+    {
+      "scene": "přechod Pipeline → Kalendář",
+      "ms": 748,
+      "frames": 41,
+      "fps": 55,
+      "longTasks": 0,
+      "longestMs": 0
+    },
+    {
+      "scene": "návrat na Přehled (widgety po řadách)",
+      "ms": 743,
+      "frames": 41,
+      "fps": 55,
+      "longTasks": 0,
+      "longestMs": 0
+    },
+    {
+      "scene": "Finance → Přehled (čísla a graf, 0,9 s od načtení)",
+      "ms": 901,
+      "frames": 45,
+      "fps": 50,
+      "longTasks": 1,
+      "longestMs": 107
+    }
+  ]
+}

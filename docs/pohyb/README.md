@@ -21,13 +21,22 @@ Záznamy jsou z Playwrightu (25 fps), takže jemnější kroky (120 ms) v nich s
 směr a tempo jsou vidět. Telefon je jen v `after/`: snímky „před“ na telefonu
 vznikly až nad rozpracovaným kódem, takže do dokumentace nepatří.
 
+Dvě věci na snímcích startu jsou dílem nahrávání, ne aplikace: proti dev serveru
+přijde JavaScript stránky pozdě, takže symbol po naskočení schodů chvíli stojí,
+než odletí (v produkci letí hned po hydrataci, nejpozději po 420 ms); a každý
+snímek obrazovky kreslení na chvíli zastaví, takže kruh startu naměří málo
+snímků a v posledním záběru je i nabídka Střídmého pohybu pro slabé zařízení
+(`typicalFps` bere medián rozestupu snímků, pár zádrhelů z ruky nerozhoduje,
+ale pět snímků za sebou během 400 ms už ano).
+
 ## Výkon na telefonu střední třídy
 
 `bun scripts/motion-measure.ts --cpu 4` (Chromium, CPU zpomalené 4×, 390 × 844)
 počítá snímky za sekundu z `requestAnimationFrame` a dlouhé úlohy nad 50 ms
 (`PerformanceObserver` `longtask`) během každé scény. Výsledek po 35.2 proti
-dev serveru je ve [vykon.md](vykon.md); produkční build je rychlejší (dev
-server kompiluje a posílá nezmenšený kód), takže čísla jsou horní odhad.
+produkčnímu buildu (`SHOT_BASE_URL`) i proti dev serveru je ve
+[vykon.md](vykon.md); dev server kompiluje a posílá nezmenšený kód, takže jeho
+čísla jsou jen horní odhad.
 
 ## Rozpočet rychlosti
 
