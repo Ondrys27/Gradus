@@ -33,13 +33,13 @@ export function BottomSheet({
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
-        <Drawer.Backdrop data-capture-ignore="" className="fixed inset-0 z-overlay min-h-dvh bg-canvas/80 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
+        <Drawer.Backdrop data-capture-ignore="" className="fixed inset-0 z-overlay min-h-dvh bg-canvas/80 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-(--motion-slow) data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
         <Drawer.Viewport data-capture-ignore="" className="fixed inset-0 z-overlay flex items-end justify-center">
           <Drawer.Popup
             finalFocus={finalFocus}
             className={cn(
               "max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line-strong bg-surface px-4 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-popover outline-none",
-              "translate-y-(--drawer-swipe-movement-y) transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full data-swiping:duration-0 data-swiping:select-none",
+              "translate-y-(--drawer-swipe-movement-y) transition-transform duration-(--motion-slow) ease-(--ease-enter) data-ending-style:translate-y-full data-starting-style:translate-y-full data-swiping:duration-0 data-swiping:select-none",
               className,
             )}
           >

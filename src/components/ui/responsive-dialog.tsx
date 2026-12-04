@@ -6,6 +6,7 @@ import { XIcon } from "lucide-react";
 import { useIsPhone } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "./bottom-sheet";
+import { useGrowOrigin } from "./use-grow-origin";
 
 type ResponsiveDialogProps = {
   open: boolean;
@@ -26,6 +27,8 @@ export function ResponsiveDialog({
   children,
 }: ResponsiveDialogProps) {
   const isPhone = useIsPhone();
+  // Grows out of the element that was clicked and back into it (35.2).
+  const grow = useGrowOrigin();
 
   if (isPhone) {
     return (
@@ -38,12 +41,13 @@ export function ResponsiveDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop data-capture-ignore="" className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/70 md:backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop data-capture-ignore="" className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/70 md:backdrop-blur-sm transition-opacity duration-(--motion-base) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
+          ref={grow}
           data-capture-ignore=""
           className={cn(
             "fixed top-1/2 left-1/2 z-overlay max-h-[85dvh] w-[min(100vw-32px,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-line-strong bg-surface p-6 shadow-popover outline-none",
-            "transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+            "transition-[opacity,scale] duration-(--motion-base) ease-(--ease-enter) data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-(--motion-fast) data-ending-style:ease-(--ease-exit) data-starting-style:scale-90 data-starting-style:opacity-0",
             className,
           )}
         >

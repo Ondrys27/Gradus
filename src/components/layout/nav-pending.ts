@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import { sectionTransition } from "./view-transition";
 
 /**
  * The menu item the user just clicked while its page is still on the way
@@ -59,6 +60,26 @@ export function readPendingHref(): string | null {
 
 export function usePendingHref(): string | null {
   return useSyncExternalStore(subscribe, readPendingHref, () => null);
+}
+
+/**
+ * Back and forward in the browser (35.2): the change of section plays the
+ * other way round. The router handles the popstate itself; this only opens
+ * the view transition around it and marks the page as on its way.
+ */
+export function useBackTransition() {
+  useEffect(() => {
+    const onPop = () => {
+      const from = window.location.pathname + window.location.search;
+      sectionTransition(
+        () => undefined,
+        () => window.location.pathname + window.location.search !== from,
+        "back",
+      );
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 }
 
 /** Ends the pending state as soon as the new page is the current one. */

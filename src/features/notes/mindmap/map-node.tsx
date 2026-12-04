@@ -311,7 +311,7 @@ export function NoteMapNode({
         event.stopPropagation();
         onStartEdit();
       }}
-      className={cn(card, "group cursor-pointer transition-[border-color,background-color] duration-200")}
+      className={cn(card, "group cursor-pointer transition-[border-color,background-color] duration-(--motion-base)")}
     >
       {selected && (
         // Drawn here, not by the map, so selecting never remounts the node (focus, double click).

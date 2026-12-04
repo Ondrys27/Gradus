@@ -82,7 +82,7 @@ export function CurrencyPicker({
             aria-label={t("label")}
             className={cn(
               "flex max-h-[min(var(--available-height),420px)] w-(--anchor-width) max-w-(--available-width) min-w-72 origin-(--transform-origin) flex-col overflow-hidden rounded-xl border border-line-strong bg-surface shadow-popover outline-none",
-              "transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
+              "transition-[opacity,scale] duration-(--motion-fast) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none",
             )}
           >
             <div className="relative shrink-0 border-b border-line p-1.5">

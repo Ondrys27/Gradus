@@ -16,6 +16,8 @@ import { createShowcasePlayer, type PlayerSnapshot, type ShowcasePlayer } from "
 import { stageBookingPath, stageData } from "./stage-data";
 import { useSession } from "@/features/account/queries";
 import { stage, START_EVENT, takeShowcaseConfig, useStage, type StagePhase } from "./stage-store";
+import { applyMotionShowcase } from "@/lib/motion-preference";
+import { EASE, MOTION_S } from "@/lib/motion";
 
 /**
  * The showcase on the stage account (step 27.4): mounted in the app frame,
@@ -122,6 +124,7 @@ export function ShowcaseHost() {
     started.current = true;
     const root = document.documentElement;
     root.dataset.showcase = "on";
+    applyMotionShowcase(true);
     const needsGrady = scenariosOf(config.scenario).some((id) => SCENARIOS_WITH_GRADY.has(id));
     if (needsGrady) root.dataset.showcaseGrady = "";
     window.__gradusShowcase = {
@@ -252,14 +255,14 @@ function Cursor() {
           style={{ left: click.x - 24, top: click.y - 24 }}
           initial={{ scale: 0.3, opacity: 0.9 }}
           animate={{ scale: 1.4, opacity: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
+          transition={{ duration: MOTION_S.max, ease: EASE.enter }}
         />
       )}
       <svg
         width="28"
         height="28"
         viewBox="0 0 28 28"
-        className="absolute drop-shadow-[0_2px_6px_rgb(0_0_0/0.55)] transition-transform duration-100"
+        className="absolute drop-shadow-[0_2px_6px_rgb(0_0_0/0.55)] transition-transform duration-(--motion-fast)"
         style={{
           left: cursor.x - 3,
           top: cursor.y - 2,
@@ -293,7 +296,7 @@ function Caption() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: MOTION_S.slow }}
             className="max-w-[min(90vw,1100px)] rounded-2xl border border-line-strong bg-canvas/90 px-7 py-3.5 text-center text-[clamp(22px,2.6vw,40px)] leading-tight font-semibold text-ink shadow-glow"
           >
             {caption}
@@ -323,7 +326,7 @@ function Countdown() {
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 1.3, opacity: 0 }}
-              transition={{ duration: 0.35 }}
+              transition={{ duration: MOTION_S.slow }}
               className="text-[22vmin] leading-none font-black text-ink tabular-nums"
             >
               {countdown}
@@ -347,7 +350,7 @@ function GuestWindow() {
           initial={{ opacity: 0, x: 60 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 60 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: MOTION_S.slow }}
           className="fixed top-[5%] right-[3%] bottom-[16%] z-overlay flex w-[min(620px,52vw)] flex-col overflow-hidden rounded-2xl border border-line-strong bg-canvas shadow-glow-strong"
         >
           <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2.5">
@@ -366,7 +369,10 @@ function GuestWindow() {
             // The guest's page is on the canvas too: no real cursor, no dev overlay.
             onLoad={(event) => {
               const root = event.currentTarget.contentDocument?.documentElement;
-              if (root) root.dataset.showcase = "on";
+              if (root) {
+                root.dataset.showcase = "on";
+                applyMotionShowcase(true);
+              }
             }}
           />
         </motion.div>
@@ -419,7 +425,7 @@ function EndCard({ ended, onLogin }: { ended: boolean; onLogin: () => void }) {
       className="fixed inset-0 z-showcase flex flex-col items-center justify-center gap-6 bg-canvas px-6 text-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.6 }}
+      transition={{ duration: MOTION_S.max }}
     >
       <Logo withName className="h-[clamp(72px,10vw,144px)]" />
       <p className="max-w-3xl text-[clamp(20px,2.4vw,36px)] font-semibold text-ink-soft">

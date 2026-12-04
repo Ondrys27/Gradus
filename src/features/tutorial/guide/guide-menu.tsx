@@ -90,7 +90,7 @@ export function GuideMenu({ onStart }: { onStart: (depth: GuideDepth, section: G
           style={anchor ? { top: anchor.top, right: anchor.right } : undefined}
           className={cn(
             "fixed z-overlay w-[min(100vw-32px,380px)] rounded-2xl border border-line-strong bg-surface p-4 shadow-popover outline-none",
-            "transition-[opacity,translate] duration-150 data-ending-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none",
+            "transition-[opacity,translate] duration-(--motion-fast) data-ending-style:-translate-y-1 data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none",
           )}
         >
           <div className="mb-3 flex items-center justify-between gap-2">

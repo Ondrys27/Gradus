@@ -13,7 +13,7 @@ export function GlowCard({ interactive = true, className, ...props }: GlowCardPr
       className={cn(
         "rounded-card border border-line bg-surface p-5 shadow-glow",
         interactive &&
-          "transition-[translate,box-shadow,border-color,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-hover hover:shadow-glow-strong motion-reduce:hover:translate-y-0",
+          "transition-[translate,box-shadow,border-color,background-color] duration-(--motion-base) ease-(--ease-standard) hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-hover hover:shadow-glow-strong motion-reduce:hover:translate-y-0",
         className,
       )}
       {...props}

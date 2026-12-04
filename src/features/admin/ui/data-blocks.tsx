@@ -313,7 +313,7 @@ export function BreakdownList({ data, max = 12 }: { data: BreakdownData; max?: n
 
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-col gap-2">
+      <ul data-stagger="" className="flex flex-col gap-2">
         {items.map((item) => (
           <li key={item.key} className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between gap-3 text-sm">

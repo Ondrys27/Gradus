@@ -14,6 +14,7 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { playCelebrationSound } from "./celebration-sound";
 import type { CelebrationOptions } from "./celebration-provider";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { EASE, MOTION_S } from "@/lib/motion";
 
 type CelebrationCardProps = CelebrationOptions & { onContinue: () => void };
 
@@ -53,11 +54,11 @@ export function CelebrationCard({
   }, [reduceMotion, level]);
 
   const spring = (delay: number, bounce = 0.35): Transition =>
-    reduceMotion ? { duration: 0.15, delay: 0 } : { type: "spring", bounce, duration: 0.6, delay };
+    reduceMotion ? { duration: MOTION_S.fast, delay: 0 } : { type: "spring", bounce, duration: MOTION_S.max, delay };
   const fadeUp = (delay: number) => ({
     initial: { opacity: 0, y: reduceMotion ? 0 : 8 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.3, delay: reduceMotion ? 0 : delay },
+    transition: { duration: MOTION_S.base, delay: reduceMotion ? 0 : delay, ease: EASE.enter },
   });
 
   return (
@@ -82,7 +83,7 @@ export function CelebrationCard({
           initial={{ opacity: 0 }}
           animate={reduceMotion ? { opacity: 1 } : { opacity: 1, rotate: 360 }}
           transition={{
-            opacity: { duration: 0.5, delay: BEAT.trophy },
+            opacity: { duration: MOTION_S.count, delay: BEAT.trophy },
             rotate: { duration: 24, ease: "linear", repeat: Infinity },
           }}
         />
@@ -164,7 +165,7 @@ export function CelebrationCard({
           className="h-full rounded-full bg-teal shadow-[0_0_12px_var(--color-teal)]"
           initial={{ width: reduceMotion ? "100%" : "0%" }}
           animate={{ width: "100%" }}
-          transition={{ duration: 1, delay: BEAT.bar, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: MOTION_S.count, delay: BEAT.bar, ease: EASE.enter }}
         />
       </div>
 

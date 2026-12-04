@@ -143,6 +143,7 @@ export function MoreFigures({ tiles }: { tiles: TileData[] }) {
   if (tiles.length === 0) return null;
   return (
     <dl
+      data-reveal=""
       className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl border border-line bg-surface px-4 py-3 md:grid-cols-3 xl:grid-cols-6"
       aria-label={t("admin.tile.more")}
     >
@@ -173,7 +174,7 @@ export function Figures({ tiles }: { tiles: TileData[] }) {
   return (
     <div data-tutorial="admin-figures" className="flex flex-col gap-3">
       {/* Always four columns from xl, so the key numbers sit in the same place on every page. */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div data-stagger="" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {key.map((tile) => (
           <MetricTile key={tile.key} tile={tile} />
         ))}

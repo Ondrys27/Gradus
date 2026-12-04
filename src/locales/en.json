@@ -1240,12 +1240,28 @@
       "week": "Week"
     },
     "gameplay": {
-      "title": "Sound and animations",
+      "title": "Sound and motion",
       "description": "Celebrations, sounds and the XP pill in the top bar.",
       "sound": "Sound",
       "soundHint": "A short chime for celebrations like a won deal or a finished milestone.",
       "animations": "Animations",
-      "animationsHint": "Confetti and card animations for big moments. Turned off, checkmarks and progress bars still animate."
+      "animationsHint": "Confetti and card animations for big moments. Turned off, checkmarks and progress bars still animate.",
+      "motion": "Motion",
+      "motionHint": "The start with the logo, pages assembling from their skeleton, counting numbers and the change between sections. The system's \"reduce motion\" switches to subtle by itself.",
+      "motionLevels": {
+        "full": "Full",
+        "fullHint": "Start, assembly, numbers and celebrations",
+        "reduced": "Subtle",
+        "reducedHint": "Fades and small motion only",
+        "off": "Off",
+        "offHint": "Nothing moves"
+      },
+      "motionOffer": {
+        "title": "This device struggles with motion",
+        "text": "The start of the app stuttered. Subtle motion keeps only fades and small touches.",
+        "accept": "Switch to subtle",
+        "dismiss": "Keep full"
+      }
     },
     "pipeline": {
       "title": "Pipeline",
@@ -1772,8 +1788,8 @@
         "keywords": "sounds mute celebrations"
       },
       "animations": {
-        "label": "Animations",
-        "keywords": "confetti motion"
+        "label": "Motion",
+        "keywords": "animations confetti motion start assembly subtle off reduce"
       },
       "menu": {
         "label": "Menu and phone bar",

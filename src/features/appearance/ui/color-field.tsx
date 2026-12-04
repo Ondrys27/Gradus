@@ -235,7 +235,7 @@ export function ColorField({
                 aria-label={label}
                 className={cn(
                   "w-72 origin-(--transform-origin) rounded-2xl border border-line-strong bg-surface p-3 shadow-popover outline-none",
-                  "transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+                  "transition-[opacity,scale] duration-(--motion-fast) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
                 )}
               >
                 {picker}

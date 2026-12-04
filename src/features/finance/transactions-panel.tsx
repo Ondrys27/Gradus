@@ -103,6 +103,7 @@ export function TransactionsPanel({ range, onEdit, onCreate }: Props) {
       ) : (
         <>
           <ul
+            data-stagger=""
             aria-busy={query.isPlaceholderData || undefined}
             className={cn(
               "flex flex-col gap-2 transition-opacity motion-reduce:transition-none",

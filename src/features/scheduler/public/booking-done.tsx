@@ -13,6 +13,7 @@ import type { FormatSettings } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PublicType } from "../server/public-data";
 import { googleCalendarUrl, icsDataUrl, outlookCalendarUrl } from "./calendar-links";
+import { MOTION_S, TRANSITION } from "@/lib/motion";
 
 export type BookingResult = {
   status: "confirmed" | "pending";
@@ -113,7 +114,7 @@ export function BookingDone({
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: reduceMotion ? 0 : 10 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.35, delay: reduceMotion ? 0 : delay },
+    transition: { duration: MOTION_S.slow, delay: reduceMotion ? 0 : delay },
   });
 
   return (
@@ -127,7 +128,7 @@ export function BookingDone({
           ref={markRef}
           initial={{ scale: reduceMotion ? 1 : 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={reduceMotion ? { duration: 0.15 } : { type: "spring", bounce: 0.5, duration: 0.7, delay: 0.1 }}
+          transition={reduceMotion ? TRANSITION.fast : { type: "spring", bounce: 0.5, duration: MOTION_S.max, delay: 0.1 }}
           className={cn(
             "grid size-16 place-items-center rounded-full border",
             pending

@@ -104,7 +104,7 @@ export function ConversationList({
         {loading && channels.length === 0 ? (
           <p className="px-3 py-6 text-center text-sm text-ink-muted">{t("loading")}</p>
         ) : null}
-        <ul aria-label={t("conversations")} className="flex flex-col gap-0.5" data-tutorial="messages-list">
+        <ul aria-label={t("conversations")} className="flex flex-col gap-0.5" data-tutorial="messages-list" data-stagger="">
           {shown.map((channel) => {
             const active = selected.channelId === channel.id;
             const silenced = isSilenced(channel);
@@ -171,7 +171,7 @@ export function ConversationList({
         {others.length > 0 && (
           <>
             <h3 className="micro-label px-3 pt-4 pb-1.5">{t("people")}</h3>
-            <ul aria-label={t("people")} className="flex flex-col gap-0.5">
+            <ul aria-label={t("people")} className="flex flex-col gap-0.5" data-stagger="">
               {others.map((person) => {
                 const active = selected.to === person.member;
                 const name = nameOf(person.member);

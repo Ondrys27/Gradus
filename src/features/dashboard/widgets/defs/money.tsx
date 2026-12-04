@@ -143,7 +143,7 @@ function PairedColumns({
           <span key={index} className="flex min-w-0 flex-1 items-end justify-center gap-[2px]">
             <span
               className={cn(
-                "w-full max-w-5 rounded-t-[4px] transition-[height] duration-700 ease-out",
+                "w-full max-w-5 rounded-t-[4px] transition-[height] duration-(--motion-count) ease-out",
                 toneFill[tone],
                 index !== current && "opacity-35",
               )}
@@ -151,7 +151,7 @@ function PairedColumns({
             />
             <span
               className={cn(
-                "w-full max-w-5 rounded-t-[4px] transition-[height] duration-700 ease-out",
+                "w-full max-w-5 rounded-t-[4px] transition-[height] duration-(--motion-count) ease-out",
                 toneFill.neutral,
                 index !== current && "opacity-35",
               )}

@@ -3,6 +3,7 @@ import type { Viewport } from "next";
 import { Bricolage_Grotesque, Fraunces, Inter, Poppins, Sora, Space_Grotesk } from "next/font/google";
 import { Background } from "@/components/layout/background";
 import { PWA_COLORS } from "@/features/pwa/colors";
+import type { MotionLevel } from "@/lib/motion-level";
 import { cn } from "@/lib/utils";
 import "@/app/globals.css";
 
@@ -74,6 +75,7 @@ export function RootDocument({
   appearance,
   className,
   backdrop = "app",
+  motion,
   children,
 }: {
   lang: string;
@@ -82,12 +84,15 @@ export function RootDocument({
   className?: string;
   /** "app" draws the grid and the two glows; "plain" is the bare canvas (the public website). */
   backdrop?: "app" | "plain";
+  /** How much the page moves (35.2); the stylesheet reads it from `data-motion`. */
+  motion?: MotionLevel;
   children: ReactNode;
 }) {
   return (
     <html
       lang={lang}
       data-theme={theme}
+      data-motion={motion ?? "full"}
       {...appearance?.attrs}
       style={appearance && Object.keys(appearance.style).length ? (appearance.style as CSSProperties) : undefined}
       className={cn("dark", inter.variable, backdrop === "app" && HEADING_FONT_VARIABLES, className)}

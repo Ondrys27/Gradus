@@ -61,7 +61,7 @@ export function AdminViewMain({ className, children }: { className?: string; chi
       aria-busy={pending || undefined}
       data-view-pending={pending || undefined}
       className={cn(
-        "transition-opacity duration-200 motion-reduce:transition-none",
+        "transition-opacity duration-(--motion-base) motion-reduce:transition-none",
         pending && "opacity-60",
         className,
       )}

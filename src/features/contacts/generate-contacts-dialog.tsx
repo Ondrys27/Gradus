@@ -324,7 +324,7 @@ function ProgressButton({
     >
       <span
         aria-hidden
-        className="absolute inset-y-0 left-0 bg-teal/35 transition-[width] duration-500 ease-out motion-reduce:transition-none"
+        className="absolute inset-y-0 left-0 bg-teal/35 transition-[width] duration-(--motion-count) ease-out motion-reduce:transition-none"
         style={{ width: `${Math.round(share * 100)}%` }}
       />
       <span

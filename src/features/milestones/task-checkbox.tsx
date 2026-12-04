@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Checkbox } from "@/components/ui/checkbox";
+import { EASE, MOTION_S, SPRING } from "@/lib/motion";
 
 type TaskCheckboxProps = {
   title: string;
@@ -66,7 +67,7 @@ export function TaskCheckbox({
       className="relative grid shrink-0 place-items-center"
       initial={unlocks > 0 ? { scale: 0.5, rotate: -25 } : false}
       animate={{ scale: 1, rotate: 0 }}
-      transition={{ type: "spring", stiffness: 420, damping: 16 }}
+      transition={SPRING.snap}
     >
       {unlocks > 0 && (
         <motion.span
@@ -74,7 +75,7 @@ export function TaskCheckbox({
           className="pointer-events-none absolute size-5.5 rounded-md border-2 border-teal"
           initial={{ opacity: 0.8, scale: 1 }}
           animate={{ opacity: 0, scale: 2.4 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          transition={{ duration: MOTION_S.max, ease: EASE.enter }}
         />
       )}
       <Checkbox

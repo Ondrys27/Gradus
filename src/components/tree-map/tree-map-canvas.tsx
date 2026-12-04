@@ -57,10 +57,11 @@ import {
 } from "./tree-map-zoom";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { useMediaQuery, useReducedMotionSafe } from "@/lib/use-media-query";
+import { EASE, MOTION_S, TRANSITION } from "@/lib/motion";
 
 /** Room around the tree inside the pannable canvas. */
 const CANVAS_PAD = 48;
-const MOVE = { duration: 0.4, ease: [0.16, 1, 0.3, 1] } as const;
+const MOVE = { duration: MOTION_S.slow, ease: EASE.enter } as const;
 const DROP_IN = { type: "spring", stiffness: 380, damping: 20 } as const;
 const INTRO_STAGGER = 0.08;
 /** Length of the travelling shine and the pause after it, in px along the edge. */
@@ -431,7 +432,7 @@ export function TreeMap({
     };
     const controls = reduceMotion
       ? null
-      : animate(element, { opacity: [0, 1] }, { duration: 0.2, ease: "easeOut" });
+      : animate(element, { opacity: [0, 1] }, TRANSITION.enter);
     if (controls) void controls.then(done);
     else requestAnimationFrame(done);
     return () => {
@@ -684,14 +685,14 @@ export function TreeMap({
                       className="absolute top-0 left-0"
                       initial={initial}
                       animate={{ x: box.x, y: box.y, opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.18 } }}
+                      exit={{ opacity: 0, scale: 0.85, transition: TRANSITION.exit }}
                       transition={
                         reduceMotion
                           ? { duration: 0 }
                           : {
                               x: { ...MOVE, delay },
                               y: { ...MOVE, delay },
-                              opacity: { duration: 0.25, delay },
+                              opacity: { duration: MOTION_S.base, delay },
                               scale: isNew && !intro ? DROP_IN : { ...MOVE, delay },
                             }
                       }

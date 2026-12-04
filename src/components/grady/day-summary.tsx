@@ -21,6 +21,7 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { useIsPhone, useMediaQuery, useReducedMotionSafe } from "@/lib/use-media-query";
 import { Grady, GRADY_SIZES, type GradyState } from "./grady";
 import { SpeechBubble, TypedText } from "./speech-bubble";
+import { MOTION_S, TRANSITION } from "@/lib/motion";
 
 /** Settings → Grady, landing on "how often" and lighting it up. */
 const GRADY_FREQUENCY_SETTING = settingsHref("gradyFrequency");
@@ -197,15 +198,15 @@ function SummaryCallout({
     <motion.div
       initial={reduceMotion ? { opacity: 0 } : { opacity: 1 }}
       animate={{ opacity: 1 }}
-      exit={reduceMotion ? { opacity: 0 } : { opacity: 1, transition: { duration: 0.8 } }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 1, transition: { duration: MOTION_S.max } }}
       className="pointer-events-auto absolute bottom-[calc(12px+64px+12px+env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] flex w-[min(380px,calc(100vw-32px))] flex-col-reverse items-start gap-1 md:bottom-[max(24px,env(safe-area-inset-bottom))] md:left-[calc(var(--app-sidebar-width,0px)+24px)] md:w-auto md:flex-row md:items-end md:gap-2 lg:left-[calc(var(--app-sidebar-width,0px)+32px)]"
     >
       <Grady size={GRADY_SIZES.bubble} state={pose} enterFrom="left" />
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
-        transition={reduceMotion ? { duration: 0 } : { delay: 0.6, duration: 0.25 }}
+        exit={{ opacity: 0, scale: 0.95, transition: TRANSITION.exit }}
+        transition={reduceMotion ? TRANSITION.none : { ...TRANSITION.enter, delay: 0.6 }}
         role="group"
         aria-label={t(`heading.${item.period}`)}
         data-testid="grady-summary"

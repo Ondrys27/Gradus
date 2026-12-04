@@ -75,7 +75,7 @@ export function OverviewTab({ worker }: { worker: DashboardWorker }) {
       {failed && <FormAlert>{t("loadFailed")}</FormAlert>}
       {!worker.userId && <p className="text-sm text-ink-muted">{t("noAccount")}</p>}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-stagger="" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label={t("stats.openTasks")}
           value={stats.openTasks}

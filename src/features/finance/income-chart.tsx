@@ -1,5 +1,6 @@
 "use client";
 
+import { MOTION_MS } from "@/lib/motion";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import {
   Bar,
@@ -362,6 +363,8 @@ export function IncomeChart({ today }: { today: IsoDate }) {
                     radius={[3, 3, 0, 0]}
                     maxBarSize={kind === "month" ? 14 : 28}
                     isAnimationActive={!reduceMotion}
+                  animationDuration={MOTION_MS.count}
+                  animationEasing="ease-out"
                   />
                   <Bar
                     yAxisId="bars"
@@ -370,6 +373,8 @@ export function IncomeChart({ today }: { today: IsoDate }) {
                     radius={[0, 0, 3, 3]}
                     maxBarSize={kind === "month" ? 7 : 14}
                     isAnimationActive={!reduceMotion}
+                  animationDuration={MOTION_MS.count}
+                  animationEasing="ease-out"
                   />
                   <Line
                     yAxisId="cumulative"
@@ -379,6 +384,8 @@ export function IncomeChart({ today }: { today: IsoDate }) {
                     strokeWidth={2}
                     dot={false}
                     isAnimationActive={!reduceMotion}
+                  animationDuration={MOTION_MS.count}
+                  animationEasing="ease-out"
                   />
                   <Brush
                     dataKey="key"

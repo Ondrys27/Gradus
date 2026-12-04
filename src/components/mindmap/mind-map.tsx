@@ -427,7 +427,7 @@ function MapDragNode({
         onKeyMove(direction);
       }}
       className={cn(
-        "relative transition-opacity duration-200",
+        "relative transition-opacity duration-(--motion-base)",
         !root &&
           cn(
             MAP_DRAG_NODE,

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { MilestoneCompletion } from "./task-tree";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { EASE, MOTION_S } from "@/lib/motion";
 
 type Props = {
   completion: MilestoneCompletion;
@@ -79,7 +80,7 @@ export function CompleteMilestoneButton({ completion, pending, onComplete, onReo
           className="pointer-events-none absolute inset-0 rounded-xl border-2 border-gold"
           initial={{ opacity: 0.9, scale: 1 }}
           animate={{ opacity: 0, scale: 1.35 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: MOTION_S.max, ease: EASE.enter }}
         />
       )}
       <Button

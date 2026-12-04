@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { writeLocaleCookie } from "@/i18n/locale-cookie";
 import type { Locale } from "@/i18n/locales";
 import { loginUrlFor } from "@/lib/auth/routes";
-import { applyAnimationsEnabled } from "@/lib/animation-preference";
 import { CURRENCY_COOKIE_MAX_AGE, USER_CURRENCY_COOKIE } from "@/features/currency/visitor-currency";
 import { isCurrencyShape } from "@/lib/currency";
 import { applySoundEnabled } from "@/lib/sound-preference";
@@ -100,7 +99,7 @@ export function SessionProvider({
   );
 }
 
-/** Pushes `user_settings` into formatting, sound and the UI language. */
+/** Pushes `user_settings` into formatting, sound and the UI language (motion: motion-sync.tsx). */
 function SettingsBridge({ children }: { children: ReactNode }) {
   const settings = useUserSettings();
   const uiLocale = useLocale();
@@ -113,10 +112,6 @@ function SettingsBridge({ children }: { children: ReactNode }) {
     if (!isCurrencyShape(settings.currency)) return;
     document.cookie = `${USER_CURRENCY_COOKIE}=${settings.currency}; path=/; max-age=${CURRENCY_COOKIE_MAX_AGE}; samesite=lax`;
   }, [settings.currency]);
-  useEffect(
-    () => applyAnimationsEnabled(settings.animations_enabled),
-    [settings.animations_enabled],
-  );
 
   // The language saved in the account wins over a stale cookie (e.g. changed on another device).
   const localeChecked = useRef(false);

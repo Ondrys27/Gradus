@@ -67,6 +67,7 @@ import { formatNumber } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useIsPhone, useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
+import { TRANSITION } from "@/lib/motion";
 
 type GradyPanelProps = {
   chat: ReturnType<typeof useGradyChat>;
@@ -287,7 +288,7 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
       initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
-      transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+      transition={reduceMotion ? TRANSITION.none : TRANSITION.enter}
       style={{ transformOrigin: "bottom right" }}
       onDrop={onDropFiles}
       onDragOver={onDragOver}

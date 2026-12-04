@@ -26,7 +26,7 @@ export function WeekList({ days, today, items, onPickDay, onOpenItem, onSwipe }:
   const swipe = useSwipe(onSwipe);
 
   return (
-    <ol {...swipe} className="flex flex-col gap-2">
+    <ol {...swipe} data-stagger="" className="flex flex-col gap-2">
       {days.map((day) => {
         const list = items.get(day) ?? [];
         const date = isoDateToLocal(day);

@@ -20,6 +20,7 @@ import {
   type GradyState,
 } from "./grady-pose";
 import { subscribePointer } from "./pointer-store";
+import { TRANSITION } from "@/lib/motion";
 
 export type { GradyDirection, GradyState } from "./grady-pose";
 export { GRADY_DIRECTIONS, GRADY_SIZES, GRADY_STATES } from "./grady-pose";
@@ -165,7 +166,7 @@ export const Grady = memo(function Grady({
   const still: Transition = { duration: 0 };
   const spring: Transition = reduce ? still : { type: "spring", stiffness: 240, damping: 20 };
   const soft: Transition = reduce ? still : { type: "spring", stiffness: 110, damping: 14 };
-  const fade: Transition = reduce ? still : { duration: 0.2, ease: "easeOut" };
+  const fade: Transition = reduce ? still : TRANSITION.enter;
   const amp = size * 0.045;
   const sleeping = state === "sleeping";
 

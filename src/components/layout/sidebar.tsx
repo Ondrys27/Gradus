@@ -7,6 +7,7 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { LockIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useUpdateSettings, useUserSettings } from "@/features/account/queries";
+import { SPRING, TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { isActivePath } from "./nav-items";
 import { NavLink } from "./nav-link";
@@ -48,13 +49,16 @@ export function Sidebar() {
   const tooltips = collapsed && wide;
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-nav hidden w-(--app-sidebar-width) flex-col overflow-hidden border-r border-line/70 bg-sidebar/85 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-xl transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex">
+    <aside
+      data-vt-name="app-sidebar"
+      className="fixed inset-y-0 left-0 z-nav hidden w-(--app-sidebar-width) flex-col overflow-hidden border-r border-line/70 bg-sidebar/85 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-xl transition-[width] duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none md:flex"
+    >
       <NavLink
         href="/app"
         // The bars sit where the rail centres them, open or folded: only the name moves.
         className="flex h-18 shrink-0 items-center justify-start gap-3 px-4"
       >
-        <FoldingLogo name={collapsed ? "off" : "wide"} height="1.875rem" />
+        <FoldingLogo name={collapsed ? "off" : "wide"} height="1.875rem" startTarget />
         <BetaBadge className={cn("hidden", !collapsed && "lg:inline-flex")} />
       </NavLink>
 
@@ -111,11 +115,7 @@ export function Sidebar() {
                       {active && (
                         <motion.span
                           layoutId="sidebar-active"
-                          transition={
-                            reduceMotion
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 420, damping: 34 }
-                          }
+                          transition={reduceMotion ? TRANSITION.none : SPRING.drag}
                           className="absolute inset-0 rounded-xl border border-violet/60 bg-violet/20 shadow-glow-strong"
                         />
                       )}

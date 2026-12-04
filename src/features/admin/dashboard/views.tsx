@@ -425,7 +425,7 @@ export function Gauge({
       className={cn("relative h-2 w-full overflow-hidden rounded-full bg-surface-hover", className)}
     >
       <span
-        className={cn("block h-full rounded-full transition-[width] duration-700 ease-out", fill)}
+        className={cn("block h-full rounded-full transition-[width] duration-(--motion-count) ease-out", fill)}
         style={{ width: `${Math.max(ratio > 0 ? 1.5 : 0, ratio * 100)}%` }}
       />
       {warnAt !== undefined && warnAt !== null && warnAt > 0 && warnAt < 1 && (

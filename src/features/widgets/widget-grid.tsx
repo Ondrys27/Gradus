@@ -34,6 +34,7 @@ import { haptic, LIFT_SPRING } from "./motion";
 import type { CoreWidgetMeta as WidgetMeta } from "./meta";
 import type { WidgetSystem } from "./system";
 import { WidgetFrame, type Arrival } from "./widget-frame";
+import { EASE_CSS, MOTION_MS } from "@/lib/motion";
 
 /**
  * Height of one row of the grid; two narrow columns get a little less. On the
@@ -259,6 +260,7 @@ export function WidgetGrid({
                   editing={editing}
                   scope={scope}
                   eager={p.y < EAGER_ROWS}
+                  row={p.y}
                   arrival={arrival}
                   style={styles.get(entry.item.id) ?? NO_STYLE}
                   onOpen={onOpen && entry.meta.detail !== false ? () => onOpen(entry) : undefined}
@@ -274,7 +276,7 @@ export function WidgetGrid({
       </SortableContext>
       <DragOverlay
         dropAnimation={
-          reduceMotion ? null : { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+          reduceMotion ? null : { duration: MOTION_MS.base, easing: EASE_CSS.standard }
         }
       >
         {active ? (
@@ -307,6 +309,7 @@ function SortableWidget({
   editing,
   scope,
   eager,
+  row,
   arrival,
   style,
   onOpen,
@@ -319,6 +322,7 @@ function SortableWidget({
   editing: boolean;
   scope: string;
   eager: boolean;
+  row: number;
   arrival: Arrival | null;
   style: CSSProperties;
   onOpen?: () => void;
@@ -345,6 +349,7 @@ function SortableWidget({
       editing={editing}
       scope={scope}
       eager={eager}
+      row={row}
       arrival={arrival}
       style={style}
       ghost={isDragging}

@@ -36,6 +36,7 @@ import { KIND_ICONS, useSearchRows, type Row, type RowGroup } from "./use-search
 import { guide } from "@/features/tutorial/guide/guide-store";
 import { isHowQuestion } from "@/features/tutorial/guide/question";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { TRANSITION } from "@/lib/motion";
 
 /** Typing settles for this long before the database is asked. */
 const DEBOUNCE_MS = 150;
@@ -48,11 +49,11 @@ export function SearchPalette({ open, onOpenChange }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/60 md:backdrop-blur-md transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/60 md:backdrop-blur-md transition-opacity duration-(--motion-base) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           aria-label={t("dialog.title")}
           className={cn(
-            "fixed inset-0 z-overlay flex flex-col outline-none transition-opacity duration-150 data-ending-style:opacity-0",
+            "fixed inset-0 z-overlay flex flex-col outline-none transition-opacity duration-(--motion-fast) data-ending-style:opacity-0",
             "md:inset-auto md:top-[max(12dvh,72px)] md:left-1/2 md:w-[min(100vw-64px,640px)] md:-translate-x-1/2",
           )}
         >
@@ -240,11 +241,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     <motion.div
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={
-        reduceMotion
-          ? { duration: 0.12 }
-          : { type: "spring", stiffness: 460, damping: 34, mass: 0.8 }
-      }
+      transition={reduceMotion ? TRANSITION.fast : { type: "spring", stiffness: 460, damping: 34, mass: 0.8 }}
       className={cn(
         "flex h-full min-h-0 flex-col overflow-hidden bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         "md:h-auto md:rounded-3xl md:border md:border-line-strong md:pt-0 md:pb-0 md:shadow-popover",

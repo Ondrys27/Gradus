@@ -88,7 +88,7 @@ export function HealthTiles({
   }
 
   return (
-    <ul aria-label={t("label")} className="grid grid-cols-3 gap-2 md:gap-3">
+    <ul aria-label={t("label")} data-stagger="" className="grid grid-cols-3 gap-2 md:gap-3">
       {HEALTH_TILES.map((tile) => {
         const label = t(`tiles.${tile}.label`);
         if (pending || !health) {
@@ -120,7 +120,7 @@ export function HealthTiles({
               aria-controls={linksToPipeline || !open ? undefined : HEALTH_LIST_ID}
               onClick={() => onSelect(tile)}
               className={cn(
-                "group flex h-full min-h-24 w-full cursor-pointer flex-col gap-1.5 rounded-card border p-3 text-left outline-none transition-[border-color,background-color,box-shadow] duration-200 hover:shadow-glow focus-visible:ring-3 focus-visible:ring-violet/40 md:min-h-28 md:gap-2 md:p-4",
+                "group flex h-full min-h-24 w-full cursor-pointer flex-col gap-1.5 rounded-card border p-3 text-left outline-none transition-[border-color,background-color,box-shadow] duration-(--motion-base) hover:shadow-glow focus-visible:ring-3 focus-visible:ring-violet/40 md:min-h-28 md:gap-2 md:p-4",
                 style.card,
                 open && "shadow-glow ring-2 ring-violet/50",
               )}
@@ -135,7 +135,7 @@ export function HealthTiles({
                   <ChevronDownIcon
                     aria-hidden
                     className={cn(
-                      "size-4 shrink-0 text-ink-muted transition-transform duration-200 motion-reduce:transition-none",
+                      "size-4 shrink-0 text-ink-muted transition-transform duration-(--motion-base) motion-reduce:transition-none",
                       open && "rotate-180",
                     )}
                   />

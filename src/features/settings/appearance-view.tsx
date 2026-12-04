@@ -33,6 +33,7 @@ import { ScheduleSection } from "@/features/appearance/ui/schedule-section";
 import { ThemePicker } from "@/features/appearance/ui/theme-picker";
 import { FormatPreview, useNow } from "./format-preview";
 import { MenuSettings } from "./menu-settings";
+import { MotionChoice } from "./motion-choice";
 
 /**
  * The instant the date and time choices are written with. Not "now": the
@@ -135,17 +136,13 @@ export function AppearanceView() {
         <SettingRow
           id="settings-animations"
           data-tutorial="appearance-animations"
-          label={t("gameplay.animations")}
-          hint={t("gameplay.animationsHint")}
+          label={t("gameplay.motion")}
+          hint={t("gameplay.motionHint")}
           fields={["animations_enabled"]}
+          group
+          layout="stack"
         >
-          <div className="flex md:justify-end">
-            <Switch
-              id="settings-animations"
-              checked={settings.animations_enabled}
-              onCheckedChange={(checked) => save({ animations_enabled: checked })}
-            />
-          </div>
+          <MotionChoice />
         </SettingRow>
       </SettingsSection>
 

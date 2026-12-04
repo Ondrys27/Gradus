@@ -160,6 +160,7 @@ const SETTINGS = [
   "week_start",
   "theme",
   "animations",
+  "motion",
   "sounds",
   "jarvis_proactive",
   "jarvis_frequency",

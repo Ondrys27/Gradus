@@ -165,7 +165,7 @@ export function AdminSidebar({ actor }: { actor: AdminActor }) {
       className={cn(
         "hidden shrink-0 border-r border-line bg-canvas-deep lg:flex lg:flex-col",
         collapsed ? "w-16" : "w-58",
-        ready && "transition-[width] duration-200 ease-out motion-reduce:transition-none",
+        ready && "transition-[width] duration-(--motion-base) ease-out motion-reduce:transition-none",
       )}
       data-testid="admin-sidebar"
       data-collapsed={collapsed || undefined}
@@ -173,7 +173,7 @@ export function AdminSidebar({ actor }: { actor: AdminActor }) {
       <div className="sticky top-0 flex h-dvh flex-col">
         {/* The bars stay put (centred in the folded rail); the name slides into them. */}
         <div className="flex h-14 items-center gap-2 border-b border-line px-4">
-          <FoldingLogo name={collapsed ? "off" : "on"} height="1.25rem" animate={ready} />
+          <FoldingLogo name={collapsed ? "off" : "on"} height="1.25rem" animate={ready} startTarget />
           {!collapsed && (
             <span className="truncate text-xs font-medium text-ink-muted">{t("title")}</span>
           )}
@@ -450,7 +450,7 @@ export function AdminPhoneBar() {
   const { signOut, pending } = useAdminSignOut();
   return (
     <div className="flex h-12 items-center gap-3 border-b border-line bg-canvas-deep px-4 pt-[env(safe-area-inset-top)] lg:hidden">
-      <Logo className="h-5" />
+      <Logo className="h-5" startTarget />
       <span className="text-sm font-semibold tracking-tight text-ink">{t("title")}</span>
       <AdminBell className="ml-auto" />
       <button

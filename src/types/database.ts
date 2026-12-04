@@ -7674,6 +7674,7 @@ export type Database = {
       user_settings: {
         Row: {
           animations_enabled: boolean
+          motion_level: string
           calendar_owner_sees_busy: boolean
           chat_email_notifications: boolean
           chat_sound: boolean
@@ -7716,6 +7717,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           animations_enabled?: boolean
+          motion_level?: string
           calendar_owner_sees_busy?: boolean
           chat_email_notifications?: boolean
           chat_sound?: boolean
@@ -7757,6 +7759,7 @@ export type Database = {
         }
         Update: {
           animations_enabled?: boolean
+          motion_level?: string
           calendar_owner_sees_busy?: boolean
           chat_email_notifications?: boolean
           chat_sound?: boolean

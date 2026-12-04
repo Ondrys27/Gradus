@@ -38,6 +38,7 @@ import {
   type Rect,
 } from "./motion";
 import { useWidgetDef, useWidgetSystem } from "./system";
+import { EASE, MOTION_S, TRANSITION } from "@/lib/motion";
 
 /** How long a finger rests on a widget before the board goes into editing. */
 const LONG_PRESS_MS = 550;
@@ -167,6 +168,8 @@ type FrameProps = {
   scope: string;
   /** Load at once (gallery previews and the first screen) rather than when scrolled near. */
   eager?: boolean;
+  /** The row of the board: the rows of the dashboard take their turns when it assembles (35.2). */
+  row?: number;
   /** Just added from the gallery: it flies in from its preview. */
   arrival?: Arrival | null;
   onOpen?: () => void;
@@ -198,6 +201,7 @@ type Flight = { x: number; y: number; scaleX: number; scaleY: number; opacity: n
 export const WidgetFrame = memo(
   forwardRef<HTMLDivElement, FrameProps>(function WidgetFrame(
     {
+      row,
       item,
       meta,
       name,
@@ -295,7 +299,7 @@ export const WidgetFrame = memo(
         transition={
           reduceMotion
             ? { layout: { duration: 0 }, default: { duration: 0.01 } }
-            : { layout: LAYOUT_SPRING, default: { duration: SHRINK_SECONDS, ease: [0.4, 0, 1, 1] } }
+            : { layout: LAYOUT_SPRING, default: { duration: SHRINK_SECONDS, ease: EASE.exit } }
         }
         data-testid="widget"
         data-widget={meta.key}
@@ -328,6 +332,7 @@ export const WidgetFrame = memo(
         >
           <div
             {...(editing ? dragProps : {})}
+            data-reveal={!editing && !ghost && !lifted && !flight ? "" : undefined}
             onClick={(event) => {
               if (editing || !onOpen || isInteractive(event.target)) return;
               onOpen();
@@ -339,10 +344,12 @@ export const WidgetFrame = memo(
                     animationDuration: `${wiggle.duration}s`,
                     "--wiggle-angle": `${wiggle.angle}deg`,
                   } as CSSProperties)
-                : undefined
+                : row
+                  ? ({ "--reveal-i": Math.min(row, 7) } as CSSProperties)
+                  : undefined
             }
             className={cn(
-              "@container flex h-full flex-col gap-3 overflow-hidden rounded-card border border-line bg-surface p-4 shadow-glow transition-[border-color,background-color,box-shadow] duration-200",
+              "@container flex h-full flex-col gap-3 overflow-hidden rounded-card border border-line bg-surface p-4 shadow-glow transition-[border-color,background-color,box-shadow] duration-(--motion-base)",
               !editing &&
                 onOpen &&
                 "cursor-pointer hover:border-line-strong hover:bg-surface-hover",
@@ -389,7 +396,7 @@ export const WidgetFrame = memo(
               key={item.size}
               initial={sizeChanged && !reduceMotion ? { opacity: 0 } : false}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.28, delay: 0.06 }}
+              transition={{ duration: MOTION_S.base, delay: 0.06 }}
               className={cn("flex min-h-0 flex-1 flex-col", editing && "pointer-events-none")}
               inert={editing || undefined}
             >
@@ -584,7 +591,7 @@ export function WidgetDetail({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={TRANSITION.enter}
         className="absolute inset-0 bg-canvas/70 max-md:bg-canvas/85 md:backdrop-blur-sm"
       />
       <motion.div
@@ -606,7 +613,7 @@ export function WidgetDetail({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22, delay: 0.1 }}
+          transition={{ ...TRANSITION.enter, delay: 0.1 }}
           className="flex flex-col"
         >
           <div className="mb-4 flex items-center justify-between gap-3">

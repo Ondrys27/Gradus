@@ -12,6 +12,7 @@ import { useReducedMotionSafe } from "@/lib/use-media-query";
 import type { GuideSection } from "../ui-map/types";
 import { AskField } from "./ask-field";
 import { guide, type GuideAnswerState, type OfferTrigger } from "./guide-store";
+import { TRANSITION } from "@/lib/motion";
 
 /** How long an offer of help stays when the user does not take it up. */
 const OFFER_SHOWN_MS = 20_000;
@@ -36,7 +37,7 @@ function Card({
       data-capture-ignore=""
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={reduce ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
+      transition={reduce ? { duration: 0 } : TRANSITION.enter}
       className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-nav flex items-end gap-2 md:inset-x-auto md:bottom-6 md:left-[calc(var(--app-sidebar-width,0px)+24px)] md:w-[400px]"
     >
       <div className="hidden shrink-0 md:block">

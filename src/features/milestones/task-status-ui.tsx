@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { TASK_VISUAL_STATES, taskStateChipClass, type TaskVisualState } from "./task-status";
 import type { TaskStatus } from "./types";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { TRANSITION } from "@/lib/motion";
 
 /** Small pill with the state's colour, used in the list. */
 export function TaskStatePill({ state }: { state: TaskVisualState }) {
@@ -94,7 +95,7 @@ export function TaskStateLegend() {
             initial={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
             animate={reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+            transition={reduceMotion ? TRANSITION.none : TRANSITION.enter}
             className="flex flex-col gap-1.5 overflow-hidden px-3 pb-2.5"
           >
             {TASK_VISUAL_STATES.map((state) => (

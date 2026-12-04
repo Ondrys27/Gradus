@@ -42,6 +42,7 @@ import { CurrencyPicker } from "@/components/ui/currency-picker";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useIsPhone } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
+import { useGrowOrigin } from "@/components/ui/use-grow-origin";
 import { DealContacts } from "./deal-contacts";
 import { DealHistory } from "./history/deal-history";
 import { isTypingTarget } from "./history/shortcut";
@@ -85,20 +86,23 @@ export function DealDetail({ deal, stages, onClose, onRequestMove }: Props) {
 
   // Keep the last deal on screen while the window closes.
   const [shown, setShown] = useState<Deal | null>(deal);
+  const grow = useGrowOrigin();
   if (deal && deal !== shown) setShown(deal);
   const current = deal ?? shown;
 
   return (
     <Dialog.Root open={deal !== null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/70 md:backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/70 md:backdrop-blur-sm transition-opacity duration-(--motion-base) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
+          ref={grow}
           className={cn(
             "fixed z-overlay flex flex-col overflow-hidden bg-surface shadow-popover outline-none",
-            "transition-[opacity,scale,translate] duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0",
+            // Grows out of the card that was clicked and back into it (35.2).
+            "transition-[opacity,scale,translate] duration-(--motion-slow) ease-(--ease-enter) motion-reduce:transition-none data-ending-style:opacity-0 data-ending-style:duration-(--motion-fast) data-ending-style:ease-(--ease-exit) data-starting-style:opacity-0",
             isPhone
               ? "inset-0 pt-[env(safe-area-inset-top)] data-ending-style:translate-y-4 data-starting-style:translate-y-4"
-              : "top-1/2 left-1/2 h-[min(90dvh,880px)] w-[min(100vw-32px,960px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-line-strong data-ending-style:scale-[0.98] data-starting-style:scale-[0.98]",
+              : "top-1/2 left-1/2 h-[min(90dvh,880px)] w-[min(100vw-32px,960px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-line-strong data-ending-style:scale-[0.92] data-starting-style:scale-[0.92]",
           )}
         >
           <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3 sm:px-6 sm:pt-4">

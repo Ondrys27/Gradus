@@ -54,6 +54,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Dodavatel na faktuře | **dodavatel** | **supplier** | vystavitel, issuer |
 | Člověk ve firmě (`workers`) | **pracovník** | **worker** | zaměstnanec, člen, uživatel, kolega, employee, teammate |
 | Majitel prostoru | **majitel** | **owner** | admin, šéf, správce, manager |
+| Jak moc se aplikace hýbe (Nastavení → Vzhled) | **pohyb** (Plný · Střídmý · Vypnutý) | **motion** (Full · Subtle · Off) | animace, efekty, transitions |
 | Nadřízený pracovníka | **nadřízený** | **manager** | vedoucí, supervisor, boss |
 | Skupina pracovníků | **skupina** | **group** | tým, oddělení, team, department |
 | Skupina sekcí v menu (Dnes, Obchod…) | **skupina** | **group** | kategorie, sekce, category |

@@ -312,7 +312,7 @@ export function TasksView() {
               </h2>
               {showDone && (
                 <div id="crm-tasks-done-list" className="flex flex-col gap-2">
-                  <ul className="flex flex-col gap-2">
+                  <ul data-stagger="" className="flex flex-col gap-2">
                     {doneCrm.map((task) => (
                       <TaskRow
                         key={task.id}
@@ -332,7 +332,7 @@ export function TasksView() {
                     onPage={setDonePage}
                   />
                   {doneOwner.length > 0 && (
-                    <ul className="flex flex-col gap-2">
+                    <ul data-stagger="" className="flex flex-col gap-2">
                       {doneOwner.map((task) => (
                         <OwnerTaskRow
                           key={task.id}
@@ -393,7 +393,7 @@ function GroupSection({
           {formatNumber(count, {}, settings)}
         </span>
       </h2>
-      <ul className="flex flex-col gap-2">{children}</ul>
+      <ul data-stagger="" className="flex flex-col gap-2">{children}</ul>
     </section>
   );
 }

@@ -1,48 +1,104 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { animate } from "framer-motion";
 import { formatNumber, type NumberFormat } from "@/lib/format";
+import { EASE, MOTION_S } from "@/lib/motion";
+import { useMotionReduced } from "@/lib/motion-preference";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
-import { useReducedMotionSafe } from "@/lib/use-media-query";
 
-type AnimatedNumberProps = {
+type CountUpProps = {
   value: number;
   format?: NumberFormat;
-  /** Seconds. */
+  /** Seconds of the first count; a later change takes the shorter `MOTION_S.slow`. */
   duration?: number;
+  /** Where the first count starts (0 by default; the old value when the tile knows it). */
+  from?: number;
   className?: string;
+  style?: CSSProperties;
 };
 
-/** Counts up from zero on mount, then animates between values. */
-export function AnimatedNumber({ value, format, duration = 1.2, className }: AnimatedNumberProps) {
-  const reduceMotion = useReducedMotionSafe();
+/** A value shown as a counter never shows more digits than the number itself has. */
+export function countStep(value: number, format?: NumberFormat): number {
+  const decimals = format?.decimals ?? (Number.isInteger(value) ? 0 : 2);
+  return decimals > 0 ? 1 / 10 ** decimals : 1;
+}
+
+/** The value a counter shows while it moves: snapped to the number's own steps. */
+export function snapToStep(latest: number, step: number): number {
+  if (step >= 1) return Math.round(latest);
+  return Math.round(latest / step) * step;
+}
+
+/**
+ * A number that counts to its value (35.2): from zero (or `from`) when it
+ * first appears on screen, in `--motion-count`, and from the old value to the
+ * new one when the data change. Tabular figures, formatted with the person's
+ * own format at every step, so a currency or a thousands separator never
+ * jumps. Screen readers get the final value at once. Does not count again on
+ * a re-render with the same value; with reduced motion it shows the value.
+ */
+export function CountUp({ value, format, duration = MOTION_S.count, from, className, style }: CountUpProps) {
+  const reduceMotion = useMotionReduced();
   const settings = useFormatSettings();
-  const [display, setDisplay] = useState(0);
-  const current = useRef(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [display, setDisplay] = useState(() => from ?? 0);
+  const current = useRef(from ?? 0);
+  const [seen, setSeen] = useState(false);
+  const firstRun = useRef(true);
+
+  // The count starts when the number is on screen, not somewhere below the fold.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (!seen) return;
     if (reduceMotion) {
       current.current = value;
       setDisplay(value);
       return;
     }
+    const step = countStep(value, format);
+    const seconds = firstRun.current ? duration : Math.min(duration, MOTION_S.slow);
+    firstRun.current = false;
     const controls = animate(current.current, value, {
-      duration,
-      ease: [0.16, 1, 0.3, 1],
+      duration: seconds,
+      ease: EASE.enter,
       onUpdate: (latest) => {
         current.current = latest;
-        setDisplay(latest);
+        setDisplay(snapToStep(latest, step));
+      },
+      onComplete: () => {
+        current.current = value;
+        setDisplay(value);
       },
     });
     return () => controls.stop();
-  }, [value, duration, reduceMotion]);
+  }, [value, duration, reduceMotion, seen, format]);
 
+  const shown = seen && !reduceMotion ? display : value;
   return (
-    <span className={cn("tabular-nums", className)}>
-      <span aria-hidden>{formatNumber(display, format, settings)}</span>
+    <span ref={ref} className={cn("tabular-nums", className)} style={style}>
+      <span aria-hidden>{formatNumber(shown, format, settings)}</span>
       <span className="sr-only">{formatNumber(value, format, settings)}</span>
     </span>
   );
 }
+
+/** The name the tiles have used since the start; the same component. */
+export const AnimatedNumber = CountUp;

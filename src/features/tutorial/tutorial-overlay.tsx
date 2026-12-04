@@ -29,6 +29,7 @@ import { useStepValues, type StepValues } from "./step-values";
 import { TutorialRail } from "./tutorial-rail";
 import { Reaction, StepText } from "./tutorial-text";
 import type { DemoResolution, RunningMode } from "./types";
+import { TRANSITION } from "@/lib/motion";
 
 const CHARACTER = GRADY_SIZES.bubble;
 /** Grady next to the element of a hands-on step. */
@@ -204,7 +205,7 @@ function LookLayer(props: LayerProps) {
   const fly = reduceMotion
     ? { duration: 0 }
     : ({ type: "spring", stiffness: 140, damping: 20, mass: 0.9 } as const);
-  const fade = reduceMotion ? { duration: 0 } : { duration: 0.22, ease: "easeOut" as const };
+  const fade = reduceMotion ? { duration: 0 } : TRANSITION.enter;
 
   return (
     <div
@@ -356,7 +357,7 @@ function DoLayer(props: LayerProps & { passed: boolean }) {
           }}
           transition={spring}
           className={cn(
-            "pointer-events-none fixed z-nav rounded-2xl border-2 shadow-[0_0_0_4px] transition-colors duration-300",
+            "pointer-events-none fixed z-nav rounded-2xl border-2 shadow-[0_0_0_4px] transition-colors duration-(--motion-slow)",
             passed ? "border-green/80 shadow-green/15" : "border-teal/70 shadow-teal/15",
             !passed && !reduceMotion && "animate-pulse",
           )}
