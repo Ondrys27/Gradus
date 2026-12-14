@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react";
+import { CountUp } from "@/components/ui/animated-number";
 import { cn } from "@/lib/utils";
 import { formatChange, formatMetricValue } from "../format-metric";
 import { changeTone, percentChange } from "../numbers";
@@ -120,9 +121,18 @@ export function MetricTile({ tile }: { tile: TileData }) {
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-[28px] leading-8 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
-              {formatMetricValue(tile.value, tile.unit, tUnits)}
-            </span>
+            {tile.value === null || !Number.isFinite(tile.value) ? (
+              <span className="text-[28px] leading-8 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
+                {formatMetricValue(tile.value, tile.unit, tUnits)}
+              </span>
+            ) : (
+              // The number counts up when it first appears; the unit and the separators stand still.
+              <CountUp
+                value={tile.value}
+                render={(value) => formatMetricValue(value, tile.unit, tUnits)}
+                className="text-[28px] leading-8 font-semibold tracking-tight whitespace-nowrap text-ink"
+              />
+            )}
             <ChangeBadge
               current={tile.value}
               previous={tile.previous}
@@ -143,6 +153,7 @@ export function MoreFigures({ tiles }: { tiles: TileData[] }) {
   if (tiles.length === 0) return null;
   return (
     <dl
+      data-reveal=""
       className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl border border-line bg-surface px-4 py-3 md:grid-cols-3 xl:grid-cols-6"
       aria-label={t("admin.tile.more")}
     >
@@ -173,7 +184,7 @@ export function Figures({ tiles }: { tiles: TileData[] }) {
   return (
     <div data-tutorial="admin-figures" className="flex flex-col gap-3">
       {/* Always four columns from xl, so the key numbers sit in the same place on every page. */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div data-stagger="" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {key.map((tile) => (
           <MetricTile key={tile.key} tile={tile} />
         ))}

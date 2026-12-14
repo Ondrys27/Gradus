@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 import { track } from "@/lib/analytics/track";
 import { isFreshRecoverySession } from "@/lib/auth/recovery";
 import { HOME_PATH, loginPath, safeNextPath } from "@/lib/auth/routes";
+import { START_COOKIE } from "@/lib/motion-level";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "@/i18n/locale-cookie";
 import { localizedPath } from "@/lib/routes";
 import { locales, type Locale } from "@/i18n/locales";
@@ -75,6 +76,8 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
 
   await syncLocaleFromSettings(data.user.id);
   await track("signed_in", {}, { userId: data.user.id });
+  // The start of the app plays after a sign-in (35.2).
+  (await cookies()).delete(START_COOKIE);
   // Replace, not push: the sign-in page must not stay in the history under
   // the app, or Back leads to it, the middleware sends a signed-in user back
   // to the app and everything (the first-login wizard too) loads again.

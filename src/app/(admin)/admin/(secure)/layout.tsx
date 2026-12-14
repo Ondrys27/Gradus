@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { AppStart } from "@/components/layout/app-start";
+import { AdminMotionSync } from "@/components/layout/motion-sync";
 import { AdminIdleGuard } from "@/features/admin/admin-session";
 import { requireAdmin } from "@/features/admin/server/guard";
 import {
@@ -10,6 +13,7 @@ import {
 import { AdminViewMain, AdminViewProvider } from "@/features/admin/ui/admin-view";
 import { AdminAnchorHighlight } from "@/features/admin/ui/anchor-highlight";
 import { AdminGuide } from "@/features/tutorial/guide/admin-guide";
+import { MOTION_COOKIE, serverMotionLevel, shouldPlayStart, START_COOKIE } from "@/lib/motion-level";
 
 /**
  * Everything inside needs the owner or an admin with the second factor and a
@@ -18,7 +22,12 @@ import { AdminGuide } from "@/features/tutorial/guide/admin-guide";
  * and controls.
  */
 export default async function AdminSecureLayout({ children }: { children: React.ReactNode }) {
-  const context = await requireAdmin();
+  const [context, cookieStore] = await Promise.all([requireAdmin(), cookies()]);
+  // The start with the mark (35.2) lands on the administration's own logo.
+  const start = shouldPlayStart({
+    started: cookieStore.get(START_COOKIE) !== undefined,
+    level: serverMotionLevel(cookieStore.get(MOTION_COOKIE)?.value, null),
+  });
 
   return (
     <AdminViewProvider>
@@ -39,6 +48,8 @@ export default async function AdminSecureLayout({ children }: { children: React.
           <AdminGuide actor={{ role: context.role, level: context.level }} />
         </Suspense>
         <AdminIdleGuard expiresAt={context.expiresAt} />
+        <AdminMotionSync />
+        {start && <AppStart />}
       </div>
     </AdminViewProvider>
   );

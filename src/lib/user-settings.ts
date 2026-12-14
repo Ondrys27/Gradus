@@ -17,7 +17,7 @@ import { isValidTimeZone } from "./region";
  * own menu (`/api/nav-prefs`, 30.9) and the generation's "Look for e-mails too"
  * (`/api/generate-contacts`, 31.3) and who sees a new milestone (34.1, the share
  * dialog of a milestone) and the e-mails about tasks (34.2, Settings → Notifications)
- * are read on their own.
+ * and how much the app moves (`/api/motion`, 35.2) are read on their own.
  */
 export type UserSettings = Omit<
   Database["public"]["Tables"]["user_settings"]["Row"],
@@ -30,6 +30,7 @@ export type UserSettings = Omit<
   | "milestone_default_access"
   | "task_email_mentions"
   | "task_email_other"
+  | "motion_level"
 >;
 export type UserSettingsPatch = Partial<
   Pick<

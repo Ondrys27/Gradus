@@ -116,7 +116,7 @@ export function ScheduleTimeline({
                 {...themedProps(view)}
                 style={{ ...themedProps(view).style, width: `${width}%` }}
                 className={cn(
-                  "group/segment relative h-full min-w-0 cursor-pointer overflow-hidden text-left transition-[filter] duration-200 motion-reduce:transition-none",
+                  "group/segment relative h-full min-w-0 cursor-pointer overflow-hidden text-left transition-[filter] duration-(--motion-base) motion-reduce:transition-none",
                   "bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--color-violet)_16%,var(--color-surface)),var(--color-canvas))]",
                   segment.carried && "opacity-70",
                   selected === segment.block.id ? "brightness-110" : "hover:brightness-105",
@@ -177,7 +177,7 @@ export function ScheduleTimeline({
             >
               <span
                 className={cn(
-                  "h-10 w-1.5 rounded-full bg-ink shadow-popover ring-2 ring-canvas-deep/70 transition-transform duration-150 motion-reduce:transition-none",
+                  "h-10 w-1.5 rounded-full bg-ink shadow-popover ring-2 ring-canvas-deep/70 transition-transform duration-(--motion-fast) motion-reduce:transition-none",
                   "group-hover/handle:scale-y-110 group-focus-visible/handle:ring-3 group-focus-visible/handle:ring-ring/70",
                   lifted && "scale-y-110 bg-violet",
                 )}
@@ -185,7 +185,7 @@ export function ScheduleTimeline({
               <span
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-md border border-line-strong bg-surface px-1.5 py-0.5 text-[11px] font-medium tabular-nums whitespace-nowrap text-ink shadow-popover transition-opacity duration-150 motion-reduce:transition-none",
+                  "pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-md border border-line-strong bg-surface px-1.5 py-0.5 text-[11px] font-medium tabular-nums whitespace-nowrap text-ink shadow-popover transition-opacity duration-(--motion-fast) motion-reduce:transition-none",
                   lifted ? "opacity-100" : "opacity-0 group-focus-visible/handle:opacity-100",
                 )}
               >

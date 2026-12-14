@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useMotionReduced } from "./motion-preference";
 
 /** Matches the phone layout: below Tailwind's `md` breakpoint (768 px). */
 export const PHONE_QUERY = "(max-width: 767.98px)";
@@ -29,15 +30,17 @@ export function useIsWide(): boolean {
   return useMediaQuery(WIDE_QUERY);
 }
 
-export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+export { REDUCED_MOTION_QUERY } from "./motion-preference";
 
 /**
- * The OS asks for less motion. Use instead of framer-motion's
- * useReducedMotion in anything the server renders: that one already knows the
- * answer on the browser's first render, so a branch on it (an element shown
- * only with motion) made the hydration fail for people with reduced motion.
- * This one is false on the server and during hydration, then follows the OS.
+ * Less motion is wanted: the OS asks for it, or the person chose "subtle" or
+ * "off" in Settings → Appearance → Motion (35.2, motion-preference.ts). Use
+ * instead of framer-motion's useReducedMotion in anything the server renders:
+ * that one already knows the answer on the browser's first render, so a
+ * branch on it (an element shown only with motion) made the hydration fail
+ * for people with reduced motion. This one is false on the server and during
+ * hydration, then follows the level.
  */
 export function useReducedMotionSafe(): boolean {
-  return useMediaQuery(REDUCED_MOTION_QUERY);
+  return useMotionReduced();
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
+import { TRANSITION } from "@/lib/motion";
 import {
   CalendarClockIcon,
   ContactRoundIcon,
@@ -55,6 +56,14 @@ type Props = {
   badge?: TaskBadge;
 };
 
+/**
+ * A row ticked off leaves to the side and the rows below close the gap
+ * (35.2); a row that changes its place glides there. Framer reads the tokens;
+ * with reduced motion the list just updates.
+ */
+const ROW_EXIT = { opacity: 0, x: 16 } as const;
+const ROW_TRANSITION = { layout: TRANSITION.enter, opacity: TRANSITION.exit, x: TRANSITION.exit } as const;
+
 /** One sales task: tick, title, what it belongs to, due, length and who does it. */
 export function TaskRow({
   task,
@@ -81,8 +90,11 @@ export function TaskRow({
   const who = nameOf(task.assignee_id);
 
   return (
-    <li
+    <motion.li
       data-tutorial="crm-task-row"
+      layout={reduceMotion ? false : "position"}
+      exit={reduceMotion ? undefined : ROW_EXIT}
+      transition={ROW_TRANSITION}
       className="flex items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3"
     >
       <motion.span
@@ -175,7 +187,7 @@ export function TaskRow({
           </p>
         )}
       </div>
-    </li>
+    </motion.li>
   );
 }
 
@@ -205,7 +217,12 @@ export function OwnerTaskRow({
   const overdue = !done && task.due_date !== null && task.due_date < todayIsoDate(settings);
 
   return (
-    <li className="flex items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3">
+    <motion.li
+      layout={reduceMotion ? false : "position"}
+      exit={reduceMotion ? undefined : ROW_EXIT}
+      transition={ROW_TRANSITION}
+      className="flex items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3"
+    >
       <motion.span
         key={pops}
         initial={pops > 0 && !reduceMotion ? { scale: 0.7 } : false}
@@ -250,7 +267,7 @@ export function OwnerTaskRow({
           )}
         </div>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
@@ -276,6 +293,7 @@ export function MilestoneTaskRow({
   const workspace = useWorkspace();
   // The milestone opens only with the Milestones right; an assignee alone sees the task here.
   const canOpen = useCan("milestones", "view");
+  const reduceMotion = useReducedMotion();
   const done = task.status === "done";
   const overdue = !done && task.due_date !== null && task.due_date < todayIsoDate(settings);
   const label = (
@@ -286,7 +304,13 @@ export function MilestoneTaskRow({
   );
 
   return (
-    <li className="flex items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3" data-testid="milestone-task-row">
+    <motion.li
+      layout={reduceMotion ? false : "position"}
+      exit={reduceMotion ? undefined : ROW_EXIT}
+      transition={ROW_TRANSITION}
+      className="flex items-start gap-3 rounded-2xl border border-line bg-surface/70 px-4 py-3"
+      data-testid="milestone-task-row"
+    >
       <span className="flex pt-0.5">
         <Checkbox
           checked={done}
@@ -324,7 +348,7 @@ export function MilestoneTaskRow({
           <TaskBadges badge={badge} />
         </div>
       </div>
-    </li>
+    </motion.li>
   );
 }
 

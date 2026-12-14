@@ -16,6 +16,11 @@ const fills = {
   danger: "bg-pink",
 } as const;
 
+/**
+ * A bar that fills from the left when it first appears (35.2, `data-fill`
+ * in globals.css) and glides to a new value afterwards; both on `transform`
+ * only, so the fill is a scaled layer and the main thread is not involved.
+ */
 export function ProgressBar({
   value,
   max = 100,
@@ -40,11 +45,12 @@ export function ProgressBar({
       )}
     >
       <div
+        data-fill="x"
         className={cn(
-          "relative h-full overflow-hidden rounded-full transition-[width] duration-700 ease-out",
+          "relative h-full origin-left overflow-hidden rounded-full transition-transform duration-(--motion-count) ease-(--ease-enter)",
           fills[tone],
         )}
-        style={{ width: `${ratio * 100}%` }}
+        style={{ transform: `scaleX(${ratio})` }}
       >
         {ratio > 0 && (
           <span className="absolute inset-y-0 left-0 w-1/3 animate-shimmer bg-linear-to-r from-transparent via-white/45 to-transparent motion-reduce:hidden" />

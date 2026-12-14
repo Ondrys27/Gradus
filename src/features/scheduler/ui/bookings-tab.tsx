@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useId } from "react";
 import { CalendarCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,9 @@ import {
   type BookingWhen,
 } from "../queries";
 import { BookingControls, BookingDetailDialog, BookingStatus } from "./booking-controls";
+import { motion } from "framer-motion";
+import { SPRING, TRANSITION } from "@/lib/motion";
+import { useReducedMotionSafe } from "@/lib/use-media-query";
 
 const STATUS_FILTERS: readonly BookingStatusFilter[] = ["all", "pending", "confirmed", "cancelled"];
 
@@ -216,6 +219,9 @@ function Segmented<T extends string>({
   text: (value: T) => string;
   onChange: (value: T) => void;
 }) {
+  // The chosen option's background glides to the new one (35.2).
+  const pill = useId();
+  const reduceMotion = useReducedMotionSafe();
   return (
     <div
       role="group"
@@ -229,11 +235,19 @@ function Segmented<T extends string>({
           aria-pressed={value === option}
           onClick={() => onChange(option)}
           className={cn(
-            "h-11 min-w-11 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-8",
-            value === option ? "bg-violet text-on-violet" : "text-ink-soft hover:text-ink",
+            "relative h-11 min-w-11 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-(--motion-fast) outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-8",
+            value === option ? "text-on-violet" : "text-ink-soft hover:text-ink",
           )}
         >
-          {text(option)}
+          {value === option && (
+            <motion.span
+              aria-hidden
+              layoutId={pill}
+              transition={reduceMotion ? TRANSITION.none : SPRING.drag}
+              className="absolute inset-0 rounded-lg bg-violet"
+            />
+          )}
+          <span className="relative">{text(option)}</span>
         </button>
       ))}
     </div>

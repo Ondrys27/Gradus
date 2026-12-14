@@ -1240,12 +1240,28 @@
       "week": "Týden"
     },
     "gameplay": {
-      "title": "Zvuk a animace",
+      "title": "Zvuk a pohyb",
       "description": "Oslavy, zvuky a pilulka XP v horní liště.",
       "sound": "Zvuk",
       "soundHint": "Krátký tón u oslav jako vyhraný obchod nebo dokončený milník.",
       "animations": "Animace",
-      "animationsHint": "Konfety a animace karet u velkých okamžiků. I vypnuté nechají zaškrtnutí a průběhy animované."
+      "animationsHint": "Konfety a animace karet u velkých okamžiků. I vypnuté nechají zaškrtnutí a průběhy animované.",
+      "motion": "Pohyb",
+      "motionHint": "Start s logem, skládání stránek z kostry, počítající čísla a přechody mezi sekcemi. Systémové „omezit pohyb“ přepne na střídmý samo.",
+      "motionLevels": {
+        "full": "Plný",
+        "fullHint": "Start, skládání, čísla i oslavy",
+        "reduced": "Střídmý",
+        "reducedHint": "Jen prolnutí a drobný pohyb",
+        "off": "Vypnutý",
+        "offHint": "Nic se nehýbe"
+      },
+      "motionOffer": {
+        "title": "Zařízení má s pohybem co dělat",
+        "text": "Start aplikace běžel trhaně. Střídmý pohyb nechá jen prolnutí a drobnosti.",
+        "accept": "Přepnout na střídmý",
+        "dismiss": "Nechat plný"
+      }
     },
     "pipeline": {
       "title": "Pipeline",
@@ -1772,8 +1788,8 @@
         "keywords": "zvuky ztlumit oslavy"
       },
       "animations": {
-        "label": "Animace",
-        "keywords": "konfety pohyb"
+        "label": "Pohyb",
+        "keywords": "animace konfety pohyb start skládání střídmý vypnutý omezit"
       },
       "menu": {
         "label": "Menu a lišta na telefonu",

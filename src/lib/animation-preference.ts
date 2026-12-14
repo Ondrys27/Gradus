@@ -1,41 +1,27 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { applyMotionLevel, isMotionFull, resetMotionPreference, useMotionLevel } from "./motion-preference";
 
 /**
- * Confetti and card animations on/off, mirrored from `user_settings.animations_enabled`
- * (the source of truth) so non-React code such as the celebration can ask
- * synchronously. Independent of `prefers-reduced-motion`, which is honoured
- * separately wherever `useReducedMotion` is already used. Sign-out resets it.
+ * Whether the big moments (confetti, the card of a celebration, Grady's
+ * flourishes) may play. Since 35.2 this is the level of motion
+ * (motion-preference.ts): only "full" plays them; "subtle" and "off", by
+ * choice or from the OS, do not. Kept for its callers; `animations_enabled`
+ * in user_settings mirrors the level (true = full).
  */
-const listeners = new Set<() => void>();
-let current = true;
-
 export function isAnimationsEnabled(): boolean {
-  return typeof window === "undefined" ? true : current;
+  return typeof window === "undefined" ? true : isMotionFull();
 }
 
+/** The old switch: on = full, off = subtle. The level itself is set by motion-setting.ts. */
 export function applyAnimationsEnabled(enabled: boolean) {
-  if (current === enabled) return;
-  current = enabled;
-  listeners.forEach((listener) => listener());
+  applyMotionLevel(enabled ? "full" : "reduced");
 }
 
 export function resetAnimationsPreference() {
-  applyAnimationsEnabled(true);
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  resetMotionPreference();
 }
 
 export function useAnimationsEnabled(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => current,
-    () => true,
-  );
+  return useMotionLevel() === "full";
 }

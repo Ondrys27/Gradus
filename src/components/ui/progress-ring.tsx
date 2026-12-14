@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { toneText, type Tone } from "./tone";
 
@@ -53,7 +53,9 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           className="stroke-line/60"
         />
+        {/* Closes from empty when it first appears (35.2, data-fill), glides to a new value after. */}
         <circle
+          data-fill="ring"
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -63,8 +65,9 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - ratio)}
+          style={{ "--ring-full": circumference } as CSSProperties}
           className={cn(
-            "drop-shadow-[0_0_6px_currentColor] transition-[stroke-dashoffset] duration-700 ease-out",
+            "drop-shadow-[0_0_6px_currentColor] transition-[stroke-dashoffset] duration-(--motion-count) ease-(--ease-enter)",
             toneText[tone],
           )}
         />

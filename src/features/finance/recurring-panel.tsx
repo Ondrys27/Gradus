@@ -55,7 +55,7 @@ export function RecurringPanel({ onEdit, onCreate }: Props) {
     );
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul data-stagger="" className="flex flex-col gap-2">
       {query.data.map((payment) => (
         <li key={payment.id}>
           <RecurringRow payment={payment} onEdit={onEdit} />

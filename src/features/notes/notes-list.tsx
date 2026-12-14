@@ -159,7 +159,7 @@ function Group({
   return (
     <section className="flex flex-col gap-1">
       {label && <h2 className="micro-label px-3 pt-3 pb-1">{label}</h2>}
-      <ul className="flex flex-col gap-0.5">
+      <ul data-stagger="" className="flex flex-col gap-0.5">
         {notes.map((note) => (
           <NoteRow
             key={note.id}

@@ -75,6 +75,21 @@
   /* An error that just arrived in the administration's Errors widget: a short pink glow, no alarm. */
   --animate-error-flash: error-flash 1.6s ease-out forwards;
 
+  /*
+   * The language of motion (35.2, src/lib/motion.ts is the source; motion.test.ts
+   * keeps these in step). Only opacity and transform move.
+   */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
+  --motion-count: 600ms;
+  /* The assembly of a page: one step between elements, how far a row rises. */
+  --motion-step: 40ms;
+  --motion-rise: 6px;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
   @keyframes shimmer {
     0% {
       transform: translateX(-100%);
@@ -192,6 +207,287 @@
   50% {
     opacity: 1;
   }
+}
+
+
+/*
+ * Motion (35.2). Everything a page does when it arrives is CSS on these
+ * attributes, so no element waits for JavaScript to show itself:
+ *  - [data-reveal]: fades in and rises --motion-rise; --reveal-i = its turn,
+ *  - [data-stagger] > *: the children take their turns from the DOM order,
+ *    the ninth and later arrive with the eighth,
+ *  - [data-words] > span: the words of a title, one after another,
+ *  - [data-route-loading]: a skeleton fades in, so a change of page never pops.
+ * <html data-motion> is the person's level (motion-preference.ts): "reduced"
+ * keeps only the fade, "off" stops everything; the OS's "reduce motion" gives
+ * "reduced" from the first paint on (the media query below).
+ */
+@keyframes motion-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes motion-ring {
+  from {
+    stroke-dashoffset: var(--ring-full);
+  }
+}
+
+[data-reveal],
+[data-stagger] > * {
+  animation: motion-reveal var(--motion-base) var(--ease-enter) both;
+  animation-delay: calc(var(--reveal-i, 0) * var(--motion-step) + var(--reveal-after, 0ms));
+}
+[data-stagger] > :nth-child(2) {
+  --reveal-i: 1;
+}
+[data-stagger] > :nth-child(3) {
+  --reveal-i: 2;
+}
+[data-stagger] > :nth-child(4) {
+  --reveal-i: 3;
+}
+[data-stagger] > :nth-child(5) {
+  --reveal-i: 4;
+}
+[data-stagger] > :nth-child(6) {
+  --reveal-i: 5;
+}
+[data-stagger] > :nth-child(7) {
+  --reveal-i: 6;
+}
+[data-stagger] > :nth-child(8),
+[data-stagger] > :nth-child(n + 9) {
+  --reveal-i: 7;
+}
+/* A group inside a group starts after its parent has landed. */
+[data-stagger] [data-stagger] > * {
+  --reveal-after: var(--motion-fast);
+}
+[data-words] > span {
+  display: inline-block;
+  animation: motion-reveal var(--motion-base) var(--ease-enter) both;
+  animation-delay: calc(var(--word-i, 0) * var(--word-step, var(--motion-step)));
+}
+[data-route-loading] {
+  animation: motion-fade var(--motion-fast) var(--ease-enter) both;
+}
+/* A notice arriving from the side (the undo of a note, a saved mark). */
+@keyframes motion-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+[data-slide-in] {
+  animation: motion-slide-in var(--motion-base) var(--ease-enter) both;
+}
+/* A tick draws itself: the check is one stroke of about 21 units. */
+@keyframes motion-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+[data-check-draw] path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: motion-check var(--motion-base) var(--ease-enter) both;
+}
+/* A bar fills from the left and a ring closes, once, when they first appear. */
+[data-fill="x"] {
+  transform-origin: left center;
+  animation: motion-grow-x var(--motion-count) var(--ease-enter) both;
+}
+[data-fill="ring"] {
+  animation: motion-ring var(--motion-count) var(--ease-enter) both;
+}
+
+/* Reduced: only the fade, no rise, no turns. */
+html[data-motion="reduced"] [data-reveal],
+html[data-motion="reduced"] [data-stagger] > *,
+html[data-motion="reduced"] [data-slide-in],
+html[data-motion="reduced"] [data-words] > span {
+  animation-name: motion-fade;
+  animation-delay: 0s;
+  animation-duration: var(--motion-fast);
+}
+html[data-motion="reduced"] [data-fill] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="full"] [data-reveal],
+  html[data-motion="full"] [data-stagger] > *,
+  html[data-motion="full"] [data-words] > span {
+    animation-name: motion-fade;
+    animation-delay: 0s;
+    animation-duration: var(--motion-fast);
+  }
+  html[data-motion="full"] [data-fill],
+  html[data-motion="full"] [data-app-start] {
+    animation: none;
+    display: none;
+  }
+}
+/* Off: nothing moves, nothing waits. */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+html[data-motion="off"] [data-app-start] {
+  display: none;
+}
+
+/*
+ * A change of section (35.2): the clicked item lights up at once; the old
+ * page fades (and, on a computer, blurs a little) in --motion-fast while the
+ * skeleton of the new one takes its place and assembles. With the View
+ * Transitions API the browser crosses the two snapshots of <main> (nav-link.tsx
+ * starts it; the menu, the bar and the bottom bar are their own groups, so
+ * they do not move); without it, the same on the page root while the page
+ * is on its way (nav-pending.ts).
+ */
+@view-transition {
+  navigation: none;
+}
+/*
+ * Named only while a transition runs (html[data-vt], set before the capture):
+ * a view-transition-name makes the element a stacking context, and a
+ * permanent one on <main> would trap the full-screen editors drawn inside it
+ * (a note on a phone, the theme editor) under the menu and the bars.
+ */
+html[data-vt] [data-vt-name="app-main"] {
+  view-transition-name: app-main;
+}
+html[data-vt] [data-vt-name="app-sidebar"] {
+  view-transition-name: app-sidebar;
+}
+html[data-vt] [data-vt-name="app-topbar"] {
+  view-transition-name: app-topbar;
+}
+html[data-vt] [data-vt-name="app-bottom-nav"] {
+  view-transition-name: app-bottom-nav;
+}
+@keyframes vt-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+::view-transition-group(root),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-topbar),
+::view-transition-group(app-bottom-nav) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-old(app-sidebar),
+::view-transition-old(app-topbar),
+::view-transition-old(app-bottom-nav) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(root),
+::view-transition-new(app-sidebar),
+::view-transition-new(app-topbar),
+::view-transition-new(app-bottom-nav) {
+  animation: none;
+}
+::view-transition-old(app-main) {
+  animation: vt-leave var(--motion-fast) var(--ease-exit) both;
+}
+::view-transition-new(app-main) {
+  animation: vt-arrive var(--motion-base) var(--ease-enter) both;
+}
+/* Back in the browser plays it the other way: the page comes from above. */
+html[data-vt-direction="back"]::view-transition-new(app-main) {
+  --motion-rise: -6px;
+}
+@media (min-width: 48rem) {
+  ::view-transition-old(app-main) {
+    /* A short, slight blur over the page only; replaced by the fade alone on phones. */
+    filter: blur(3px);
+  }
+}
+html[data-motion="reduced"]::view-transition-old(app-main),
+html[data-motion="reduced"]::view-transition-new(app-main) {
+  animation-name: vt-leave;
+  animation-duration: var(--motion-fast);
+  filter: none;
+}
+html[data-motion="reduced"]::view-transition-new(app-main) {
+  animation-name: motion-fade;
+}
+/* Without the View Transitions API: the page root while the next page is on its way. */
+html:not([data-vt]) main[data-navigating] [data-page-root] {
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast) var(--ease-exit),
+    filter var(--motion-fast) var(--ease-exit);
+  @variant md {
+    filter: blur(3px);
+  }
+}
+html[data-motion="reduced"]:not([data-vt]) main[data-navigating] [data-page-root] {
+  filter: none;
+}
+
+/*
+ * The start of the app (35.2, app-start.tsx): a plate in the canvas colour
+ * over everything, the mark in the middle. Its three steps rise one after
+ * another, the mark flies to its place in the menu and from there a circle
+ * opens on the page, which already stands underneath and is filling in.
+ * The plate never takes a click (pointer-events: none); the mark of the menu
+ * underneath hides until the flying one has landed on it.
+ */
+[data-app-start] {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  background: var(--color-canvas);
+}
+[data-app-start] [data-start-mark] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  will-change: transform;
+}
+[data-app-start="rise"] [data-start-mark] rect {
+  animation: motion-start-step var(--start-rise) var(--ease-enter) both;
+  animation-delay: calc(var(--step-i) * var(--start-step));
+}
+@keyframes motion-start-step {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+[data-app-start="fly"] [data-start-mark] {
+  transition: transform var(--start-fly) var(--ease-standard);
+}
+html[data-app-start-hide] [data-start-target] {
+  opacity: 0;
 }
 
 /* shadcn/ui semantic names mapped onto the Gradus tokens. */

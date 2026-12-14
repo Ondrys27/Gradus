@@ -139,6 +139,7 @@ export function Board({
         strategy={horizontalListSortingStrategy}
       >
         <div
+          data-stagger=""
           className={cn(
             "-mx-4 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 pb-4 [scroll-padding-inline:16px] md:mx-0 md:snap-none md:px-0 md:pb-3",
           )}

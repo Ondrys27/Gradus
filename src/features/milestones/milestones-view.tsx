@@ -143,7 +143,7 @@ export function MilestonesView() {
           </div>
 
           {isPending ? (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div data-stagger="" className="grid gap-4 lg:grid-cols-2">
               {[0, 1, 2].map((key) => (
                 <Skeleton key={key} className="h-36 rounded-card" />
               ))}
@@ -182,7 +182,7 @@ export function MilestonesView() {
               />
             )
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div data-stagger="" className="grid gap-4 lg:grid-cols-2">
               {visible.map((milestone) => (
                 <MilestoneCard key={milestone.id} milestone={milestone} />
               ))}

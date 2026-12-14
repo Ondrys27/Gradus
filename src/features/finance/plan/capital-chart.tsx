@@ -1,5 +1,6 @@
 "use client";
 
+import { MOTION_MS } from "@/lib/motion";
 import { useMemo } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useTranslations } from "next-intl";
@@ -110,6 +111,8 @@ export function CapitalChart({
                   strokeWidth={2}
                   dot={false}
                   isAnimationActive={!reduceMotion}
+                  animationDuration={MOTION_MS.count}
+                  animationEasing="ease-out"
                 />
                 <Line
                   type="monotone"
@@ -119,6 +122,8 @@ export function CapitalChart({
                   dot={false}
                   connectNulls={false}
                   isAnimationActive={!reduceMotion}
+                  animationDuration={MOTION_MS.count}
+                  animationEasing="ease-out"
                 />
               </LineChart>
             </ResponsiveContainer>

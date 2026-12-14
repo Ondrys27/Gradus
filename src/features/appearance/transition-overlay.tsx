@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import type { AppearanceView } from "./custom-tokens";
 import type { DayPeriod } from "./schedule";
+import { MOTION_S } from "@/lib/motion";
 
 export type TransitionPlan = {
   id: number;
@@ -205,7 +206,7 @@ export function TransitionOverlay({
         transition={
           phase === "enter"
             ? reduced
-              ? { duration: 0.3 }
+              ? { duration: MOTION_S.slow }
               : { duration: character.enter, ease: EASE_OUT }
             : { duration: revealSeconds, ease: "easeInOut" }
         }
@@ -226,8 +227,8 @@ export function TransitionOverlay({
             phase === "leave"
               ? { duration: leaveSeconds, ease: "easeIn" }
               : reduced
-                ? { duration: 0.3 }
-                : { delay: 0.3, duration: 0.8, ease: EASE_OUT }
+                ? { duration: MOTION_S.slow }
+                : { delay: 0.3, duration: MOTION_S.max, ease: EASE_OUT }
           }
         >
           {plan.name}
@@ -241,8 +242,8 @@ export function TransitionOverlay({
               phase === "leave"
                 ? { duration: leaveSeconds * 0.8, ease: "easeIn" }
                 : reduced
-                  ? { duration: 0.3, delay: 0.1 }
-                  : { delay: 0.62, duration: 0.6, ease: EASE_OUT }
+                  ? { duration: MOTION_S.slow, delay: 0.1 }
+                  : { delay: 0.62, duration: MOTION_S.max, ease: EASE_OUT }
             }
           >
             {plan.caption}

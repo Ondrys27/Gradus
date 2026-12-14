@@ -7695,6 +7695,7 @@ export type Database = {
           jarvis_quiet_to: number | null
           locale: string
           milestone_default_access: string
+          motion_level: string
           nav_prefs: NonNullable<Json>
           number_format: string
           recent_search_items: NonNullable<Json>
@@ -7737,6 +7738,7 @@ export type Database = {
           jarvis_quiet_to?: number | null
           locale?: string
           milestone_default_access?: string
+          motion_level?: string
           nav_prefs?: NonNullable<Json>
           number_format?: string
           recent_search_items?: NonNullable<Json>
@@ -7778,6 +7780,7 @@ export type Database = {
           jarvis_quiet_to?: number | null
           locale?: string
           milestone_default_access?: string
+          motion_level?: string
           nav_prefs?: NonNullable<Json>
           number_format?: string
           recent_search_items?: NonNullable<Json>

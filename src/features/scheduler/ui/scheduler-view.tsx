@@ -321,7 +321,7 @@ function Loaded({
             )}
 
           {types.isPending ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div data-stagger="" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <Skeleton className="h-36 rounded-2xl" />
               <Skeleton className="h-36 rounded-2xl" />
             </div>
@@ -343,7 +343,7 @@ function Loaded({
               }
             />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div data-stagger="" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {list.map((type) => (
                 <EventTypeCard
                   key={type.id}
@@ -454,7 +454,7 @@ function TeamTab({
           {person.types.length === 0 ? (
             <p className="text-sm text-ink-muted">{t("noTypes")}</p>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div data-stagger="" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {person.types.map((type) => (
                 <EventTypeCard
                   key={type.id}

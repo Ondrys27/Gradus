@@ -179,7 +179,7 @@ export function PayoutHistory({
   return (
     <div className="flex flex-col gap-3">
       <span className="micro-label">{t("history")}</span>
-      <ul className="flex flex-col gap-2" data-testid="reward-payout-history">
+      <ul data-stagger="" className="flex flex-col gap-2" data-testid="reward-payout-history">
         {query.data.rows.map((payout) => (
           <PayoutRow key={payout.id} payout={payout} name={nameOf?.(payout.worker_id)} />
         ))}

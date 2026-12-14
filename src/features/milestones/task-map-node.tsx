@@ -15,6 +15,7 @@ import type { Task } from "./types";
 import { TaskBadges } from "@/features/task-collab/task-badges";
 import type { TaskBadge } from "@/features/task-collab/types";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { EASE, MOTION_S } from "@/lib/motion";
 
 /** Shared by the visible node and its hidden twin in the measuring layer. */
 const cardBase =
@@ -99,7 +100,7 @@ export function TaskMapNode({
       onClick={open}
       className={cn(
         cardBase,
-        "group cursor-pointer transition-[border-color,background-color,opacity,box-shadow] duration-300",
+        "group cursor-pointer transition-[border-color,background-color,opacity,box-shadow] duration-(--motion-slow)",
         taskCardClass[state],
       )}
     >
@@ -111,7 +112,7 @@ export function TaskMapNode({
           className="pointer-events-none absolute -inset-px rounded-2xl border-2 border-teal"
           initial={{ opacity: 0.9, scale: 1 }}
           animate={{ opacity: 0, scale: 1.12 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: MOTION_S.max, ease: EASE.enter }}
         />
       )}
 
@@ -298,7 +299,7 @@ export function TaskMapRoot({ title, done, total, completed, onAddChild }: RootP
       <div className="flex w-full items-center gap-2">
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/60">
           <span
-            className="block h-full rounded-full bg-teal transition-[width] duration-500"
+            className="block h-full rounded-full bg-teal transition-[width] duration-(--motion-count)"
             style={{ width: `${ratio * 100}%` }}
           />
         </span>

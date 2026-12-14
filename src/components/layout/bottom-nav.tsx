@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
+import { SPRING, TRANSITION } from "@/lib/motion";
 import {
   EllipsisIcon,
   FlagIcon,
@@ -64,6 +65,7 @@ export function BottomNav() {
       <EditMenuContext>
       <nav
         aria-label={t("label")}
+        data-vt-name="app-bottom-nav"
         className="fixed right-[calc(max(16px,env(safe-area-inset-right))+64px+8px)] bottom-[calc(12px+env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] z-nav flex h-16 items-stretch justify-around rounded-2xl border border-line/70 bg-surface/60 px-0.5 shadow-popover backdrop-blur-xl select-none md:hidden"
       >
         {primaryItems.map((item) =>
@@ -252,9 +254,7 @@ function ItemBody({ icon: Icon, label, active, fresh, dot, badge = 0 }: ItemProp
       {active && (
         <motion.span
           layoutId="bottom-nav-active"
-          transition={
-            reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }
-          }
+          transition={reduceMotion ? TRANSITION.none : SPRING.drag}
           className="absolute inset-x-0.5 inset-y-1.5 rounded-xl border border-violet/60 bg-violet/20 shadow-glow-strong"
         />
       )}
@@ -307,7 +307,7 @@ function LockedBottomNavItem({ item }: { item: NavItemState }) {
 
 const itemClass = (active: boolean) =>
   cn(
-    "relative flex min-w-11 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl outline-none transition-transform duration-100 select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100",
+    "relative flex min-w-11 flex-1 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl outline-none transition-transform duration-(--motion-fast) select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100",
     active ? "text-ink" : "text-ink-muted",
   );
 

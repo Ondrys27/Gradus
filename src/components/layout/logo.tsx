@@ -15,7 +15,16 @@ const TEAL: CSSProperties = { stopColor: "var(--color-logo-teal)" };
  * (`h-*`); the width follows. The bars keep their colours in every theme, the
  * name takes the text colour (`text-ink` by default).
  */
-export function Logo({ className, withName = false }: { className?: string; withName?: boolean }) {
+export function Logo({
+  className,
+  withName = false,
+  startTarget = false,
+}: {
+  className?: string;
+  withName?: boolean;
+  /** Where the mark of the start of the app lands (app-start.tsx, 35.2). */
+  startTarget?: boolean;
+}) {
   // Each logo has its own gradient: one defined in a hidden copy (the sidebar
   // on a phone) would leave the middle bar empty in the others.
   const gradient = `logo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -25,6 +34,7 @@ export function Logo({ className, withName = false }: { className?: string; with
       viewBox={`0 0 ${width} ${MARK.height}`}
       style={{ aspectRatio: `${width} / ${MARK.height}` }}
       className={cn("block h-7 w-auto shrink-0 text-ink", className)}
+      data-start-target={startTarget ? "" : undefined}
       {...(withName ? { role: "img", "aria-label": APP_NAME } : { "aria-hidden": true })}
       focusable="false"
     >
@@ -77,12 +87,15 @@ export function FoldingLogo({
   name,
   height,
   animate = true,
+  startTarget = false,
   className,
 }: {
   name: "on" | "off" | "wide";
   /** A CSS length, e.g. "1.875rem". */
   height: string;
   animate?: boolean;
+  /** Where the mark of the start of the app lands (app-start.tsx, 35.2). */
+  startTarget?: boolean;
   className?: string;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -98,12 +111,13 @@ export function FoldingLogo({
     <span
       data-name={name}
       data-animate={animate ? undefined : "false"}
+      data-start-target={startTarget ? "" : undefined}
       data-testid="folding-logo"
       style={style}
       className={cn(
         "group/logo relative block h-(--logo-h) w-(--logo-mark-w) shrink-0 overflow-hidden text-ink",
         "data-[name=on]:w-(--logo-full-w) lg:data-[name=wide]:w-(--logo-full-w)",
-        "transition-[width] duration-200 ease-out motion-reduce:transition-none data-[animate=false]:transition-none",
+        "transition-[width] duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none data-[animate=false]:transition-none",
         className,
       )}
     >
@@ -152,7 +166,7 @@ export function FoldingLogo({
               "-translate-x-(--logo-slide) opacity-0",
               "group-data-[name=on]/logo:translate-x-0 group-data-[name=on]/logo:opacity-100",
               "lg:group-data-[name=wide]/logo:translate-x-0 lg:group-data-[name=wide]/logo:opacity-100",
-              "transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none",
+              "transition-[translate,opacity] duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none",
               "group-data-[animate=false]/logo:transition-none",
             )}
           />

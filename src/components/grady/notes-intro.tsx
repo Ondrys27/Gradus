@@ -16,6 +16,7 @@ import { track } from "@/lib/analytics/client";
 import { useIsPhone, useReducedMotionSafe } from "@/lib/use-media-query";
 import { Grady, GRADY_SIZES, type GradyState } from "./grady";
 import { SpeechBubble, TypedText } from "./speech-bubble";
+import { MOTION_S, TRANSITION } from "@/lib/motion";
 
 const TICK_MS = 1_000;
 
@@ -124,7 +125,7 @@ function NotesIntroCallout({ onDone }: { onDone: () => void }) {
     <motion.div
       initial={reduceMotion ? { opacity: 0 } : { opacity: 1 }}
       animate={{ opacity: 1 }}
-      exit={reduceMotion ? { opacity: 0 } : { opacity: 1, transition: { duration: 0.8 } }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 1, transition: { duration: MOTION_S.max } }}
       data-testid="notes-intro"
       className="pointer-events-auto absolute bottom-[calc(12px+64px+12px+env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] flex w-[min(380px,calc(100vw-32px))] flex-col-reverse items-start gap-1 md:bottom-[max(24px,env(safe-area-inset-bottom))] md:left-[calc(var(--app-sidebar-width,0px)+24px)] md:w-auto md:flex-row md:items-end md:gap-2 lg:left-[calc(var(--app-sidebar-width,0px)+32px)]"
     >
@@ -132,8 +133,8 @@ function NotesIntroCallout({ onDone }: { onDone: () => void }) {
       <motion.div
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
-        transition={reduceMotion ? { duration: 0 } : { delay: 0.6, duration: 0.25 }}
+        exit={{ opacity: 0, scale: 0.95, transition: TRANSITION.exit }}
+        transition={reduceMotion ? TRANSITION.none : { ...TRANSITION.enter, delay: 0.6 }}
         className="w-full origin-bottom-left md:mb-10 md:w-[340px]"
       >
         <SpeechBubble

@@ -51,7 +51,7 @@ const stop = (event: MouseEvent | TouchEvent) => event.stopPropagation();
 const keepFromDrag = { onMouseDown: stop, onTouchStart: stop } as const;
 
 const cardBase =
-  "relative flex w-56 flex-col gap-2 rounded-2xl border px-3 py-2.5 text-left transition-[border-color,opacity] duration-200";
+  "relative flex w-56 flex-col gap-2 rounded-2xl border px-3 py-2.5 text-left transition-[border-color,opacity] duration-(--motion-base)";
 
 function toBranch(node: CompanyNode): MapBranch {
   return { id: node.id, children: node.children.map(toBranch) };
@@ -408,7 +408,7 @@ function MapDragNode({
       data-map-drag={root ? undefined : id}
       aria-describedby={root ? undefined : draggable.attributes["aria-describedby"]}
       className={cn(
-        "relative transition-opacity duration-200",
+        "relative transition-opacity duration-(--motion-base)",
         !root &&
           cn(
             MAP_DRAG_NODE,

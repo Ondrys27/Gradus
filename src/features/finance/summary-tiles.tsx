@@ -33,7 +33,7 @@ export function SummaryTiles({ range }: { range: DateRange }) {
   const data = totals.data;
   return (
     <div className="flex flex-col gap-2">
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <ul data-stagger="" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {tiles.map((tile) => (
           <li key={tile.key} className="min-w-0">
             <GlowCard interactive={false} className="@container flex flex-col gap-3">

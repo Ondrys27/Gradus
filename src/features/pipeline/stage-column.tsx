@@ -19,12 +19,13 @@ import { useSetDepositStage } from "./queries";
 import { STAGE_NAME_MAX } from "./schemas";
 import { stageTone, type Deal, type Stage } from "./types";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
+import { MOTION_MS } from "@/lib/motion";
 
 /**
  * A bouncy overshoot curve so sibling stages spring into their new slot while
  * one is being dragged, instead of a plain ease.
  */
-const STAGE_TRANSITION = { duration: 320, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" };
+const STAGE_TRANSITION = { duration: MOTION_MS.slow, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" };
 
 type Props = {
   stage: Stage;

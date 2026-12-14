@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
 import { ChevronRightIcon, LockIcon, XIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { CountUp } from "@/components/ui/animated-number";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -80,13 +81,13 @@ export function LevelDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/75 md:backdrop-blur-md transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/75 md:backdrop-blur-md transition-opacity duration-(--motion-base) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           className={cn(
             "fixed inset-0 z-overlay flex flex-col overflow-y-auto overscroll-contain bg-surface outline-none",
             "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
             "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[90dvh] md:w-[min(100vw-64px,720px)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:border md:border-line-strong md:pt-0 md:pb-0 md:shadow-popover",
-            "transition-[opacity,scale] duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 md:data-ending-style:scale-95 md:data-starting-style:scale-95",
+            "transition-[opacity,scale] duration-(--motion-base) data-ending-style:opacity-0 data-starting-style:opacity-0 md:data-ending-style:scale-95 md:data-starting-style:scale-95",
           )}
         >
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/60 bg-surface/90 px-4 py-2 backdrop-blur-xl md:px-6">
@@ -126,7 +127,7 @@ function LevelHeader({ totalXp, level }: { totalXp: number; level: number }) {
         tone="teal"
       >
         <span className="flex flex-col items-center">
-          <span className="text-5xl font-black text-ink tabular-nums">{n(level)}</span>
+          <CountUp value={level} className="text-5xl font-black text-ink" />
           <span className="micro-label">{t("levelWindow.level")}</span>
         </span>
       </ProgressRing>
@@ -251,7 +252,7 @@ function EarnSection({
       {loading ? (
         <Skeleton className="h-48 rounded-2xl" />
       ) : (
-        <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <ul data-stagger="" className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           {sources.map((source) => {
             const locked = source.section !== null && !isOpen(source.section);
             return (
@@ -365,7 +366,7 @@ function NextRewards({
       ) : items.length === 0 ? (
         <p className="text-sm text-ink-muted">{t("noRewards")}</p>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul data-stagger="" className="grid gap-2 sm:grid-cols-2">
           {items.map((item) => (
             <RewardCard key={item.key} item={item} locked />
           ))}
@@ -458,7 +459,7 @@ function BadgesSection() {
       {!overview.data ? (
         <Skeleton className="h-40 rounded-2xl" />
       ) : (
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <ul data-stagger="" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {overview.data.achievements.map((badge) => {
             const has = !!badge.earnedAt;
             return (

@@ -357,7 +357,7 @@ function GalleryItem({
                     <span
                       aria-hidden
                       className={cn(
-                        "block h-2 rounded-full transition-[width,background-color] duration-300",
+                        "block h-2 rounded-full transition-[width,background-color] duration-(--motion-slow)",
                         active ? "w-5 bg-violet" : "w-2 bg-line-strong hover:bg-ink-muted",
                       )}
                     />

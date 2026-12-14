@@ -22,7 +22,8 @@ import { AppearanceSync } from "@/features/appearance/appearance-sync";
 import { useAfterContent } from "@/lib/after-content";
 import { PreviewBar } from "@/features/workers/preview/preview-bar";
 import { BottomNav } from "./bottom-nav";
-import { useClearNavigatingOnArrival, usePendingHref } from "./nav-pending";
+import { MotionSync } from "./motion-sync";
+import { useBackTransition, useClearNavigatingOnArrival, usePendingHref } from "./nav-pending";
 import { PageLockGuard } from "./page-lock-guard";
 import { PrefetchHost } from "./prefetch/prefetch-host";
 import { ScrollMemory } from "./scroll-memory";
@@ -54,9 +55,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const stage = useSession().showcase === "stage";
   // A finished showcase closes the app behind its end card (nothing calls the server any more).
   const curtain = useStage((state) => state.curtain);
-  // A menu click answers at once: while the next page is on its way the
-  // content dims a little (only after 150 ms, so a fast change never flickers).
+  // A menu click answers at once: while the next page is on its way the old
+  // page fades out under the skeleton of the new one (globals.css → Motion).
   useClearNavigatingOnArrival();
+  // Back in the browser plays the change of section the other way (35.2).
+  useBackTransition();
   const navigating = usePendingHref() !== null;
   // Grady, chat and the install tracker connect once the first page is on screen (35.1).
   const background = useAfterContent();
@@ -68,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div
             data-app-shell=""
             data-sidebar={sidebarCollapsed ? "collapsed" : "expanded"}
-            className="min-h-dvh pl-(--app-sidebar-width) transition-[padding-left] duration-200 ease-out motion-reduce:transition-none"
+            className="min-h-dvh pl-(--app-sidebar-width) transition-[padding-left] duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none"
           >
             <Sidebar />
             <div className="flex min-h-dvh min-w-0 flex-col">
@@ -76,7 +79,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <TopBar />
               <main
                 data-navigating={navigating ? "" : undefined}
-                className="mx-auto w-full max-w-6xl flex-1 transition-opacity duration-200 data-[navigating]:opacity-60 data-[navigating]:delay-150 pt-6 pr-[max(--spacing(4),env(safe-area-inset-right))] pb-[calc(12px+64px+32px+env(safe-area-inset-bottom))] pl-[max(--spacing(4),env(safe-area-inset-left))] md:pr-[max(--spacing(8),env(safe-area-inset-right))] md:pl-8 md:pt-8 md:pb-28"
+                data-vt-name="app-main"
+                className="mx-auto w-full max-w-6xl flex-1 pt-6 pr-[max(--spacing(4),env(safe-area-inset-right))] pb-[calc(12px+64px+32px+env(safe-area-inset-bottom))] pl-[max(--spacing(4),env(safe-area-inset-left))] md:pr-[max(--spacing(8),env(safe-area-inset-right))] md:pl-8 md:pt-8 md:pb-28"
               >
                 <TrialNotice />
                 <PastDueNotice />
@@ -88,6 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {background && <GradyDock />}
             <GameSessionStart />
             <AppearanceSync />
+            <MotionSync />
             {!errorShown && <OnboardingGate />}
             {!errorShown && !stage && <TutorialHost />}
             {!errorShown && !stage && (

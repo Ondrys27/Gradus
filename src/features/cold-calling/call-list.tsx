@@ -15,6 +15,7 @@ import {
 } from "@/features/contacts/types";
 import { formatPhone, telHref } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { TRANSITION } from "@/lib/motion";
 
 type Props = {
   contacts: ContactListItem[];
@@ -29,7 +30,7 @@ export function CallList({ contacts, openId, onOpen, deals }: Props) {
   const t = useTranslations("coldCalling.list");
   const country = useUserSettings().country_code;
   return (
-    <ul className="flex flex-col gap-2">
+    <ul data-stagger="" className="flex flex-col gap-2">
       <AnimatePresence initial={false}>
         {contacts.map((contact) => {
           const name = contactName(contact);
@@ -39,7 +40,7 @@ export function CallList({ contacts, openId, onOpen, deals }: Props) {
             <motion.li
               key={contact.id}
               layout="position"
-              exit={{ opacity: 0, x: 48, transition: { duration: 0.25 } }}
+              exit={{ opacity: 0, x: 48, transition: TRANSITION.exit }}
               className={cn(
                 "relative flex items-center gap-2 rounded-card border bg-surface py-2 pr-2 pl-4 transition-colors",
                 openId === contact.id ? "border-violet/60" : "border-line hover:border-line-strong",

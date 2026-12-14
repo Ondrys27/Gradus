@@ -2,15 +2,16 @@
  * How the board moves (28.6), without React: the springs, the wiggle of each
  * widget with its own phase, and a short haptic tick where the browser has one.
  */
+import { MOTION_S, SPRING } from "@/lib/motion";
 
 /** Widgets glide to a new place and morph to a new size with this spring. */
-export const LAYOUT_SPRING = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
+export const LAYOUT_SPRING = SPRING.layout;
 /** A widget flying in from the gallery, or settling after a drop. */
 export const ARRIVE_SPRING = { type: "spring", stiffness: 300, damping: 28, mass: 1 } as const;
 /** The lift of a grabbed widget. */
 export const LIFT_SPRING = { type: "spring", stiffness: 520, damping: 30 } as const;
 /** A removed widget shrinks away in this time (s). */
-export const SHRINK_SECONDS = 0.22;
+export const SHRINK_SECONDS = MOTION_S.base;
 
 /** A small stable number in [0, 1) from a widget's id (FNV-1a), the same on every render. */
 export function phaseOf(id: string): number {

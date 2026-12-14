@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
-import { animate } from "framer-motion";
 import { MinusIcon, TrendingDownIcon, TrendingUpIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,8 +9,9 @@ import { ProgressRing } from "@/components/ui/progress-ring";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toneFill, toneSoft, toneText, type Tone } from "@/components/ui/tone";
 import type { Direction } from "@/features/dashboard/dashboard-logic";
-import { formatNumber, type NumberFormat } from "@/lib/format";
-import { useFormatSettings } from "@/lib/use-format-settings";
+import type { NumberFormat } from "@/lib/format";
+import { MOTION_MS } from "@/lib/motion";
+import { CountUp } from "@/components/ui/animated-number";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -121,10 +121,10 @@ export function useAppeared() {
 }
 
 /**
- * A number that is right at once and moves only when the data changes: the
- * first paint shows the value (a widget never counts up from zero when you
- * come back to the board), a later value is reached in a short tween while
- * the digits grow a touch. Tabular figures, so nothing shifts.
+ * The number of a widget (35.2): counts up from zero when the widget first
+ * appears on screen (CountUp, in --motion-count), and when the data change
+ * runs from the old value to the new one while the digits grow a touch.
+ * Tabular figures, so nothing shifts.
  */
 export function LiveNumber({
   value,
@@ -136,48 +136,28 @@ export function LiveNumber({
   className?: string;
 }) {
   const reduceMotion = useReducedMotionSafe();
-  const settings = useFormatSettings();
-  const [display, setDisplay] = useState(value);
   const [changed, setChanged] = useState(false);
-  const current = useRef(value);
-  const first = useRef(true);
-
+  const previous = useRef(value);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      current.current = value;
-      return;
-    }
-    if (reduceMotion) {
-      current.current = value;
-      setDisplay(value);
-      return;
-    }
+    if (previous.current === value) return;
+    previous.current = value;
+    if (reduceMotion) return;
     setChanged(true);
-    const controls = animate(current.current, value, {
-      duration: 0.7,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => {
-        current.current = latest;
-        setDisplay(latest);
-      },
-      onComplete: () => setChanged(false),
-    });
-    return () => controls.stop();
+    const timer = window.setTimeout(() => setChanged(false), MOTION_MS.slow);
+    return () => window.clearTimeout(timer);
   }, [value, reduceMotion]);
 
   return (
-    <span
+    <CountUp
+      value={value}
+      format={format}
       className={cn(
-        "inline-block origin-left tabular-nums transition-transform duration-300",
+        "inline-block origin-left transition-transform duration-(--motion-slow) ease-(--ease-standard)",
         changed && "scale-[1.04]",
         className,
       )}
       data-live=""
-    >
-      <span aria-hidden>{formatNumber(display, format, settings)}</span>
-      <span className="sr-only">{formatNumber(value, format, settings)}</span>
-    </span>
+    />
   );
 }
 
@@ -488,7 +468,7 @@ export function Columns({
           <span key={index} className="flex h-full min-w-0 flex-1 items-end justify-center">
             <span
               className={cn(
-                "w-full max-w-6 rounded-t-[4px] transition-[height] duration-700 ease-out",
+                "w-full max-w-6 rounded-t-[4px] transition-[height] duration-(--motion-count) ease-out",
                 index === current ? toneFill[tone] : cn(toneFill[tone], "opacity-35"),
               )}
               style={{
@@ -584,7 +564,7 @@ export function Bar({
       <div className="h-1.5 overflow-hidden rounded-full bg-surface-hover" aria-hidden>
         <span
           className={cn(
-            "block h-full rounded-full transition-[width] duration-700 ease-out",
+            "block h-full rounded-full transition-[width] duration-(--motion-count) ease-out",
             toneFill[tone],
           )}
           style={{ width: appeared ? `${Math.max(2, Math.min(1, ratio) * 100)}%` : "2%" }}

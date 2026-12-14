@@ -10,6 +10,7 @@ import { pwaMetadata } from "@/features/pwa/metadata";
 import { PwaRuntime } from "@/features/pwa/pwa-runtime";
 import { withoutNamespaces } from "@/i18n/client-messages";
 import { APP_NAME } from "@/lib/constants";
+import type { MotionLevel } from "@/lib/motion-level";
 import { DEFAULT_THEME, isThemeKey, THEME_COOKIE } from "@/lib/themes";
 
 /** Title template and description of the app and the sign-in pages, and the installed app (32.5). */
@@ -31,6 +32,7 @@ export async function AppRoot({
   backdrop = "app",
   appearance,
   omitMessages,
+  motion,
 }: {
   children: ReactNode;
   /** "app" draws the grid and the glows; "plain" is the bare canvas (the administration). */
@@ -43,6 +45,8 @@ export async function AppRoot({
   appearance?: AppearanceView;
   /** Namespaces the browser never needs here (the app leaves out the administration's, 35.1). */
   omitMessages?: readonly string[];
+  /** The level of motion of the first paint (35.2), from the account or its cookie. */
+  motion?: MotionLevel;
 }) {
   const [locale, messages, timeZone, cookieStore] = await Promise.all([
     getLocale(),
@@ -60,6 +64,7 @@ export async function AppRoot({
       theme={theme}
       appearance={appearance ? { style: appearance.style, attrs: appearance.attrs } : undefined}
       backdrop={backdrop}
+      motion={motion}
     >
       <IntlProvider
         locale={locale}

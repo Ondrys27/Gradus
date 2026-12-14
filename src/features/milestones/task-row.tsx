@@ -33,6 +33,7 @@ import type { Task } from "./types";
 import { TaskBadges } from "@/features/task-collab/task-badges";
 import type { TaskBadge } from "@/features/task-collab/types";
 import { ViaBadge } from "@/features/task-collab/via-badge";
+import { TRANSITION } from "@/lib/motion";
 
 export type TaskHandlers = {
   tasks: Task[];
@@ -73,7 +74,7 @@ export type TaskHandlers = {
 /** The direction of ⌘/Ctrl + an arrow, or null for any other key; the same as in the map. */
 export { moveDirectionOf };
 
-const MOVE = { duration: 0.32, ease: [0.16, 1, 0.3, 1] } as const;
+const MOVE = TRANSITION.slow;
 
 type RowProps = {
   row: FlatTask;
@@ -160,7 +161,7 @@ export function TaskRow({
         transition={MOVE}
         style={{ marginLeft: depth * indent }}
         className={cn(
-          "flex min-h-11 items-center gap-1 rounded-xl pr-1 transition-[opacity,box-shadow] duration-150 hover:bg-surface-hover motion-reduce:transition-none",
+          "flex min-h-11 items-center gap-1 rounded-xl pr-1 transition-[opacity,box-shadow] duration-(--motion-fast) hover:bg-surface-hover motion-reduce:transition-none",
           !handlers.readOnly &&
             !handlers.noDrag &&
             "cursor-grab touch-manipulation select-none [-webkit-touch-callout:none]",

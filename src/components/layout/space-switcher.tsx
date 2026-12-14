@@ -89,7 +89,7 @@ export function SpaceSwitcher({ className }: { className?: string }) {
           <Menu.Popup
             className={cn(
               "w-72 origin-(--transform-origin) rounded-xl border border-line-strong bg-surface p-1.5 shadow-popover outline-none",
-              "transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+              "transition-[opacity,scale] duration-(--motion-fast) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             )}
           >
             <p className="micro-label px-3 py-1.5">{t("switcher.title")}</p>

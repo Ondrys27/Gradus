@@ -40,7 +40,7 @@ export function SelectContent({ className, children, ...props }: SelectPrimitive
           data-slot="select-content"
           className={cn(
             "max-h-(--available-height) w-(--anchor-width) min-w-40 origin-(--transform-origin) overflow-y-auto rounded-xl border border-line-strong bg-surface p-1.5 shadow-popover outline-none",
-            "transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+            "transition-[opacity,scale] duration-(--motion-fast) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             className,
           )}
           {...props}

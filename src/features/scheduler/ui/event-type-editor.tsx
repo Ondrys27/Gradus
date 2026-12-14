@@ -119,11 +119,11 @@ export function EventTypeEditor(props: Props) {
   return (
     <Dialog.Root open={props.open} onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/70 md:backdrop-blur-sm transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-overlay max-md:bg-canvas/85 bg-canvas/70 md:backdrop-blur-sm transition-opacity duration-(--motion-base) data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup
           className={cn(
             "fixed z-overlay flex flex-col overflow-hidden bg-surface shadow-popover outline-none",
-            "transition-[opacity,scale,translate] duration-200 motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0",
+            "transition-[opacity,scale,translate] duration-(--motion-base) motion-reduce:transition-none data-ending-style:opacity-0 data-starting-style:opacity-0",
             isPhone
               ? "inset-0 pt-[env(safe-area-inset-top)] data-ending-style:translate-y-4 data-starting-style:translate-y-4"
               : "top-1/2 left-1/2 h-[min(90dvh,860px)] w-[min(100vw-32px,880px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-line-strong data-ending-style:scale-[0.98] data-starting-style:scale-[0.98]",

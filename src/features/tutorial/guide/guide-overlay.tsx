@@ -296,7 +296,7 @@ function DoLayer(props: LayerProps & { done: boolean; present: boolean }) {
           }}
           transition={spring}
           className={cn(
-            "pointer-events-none fixed z-nav rounded-2xl border-2 shadow-[0_0_0_4px] transition-colors duration-300",
+            "pointer-events-none fixed z-nav rounded-2xl border-2 shadow-[0_0_0_4px] transition-colors duration-(--motion-slow)",
             done ? "border-green/80 shadow-green/15" : "border-teal/70 shadow-teal/15",
             !done && !reduceMotion && "animate-pulse",
           )}
@@ -394,7 +394,7 @@ function Progress({ run, inline = false }: { run: GuideRun; inline?: boolean }) 
         inline ? "mb-2 h-1 w-full overflow-hidden rounded-full bg-line" : "absolute inset-x-0 top-0 h-1 bg-line/60",
       )}
     >
-      <div className="h-full bg-teal transition-[width] duration-300" style={{ width: `${Math.round(share * 100)}%` }} />
+      <div className="h-full bg-teal transition-[width] duration-(--motion-slow)" style={{ width: `${Math.round(share * 100)}%` }} />
     </div>
   );
 }

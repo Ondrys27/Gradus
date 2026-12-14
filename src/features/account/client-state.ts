@@ -2,6 +2,7 @@
 
 import type { QueryClient } from "@tanstack/react-query";
 import { resetAnimationsPreference } from "@/lib/animation-preference";
+import { MOTION_COOKIE, START_COOKIE } from "@/lib/motion-level";
 import { resetSoundPreference } from "@/lib/sound-preference";
 import { stopTracking } from "@/lib/analytics/client";
 import { loginPath } from "@/lib/auth/routes";
@@ -21,6 +22,9 @@ export function clearClientState(queryClient: QueryClient) {
   queryClient.cancelQueries();
   resetSoundPreference();
   resetAnimationsPreference();
+  // The next account starts with the mark and its own level of motion (35.2).
+  document.cookie = `${START_COOKIE}=; path=/; max-age=0; samesite=lax`;
+  document.cookie = `${MOTION_COOKIE}=; path=/; max-age=0; samesite=lax`;
   try {
     window.sessionStorage.clear();
     for (const key of Object.keys(window.localStorage)) {

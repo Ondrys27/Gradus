@@ -13,6 +13,7 @@ import { SearchIconButton, SearchTrigger } from "@/features/search/search-trigge
 import { GuideButton } from "@/features/tutorial/guide/guide-button";
 import { useAnimationsEnabled } from "@/lib/animation-preference";
 import { formatNumber } from "@/lib/format";
+import { TRANSITION } from "@/lib/motion";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { AccountMenu } from "./account-menu";
@@ -72,7 +73,10 @@ export function TopBar() {
   }, [pulse]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/50 bg-canvas/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+    <header
+      data-vt-name="app-topbar"
+      className="sticky top-0 z-30 border-b border-line/50 bg-canvas/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl"
+    >
       <SpaceStripe />
       <div className="relative flex h-18 items-center gap-2 pr-[max(--spacing(4),env(safe-area-inset-right))] pl-[max(--spacing(4),env(safe-area-inset-left))] md:grid md:grid-cols-[1fr_minmax(0,480px)_1fr] md:gap-4 md:pr-[max(--spacing(8),env(safe-area-inset-right))] md:pl-8">
         <Link
@@ -80,7 +84,7 @@ export function TopBar() {
           aria-label={t("home")}
           className="grid size-11 shrink-0 place-items-center rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
         >
-          <Logo className="h-6" />
+          <Logo className="h-6" startTarget />
         </Link>
         {/* Under 400 px the row would push the page wider (31.2). */}
         <BetaBadge className="-ml-1 max-[399px]:hidden md:hidden" />
@@ -97,7 +101,7 @@ export function TopBar() {
               {/* A phone has room for the level only; the streak is in the level window. */}
               <motion.span
                 animate={{ scale: !reduceMotion && pulse === "streak" ? [1, 1.18, 1] : 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                transition={TRANSITION.count}
                 className="hidden h-9 items-center gap-1.5 rounded-full md:inline-flex border border-gold/40 bg-gold/10 px-3 text-sm font-semibold text-gold shadow-[0_0_18px_-6px_var(--color-gold)]"
                 title={streakLabel}
               >
@@ -134,7 +138,7 @@ export function TopBar() {
                 transition={
                   levelUnseen && !reduceMotion
                     ? { duration: 1.4, ease: "easeInOut", repeat: Infinity }
-                    : { duration: 0.5, ease: "easeOut" }
+                    : TRANSITION.count
                 }
                 className={cn(
                   "relative inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-teal/40 bg-teal/10 px-3 text-sm font-semibold text-teal shadow-[0_0_18px_-6px_var(--color-teal)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-9",
