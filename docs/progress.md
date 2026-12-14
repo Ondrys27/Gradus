@@ -201,6 +201,18 @@ Formát: `- [ ] ID | agent | požadavek`
 - [ ] 35.2 | designer |
 - [ ] K35 | reviewer |
 - [ ] STOP | Konec fáze 35. Přečti tabulku před/po v docs/rychlost/po.md. Zavři a otevři aplikaci (start s logem), proklikej rychle všechny sekce na počítači i na telefonu, otevři a zavři obchod, sleduj čísla na přehledu a ve financích. Zkus v Nastavení → Vzhled → Pohyb všechny tři režimy. Porovnej s videem z Instagramu a napiš, co má být rychlejší, pomalejší nebo jinak. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
+- [ ] 36.1 | architect |
+- [ ] 36.2 | builder |
+- [ ] 36.3 | builder |
+- [ ] 36.4 | architect | env: RESEND_API_KEY
+- [ ] 36.5 | architect |
+- [ ] 36.6 | architect |
+- [ ] 36.7 | builder |
+- [ ] 36.8 | builder |
+- [ ] 36.9 | designer |
+- [ ] 36.10 | designer |
+- [ ] K36 | reviewer |
+- [ ] STOP | Konec fáze 36. Kontakty: dej jednomu pracovníkovi rozsah „Jen své", přiděl mu 15 kontaktů a přes „Zobrazit jako…" ověř, že vidí jen je; vyfiltruj tabulku podle města a seřaď podle posledního kontaktu. Zkus z Clauda: „nahraj tyhle kontakty a vlastníkem bude Honzík". Ceníky: v Pipeline vytvoř ceník, vlož do něj řádky z Excelu. Nabídky: z obchodu vytvoř nabídku z ceníku se slevou, pošli si ji e-mailem, otevři odkaz v anonymním okně, přijmi ji a vystav z ní fakturu. Firmy: založ druhou vlastní firmu, přepni se, zkus „Všechny firmy" v úkolech. Přečti docs/vic-firem.md a docs/ucesani.md a rozhodni, co z učesání udělat. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
 - [ ] 23.4 | RUČNĚ | Spuštění prodeje podle docs/spusteni.md: Vercel Pro, ověřený Stripe účet, live klíče a webhook ve Vercelu (Production), Invoicing s patičkou „Nejsem plátce DPH.", doplněné [DOPLNIT] v podmínkách, SMTP a potvrzení e-mailu v Supabase, PUBLIC_SIGNUP_ENABLED=true. Udělej jeden ostrý nákup vlastní kartou a vrať si peníze. Pak tuhle položku zaškrtni.
 - [ ] 7.1 | RUČNĚ | Aplikace běží na Vercel Hobby a každý push na main se nasadí sám. Až budeš mít doménu: nastav ji ve Vercelu, změň NEXT_PUBLIC_SITE_URL ve Vercelu, uprav Site URL a Redirect URLs v Supabase → URL Configuration a dej Redeploy. Projdi produkci v anonymním okně a pak tuhle položku zaškrtni ručně.
 
