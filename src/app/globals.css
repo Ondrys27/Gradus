@@ -325,16 +325,17 @@ html[data-motion="reduced"] [data-words] > span {
 html[data-motion="reduced"] [data-fill] {
   animation: none;
 }
+/* The OS's "reduce motion" from the first paint on; the showcase stage (27.4) plays in full regardless. */
 @media (prefers-reduced-motion: reduce) {
-  html[data-motion="full"] [data-reveal],
-  html[data-motion="full"] [data-stagger] > *,
-  html[data-motion="full"] [data-words] > span {
+  html[data-motion="full"]:not([data-showcase]) [data-reveal],
+  html[data-motion="full"]:not([data-showcase]) [data-stagger] > *,
+  html[data-motion="full"]:not([data-showcase]) [data-words] > span {
     animation-name: motion-fade;
     animation-delay: 0s;
     animation-duration: var(--motion-fast);
   }
-  html[data-motion="full"] [data-fill],
-  html[data-motion="full"] [data-app-start] {
+  html[data-motion="full"]:not([data-showcase]) [data-fill],
+  html[data-motion="full"]:not([data-showcase]) [data-app-start] {
     animation: none;
     display: none;
   }
@@ -363,6 +364,14 @@ html[data-motion="off"] [data-app-start] {
  */
 @view-transition {
   navigation: none;
+}
+/*
+ * The overlay of snapshots would take every click while the change plays
+ * (a quick second click in the menu landed on <html> and was lost): clicks
+ * pass through to the live page underneath, which already stands there.
+ */
+::view-transition {
+  pointer-events: none;
 }
 /*
  * Named only while a transition runs (html[data-vt], set before the capture):

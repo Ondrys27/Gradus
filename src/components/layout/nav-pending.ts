@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { sectionTransition } from "./view-transition";
 
@@ -68,12 +68,21 @@ export function usePendingHref(): string | null {
  * the view transition around it and marks the page as on its way.
  */
 export function useBackTransition() {
+  // The page on screen: the address already says where the browser goes when
+  // popstate fires, so arrival is when React has drawn the new path.
+  const pathname = usePathname();
+  const shown = useRef(pathname);
+  useEffect(() => {
+    shown.current = pathname;
+  }, [pathname]);
   useEffect(() => {
     const onPop = () => {
-      const from = window.location.pathname + window.location.search;
+      const to = pathOf(window.location.pathname);
+      // Back within a section (a detail in `?task=`, a tab) is not a change of section.
+      if (!shouldMarkPending(shown.current, to)) return;
       sectionTransition(
         () => undefined,
-        () => window.location.pathname + window.location.search !== from,
+        () => pathOf(shown.current) === to,
         "back",
       );
     };

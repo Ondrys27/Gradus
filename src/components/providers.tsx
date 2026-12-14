@@ -6,6 +6,7 @@ import { MotionConfig } from "framer-motion";
 import { CelebrationProvider } from "@/components/celebration/celebration-provider";
 import { scheduleTaskEmails } from "@/features/task-collab/dispatch-client";
 import { holdUntilContent } from "@/lib/content-hydrated";
+import { useMotionLevel } from "@/lib/motion-preference";
 
 /** How long read data counts as fresh (no new request at all). */
 export const QUERY_STALE_MS = 60_000;
@@ -13,6 +14,7 @@ export const QUERY_STALE_MS = 60_000;
 export const QUERY_CACHE_MS = 30 * 60_000;
 
 export function Providers({ children }: { children: ReactNode }) {
+  const motion = useMotionLevel();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -37,8 +39,10 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   return (
-    // Safety net: Framer Motion drops transform animations when the OS asks for reduced motion.
-    <MotionConfig reducedMotion="user">
+    // Safety net: Framer Motion drops transform and layout animations when the
+    // OS asks for reduced motion, and always when the person chose "off" (35.2);
+    // "subtle" keeps the small motion (the gliding tab, a tick) the level allows.
+    <MotionConfig reducedMotion={motion === "off" ? "always" : "user"}>
       <QueryClientProvider client={queryClient}>
         <CelebrationProvider>{children}</CelebrationProvider>
       </QueryClientProvider>

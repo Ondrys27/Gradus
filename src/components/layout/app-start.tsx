@@ -6,6 +6,7 @@ import { MARK } from "@/components/brand/logo-geometry";
 import { whenContentHydrated } from "@/lib/content-hydrated";
 import { APP_START_MS, EASE, MOTION_MS } from "@/lib/motion";
 import { START_COOKIE } from "@/lib/motion-level";
+import { motionLevel } from "@/lib/motion-preference";
 
 /**
  * The start of the app (35.2): a plate in the canvas colour over the page,
@@ -86,6 +87,27 @@ export function typicalFps(frameTimes: number[]): number {
   return median > 0 ? 1000 / median : 60;
 }
 
+/** The flight and the circle never shrink below this share of their length. */
+export const MIN_BEAT_SHARE = 0.5;
+
+/**
+ * The flight and the circle (ms) that still fit in `remainingMs`, the time
+ * left of `MOTION_MS.appStart` since the plate was first painted: in full
+ * when there is room, shorter in proportion (never below half) when the
+ * page came late, so the whole start stays within its 1.1 s.
+ */
+export function startBeats(remainingMs: number): { fly: number; reveal: number } {
+  const full = APP_START_MS.fly + APP_START_MS.reveal;
+  const share = Math.min(1, Math.max(MIN_BEAT_SHARE, remainingMs / full));
+  return { fly: Math.round(APP_START_MS.fly * share), reveal: Math.round(APP_START_MS.reveal * share) };
+}
+
+/** When the plate was first on screen: the first paint of the document (the server draws it). */
+function platePaintedAt(fallback: number): number {
+  const paint = performance.getEntriesByType?.("paint").find((entry) => entry.name === "first-paint");
+  return paint ? Math.min(paint.startTime, fallback) : fallback;
+}
+
 export function writeStartCookie() {
   document.cookie = `${START_COOKIE}=1; path=/; max-age=${START_COOKIE_MAX_AGE_S}; samesite=lax`;
 }
@@ -112,12 +134,21 @@ export function AppStart() {
   const plate = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
   const flight = useRef<string | null>(null);
+  const beats = useRef<{ fly: number; reveal: number }>({ fly: APP_START_MS.fly, reveal: APP_START_MS.reveal });
 
   useEffect(() => {
     writeStartCookie();
+    // The server only knows the chosen level; the OS's "reduce motion" lowers
+    // it here (the stylesheet already hides the plate): no start, and the
+    // mark of the menu must not wait hidden for a flight that never comes.
+    if (motionLevel() !== "full") {
+      setPhase("done");
+      return;
+    }
     const root = document.documentElement;
     root.dataset.appStartHide = "";
     const mountedAt = performance.now();
+    const deadline = platePaintedAt(mountedAt) + MOTION_MS.appStart;
     let cancelled = false;
     let timer: number | null = null;
     let controls: { stop: () => void } | null = null;
@@ -148,16 +179,16 @@ export function AppStart() {
       }
       if (!node || !supportsHole()) {
         if (node) {
-          node.style.transition = `opacity ${APP_START_MS.reveal}ms linear`;
+          node.style.transition = `opacity ${beats.current.reveal}ms linear`;
           node.style.opacity = "0";
         }
-        timer = window.setTimeout(finish, APP_START_MS.reveal);
+        timer = window.setTimeout(finish, beats.current.reveal);
         return;
       }
       const full = fullRadius(cx, cy, size) + 2;
       const frameTimes: number[] = [];
       controls = animate(0, full, {
-        duration: APP_START_MS.reveal / 1000,
+        duration: beats.current.reveal / 1000,
         ease: EASE.enter,
         onUpdate: (r) => {
           frameTimes.push(performance.now());
@@ -178,12 +209,14 @@ export function AppStart() {
 
     const fly = () => {
       if (cancelled) return;
+      // A page that came late shortens the rest; nothing ever waits longer.
+      beats.current = startBeats(deadline - performance.now());
       const target = visibleTarget();
       const markNode = mark.current;
       if (target && markNode) {
         flight.current = flightTo(target, viewport(), PLATE_MARK_HEIGHT);
         setPhase("fly");
-        timer = window.setTimeout(reveal, APP_START_MS.fly);
+        timer = window.setTimeout(reveal, beats.current.fly);
       } else {
         reveal();
       }
@@ -226,7 +259,8 @@ export function AppStart() {
   const style = {
     "--start-rise": `${APP_START_MS.stepRise}ms`,
     "--start-step": `${APP_START_MS.stepDelay}ms`,
-    "--start-fly": `${APP_START_MS.fly}ms`,
+    // Set by the effect just before the phase that draws the flight.
+    "--start-fly": `${beats.current.fly}ms`,
   } as CSSProperties;
   const markStyle: CSSProperties =
     phase !== "rise" && flight.current ? { transform: flight.current } : {};

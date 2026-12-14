@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession, useUpdateSettings, useUserSettings } from "@/features/account/queries";
 import { track } from "@/lib/analytics/client";
@@ -47,16 +47,31 @@ function writeLocal(userId: string, level: MotionLevel) {
 export const motionKey = (userId: string) => ["account", userId, "motion"] as const;
 
 /**
+ * The level the server painted the page with (the cookie, else the account's
+ * settings; (app)/layout.tsx). The first render in the browser starts from
+ * it too: this device's copy in localStorage is not on the server, and a
+ * choice that differs from it (the settings page after a reload) broke the
+ * hydration of the page.
+ */
+const PaintedMotion = createContext<MotionLevel | null>(null);
+
+export function PaintedMotionProvider({ level, children }: { level: MotionLevel; children: ReactNode }) {
+  return createElement(PaintedMotion.Provider, { value: level }, children);
+}
+
+/**
  * The chosen level: the database once it stores it, this device's copy
- * before that, the old switch "Animations" when there is neither. Applied to
- * the page as soon as it is known.
+ * before that, the old switch "Animations" when there is neither; the level
+ * the page was painted with until the first answer. Applied to the page as
+ * soon as it is known.
  */
 export function useMotionSetting(): { level: MotionLevel; setLevel: (level: MotionLevel) => void } {
   const { user } = useSession();
   const settings = useUserSettings();
   const queryClient = useQueryClient();
   const updateSettings = useUpdateSettings();
-  const fallback = settingsMotionLevel(settings);
+  const painted = useContext(PaintedMotion);
+  const fallback = painted ?? settingsMotionLevel(settings);
 
   const { data } = useQuery({
     queryKey: motionKey(user.id),
@@ -71,8 +86,8 @@ export function useMotionSetting(): { level: MotionLevel; setLevel: (level: Moti
       }
       return readLocalMotion(user.id) ?? fallback;
     },
-    // Known at once from this device; the server corrects it quietly.
-    initialData: () => (typeof window === "undefined" ? undefined : (readLocalMotion(user.id) ?? undefined)),
+    // Until the answer comes, the level the page was painted with (the same
+    // on the server and in the browser); the server corrects it quietly.
     staleTime: 5 * 60_000,
   });
 

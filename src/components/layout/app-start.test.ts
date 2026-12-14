@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { flightTo, fullRadius, holePath, markBox, typicalFps } from "./app-start";
+import { APP_START_MS } from "@/lib/motion";
+import { flightTo, fullRadius, holePath, markBox, startBeats, typicalFps } from "./app-start";
 
 describe("the start of the app", () => {
   it("finds the three steps inside a lockup", () => {
@@ -34,5 +35,13 @@ describe("the start of the app", () => {
     const weak = [0, 40, 80, 120, 160, 200, 240];
     expect(typicalFps(weak)).toBe(25);
     expect(typicalFps([0, 16])).toBe(60);
+  });
+
+  it("shortens the flight and the circle when the page came late, never below half", () => {
+    expect(startBeats(5_000)).toEqual({ fly: APP_START_MS.fly, reveal: APP_START_MS.reveal });
+    const total = APP_START_MS.fly + APP_START_MS.reveal;
+    const late = startBeats(total * 0.8);
+    expect(late.fly + late.reveal).toBeLessThanOrEqual(Math.ceil(total * 0.8) + 1);
+    expect(startBeats(0)).toEqual({ fly: APP_START_MS.fly / 2, reveal: APP_START_MS.reveal / 2 });
   });
 });

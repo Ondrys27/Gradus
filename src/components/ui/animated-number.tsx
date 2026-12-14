@@ -72,14 +72,19 @@ export function CountUp({ value, format, duration = MOTION_S.count, from, render
     return () => observer.disconnect();
   }, []);
 
+  // A format written inline is a new object on every render: the count depends
+  // on what it says, so a re-render of the parent never restarts it.
+  const formatKey = format ? JSON.stringify(format) : "";
+  const step = countStep(value, format);
+
   useEffect(() => {
     if (!seen) return;
-    if (reduceMotion) {
+    if (reduceMotion || current.current === value) {
       current.current = value;
       setDisplay(value);
+      firstRun.current = false;
       return;
     }
-    const step = countStep(value, format);
     const seconds = firstRun.current ? duration : Math.min(duration, MOTION_S.slow);
     firstRun.current = false;
     const controls = animate(current.current, value, {
@@ -95,7 +100,7 @@ export function CountUp({ value, format, duration = MOTION_S.count, from, render
       },
     });
     return () => controls.stop();
-  }, [value, duration, reduceMotion, seen, format]);
+  }, [value, duration, reduceMotion, seen, step, formatKey]);
 
   const shown = seen && !reduceMotion ? display : value;
   const text = (n: number) => (render ? render(n) : formatNumber(n, format, settings));

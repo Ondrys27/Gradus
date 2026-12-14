@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isMotionLevel, MOTION_LEVELS } from "@/lib/motion-level";
+import { MOTION_LEVELS, settingsMotionLevel } from "@/lib/motion-level";
 import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -31,13 +31,15 @@ export async function GET() {
   if (!ctx) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const { data, error } = await ctx.supabase
     .from("user_settings")
-    .select("motion_level")
+    .select("motion_level, animations_enabled")
     .eq("user_id", ctx.userId)
     .maybeSingle();
-  if (error || !data || !isMotionLevel(data.motion_level)) {
+  if (error || !data) {
     return NextResponse.json({ level: "full", stored: false }, { headers: noStore });
   }
-  return NextResponse.json({ level: data.motion_level, stored: true }, { headers: noStore });
+  // The column defaults to 'full': an account that switched "Animations" off
+  // before 35.2 and has not chosen since keeps "reduced" (motion-level.ts).
+  return NextResponse.json({ level: settingsMotionLevel(data), stored: true }, { headers: noStore });
 }
 
 export async function POST(request: Request) {

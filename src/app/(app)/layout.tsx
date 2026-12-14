@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AppStart } from "@/components/layout/app-start";
 import { initialAppearance } from "@/features/appearance/server/initial-appearance";
 import { loadAccount } from "@/features/account/load-account";
+import { PaintedMotionProvider } from "@/features/appearance/motion-setting";
 import { SessionProvider } from "@/features/account/session-provider";
 import { getLocale } from "next-intl/server";
 import { loginPath } from "@/lib/auth/routes";
@@ -31,7 +32,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppRoot appearance={appearance} omitMessages={APP_OMITTED_NAMESPACES} motion={motion}>
       <SessionProvider initial={account}>
-        <AppShell>{children}</AppShell>
+        <PaintedMotionProvider level={motion}>
+          <AppShell>{children}</AppShell>
+        </PaintedMotionProvider>
         {start && <AppStart />}
       </SessionProvider>
     </AppRoot>

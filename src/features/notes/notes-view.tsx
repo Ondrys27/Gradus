@@ -1,5 +1,6 @@
 "use client";
 
+import { pathOf, readPendingHref } from "@/components/layout/nav-pending";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -221,11 +222,15 @@ export function NotesView() {
   const selectedListed = !!selectedId && !!listed?.some((n) => n.id === selectedId);
   useEffect(() => {
     if (isPhone || trashOpen || !listed) return;
+    // The user is already leaving for another section: picking a note now
+    // would replace that navigation and bring them back here.
+    const leaving = readPendingHref();
+    if (leaving && leaving !== pathOf(pathname)) return;
     if (selectedId && (selectedListed || note.isPending || note.data)) return;
     const first = listed[0];
     if (first) select(first.id);
     else if (selectedId) select(null);
-  }, [isPhone, trashOpen, listed, selectedId, selectedListed, note.isPending, note.data, select]);
+  }, [isPhone, trashOpen, listed, selectedId, selectedListed, note.isPending, note.data, select, pathname]);
 
   // A note left without any text goes away when the user moves on, like Apple Notes.
   const previousId = useRef<string | null>(selectedId);
