@@ -43,8 +43,10 @@ LOG=".noc/$(date +%F_%H%M).log"
 MAX_ITEMS=20        # pojistka: víc položek za jednu noc nepustí
 MAX_STUCK=3         # kolikrát po sobě smí běh skončit bez posunu
 WAIT_STUCK=600      # po neúspěšném běhu počká 10 minut
-MAX_LIMIT_WAITS=14  # vyčerpaný limit předplatného: čeká po 30 min, nejvýš 7 hodin v kuse (po hotové položce znovu od nuly)
+MAX_LIMIT_WAITS=14  # vyčerpaný limit předplatného: čeká po 30 min, nejvýš 7 hodin v kuse (po hotové položce nebo po běhu, který opravdu pracoval, znovu od nuly)
 WAIT_LIMIT=1800
+WORKED_SECONDS=600  # běh delší než 10 minut pracoval, limit se tedy mezitím obnovil
+MAX_WAITS_ITEM=40   # pojistka: kolikrát smí čekat na limit u jedné položky celkem (20 hodin)
 
 # Claude Code má jet z předplatného Max, ne z API kreditů Gradyho.
 unset ANTHROPIC_API_KEY
@@ -107,6 +109,7 @@ try_migrate() {
 log "Začátek nočního běhu."
 stuck=0
 limit_waits=0
+item_waits=0
 done_items=0
 RUN_OUT=".noc/posledni-beh.txt"
 
@@ -139,12 +142,19 @@ PYEOF
   if try_migrate; then log "Migrace spuštěná předem, Claude položku rovnou dokončí."; fi
 
   log "Spouštím: $next"
+  started=$(date +%s)
   claude -p "$PROMPT" --permission-mode auto --permission-prompts none >"$RUN_OUT" 2>&1
   code=$?
+  ran=$(( $(date +%s) - started ))
   cat "$RUN_OUT" >>"$LOG"
 
   if [ "$(first_open)" = "$next" ] && grep -qiE "hit your .*limit|usage limit|session limit|rate limit" "$RUN_OUT"; then
+    [ "$ran" -ge "$WORKED_SECONDS" ] && limit_waits=0
     limit_waits=$((limit_waits + 1))
+    item_waits=$((item_waits + 1))
+    if [ "$item_waits" -gt "$MAX_WAITS_ITEM" ]; then
+      log "Položka čekala na limit už ${MAX_WAITS_ITEM}krát a pořád není hotová, končím."; break
+    fi
     if [ "$limit_waits" -gt "$MAX_LIMIT_WAITS" ]; then
       log "Limit předplatného se neobnovil ani po 7 hodinách, končím."; break
     fi
@@ -169,6 +179,7 @@ PYEOF
   else
     stuck=0
     limit_waits=0
+    item_waits=0
     done_items=$((done_items + 1))
     log "Hotovo: $next"
   fi
