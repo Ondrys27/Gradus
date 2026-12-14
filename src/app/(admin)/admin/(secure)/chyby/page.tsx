@@ -703,7 +703,7 @@ async function AfterDeployment({
       {deploy ? (
         <AdminViewLink
           href={`${ADMIN_PATH}/audit?deploy=${deploy.version}`}
-          className="font-mono text-violet underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center font-mono text-violet underline-offset-4 hover:underline mouse:min-h-0"
         >
           {t("deploy.link", { version: deploy.version })}
         </AdminViewLink>
