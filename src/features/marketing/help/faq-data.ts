@@ -19,9 +19,10 @@ const UI_KEYS = new Set(UI_MAP.filter((element) => !isAdminGuideSection(element.
  * structured data: only what an administrator published, the corrected
  * version when there is one, steps as sentences. In production never an
  * entry only internal accounts asked (an e2e test). Cached for an hour and
- * revalidated on every change in the administration.
+ * revalidated on every change in the administration. Throws when the questions
+ * cannot be read, so a failure is never cached.
  */
-export const loadPublishedFaq = unstable_cache(
+const readPublishedFaq = unstable_cache(
   async (locale: SiteLocale): Promise<PublicFaq[]> => {
     let query = createAdminClient()
       .from("guide_faq")
@@ -32,10 +33,7 @@ export const loadPublishedFaq = unstable_cache(
       .limit(300);
     if (process.env.VERCEL_ENV === "production") query = query.eq("internal_only", false);
     const { data, error } = await query;
-    if (error) {
-      console.error("[help] published questions not read", error.message);
-      return [];
-    }
+    if (error) throw new Error(`published questions: ${error.message}`);
     const t = serverTranslator(locale);
     const nameOf = (key: string) => {
       const id = `tutorial.ui.${key}.name`;
@@ -60,3 +58,17 @@ export const loadPublishedFaq = unstable_cache(
   ["guide-faq-published"],
   { tags: [GUIDE_FAQ_TAG], revalidate: 3600 },
 );
+
+/**
+ * The published questions, or none when the database cannot be read: the page
+ * then shows its empty state and a build never fails on it (a Vercel preview
+ * has no database key).
+ */
+export async function loadPublishedFaq(locale: SiteLocale): Promise<PublicFaq[]> {
+  try {
+    return await readPublishedFaq(locale);
+  } catch (error) {
+    console.error("[help] published questions unavailable, showing none", error);
+    return [];
+  }
+}
