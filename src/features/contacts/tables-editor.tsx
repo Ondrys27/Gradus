@@ -243,6 +243,7 @@ function TableCard({
             variant="outline"
             size="sm"
             data-testid="contact-field-add-top"
+            className="max-sm:min-w-11"
             aria-label={t("addQuestionNamed", { name: table.name })}
             onClick={() => {
               setOpen(true);
