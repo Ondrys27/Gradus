@@ -54,6 +54,7 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Finance: měsíc a souhrny | `finance_month` | finance.summaries | read | ne | ano | ne |
 | Faktury po splatnosti | `list_overdue_invoices` | invoices.view | read | ne | ano | ne |
 | Kontakty / Cold Calling: tabulky | `list_contact_tables` | contacts.view | read | ne | ano | ano |
+| Kontakty / Cold Calling: seznam s řazením a filtry | `list_contacts` | contacts.view | read | ne | ano | ano |
 | Výběr „Kdo“ u úkolu | `list_people` | tasks.view | read | ne | ano | ano |
 | Úkoly: moje úkoly z milníků / úkoly člověka napříč milníky | `list_assigned_tasks` | tasks.view | read | ne | ano | ano |
 | Nový milník (i s úkoly) | `create_milestone` | milestones.update | write | ano | ano | ano |

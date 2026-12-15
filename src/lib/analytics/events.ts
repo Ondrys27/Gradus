@@ -828,6 +828,12 @@ export const EVENTS = {
     count: count(100_000),
     where: oneOf(["contacts", "detail", "grady", "mcp"]),
   }),
+  /** The sort, filter or columns of a contact list changed (36.2): what and where, never values. */
+  contact_view_changed: event("contacts", "client", true, {
+    kind: oneOf(["sort", "filter", "quick", "columns", "clear"]),
+    where: oneOf(["contacts", "calling"]),
+    conditions: count(20),
+  }),
   /** A file (or a tool call) of contacts imported at once (36.1); counts only. */
   contacts_imported: event("contacts", "both", true, {
     format: oneOf(["csv", "xlsx", "tool"]),

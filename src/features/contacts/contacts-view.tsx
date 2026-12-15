@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTimeZone } from "next-intl";
 import {
   FileUpIcon,
   InfoIcon,
@@ -37,10 +38,16 @@ import { GenerateContactsDialog } from "./generate-contacts-dialog";
 import {
   useContactList,
   useContactTables,
+  useContactTotal,
   useTableCounts,
   useWonDeals,
   type WonDealsByContact,
 } from "./queries";
+import { ContactViewBar, sortAfterClick } from "./contact-view-bar";
+import { useContactColumns, useContactView } from "./list-prefs";
+import { fieldColumnKey, isEmptyView, VIEW_PARAMS } from "./list-view";
+import { useFields } from "./table-queries";
+import { useSession } from "@/features/account/queries";
 import { TableSwitcher } from "./table-switcher";
 import type { ContactDraft } from "./schemas";
 import type { ContactListItem } from "./types";
@@ -122,7 +129,33 @@ export function ContactsView() {
   const selected = tableId ? tables.get(tableId) : undefined;
   const isClients = selected?.system_key === "clients";
 
-  const listQuery = useContactList({ term: debounced, tableId }, { keepPrevious: true });
+  // The sort, filters and columns of this table (36.2): in the address and saved per person.
+  const fieldsQuery = useFields();
+  const tableFields = useMemo(
+    () =>
+      fieldsQuery.data
+        ? fieldsQuery.data.filter((field) => tableId !== null && field.table_id === tableId)
+        : null,
+    [fieldsQuery.data, tableId],
+  );
+  const { view, setView, defs } = useContactView("contacts", tableId, tableFields);
+  const defaultColumns = useMemo(
+    () => [
+      "phone",
+      "email",
+      ...(tableId === null || isClients ? ["table"] : []),
+      "lastContact",
+      ...(tableFields ?? [])
+        .slice(0, 3)
+        .map((field) => fieldColumnKey(field.id)),
+    ],
+    [tableId, isClients, tableFields],
+  );
+  const columnPrefs = useContactColumns("contacts", tableId, defs, defaultColumns);
+  const filtering = !isEmptyView(view);
+
+  const listQuery = useContactList({ term: debounced, tableId, view }, { keepPrevious: true });
+  const totalQuery = useContactTotal({ term: debounced, tableId, view });
   const contacts = useMemo(() => listQuery.data?.pages.flat() ?? [], [listQuery.data]);
   const shownIds = useMemo(() => contacts.map((contact) => contact.id), [contacts]);
   // The picked rows belong to one table and one search: another one starts afresh.
@@ -130,11 +163,14 @@ export function ContactsView() {
     key: "",
     selection: EMPTY_SELECTION,
   });
-  const pickKey = `${tableId ?? ""}|${debounced}`;
+  const pickKey = `${tableId ?? ""}|${debounced}|${JSON.stringify({ ...view, sort: null })}`;
   const selection = picked.key === pickKey ? picked.selection : EMPTY_SELECTION;
   const setSelection = (next: Selection) => setPicked({ key: pickKey, selection: next });
   const picking = canAssign && (selection.ids.size > 0 || selection.all);
-  const total = useFilterCount({ tableId, term: debounced }, picking).data ?? null;
+  const { user } = useSession();
+  const timeZone = useTimeZone() ?? "UTC";
+  const filterScope = { tableId, term: debounced, view, userId: user.id, timeZone };
+  const total = useFilterCount(filterScope, picking).data ?? null;
   const wonDealPages = useMemo(
     () =>
       isClients
@@ -149,6 +185,8 @@ export function ContactsView() {
     const params = new URLSearchParams(searchParams);
     if (id) params.set(TABLE_PARAM, id);
     else params.delete(TABLE_PARAM);
+    // The sort and filters belong to a table: the next one brings its own.
+    for (const name of VIEW_PARAMS) params.delete(name);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
@@ -247,6 +285,19 @@ export function ContactsView() {
             className="pl-10"
           />
         </div>
+        <ContactViewBar
+          defs={defs}
+          view={view}
+          onView={setView}
+          total={totalQuery.data ?? null}
+          shown={contacts.length}
+          tableId={tableId}
+          columns={{
+            keys: columnPrefs.keys,
+            onChange: columnPrefs.setKeys,
+            defaults: defaultColumns,
+          }}
+        />
         <EmailLookupBanner />
         {isClients && (
           <p className="flex items-center gap-2 text-sm text-ink-muted">
@@ -278,6 +329,20 @@ export function ContactsView() {
             icon={<SearchIcon />}
             title={t("search.emptyTitle")}
             description={t("search.emptyDescription", { term: debounced })}
+          />
+        ) : filtering ? (
+          <EmptyState
+            icon={<SearchIcon />}
+            title={t("view.emptyTitle")}
+            description={t("view.emptyDescription")}
+            action={
+              <Button
+                variant="outline"
+                onClick={() => setView({ sort: null, conds: [], quick: [] })}
+              >
+                {t("view.clearFilters")}
+              </Button>
+            }
           />
         ) : selected ? (
           <EmptyState
@@ -328,13 +393,16 @@ export function ContactsView() {
               selection={selection}
               shown={shownIds}
               total={total}
-              filter={{ tableId, term: debounced }}
+              filter={filterScope}
               onSelectAll={() => setSelection(selectAllByFilter(selection))}
               onClear={() => setSelection(EMPTY_SELECTION)}
             />
           )}
           <ContactList
             contacts={contacts}
+            columns={columnPrefs.columns}
+            sort={view.sort}
+            onSort={(col) => setView(sortAfterClick(view, col))}
             tables={tables}
             select={
               canAssign

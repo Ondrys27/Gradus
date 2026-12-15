@@ -5,11 +5,17 @@ import { PlusIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { ListSort } from "@/features/contacts/list-view";
+import { useCityCounts } from "@/features/contacts/queries";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { contactLabel } from "./board-logic";
 import { useContactSearch, useCreateContact } from "./queries";
 import type { DealContact } from "./types";
 import { useCan } from "@/features/account/workspace-queries";
+
+/** The choice "any city" (a select has no empty value). */
+const ANY_CITY = "__any";
 
 type Props = {
   id: string;
@@ -23,7 +29,13 @@ export function ContactPicker({ id, value, onChange }: Props) {
   const t = useTranslations("pipeline.form");
   const [term, setTerm] = useState("");
   const debounced = useDebouncedValue(term.trim(), 250);
-  const search = useContactSearch(debounced);
+  // Sorted and narrowed like the list of contacts (36.2): by name or by the last contact, by city.
+  const [sortKey, setSortKey] = useState<"name" | "lastContact">("name");
+  const [city, setCity] = useState<string | null>(null);
+  const tView = useTranslations("contacts.view");
+  const cities = useCityCounts(null);
+  const sort: ListSort | null = sortKey === "lastContact" ? { col: "lastContact", dir: "desc" } : null;
+  const search = useContactSearch(debounced, { city, sort });
   const create = useCreateContact();
   const canCreate = useCan("contacts", "create");
   const [failed, setFailed] = useState(false);
@@ -46,7 +58,7 @@ export function ContactPicker({ id, value, onChange }: Props) {
   }
 
   const name = term.trim();
-  const suggestions = name && debounced === name ? (search.data ?? []) : [];
+  const suggestions = (name && debounced === name) || city ? (search.data ?? []) : [];
   const exact = suggestions.some(
     (contact) => contactLabel(contact).toLowerCase() === name.toLowerCase(),
   );
@@ -71,7 +83,47 @@ export function ContactPicker({ id, value, onChange }: Props) {
         placeholder={t("contactPlaceholder")}
         onChange={(event) => setTerm(event.target.value)}
       />
-      {name && (
+      {(name || (cities.data?.length ?? 0) > 1) && (
+        <div className="grid grid-cols-2 gap-2" data-testid="contact-picker-options">
+          <Select
+            value={sortKey}
+            items={[
+              { value: "name", label: tView("pickerSortName") },
+              { value: "lastContact", label: tView("pickerSortRecent") },
+            ]}
+            onValueChange={(next) => next && setSortKey(next === "lastContact" ? "lastContact" : "name")}
+          >
+            <SelectTrigger aria-label={tView("sort")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="name">{tView("pickerSortName")}</SelectItem>
+              <SelectItem value="lastContact">{tView("pickerSortRecent")}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={city ?? ANY_CITY}
+            items={[
+              { value: ANY_CITY, label: tView("pickerAnyCity") },
+              ...(cities.data ?? []).map((row) => ({ value: row.city, label: row.city })),
+            ]}
+            onValueChange={(next) => setCity(next && next !== ANY_CITY ? next : null)}
+          >
+            <SelectTrigger aria-label={tView("columns.city")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY_CITY}>{tView("pickerAnyCity")}</SelectItem>
+              {(cities.data ?? []).slice(0, 50).map((row) => (
+                <SelectItem key={row.city} value={row.city}>
+                  {row.city}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      {(name || city) && (
         <ul
           aria-label={t("contactResults")}
           className="flex flex-col overflow-hidden rounded-xl border border-line"

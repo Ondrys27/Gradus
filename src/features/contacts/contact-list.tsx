@@ -3,21 +3,26 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MailIcon, PhoneIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar, avatarToneFor } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { StatusPill } from "@/components/ui/status-pill";
-import { formatDate } from "@/lib/format";
+import { formatCalendarDate, formatDate, formatDateTime } from "@/lib/format";
 import { useUserSettings } from "@/features/account/queries";
+import { cn } from "@/lib/utils";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
 import { formatPhone, telHref } from "@/lib/phone";
 import { WebEmailBadge } from "./emails/ui";
 import { useFormatSettings } from "@/lib/use-format-settings";
+import { useColumnLabel } from "./column-label";
+import { fieldOptions } from "./field-logic";
+import { fieldIdOf, type ColumnDef, type ListSort } from "./list-view";
 import {
   contactName,
   contactPerson,
   tableTone,
+  type ContactField,
   type ContactListItem,
   type ContactTable,
 } from "./types";
@@ -33,6 +38,11 @@ export type RowSelect = {
 
 type Props = {
   contacts: ContactListItem[];
+  /** The columns shown, in order (36.2); without them the usual five. */
+  columns?: ColumnDef[];
+  sort?: ListSort | null;
+  /** A click on a header: ascending, descending, none. */
+  onSort?: (col: string) => void;
   select?: RowSelect;
   tables: Map<string, ContactTable>;
   /** Extra column for the Clients table: won deals of each contact. */
@@ -92,13 +102,99 @@ function RowBox({ select, id, name }: { select: RowSelect; id: string; name: str
   );
 }
 
-function ContactTableView({ contacts, tables, renderExtra, extraLabel, select }: Props) {
+const DEFAULT_COLUMNS: ColumnDef[] = [
+  { key: "name", kind: "text" },
+  { key: "phone", kind: "text" },
+  { key: "email", kind: "text" },
+  { key: "table", kind: "table" },
+  { key: "lastContact", kind: "date" },
+];
+
+function SortHeader({
+  def,
+  label,
+  sort,
+  onSort,
+}: {
+  def: ColumnDef;
+  label: string;
+  sort: ListSort | null | undefined;
+  onSort: ((col: string) => void) | undefined;
+}) {
+  const t = useTranslations("contacts.view");
+  const active = sort?.col === def.key ? sort.dir : null;
+  if (!onSort) return <>{label}</>;
+  const Icon = active === "asc" ? ArrowUpIcon : active === "desc" ? ArrowDownIcon : ChevronsUpDownIcon;
+  return (
+    <button
+      type="button"
+      data-testid={`contact-sort-${def.key}`}
+      aria-label={t("sortBy", { column: label })}
+      onClick={() => onSort(def.key)}
+      className={cn(
+        "-mx-2 inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 font-medium outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-violet/40",
+        active ? "text-ink" : "text-ink-muted",
+      )}
+    >
+      <span className="truncate">{label}</span>
+      <Icon aria-hidden className={cn("size-3.5 shrink-0", !active && "opacity-50")} />
+    </button>
+  );
+}
+
+/** What a contact answered in a field of its table, as text. */
+export function answerText(
+  field: ContactField,
+  value: unknown,
+  yes: string,
+  no: string,
+  settings: Parameters<typeof formatDate>[1],
+): string {
+  if (value === undefined || value === null || value === "") return "";
+  if (field.type === "boolean") return value ? yes : no;
+  const text = String(value);
+  if (field.type === "date") return formatCalendarDate(text, settings);
+  if (field.type === "datetime") return formatDateTime(new Date(text), settings);
+  if (field.type === "select") {
+    return fieldOptions(field.options).find((option) => option.key === text)?.label ?? text;
+  }
+  return text;
+}
+
+function ExtraCell({ contact, def }: { contact: ContactListItem; def: ColumnDef }) {
+  const t = useTranslations("contacts.view");
+  const settings = useFormatSettings();
+  if (def.key === "city") return <span className="truncate">{contact.city}</span>;
+  if (def.key === "created") return <span>{formatDate(new Date(contact.created_at), settings)}</span>;
+  if (def.key === "owner") return <span className="truncate">{contact.owner_name}</span>;
+  if (def.field && fieldIdOf(def.key)) {
+    const answers = (contact.answers ?? {}) as Record<string, unknown>;
+    return (
+      <span className="line-clamp-2">
+        {answerText(def.field, answers[def.field.id], t("yes"), t("no"), settings)}
+      </span>
+    );
+  }
+  return null;
+}
+
+function ContactTableView({
+  contacts,
+  tables,
+  renderExtra,
+  extraLabel,
+  select,
+  columns = DEFAULT_COLUMNS,
+  sort,
+  onSort,
+}: Props) {
   const t = useTranslations("contacts.list");
   const country = useUserSettings().country_code;
   const router = useRouter();
+  const labelOf = useColumnLabel(extraLabel);
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-surface">
-      <table className="w-full table-fixed text-left text-sm">
+    <div className="overflow-x-auto rounded-card border border-line bg-surface">
+      <table className="w-full text-left text-sm">
         <thead className="border-b border-line text-xs text-ink-muted">
           <tr>
             {select && (
@@ -112,21 +208,26 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel, select }:
                 />
               </th>
             )}
-            <th scope="col" className="w-[32%] px-4 py-3 font-medium">
-              {t("name")}
-            </th>
-            <th scope="col" className="px-4 py-3 font-medium">
-              {t("phone")}
-            </th>
-            <th scope="col" className="px-4 py-3 font-medium">
-              {t("email")}
-            </th>
-            <th scope="col" className="w-[17%] px-4 py-3 font-medium">
-              {extraLabel ?? t("table")}
-            </th>
-            <th scope="col" className="w-[13%] px-4 py-3 font-medium">
-              {t("lastContact")}
-            </th>
+            {columns.map((def) => (
+              <th
+                key={def.key}
+                scope="col"
+                aria-sort={
+                  sort?.col === def.key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined
+                }
+                className={cn(
+                  "px-4 py-2 font-medium",
+                  def.key === "name" ? "min-w-64 w-[30%]" : "min-w-32",
+                )}
+              >
+                <SortHeader
+                  def={def}
+                  label={labelOf(def)}
+                  sort={sort}
+                  onSort={def.key === "table" && renderExtra ? undefined : onSort}
+                />
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody data-stagger="">
@@ -149,61 +250,91 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel, select }:
                     <RowBox select={select} id={contact.id} name={name} />
                   </td>
                 )}
-                <td className="px-4 py-3">
-                  <Link
-                    href={href}
-                    data-tutorial="contact-row"
-                    className="flex min-w-0 items-center gap-3 outline-none focus-visible:underline"
-                  >
-                    <Avatar name={name} shape="square" tone={avatarToneFor(contact.id)} className="size-8 text-xs" />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate font-medium text-ink">{name}</span>
-                        <DemoBadge show={contact.is_demo} />
-                      </span>
-                      {(person || contact.city) && (
-                        <span className="truncate text-xs text-ink-muted">
-                          {[person, contact.city].filter(Boolean).join(" · ")}
-                        </span>
-                      )}
-                    </span>
-                  </Link>
-                </td>
-                <td className="truncate px-4 py-3 text-ink-soft">
-                  {contact.phone && (
-                    <a
-                      href={telHref(contact.phone, country)}
-                      className="hover:text-ink hover:underline"
-                    >
-                      {formatPhone(contact.phone, country)}
-                    </a>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {contact.email && (
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <a
-                        href={`mailto:${contact.email}`}
-                        className="min-w-0 truncate hover:text-ink hover:underline"
-                      >
-                        {contact.email}
-                      </a>
-                      <WebEmailBadge source={contact.email_source} />
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  {renderExtra ? (
-                    renderExtra(contact)
-                  ) : (
-                    <TablePill
-                      table={contact.table_id ? tables.get(contact.table_id) : undefined}
-                    />
-                  )}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  <LastContact value={contact.last_contact_at} />
-                </td>
+                {columns.map((def) => {
+                  switch (def.key) {
+                    case "name":
+                      return (
+                        <td key={def.key} className="max-w-0 px-4 py-3">
+                          <Link
+                            href={href}
+                            data-tutorial="contact-row"
+                            className="flex min-w-0 items-center gap-3 outline-none focus-visible:underline"
+                          >
+                            <Avatar
+                              name={name}
+                              shape="square"
+                              tone={avatarToneFor(contact.id)}
+                              className="size-8 text-xs"
+                            />
+                            <span className="flex min-w-0 flex-col">
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <span className="truncate font-medium text-ink">{name}</span>
+                                <DemoBadge show={contact.is_demo} />
+                              </span>
+                              {(person || contact.city) && (
+                                <span className="truncate text-xs text-ink-muted">
+                                  {[person, contact.city].filter(Boolean).join(" · ")}
+                                </span>
+                              )}
+                            </span>
+                          </Link>
+                        </td>
+                      );
+                    case "phone":
+                      return (
+                        <td key={def.key} className="truncate px-4 py-3 text-ink-soft">
+                          {contact.phone && (
+                            <a
+                              href={telHref(contact.phone, country)}
+                              className="hover:text-ink hover:underline"
+                            >
+                              {formatPhone(contact.phone, country)}
+                            </a>
+                          )}
+                        </td>
+                      );
+                    case "email":
+                      return (
+                        <td key={def.key} className="max-w-64 px-4 py-3 text-ink-soft">
+                          {contact.email && (
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <a
+                                href={`mailto:${contact.email}`}
+                                className="min-w-0 truncate hover:text-ink hover:underline"
+                              >
+                                {contact.email}
+                              </a>
+                              <WebEmailBadge source={contact.email_source} />
+                            </span>
+                          )}
+                        </td>
+                      );
+                    case "table":
+                      return (
+                        <td key={def.key} className="px-4 py-3">
+                          {renderExtra ? (
+                            renderExtra(contact)
+                          ) : (
+                            <TablePill
+                              table={contact.table_id ? tables.get(contact.table_id) : undefined}
+                            />
+                          )}
+                        </td>
+                      );
+                    case "lastContact":
+                      return (
+                        <td key={def.key} className="px-4 py-3 text-ink-soft">
+                          <LastContact value={contact.last_contact_at} />
+                        </td>
+                      );
+                    default:
+                      return (
+                        <td key={def.key} className="max-w-56 px-4 py-3 text-ink-soft">
+                          <ExtraCell contact={contact} def={def} />
+                        </td>
+                      );
+                  }
+                })}
               </tr>
             );
           })}

@@ -109,6 +109,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `finance_month` | Finance: měsíc a souhrny | finance.summaries |
 | `list_overdue_invoices` | Faktury po splatnosti | invoices.view |
 | `list_contact_tables` | Kontakty / Cold Calling: tabulky | contacts.view |
+| `list_contacts` | Kontakty / Cold Calling: seznam s řazením a filtry (jako na obrazovce) | contacts.view |
 | `list_people` | Výběr „Kdo“ u úkolu | tasks.view |
 | `list_assigned_tasks` | Moje úkoly z milníků / úkoly člověka X napříč milníky | tasks.view |
 | `list_task_comments` | Komentáře úkolu (všechny druhy), připomínky k zapracování, soubory a odkazy | tasks.view |

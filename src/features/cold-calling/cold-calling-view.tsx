@@ -22,6 +22,12 @@ import { useCan, useWorkspace } from "@/features/account/workspace-queries";
 import { scopeOf } from "@/features/account/workspace";
 import { movedOutOfSight, visibleTables } from "@/features/workers/data-scope";
 import { TableSwitcher } from "@/features/contacts/table-switcher";
+import { ContactViewBar } from "@/features/contacts/contact-view-bar";
+import { useContactView } from "@/features/contacts/list-prefs";
+import { isEmptyView, VIEW_PARAMS } from "@/features/contacts/list-view";
+import { useFields } from "@/features/contacts/table-queries";
+import { useContactTotal } from "@/features/contacts/queries";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
 import { CallWindowNotice } from "@/features/grady/call-window";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
@@ -60,7 +66,20 @@ export function ColdCallingView() {
       ? picked
       : (unreached?.id ?? tables.find((table) => table.system_key !== "clients")?.id);
 
-  const listQuery = useContactList({ term: debounced, tableId: tableId ?? null });
+  // The same sort and filters as the list of contacts (36.2): in the address, saved per person.
+  const fieldsQuery = useFields();
+  const tableFields = useMemo(
+    () =>
+      fieldsQuery.data ? fieldsQuery.data.filter((field) => field.table_id === tableId) : null,
+    [fieldsQuery.data, tableId],
+  );
+  const { view, setView, defs } = useContactView("calling", tableId ?? null, tableFields);
+  const listQuery = useContactList({ term: debounced, tableId: tableId ?? null, view });
+  const totalQuery = useContactTotal({ term: debounced, tableId: tableId ?? null, view });
+  const narrowed = debounced !== "" || !isEmptyView(view);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const contacts = useMemo(() => listQuery.data?.pages.flat() ?? [], [listQuery.data]);
   const pageIds = useMemo(
     () => (listQuery.data?.pages ?? []).map((page) => page.map((contact) => contact.id)),
@@ -99,6 +118,11 @@ export function ColdCallingView() {
               onChange={(id) => {
                 setPicked(id);
                 setOpenId(null);
+                // The sort and filters belong to a table: the next one brings its own.
+                const params = new URLSearchParams(searchParams.toString());
+                for (const name of VIEW_PARAMS) params.delete(name);
+                const query = params.toString();
+                router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
               }}
             />
           )}
@@ -118,6 +142,15 @@ export function ColdCallingView() {
             />
           </div>
 
+          <ContactViewBar
+            defs={defs}
+            view={view}
+            onView={setView}
+            total={totalQuery.data ?? null}
+            shown={contacts.length}
+            tableId={tableId ?? null}
+            alwaysSort
+          />
           <EmailLookupBanner />
           <p role="status" aria-live="polite" className="min-h-5 text-sm text-green">
             {moved &&
@@ -138,12 +171,12 @@ export function ColdCallingView() {
             <FormAlert>{t("list.loadFailed")}</FormAlert>
           ) : contacts.length === 0 ? (
             <EmptyState
-              icon={debounced ? <SearchIcon /> : <PhoneOffIcon />}
-              title={debounced ? t("list.noMatch") : t("list.emptyTitle")}
-              description={debounced ? undefined : t("list.emptyDescription")}
-              guide={debounced ? undefined : "coldCalling"}
+              icon={narrowed ? <SearchIcon /> : <PhoneOffIcon />}
+              title={narrowed ? t("list.noMatch") : t("list.emptyTitle")}
+              description={narrowed ? undefined : t("list.emptyDescription")}
+              guide={narrowed ? undefined : "coldCalling"}
               action={
-                !debounced && (
+                !narrowed && (
                   <Link href="/app/kontakty" className={buttonVariants()}>
                     <ContactRoundIcon aria-hidden data-icon="inline-start" />
                     {t("list.emptyAction")}

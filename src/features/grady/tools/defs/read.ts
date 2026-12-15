@@ -3,7 +3,21 @@ import { fetchActiveMembers } from "@/features/account/active-members-data";
 import { can, canAccessContacts } from "@/features/account/workspace";
 import { addDaysIso, dayRangeToInstants } from "@/features/calendar/calendar-logic";
 import { findCommonWindows, splitBusy } from "@/features/calendar/sharing/common-time";
-import { FIELD_COLUMNS, TABLE_COLUMNS } from "@/features/contacts/types";
+import { contactFilterValue } from "@/features/contacts/list-filter";
+import {
+  asksForList,
+  contactListShape,
+  viewFromInput,
+  type ContactListInput,
+} from "@/features/contacts/list-input";
+import { orderSpecs } from "@/features/contacts/list-view";
+import {
+  contactName,
+  FIELD_COLUMNS,
+  LIST_COLUMNS,
+  TABLE_COLUMNS,
+  type ContactListItem,
+} from "@/features/contacts/types";
 import { defineTool, ToolError, type ToolContext } from "../types";
 import { isoDate, mustFind, READ_LIMIT, today, uuid } from "./shared";
 import { taskExtras } from "./task-extras";
@@ -73,6 +87,67 @@ function mayRead(ctx: ToolContext, kind: RecordKind | (typeof SEARCH_KINDS)[numb
   }
 }
 
+/**
+ * Contacts sorted and filtered by the database, as the list on the screen does
+ * (36.2): the same columns and conditions, 25 at a time. A problem with the
+ * request comes back as `error` for the model to correct.
+ */
+async function readContacts(
+  ctx: ToolContext,
+  input: ContactListInput & { query?: string; tableId?: string; offset?: number },
+) {
+  let fields: Awaited<ReturnType<typeof fieldsOf>> = [];
+  if (input.tableId) fields = await fieldsOf(ctx, input.tableId);
+  const parsed = viewFromInput(input, fields);
+  if ("error" in parsed) throw new ToolError("filterInvalid", parsed.error);
+  const { view } = parsed;
+  let query = ctx.db
+    .from("contact_list")
+    .select(input.tableId ? `${LIST_COLUMNS}, answers` : LIST_COLUMNS, { count: "exact" })
+    .eq("user_id", ctx.workspaceId);
+  const combined = contactFilterValue(
+    { term: input.query ?? "", view },
+    { userId: ctx.userId, timeZone: ctx.timezone },
+  );
+  if (combined) query = query.or(combined);
+  if (input.tableId) query = query.eq("table_id", input.tableId);
+  for (const spec of orderSpecs(view.sort)) {
+    query = query.order(spec.column, { ascending: spec.ascending, nullsFirst: spec.nullsFirst });
+  }
+  const offset = input.offset ?? 0;
+  const { data, error, count } = await query.range(offset, offset + READ_LIMIT - 1);
+  if (error) throw error;
+  const rows = data as unknown as ContactListItem[];
+  return {
+    contacts: rows.map((row) => ({
+      id: row.id,
+      name: contactName(row),
+      email: row.email,
+      phone: row.phone,
+      city: row.city,
+      table: row.table_name ?? null,
+      tableId: row.table_id,
+      lastContactAt: row.last_contact_at,
+      createdAt: row.created_at,
+      owner: row.owner_name ?? null,
+      ...(input.tableId ? { answers: row.answers ?? {} } : {}),
+    })),
+    total: count ?? rows.length,
+    offset,
+  };
+}
+
+async function fieldsOf(ctx: ToolContext, tableId: string) {
+  const { data, error } = await ctx.db
+    .from("contact_table_fields")
+    .select(FIELD_COLUMNS)
+    .eq("user_id", ctx.workspaceId)
+    .eq("table_id", tableId)
+    .limit(100);
+  if (error) throw error;
+  return data;
+}
+
 export const readTools = [
   defineTool({
     name: "search_records",
@@ -81,16 +156,33 @@ export const readTools = [
     kind: "read",
     risk: "instant",
     description:
-      "Search the user's records by name or text (contacts, deals, milestones, tasks, events, transactions, invoices, workers, notes) without diacritics. Returns ids to use with the other tools. Use it before changing a record the user names.",
+      "Search the user's records by name or text (contacts, deals, milestones, tasks, events, transactions, invoices, workers, notes) without diacritics. Returns ids to use with the other tools. Use it before changing a record the user names. With tableId, sort, filters or quick it returns only contacts, sorted and filtered by the database like the list of contacts (same fields as list_contacts).",
     input: z.object({
       query: z.string().trim().min(1).max(100),
       kinds: z.array(z.enum(SEARCH_KINDS)).max(SEARCH_KINDS.length).optional(),
+      // Contacts only (36.2): sorted and filtered like the list of contacts, see list_contacts.
+      ...contactListShape,
     }),
     describe: (input, t) => t("search_records", { query: input.query }),
     async execute(ctx, input) {
       const kinds = (input.kinds?.length ? input.kinds : [...SEARCH_KINDS]).filter((kind) =>
         mayRead(ctx, kind),
       );
+      // Sorting or filtering contacts is the contact list's: the same database query.
+      if (asksForList(input) && kinds.includes("contact")) {
+        const list = await readContacts(ctx, input);
+        return {
+          output: {
+            results: list.contacts.map((contact) => ({
+              kind: "contact",
+              id: contact.id,
+              title: contact.name,
+              data: contact,
+            })),
+            total: list.total,
+          },
+        };
+      }
       const recordKinds = kinds.filter((kind) => kind !== "note");
       const [records, notes] = await Promise.all([
         recordKinds.length
@@ -662,6 +754,28 @@ export const readTools = [
         drafts = data;
       }
       return { output: { overdue: overdue.data, drafts } };
+    },
+    undoable: false,
+    invalidates: [],
+  }),
+
+  defineTool({
+    name: "list_contacts",
+    section: "contacts",
+    action: "view",
+    alsoAllowedBy: { section: "cold_calling", action: "view" },
+    kind: "read",
+    risk: "instant",
+    description:
+      "List contacts sorted and filtered by the database, as the list on the screen does: 25 at a time (offset for more), with the total. query = words in the name / e-mail / phone; tableId = one table (needed to use its own fields); sort = { by, dir } with by one of name, phone, email, city, lastContact (last activity), created, owner or the id of a field of the table (from list_contact_tables); filters (all must hold): { field, op, value | values | from, to } with op contains / is (text), empty / filled, in (values: cities, option keys of a select field or owner user ids), range (from, to as YYYY-MM-DD for lastContact, created and date fields), yes / no (yes-no fields); quick = mine, unassigned, stale (no contact for 30+ days). With tableId each contact carries its answers by field id.",
+    input: z.object({
+      query: z.string().trim().max(100).optional(),
+      ...contactListShape,
+      offset: z.number().int().min(0).max(5000).optional(),
+    }),
+    describe: (_input, t) => t("list_contacts"),
+    async execute(ctx, input) {
+      return { output: await readContacts(ctx, input) };
     },
     undoable: false,
     invalidates: [],

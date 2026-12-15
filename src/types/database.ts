@@ -8734,6 +8734,7 @@ export type Database = {
     Views: {
       contact_list: {
         Row: {
+          answers: Json | null
           assignee_ids: string[] | null
           city: string | null
           company_name: string | null
@@ -8746,11 +8747,13 @@ export type Database = {
           last_contact_at: string | null
           last_name: string | null
           owner_id: string | null
+          owner_name: string | null
           phone: string | null
           phone_normalized: string | null
           search_name: string | null
           source: Database["public"]["Enums"]["contact_source"] | null
           table_id: string | null
+          table_name: string | null
           user_id: string | null
           website: string | null
         }
@@ -10195,6 +10198,13 @@ export type Database = {
           open_worker_tasks: number
         }[]
       }
+      contact_city_counts: {
+        Args: { _space: string; _table?: string }
+        Returns: {
+          city: string
+          contacts: number
+        }[]
+      }
       contact_email_host: { Args: { _website: string }; Returns: string }
       contact_email_lookup_progress: {
         Args: { _space: string }
@@ -10275,6 +10285,10 @@ export type Database = {
       contact_is_mine: {
         Args: { _contact: string; _owner?: string }
         Returns: boolean
+      }
+      contact_owner_name: {
+        Args: { _owner: string; _space: string }
+        Returns: string
       }
       contact_person_ok: {
         Args: { _person: string; _space: string }

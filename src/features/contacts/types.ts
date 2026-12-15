@@ -1,12 +1,12 @@
 import type { DealAssignee } from "@/features/pipeline/assignees";
-import type { Database } from "@/types/database";
+import type { Database, Json } from "@/types/database";
 import type { Tone } from "@/components/ui/tone";
 
 type Tables = Database["public"]["Tables"];
 type Views = Database["public"]["Views"];
 
 export const LIST_COLUMNS =
-  "id, company_name, first_name, last_name, email, phone, website, city, source, created_at, table_id, last_contact_at, is_demo, email_source";
+  "id, company_name, first_name, last_name, email, phone, website, city, source, created_at, table_id, last_contact_at, is_demo, email_source, owner_name, table_name";
 export const CONTACT_COLUMNS =
   "id, company_name, first_name, last_name, email, phone, website, address, city, postal_code, country_code, source, notes, created_at, email_source, email_source_url, email_confidence, email_extra";
 export const TABLE_COLUMNS = "id, name, color, position, is_system, system_key";
@@ -43,6 +43,11 @@ export type ContactListItem = Pick<
   created_at: string;
   /** Sample data of the tutorial (labelled "sample"); absent in older reads. */
   is_demo?: boolean | null;
+  /** Name of the owner and of the table (36.2: columns "Owner" and "Table"); absent in older reads. */
+  owner_name?: string | null;
+  table_name?: string | null;
+  /** What the contact answered in its table, by field id; only read while a table is open. */
+  answers?: Json | null;
 };
 
 export type Contact = Pick<
