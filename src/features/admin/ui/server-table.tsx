@@ -66,7 +66,7 @@ export function ServerTable({
             })}
           </tr>
         </thead>
-        <tbody data-stagger="">
+        <tbody>
           {rows.map((row) => (
             <tr
               key={row.key}

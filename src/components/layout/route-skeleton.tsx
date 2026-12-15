@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
  * section's loading.tsx draws its own header with the real title and the
  * shapes of its content, in the same grid and heights as the section's own
  * "loading" state, so nothing moves when the page arrives. The router keeps
- * these with the menu's prefetch, so a click shows one at once. The title
- * writes itself word by word and the shapes take their turns (35.2); the page
- * that follows fades in over them where they stand.
+ * these with the menu's prefetch, so a click shows one at once. It stands
+ * still (no turns of its own, it is shown only for a moment) and fades in
+ * with the page root; the page that follows replaces it where it stands.
  */
 export function RouteSkeleton({
   title,
@@ -27,13 +27,12 @@ export function RouteSkeleton({
   children?: ReactNode;
 }) {
   return (
-    <div data-route-loading="" data-stagger="" aria-busy="true" className={cn("flex flex-col", gap)}>
+    <div data-route-loading="" aria-busy="true" className={cn("flex flex-col", gap)}>
       {title !== undefined && (
         <PageHeader
           title={title}
           description={description}
           actions={action ? <ButtonSkeleton /> : undefined}
-          animateTitle
         />
       )}
       {children}

@@ -193,7 +193,7 @@ export function CompanyList({
       }}
       onDragCancel={finish}
     >
-      <ul aria-label={t("list.label")} className="flex flex-col gap-0.5" data-testid="company-list" data-stagger="">
+      <ul aria-label={t("list.label")} className="flex flex-col gap-0.5" data-testid="company-list">
         {rows.map((row) => (
           <CompanyListRow
             key={row.node.id}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { animate } from "framer-motion";
 import { formatNumber, type NumberFormat } from "@/lib/format";
 import { EASE, MOTION_S } from "@/lib/motion";
+import { useIsFirstPaint } from "@/lib/first-paint";
 import { useMotionReduced } from "@/lib/motion-preference";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
@@ -44,15 +45,30 @@ export function snapToStep(latest: number, step: number): number {
  * own format at every step, so a currency or a thousands separator never
  * jumps. Screen readers get the final value at once. Does not count again on
  * a re-render with the same value; with reduced motion it shows the value.
+ *
+ * Smooth by construction: the frames of a count write the digits straight
+ * into the text node, so React renders the number twice (start and end), not
+ * sixty times a second next to everything else a page does while it arrives.
+ * A number the server already painted stays as it is (it never drops to zero
+ * to count up again); one drawn later starts at `from`, so its final value is
+ * never seen for a frame before the count.
  */
 export function CountUp({ value, format, duration = MOTION_S.count, from, render, className, style }: CountUpProps) {
   const reduceMotion = useMotionReduced();
+  const firstPaint = useIsFirstPaint();
   const settings = useFormatSettings();
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(() => from ?? 0);
-  const current = useRef(from ?? 0);
+  const digits = useRef<HTMLSpanElement>(null);
+  const [display, setDisplay] = useState(() => (firstPaint || reduceMotion ? value : (from ?? 0)));
+  const current = useRef(display);
   const [seen, setSeen] = useState(false);
   const firstRun = useRef(true);
+
+  const text = (n: number) => (render ? render(n) : formatNumber(n, format, settings));
+  const textOf = useRef(text);
+  useEffect(() => {
+    textOf.current = text;
+  });
 
   // The count starts when the number is on screen, not somewhere below the fold.
   useEffect(() => {
@@ -79,8 +95,14 @@ export function CountUp({ value, format, duration = MOTION_S.count, from, render
 
   useEffect(() => {
     if (!seen) return;
+    // The text node React rendered; a frame only changes what it says.
+    const write = (n: number) => {
+      const node = digits.current?.firstChild;
+      if (node && node.nodeType === Node.TEXT_NODE) node.nodeValue = textOf.current(n);
+    };
     if (reduceMotion || current.current === value) {
       current.current = value;
+      write(value);
       setDisplay(value);
       firstRun.current = false;
       return;
@@ -92,21 +114,22 @@ export function CountUp({ value, format, duration = MOTION_S.count, from, render
       ease: EASE.enter,
       onUpdate: (latest) => {
         current.current = latest;
-        setDisplay(snapToStep(latest, step));
+        write(snapToStep(latest, step));
       },
       onComplete: () => {
         current.current = value;
+        write(value);
         setDisplay(value);
       },
     });
     return () => controls.stop();
   }, [value, duration, reduceMotion, seen, step, formatKey]);
 
-  const shown = seen && !reduceMotion ? display : value;
-  const text = (n: number) => (render ? render(n) : formatNumber(n, format, settings));
   return (
     <span ref={ref} className={cn("tabular-nums", className)} style={style}>
-      <span aria-hidden>{text(shown)}</span>
+      <span ref={digits} aria-hidden>
+        {text(reduceMotion ? value : display)}
+      </span>
       <span className="sr-only">{text(value)}</span>
     </span>
   );

@@ -74,7 +74,6 @@ export function TopBar() {
 
   return (
     <header
-      data-vt-name="app-topbar"
       className="sticky top-0 z-30 border-b border-line/50 bg-canvas/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl"
     >
       <SpaceStripe />

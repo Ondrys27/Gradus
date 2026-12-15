@@ -50,7 +50,6 @@ export function Sidebar() {
 
   return (
     <aside
-      data-vt-name="app-sidebar"
       className="fixed inset-y-0 left-0 z-nav hidden w-(--app-sidebar-width) flex-col overflow-hidden border-r border-line/70 bg-sidebar/85 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-xl transition-[width] duration-(--motion-base) ease-(--ease-standard) motion-reduce:transition-none md:flex"
     >
       <NavLink
