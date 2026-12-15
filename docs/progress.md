@@ -201,7 +201,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 35.2 | designer | 2026-12-14 Gradus má jeden jazyk pohybu (motion.ts), start s logem a kruhovým odhalením, skládání stránek z kostry, roztočená čísla, přechody sekcí přes View Transitions a volbu Pohyb Plný · Střídmý · Vypnutý (snímky v docs/pohyb/).
 - [x] K35 | reviewer | 2026-12-15 Kontrola fáze 35 opravila hydrataci volby pohybu, zkrátila start pod 1,1 s a srovnala režimy pohybu, klik během přechodu a CountUp.
 - [x] STOP | Konec fáze 35. Přečti tabulku před/po v docs/rychlost/po.md. Zavři a otevři aplikaci (start s logem), proklikej rychle všechny sekce na počítači i na telefonu, otevři a zavři obchod, sleduj čísla na přehledu a ve financích. Zkus v Nastavení → Vzhled → Pohyb všechny tři režimy. Porovnej s videem z Instagramu a napiš, co má být rychlejší, pomalejší nebo jinak. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-15, zkontroluj ručně (.noc/zkontroluj.md)
-- [ ] 36.1 | architect |
+- [x] 36.1 | architect | 2026-12-15 Kontakty mají vlastníka a přidělené lidi, pracovník může vidět jen své kontakty (hlídá DB), majitel přiděluje kontakty po dávkách z tabulky, detailu i Správy firmy.
 - [ ] 36.2 | builder |
 - [ ] 36.3 | builder |
 - [ ] 36.4 | architect | env: RESEND_API_KEY
