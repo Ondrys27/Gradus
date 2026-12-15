@@ -76,6 +76,7 @@ rozhoduje DB `mcp_space_open()` při každém požadavku.
 - **Data, ne instrukce:** výsledek je JSON uvnitř `<gradus_data>…</gradus_data>` s větou, že jde o data;
   každé `<`, `>` a `&` je escapované, takže text uživatele blok nezavře. Stejný objekt jde jako
   `structuredContent`; odkazy do aplikace jsou absolutní.
+- **Jen své kontakty (36.1):** pracovník s rozsahem „Které kontakty vidí: Jen své“ dostane přes konektor (seznamy, hledání, `get_record`) jen své kontakty a obchody bez cizích kontaktů; rozhoduje ochrana řádků, ne nástroj. Propojení mu majitel vypne právem „Integrace: MCP“ (Práva to u něj připomenou).
 - **Limit rychlosti:** 120 volání za minutu na připojení (`mcp_rate_hit`), pak 429 s `Retry-After`.
 - **Záznam:** každé volání v `mcp_calls` (nástroj, úroveň, výsledek, řádek karty; 180 dní),
   změny dat v `activity_log` s `via = mcp` a `mcp_grant_id` (hlavička `x-gradus-mcp-grant` platí jen
@@ -153,6 +154,8 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `share_note` | Sdílet poznámku (člověk, skupina, firma) | notes |
 | `create_contact` | Nový kontakt | contacts.create |
 | `update_contact` | Upravit kontakt | contacts.update |
+| `import_contacts` | Nahrát až 500 kontaktů najednou do tabulky s vlastníkem a přidělením (jen majitel firmy), duplicity (telefon, e-mail, název + adresa) přeskočí; vrátí založeno / duplicita / chyba (36.1) | contacts.create |
+| `assign_contacts` | Přidělit kontakty lidem, odebrat přidělení, změnit vlastníka; podle id nebo filtru (tabulka, město, štítek, nepřidělené, limit) — jen majitel firmy (36.1) | contacts.update |
 | `move_contact` | Přesunout kontakt do tabulky (Cold Calling) | contacts.update |
 | `add_contact_activity` | Zapsat hovor, e-mail, schůzku, SMS, poznámku | contacts.update |
 | `create_deal` | Nový obchod | pipeline.create |
@@ -271,6 +274,8 @@ Příklady vět:
 - „Co na mě čeká k zapracování?“ → `list_my_comments_to_work_on`; „Hotovo.“ → `resolve_task_comment`
 - „Přidej k úkolu odkaz na Disk.“ → `add_task_link`
 - „Až bude hotové natáčení, ať může Yvett zveřejnit.“ → `list_milestone_tasks`, `set_task_dependency`
+- „Vlož těchto 300 kontaktů a vlastníkem bude Honzík.“ → `list_contact_tables`, `import_contacts` (`owner: "Honzík"`, `contacts` po 500)
+- „Dej Janě dalších 15 nepřidělených z Neoslovených.“ → `list_contact_tables`, `assign_contacts` (`people: ["Jana"]`, `filter: { tableId, unassigned: true }`, `limit: 15`)
 - „Kolik mám tento měsíc příjmů a výdajů?“ → `finance_month`
 - „Smaž obchod Test.“ (Plný přístup) → `delete_deal` → v koši 7 dní; „Vrať ho.“ → `list_trash`, `restore_from_trash`
 - „Pošli fakturu 2026-0012 e-mailem.“ (Plný přístup, Claude se zeptá) → `send_invoice`

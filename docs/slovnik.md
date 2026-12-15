@@ -16,6 +16,8 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Co člověk napsal do historie obchodu (33.1) | **zápis** (pole „Zapiš, co se stalo…“, akce „Zápis k obchodu“) | **entry** („Write what happened…“, “Deal entry”) | aktivita, log, komentář |
 | Úkol milníku (`tasks`) | **úkol** | **task** | krok, položka, to-do |
 | Obchodní úkol (`crm_tasks`) | **úkol** (u obchodu / kontaktu) | **task** | CRM úkol, aktivita, activity |
+| Kdo kontakt vlastní (36.1) | **vlastník** | **owner** | majitel kontaktu, správce |
+| Komu majitel kontakt dal (36.1) | **přidělit**, **přidělení** | **assign**, **assigned to** | rozdělit, alokovat, sdílet |
 | Úkol od majitele pracovníkovi (`worker_tasks`) | **úkol** se štítkem původu | **task** | zadání, assignment |
 | Zpráva pod úkolem (`task_comments`) | **komentář** | **comment** | poznámka (to je sekce Poznámky), zpráva (to jsou Zprávy) |
 | Komentář, který chce práci (`needs_action`) | **připomínka k zapracování**, krátce **k zapracování**; hotová = **vyřízeno** | **to work on**; **done** | úkol, todo, review |

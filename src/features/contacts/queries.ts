@@ -10,7 +10,8 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { useSession } from "@/features/account/queries";
-import { useWorkspaceId } from "@/features/account/workspace-queries";
+import { useWorkspace, useWorkspaceId } from "@/features/account/workspace-queries";
+import { previewOwnContactsOf } from "@/features/account/workspace";
 import { track } from "@/lib/analytics/client";
 import { createClient } from "@/lib/supabase/client";
 import { duplicateEmailKey, duplicatePhoneKey, searchFilter } from "./contact-search";
@@ -52,7 +53,23 @@ const DUPLICATE_LIMIT = 5;
 const WON_DEAL_LIMIT = 2000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type ListFilter = { term: string; tableId: string | null };
+export type ListFilter = {
+  term: string;
+  tableId: string | null;
+  /**
+   * Only the contacts of this account ("View as" a worker who sees only
+   * their own, 36.1): owned or given to them; "" = nobody's.
+   */
+  ownOf?: string | null;
+};
+
+const NOBODY = "00000000-0000-0000-0000-000000000000";
+
+/** The PostgREST filter of "own or given to" an account (contact_list columns of 36.1). */
+export function ownContactsFilter(account: string): string {
+  const id = UUID.test(account) ? account : NOBODY;
+  return `owner_id.eq.${id},assignee_ids.cs.{${id}}`;
+}
 
 export const contactKeys = {
   all: (userId: string) => ["contacts", userId] as const,
@@ -93,8 +110,11 @@ export function useContactTables() {
 export function useTableCounts() {
   const { user } = useSession();
   const workspaceId = useWorkspaceId();
+  // "View as" someone who sees only their own contacts: the owner's counts would say more (36.1).
+  const ownOf = previewOwnContactsOf(useWorkspace());
   return useQuery({
     queryKey: contactKeys.counts(user.id),
+    enabled: ownOf === null,
     queryFn: async (): Promise<Map<string, number>> => {
       const { data, error } = await createClient()
         .from("contact_table_counts")
@@ -158,9 +178,11 @@ export function useWonDeals(pages: string[][]): WonDealsByContact {
  * `keepPrevious`: while another table or search loads, the previous list stays
  * (`isPlaceholderData`), so the page keeps its height and scroll position.
  */
-export function useContactList(filter: ListFilter, { keepPrevious = false } = {}) {
+export function useContactList(input: ListFilter, { keepPrevious = false } = {}) {
   const { user } = useSession();
   const workspaceId = useWorkspaceId();
+  const ownOf = previewOwnContactsOf(useWorkspace());
+  const filter: ListFilter = ownOf === null ? input : { ...input, ownOf };
   return useInfiniteQuery({
     queryKey: contactKeys.list(user.id, filter),
     placeholderData: keepPrevious ? keepPreviousData : undefined,
@@ -171,7 +193,10 @@ export function useContactList(filter: ListFilter, { keepPrevious = false } = {}
         .select(LIST_COLUMNS)
         .eq("user_id", workspaceId);
       const search = searchFilter(filter.term);
-      if (search) query = query.or(search);
+      const own = typeof filter.ownOf === "string" ? ownContactsFilter(filter.ownOf) : null;
+      // Two groups of alternatives must both hold: one "or" around an "and" of them.
+      if (search && own) query = query.or(`and(or(${search}),or(${own}))`);
+      else if (search ?? own) query = query.or((search ?? own)!);
       if (filter.tableId) query = query.eq("table_id", filter.tableId);
       const { data, error } = await query
         .order("last_contact_at", { ascending: false, nullsFirst: false })

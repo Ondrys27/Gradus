@@ -863,7 +863,9 @@
         "add_task_attachment": "Přikládám soubor…",
         "list_task_attachments": "Čtu soubory úkolu…",
         "set_task_dependency": "Propojuju úkoly…",
-        "clear_task_dependency": "Ruším návaznost…"
+        "clear_task_dependency": "Ruším návaznost…",
+        "import_contacts": "Nahrávám kontakty…",
+        "assign_contacts": "Přiděluji kontakty…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -896,7 +898,11 @@
       "set_task_dependency": "Navázat úkol na jiný",
       "set_task_dependency_done": "„{title}“ teď čeká na „{name}“",
       "clear_task_dependency": "Zrušit návaznost dvou úkolů",
-      "cleared_task_dependency": "Úkol už na ten druhý nečeká"
+      "cleared_task_dependency": "Úkol už na ten druhý nečeká",
+      "import_contacts": "Nahrát {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
+      "imported_contacts": "Nahrál jsem {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
+      "assign_contacts": "{action, select, unassign {Odebrat přidělení} set_owner {Změnit vlastníka} other {Přidělit}} {count, plural, one {# kontaktu} other {# kontaktům}}",
+      "assigned_contacts": "{action, select, unassign {Odebral jsem přidělení} set_owner {Změnil jsem vlastníka} other {Přidělil jsem}} {count, plural, one {# kontaktu} other {# kontaktům}}"
     },
     "actions": {
       "status": {
@@ -3689,7 +3695,8 @@
       "callName": "Zavolat: {name}",
       "emailName": "Napsat: {name}",
       "loadMore": "Zobrazit další",
-      "loadingMore": "Načítám…"
+      "loadingMore": "Načítám…",
+      "selectShown": "Vybrat všechny zobrazené"
     },
     "fields": {
       "company_name": "Firma",
@@ -4046,6 +4053,123 @@
         "more": "Zobrazuji prvních {count}. Další přijdou na řadu příště."
       },
       "legal": "Ukládám jen firemní kontaktní adresy, které firma zveřejnila na svém webu. Obchodní sdělení e-mailem se řídí pravidly země příjemce: v Česku je potřeba souhlas, u firemních kontaktů stačí oprávněný zájem. Nejde o právní radu."
+    },
+    "assign": {
+      "selectRow": "Vybrat {name}",
+      "close": "Zavřít",
+      "cancel": "Zrušit",
+      "failed": "Nepovedlo se to uložit. Zkus to znovu.",
+      "ownerHint": "majitel firmy",
+      "assign": {
+        "title": "Přidělit {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}",
+        "description": "Vybraní lidé kontakty uvidí a dostanou jedno upozornění.",
+        "people": "Komu",
+        "confirm": "Přidělit"
+      },
+      "unassign": {
+        "title": "Odebrat přidělení",
+        "description": "U {count, plural, one {{shown} kontaktu} other {{shown} kontaktů}} odebereš přidělení. Vlastník se nemění.",
+        "people": "Komu odebrat",
+        "confirm": "Odebrat",
+        "everyone": "Od všech"
+      },
+      "owner": {
+        "title": "Změnit vlastníka",
+        "description": "Nový vlastník {count, plural, one {kontaktu} other {{shown} kontaktů}}. Vlastník svůj kontakt vidí vždy.",
+        "people": "Vlastník",
+        "confirm": "Změnit vlastníka"
+      },
+      "bar": {
+        "label": "Vybrané kontakty",
+        "selected": "Vybráno: {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}",
+        "selectAll": "Vybrat všech {shown} podle filtru",
+        "assign": "Přidělit…",
+        "unassign": "Odebrat přidělení",
+        "owner": "Změnit vlastníka",
+        "clear": "Zrušit výběr"
+      },
+      "done": {
+        "assign": "Přiděleno: {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}",
+        "unassign": "Přidělení odebráno: {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}",
+        "owner": "Nový vlastník u {count, plural, one {{shown} kontaktu} other {{shown} kontaktů}}"
+      }
+    },
+    "people": {
+      "owner": "Vlastník",
+      "assigned": "Přidělení",
+      "changeOwner": "Změnit vlastníka",
+      "changeAssigned": "Změnit přidělení",
+      "ownerLabel": "Vlastník: {name}",
+      "assignedLabel": "Přiděleno: {people}",
+      "nobody": "Nikomu"
+    },
+    "import": {
+      "open": "Importovat z Excelu nebo CSV",
+      "title": "Import kontaktů",
+      "close": "Zavřít",
+      "closeButton": "Hotovo",
+      "description": "Nahraj tabulku kontaktů. Sloupce poznáme podle záhlaví, každý jde změnit. Kontakty, které už ve firmě jsou (stejný telefon, e-mail nebo název a adresa), přeskočíme.",
+      "choose": "Vybrat soubor (.xlsx nebo .csv)",
+      "hint": "Nejvýš 5 MB a 5 000 kontaktů, z Excelu první list.",
+      "problems": {
+        "tooBig": "Soubor je větší než 5 MB.",
+        "unreadable": "Tenhle soubor neumíme přečíst. Ulož ho jako .xlsx nebo .csv.",
+        "empty": "V souboru nejsou žádné řádky."
+      },
+      "columns": "Sloupce",
+      "column": "Sloupec {n}",
+      "fieldOf": "Co je ve sloupci {column}",
+      "hasHeader": "První řádek je záhlaví",
+      "table": "Do tabulky",
+      "owner": "Vlastník",
+      "assignTo": "Přidělit komu",
+      "assignToOpen": "Přidělit i dalším lidem…",
+      "summary": "Připraveno: {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}.",
+      "noName": "Bez jména: {shown} (přeskočíme).",
+      "badPhones": "Neplatný telefon: {shown} (bez telefonu).",
+      "cut": "Nad limit: {shown} (nenahrajeme).",
+      "failed": "Import se nepovedl. Část kontaktů už mohla vzniknout, zkontroluj tabulku.",
+      "cancel": "Zrušit",
+      "run": "Importovat {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}",
+      "running": "Nahrávám {done} z {total}…",
+      "result": {
+        "created": "Založeno: {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}.",
+        "duplicates": "Už ve firmě byly: {shown}",
+        "failed": "Nešlo nahrát: {shown}",
+        "rows": "Řádky souboru: {rows}",
+        "show": "Zobrazit"
+      },
+      "fields": {
+        "skip": "Nepoužít",
+        "company_name": "Firma",
+        "full_name": "Jméno a příjmení",
+        "first_name": "Jméno",
+        "last_name": "Příjmení",
+        "email": "E-mail",
+        "phone": "Telefon",
+        "website": "Web",
+        "address": "Adresa",
+        "city": "Město",
+        "postal_code": "PSČ",
+        "notes": "Poznámka",
+        "tags": "Štítky"
+      }
+    },
+    "company": {
+      "title": "Kontakty",
+      "stats": "Vlastní {owned}, přiděleno {given}",
+      "nextBefore": "Přidělit dalších",
+      "countLabel": "Počet kontaktů",
+      "nextFrom": "nepřidělených z",
+      "tableLabel": "Tabulka",
+      "next": "Přidělit {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
+      "given": "Přiděleno: {count, plural, one {{shown} kontakt} few {{shown} kontakty} other {{shown} kontaktů}}. Přijde mu jedno upozornění.",
+      "noneLeft": "V tabulce už nejsou žádné nepřidělené kontakty.",
+      "failed": "Nepovedlo se to. Zkus to znovu.",
+      "refill": "Automaticky doplňovat kontakty",
+      "refillBefore": "Držet",
+      "refillFrom": "kontaktů z tabulky",
+      "refillHint": "Když kontakt vyřeší (přesune ho z tabulky pryč), dostane další, který ještě nikdo nemá."
     }
   },
   "coldCalling": {
@@ -6181,12 +6305,21 @@
           "readOnly": "jen číst",
           "someTables": "vybrané tabulky",
           "someStages": "vybrané fáze",
-          "some": "vybraná práva"
+          "some": "vybraná práva",
+          "ownContacts": "jen své kontakty"
         }
       },
       "preview": {
         "as": "Zobrazit jako {name}",
         "asWorker": "Zobrazit jako pracovník"
+      },
+      "ownContacts": {
+        "label": "Které kontakty vidí",
+        "all": "Všechny",
+        "own": "Jen své",
+        "ownHint": "Své = vlastní, přidělené a kontakty obchodů, na kterých je. Obchod s cizím kontaktem uvidí, jen když je na něm.",
+        "mcp": "Přes propojení s Claudem uvidí taky jen své kontakty. Když ho nemá používat vůbec, vypni ho.",
+        "mcpOff": "Vypnout propojení s Claudem"
       }
     },
     "invite": {
@@ -15595,6 +15728,11 @@
         "purpose": "Vybraným kontaktům s webem a bez e-mailu dohledám e-mail na webu firmy.",
         "keywords": "email e-mail web hledat dohledat hromadne vybrane"
       },
+      "contact-import": {
+        "name": "Importovat z Excelu nebo CSV",
+        "purpose": "Nahraju tabulku kontaktů, sloupce poznám podle záhlaví a duplicity přeskočím. Majitel zvolí i vlastníka a komu je přidělit.",
+        "keywords": "import excel csv xlsx nahrat soubor databaze kontaktu tabulka vlastnik pridelit"
+      },
       "contact-find-email": {
         "name": "Zkusit najít e-mail",
         "purpose": "Podívám se na web firmy a e-mail ke kontaktu doplním, když ho tam najdu.",
@@ -16064,6 +16202,9 @@
       "task_review_resolved": "{name} vyřídil(a) tvou připomínku u „{title}“",
       "task_unblocked": "Můžeš začít: „{title}“",
       "task_blocked": "„{title}“ zase čeká"
+    },
+    "contacts": {
+      "contacts_assigned": "{company}: {count, plural, one {{shown} nový kontakt} few {{shown} nové kontakty} other {{shown} nových kontaktů}} pro tebe"
     }
   },
   "billing": {

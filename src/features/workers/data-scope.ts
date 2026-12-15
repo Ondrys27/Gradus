@@ -33,9 +33,21 @@ export type DataScope = {
   moveTables: string[] | null;
   /** Pipeline stages whose deals they see; null = all. */
   stages: string[] | null;
+  /**
+   * "Which contacts they see" (36.1): false = all their tables allow (the
+   * default, as before 36.1); true = only their own (owned, given to them,
+   * or on a deal they are on), and deals with someone else's contact only
+   * when they are on them.
+   */
+  ownContacts: boolean;
 };
 
-export const FULL_SCOPE: DataScope = { contactTables: null, moveTables: null, stages: null };
+export const FULL_SCOPE: DataScope = {
+  contactTables: null,
+  moveTables: null,
+  stages: null,
+  ownContacts: false,
+};
 
 /** The rights and the scope of one worker, edited together. */
 export type AccessValue = { grants: PermissionGrants; scope: DataScope };
@@ -44,6 +56,8 @@ export type ScopeRow = {
   contact_tables: string[] | null;
   move_tables: string[] | null;
   pipeline_stages: string[] | null;
+  /** Missing before the migration of 36.1: all contacts, as before. */
+  contacts_own?: boolean;
 };
 
 /** At most this many ids in one list (worker_data_scopes_sizes). */
@@ -63,6 +77,7 @@ export function scopeFromRow(row: Partial<ScopeRow> | null | undefined): DataSco
     contactTables: ids(row.contact_tables),
     moveTables: ids(row.move_tables),
     stages: ids(row.pipeline_stages),
+    ownContacts: row.contacts_own === true,
   };
 }
 
@@ -71,11 +86,17 @@ export function scopeToRow(scope: DataScope): ScopeRow {
     contact_tables: scope.contactTables,
     move_tables: scope.moveTables,
     pipeline_stages: scope.stages,
+    contacts_own: scope.ownContacts,
   };
 }
 
 export function isFullScope(scope: DataScope): boolean {
-  return scope.contactTables === null && scope.moveTables === null && scope.stages === null;
+  return (
+    scope.contactTables === null &&
+    scope.moveTables === null &&
+    scope.stages === null &&
+    !scope.ownContacts
+  );
 }
 
 function sameList(a: string[] | null, b: string[] | null): boolean {
@@ -89,27 +110,36 @@ export function sameScope(a: DataScope, b: DataScope): boolean {
   return (
     sameList(a.contactTables, b.contactTables) &&
     sameList(a.moveTables, b.moveTables) &&
-    sameList(a.stages, b.stages)
+    sameList(a.stages, b.stages) &&
+    a.ownContacts === b.ownContacts
   );
 }
 
 /** The parts of the scope that belong to a section of the Rights editor. */
 export const SECTION_SCOPE: Partial<Record<GrantSection, readonly (keyof DataScope)[]>> = {
-  contacts: ["contactTables", "moveTables"],
-  cold_calling: ["contactTables", "moveTables"],
+  contacts: ["contactTables", "moveTables", "ownContacts"],
+  cold_calling: ["contactTables", "moveTables", "ownContacts"],
   pipeline: ["stages"],
 };
 
+/** A part of the scope narrower than everything. */
+function narrowed(scope: DataScope, key: keyof DataScope): boolean {
+  return key === "ownContacts" ? scope.ownContacts : scope[key] !== null;
+}
+
 /** The section sees fewer records than all of them. */
 export function sectionNarrowed(scope: DataScope, section: GrantSection): boolean {
-  return (SECTION_SCOPE[section] ?? []).some((key) => scope[key] !== null);
+  return (SECTION_SCOPE[section] ?? []).some((key) => narrowed(scope, key));
 }
 
 function clearSectionScope(scope: DataScope, section: GrantSection): DataScope {
   const keys = SECTION_SCOPE[section] ?? [];
   if (!keys.length) return scope;
   const next = { ...scope };
-  for (const key of keys) next[key] = null;
+  for (const key of keys) {
+    if (key === "ownContacts") next.ownContacts = false;
+    else next[key] = null;
+  }
   return next;
 }
 
@@ -260,7 +290,14 @@ export function dealsInSight<
 // ---------------------------------------------------------------------------
 
 /** What is narrower than "all" in a section, each said with a few words. */
-export type SectionPart = "all" | "own" | "readOnly" | "someTables" | "someStages" | "some";
+export type SectionPart =
+  | "all"
+  | "own"
+  | "readOnly"
+  | "someTables"
+  | "ownContacts"
+  | "someStages"
+  | "some";
 
 export type OverviewLine = { section: GrantSection; parts: SectionPart[] };
 
@@ -274,6 +311,9 @@ function sectionParts(value: AccessValue, section: GrantSection): SectionPart[] 
   if (actions.includes(SCOPE_ACTION) && !grantAllows(grants, section, SCOPE_ACTION)) parts.push("own");
   if ((section === "contacts" || section === "cold_calling") && scope.contactTables !== null) {
     parts.push("someTables");
+  }
+  if ((section === "contacts" || section === "cold_calling") && scope.ownContacts) {
+    parts.push("ownContacts");
   }
   if (section === "pipeline" && scope.stages !== null) parts.push("someStages");
   const writes = actions.filter((action) => actionKind(section, action) === "write");

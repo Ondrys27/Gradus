@@ -155,6 +155,16 @@ export function previewWorkspace(
   };
 }
 
+/**
+ * "View as" a worker who sees only their own contacts (36.1): the account
+ * whose own contacts the owner's screens narrow to, "" before the worker
+ * has an account (nothing is theirs), null when nothing narrows.
+ */
+export function previewOwnContactsOf(workspace: Workspace): string | null {
+  if (!workspace.preview || !workspace.scope?.ownContacts) return null;
+  return workspace.preview.userId ?? "";
+}
+
 /** The scope of the workspace (everything when none is known). */
 export function scopeOf(workspace: Workspace): DataScope {
   return workspace.scope ?? FULL_SCOPE;

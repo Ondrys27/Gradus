@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar, avatarToneFor } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { StatusPill } from "@/components/ui/status-pill";
 import { formatDate } from "@/lib/format";
 import { useUserSettings } from "@/features/account/queries";
@@ -21,8 +22,18 @@ import {
   type ContactTable,
 } from "./types";
 
+/** Picking rows for "Assign…" (36.1, the owner of the company). */
+export type RowSelect = {
+  isSelected: (id: string) => boolean;
+  /** `shift`: everything between the last click and this row. */
+  onToggle: (id: string, shift: boolean) => void;
+  header: boolean | "mixed";
+  onToggleShown: () => void;
+};
+
 type Props = {
   contacts: ContactListItem[];
+  select?: RowSelect;
   tables: Map<string, ContactTable>;
   /** Extra column for the Clients table: won deals of each contact. */
   renderExtra?: (contact: ContactListItem) => ReactNode;
@@ -64,7 +75,24 @@ export function ContactList(props: Props) {
   );
 }
 
-function ContactTableView({ contacts, tables, renderExtra, extraLabel }: Props) {
+function RowBox({ select, id, name }: { select: RowSelect; id: string; name: string }) {
+  const t = useTranslations("contacts.assign");
+  return (
+    <Checkbox
+      checked={select.isSelected(id)}
+      aria-label={t("selectRow", { name })}
+      data-testid="contact-select"
+      // The click carries Shift; the change itself is decided there.
+      onCheckedChange={() => {}}
+      onClick={(event) => {
+        event.stopPropagation();
+        select.onToggle(id, event.shiftKey);
+      }}
+    />
+  );
+}
+
+function ContactTableView({ contacts, tables, renderExtra, extraLabel, select }: Props) {
   const t = useTranslations("contacts.list");
   const country = useUserSettings().country_code;
   const router = useRouter();
@@ -73,6 +101,17 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel }: Props) 
       <table className="w-full table-fixed text-left text-sm">
         <thead className="border-b border-line text-xs text-ink-muted">
           <tr>
+            {select && (
+              <th scope="col" className="w-12 py-3 pl-4">
+                <Checkbox
+                  checked={select.header === true}
+                  indeterminate={select.header === "mixed"}
+                  aria-label={t("selectShown")}
+                  data-testid="contact-select-shown"
+                  onCheckedChange={() => select.onToggleShown()}
+                />
+              </th>
+            )}
             <th scope="col" className="w-[32%] px-4 py-3 font-medium">
               {t("name")}
             </th>
@@ -99,12 +138,17 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel }: Props) 
               <tr
                 key={contact.id}
                 onClick={(event) => {
-                  // Links and buttons inside the row keep their own action.
-                  if ((event.target as HTMLElement).closest("a, button")) return;
+                  // Links, buttons and the row's box keep their own action.
+                  if ((event.target as HTMLElement).closest("a, button, [role=checkbox]")) return;
                   router.push(href);
                 }}
                 className="cursor-pointer border-b border-line/60 transition-colors last:border-b-0 hover:bg-surface-hover"
               >
+                {select && (
+                  <td className="py-3 pl-4">
+                    <RowBox select={select} id={contact.id} name={name} />
+                  </td>
+                )}
                 <td className="px-4 py-3">
                   <Link
                     href={href}
@@ -169,13 +213,19 @@ function ContactTableView({ contacts, tables, renderExtra, extraLabel }: Props) 
   );
 }
 
-function ContactCard({ contact, tables, renderExtra }: Props & { contact: ContactListItem }) {
+function ContactCard({ contact, tables, renderExtra, select }: Props & { contact: ContactListItem }) {
   const t = useTranslations("contacts.list");
   const country = useUserSettings().country_code;
   const name = contactName(contact);
   const person = contactPerson(contact);
   return (
     <li className="relative flex items-center gap-3 rounded-card border border-line bg-surface p-4">
+      {select && (
+        // Above the card link so it stays tappable.
+        <span className="relative z-10 flex">
+          <RowBox select={select} id={contact.id} name={name} />
+        </span>
+      )}
       <Avatar name={name} shape="square" tone={avatarToneFor(contact.id)} className="size-10" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Link

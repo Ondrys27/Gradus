@@ -361,6 +361,33 @@ function SectionRow({
                 disabled={locked}
                 onChange={(next) => onChange({ ...value, scope: { ...value.scope, moveTables: next } })}
               />
+              <OwnContactsChoice
+                own={value.scope.ownContacts}
+                disabled={locked}
+                onChange={(own) => onChange({ ...value, scope: { ...value.scope, ownContacts: own } })}
+              />
+              {value.scope.ownContacts && grantAllows(value.grants, "integrations", "mcp") && (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-ink-soft"
+                  data-testid="rights-own-mcp"
+                >
+                  <span className="min-w-0 flex-1 basis-56">{t("ownContacts.mcp")}</span>
+                  {!locked && (
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() =>
+                        onChange({
+                          ...value,
+                          grants: toggleGrant(value.grants, "integrations", "mcp", false),
+                        })
+                      }
+                    >
+                      {t("ownContacts.mcpOff")}
+                    </Button>
+                  )}
+                </div>
+              )}
               <p className="text-xs text-ink-muted">{t("listScope.shared")}</p>
             </>
           )}
@@ -468,6 +495,38 @@ function ScopeChoice({
         onPick={(key) => (key === "all") !== all && onChange(key === "all")}
       />
     </ChoiceRow>
+  );
+}
+
+/**
+ * "Which contacts they see" (36.1): all their tables allow (as before), or
+ * only their own: owned, given to them, or on a deal they are on.
+ */
+function OwnContactsChoice({
+  own,
+  disabled,
+  onChange,
+}: {
+  own: boolean;
+  disabled: boolean;
+  onChange: (own: boolean) => void;
+}) {
+  const t = useTranslations("workers.permissions.ownContacts");
+  return (
+    <div className="flex flex-col gap-0.5" data-testid="rights-own-contacts">
+      <ChoiceRow label={t("label")}>
+        <Pills
+          label={t("label")}
+          options={[
+            { key: "all", text: t("all"), on: !own },
+            { key: "own", text: t("own"), on: own },
+          ]}
+          disabled={disabled}
+          onPick={(key) => (key === "own") !== own && onChange(key === "own")}
+        />
+      </ChoiceRow>
+      {own && <p className="pb-1 text-xs text-ink-muted">{t("ownHint")}</p>}
+    </div>
   );
 }
 

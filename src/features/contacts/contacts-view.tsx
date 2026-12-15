@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  FileUpIcon,
   InfoIcon,
   MailSearchIcon,
   PencilIcon,
@@ -43,7 +45,24 @@ import { TableSwitcher } from "./table-switcher";
 import type { ContactDraft } from "./schemas";
 import type { ContactListItem } from "./types";
 import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
+import { useFilterCount } from "./assign/queries";
+import { SelectionBar } from "./assign/selection-bar";
+import {
+  EMPTY_SELECTION,
+  headerState,
+  isSelected,
+  selectAllByFilter,
+  toggleRow,
+  toggleShown,
+  type Selection,
+} from "./assign/selection";
 import { cn } from "@/lib/utils";
+
+// The file reader (fflate) loads only when someone imports (36.1).
+const ImportContactsDialog = dynamic(
+  () => import("./assign/import-dialog").then((module) => module.ImportContactsDialog),
+  { ssr: false },
+);
 
 /** The selected table lives in the address, so Back from a contact returns to it. */
 const TABLE_PARAM = "table";
@@ -59,6 +78,7 @@ export function ContactsView() {
   const [prefill, setPrefill] = useState<Partial<ContactDraft> | undefined>(undefined);
   const [generating, setGenerating] = useState(false);
   const [findingEmails, setFindingEmails] = useState(false);
+  const [importing, setImporting] = useState(false);
   // Each action has its own right; what may not happen is hidden (RLS refuses it anyway).
   const canCreate = useCan("contacts", "create");
   const canGenerate = useCan("contacts", "generate");
@@ -85,7 +105,10 @@ export function ContactsView() {
 
   const tablesQuery = useContactTables();
   const counts = useTableCounts().data;
-  const scope = scopeOf(useWorkspace());
+  const workspace = useWorkspace();
+  const scope = scopeOf(workspace);
+  // Giving contacts to people and changing owners: only the owner of the company (36.1).
+  const canAssign = workspace.role === "owner" && !workspace.readOnly && !workspace.preview;
   // The tabs only of the tables the worker sees (32.1); moving offers what they may move into.
   const allTables = useMemo(() => tablesQuery.data ?? [], [tablesQuery.data]);
   const tableList = useMemo(() => visibleTables(allTables, scope), [allTables, scope]);
@@ -101,6 +124,17 @@ export function ContactsView() {
 
   const listQuery = useContactList({ term: debounced, tableId }, { keepPrevious: true });
   const contacts = useMemo(() => listQuery.data?.pages.flat() ?? [], [listQuery.data]);
+  const shownIds = useMemo(() => contacts.map((contact) => contact.id), [contacts]);
+  // The picked rows belong to one table and one search: another one starts afresh.
+  const [picked, setPicked] = useState<{ key: string; selection: Selection }>({
+    key: "",
+    selection: EMPTY_SELECTION,
+  });
+  const pickKey = `${tableId ?? ""}|${debounced}`;
+  const selection = picked.key === pickKey ? picked.selection : EMPTY_SELECTION;
+  const setSelection = (next: Selection) => setPicked({ key: pickKey, selection: next });
+  const picking = canAssign && (selection.ids.size > 0 || selection.all);
+  const total = useFilterCount({ tableId, term: debounced }, picking).data ?? null;
   const wonDealPages = useMemo(
     () =>
       isClients
@@ -131,7 +165,7 @@ export function ContactsView() {
         actions={
           (canCreate || canGenerate || canEditTables || canFindEmails) && (
             <>
-              {(canGenerate || canEditTables || canFindEmails) && (
+              {(canGenerate || canEditTables || canFindEmails || canCreate) && (
                 <MoreMenu label={t("actions.more")} data-tutorial="contacts-more">
                   {canGenerate && (
                     <MoreMenuItem
@@ -139,6 +173,14 @@ export function ContactsView() {
                       icon={<SparklesIcon aria-hidden />}
                       data-tutorial="contact-generate"
                       onSelect={() => setGenerating(true)}
+                    />
+                  )}
+                  {canCreate && (
+                    <MoreMenuItem
+                      label={t("import.open")}
+                      icon={<FileUpIcon aria-hidden />}
+                      data-tutorial="contact-import"
+                      onSelect={() => setImporting(true)}
                     />
                   )}
                   {canFindEmails && (
@@ -281,9 +323,29 @@ export function ContactsView() {
             listQuery.isPlaceholderData && "opacity-60",
           )}
         >
+          {canAssign && (
+            <SelectionBar
+              selection={selection}
+              shown={shownIds}
+              total={total}
+              filter={{ tableId, term: debounced }}
+              onSelectAll={() => setSelection(selectAllByFilter(selection))}
+              onClear={() => setSelection(EMPTY_SELECTION)}
+            />
+          )}
           <ContactList
             contacts={contacts}
             tables={tables}
+            select={
+              canAssign
+                ? {
+                    isSelected: (id) => isSelected(selection, id),
+                    onToggle: (id, shift) => setSelection(toggleRow(selection, shownIds, id, shift)),
+                    header: headerState(selection, shownIds),
+                    onToggleShown: () => setSelection(toggleShown(selection, shownIds)),
+                  }
+                : undefined
+            }
             extraLabel={isClients ? t("tables.wonDeals") : undefined}
             renderExtra={
               isClients
@@ -314,6 +376,17 @@ export function ContactsView() {
         }}
       />
       <FindEmailsDialog open={findingEmails} onOpenChange={setFindingEmails} tableId={tableId} />
+      {importing && (
+        <ImportContactsDialog
+          open={importing}
+          onOpenChange={setImporting}
+          tables={tableList}
+          onShowTable={(id) => {
+            setTerm("");
+            selectTable(id);
+          }}
+        />
+      )}
       <ContactFormDialog
         open={creating}
         onOpenChange={setCreating}
