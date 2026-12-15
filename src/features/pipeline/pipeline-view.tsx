@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckIcon, KanbanIcon, PencilIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, KanbanIcon, PencilIcon, PlusIcon, TagsIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -56,6 +56,8 @@ import { canDo, scopeOf } from "@/features/account/workspace";
 import { dealsInSight, visibleStages } from "@/features/workers/data-scope";
 import type { Deal, Stage } from "./types";
 import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
+import { PriceListsDialog } from "@/features/price-lists/price-lists-dialog";
+import { PRICE_LISTS_PARAM } from "@/features/price-lists/types";
 
 export function PipelineView() {
   const t = useTranslations("pipeline");
@@ -72,6 +74,7 @@ export function PipelineView() {
   const canCreate = useCan("pipeline", "create");
   const canMove = useCan("pipeline", "change_stage");
   const canManageStages = useCan("pipeline", "update");
+  const canSeePriceLists = useCan("price_lists", "view");
 
   const [editing, setEditing] = useState(false);
   const [creating, setCreating] = useState<{ stageId: string | null } | null>(null);
@@ -87,6 +90,14 @@ export function PipelineView() {
     change(params);
     const text = params.toString();
     router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
+  }
+  // Price lists (36.3) open over the board: ?priceLists=all or =<list id>.
+  const priceLists = canSeePriceLists ? searchParams.get(PRICE_LISTS_PARAM) : null;
+  function setPriceLists(next: string | null) {
+    replaceSearch((params) => {
+      if (next) params.set(PRICE_LISTS_PARAM, next);
+      else params.delete(PRICE_LISTS_PARAM);
+    });
   }
   // The calendar links to a deal as /pipeline?deal=<id>; the panel opens on it.
   const requestedDeal = searchParams.get("deal");
@@ -257,13 +268,27 @@ export function PipelineView() {
     setLostStage(null);
   }
 
+  const priceListsButton = canSeePriceLists && (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => {
+        track("price_list_opened", { view: "overview" });
+        setPriceLists("all");
+      }}
+    >
+      <TagsIcon aria-hidden data-icon="inline-start" />
+      {t("actions.priceLists")}
+    </Button>
+  );
+
   const headerActions =
-    !canCreate && !canManageStages ? null : editing && canManageStages ? (
+    editing && canManageStages ? (
       <Button onClick={() => setEditing(false)}>
         <CheckIcon aria-hidden data-icon="inline-start" />
         {t("actions.doneEditing")}
       </Button>
-    ) : (
+    ) : !canCreate && !canManageStages && !canSeePriceLists ? null : (
       <>
         {canManageStages && (
           <MoreMenu label={t("actions.more")} data-tutorial="pipeline-more">
@@ -282,6 +307,7 @@ export function PipelineView() {
             />
           </MoreMenu>
         )}
+        {priceListsButton}
         {canCreate && (
           <Button
             disabled={stages.length === 0}
@@ -441,6 +467,7 @@ export function PipelineView() {
         }}
       />
       <AddStageDialog open={addingStage} onOpenChange={setAddingStage} />
+      <PriceListsDialog target={priceLists} onTarget={setPriceLists} />
       <RemoveStageDialog
         stage={removing}
         stages={stages}

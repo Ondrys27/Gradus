@@ -7,6 +7,7 @@ import { milestoneTools } from "./defs/milestones";
 import { noteTools } from "./defs/notes";
 import { chatTools, companyTools } from "./defs/people";
 import { pipelineTools } from "./defs/pipeline";
+import { priceListTools } from "./defs/price-lists";
 import { readTools } from "./defs/read";
 import { rewardRuleTools, rewardTools } from "./defs/rewards";
 import { schedulerTools, settingsTools } from "./defs/settings";
@@ -35,6 +36,7 @@ export const GRADY_TOOLS: readonly AnyTool[] = [
   ...contactTools,
   ...meetingTools,
   ...pipelineTools,
+  ...priceListTools,
   ...crmTaskTools,
   ...taskCollabTools,
   ...calendarTools,

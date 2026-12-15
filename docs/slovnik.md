@@ -11,6 +11,8 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 |---|---|---|---|
 | Záznam v pipeline | **obchod** | **deal** | příležitost, zakázka, opportunity, order |
 | Fáze pipeline | **fáze** | **stage** | sloupec, krok, column |
+| Ceník | **ceník** | **price list** | tarif (to je plán Gradusu), pricelist, sazebník |
+| Položka ceníku | **položka** | **item** | produkt, služba, řádek |
 | Očekávané datum uzavření obchodu | **Close Date** (CS i EN) | **Close Date** | datum uzavření, termín obchodu |
 | Datum realizace obchodu | **datum realizace** | **delivery date** | deadline |
 | Co člověk napsal do historie obchodu (33.1) | **zápis** (pole „Zapiš, co se stalo…“, akce „Zápis k obchodu“) | **entry** („Write what happened…“, “Deal entry”) | aktivita, log, komentář |

@@ -249,7 +249,8 @@
     },
     "integrations": "Integrations",
     "editMenu": "Edit menu",
-    "newlyAvailable": "Newly available"
+    "newlyAvailable": "Newly available",
+    "priceLists": "Price lists"
   },
   "topBar": {
     "home": "Go to dashboard",
@@ -866,7 +867,12 @@
         "clear_task_dependency": "Cancelling the relay…",
         "import_contacts": "Importing contacts…",
         "assign_contacts": "Assigning contacts…",
-        "list_contacts": "Looking at contacts…"
+        "list_contacts": "Looking at contacts…",
+        "list_price_lists": "Looking at the price lists…",
+        "get_price_list": "Reading the price list…",
+        "save_price_list": "Saving the price list…",
+        "save_price_list_items": "Saving the price list items…",
+        "archive_price_list_item": "Archiving the item…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -904,7 +910,16 @@
       "imported_contacts": "Imported {count, plural, one {# contact} other {# contacts}}",
       "assign_contacts": "{action, select, unassign {Remove the assignment of} set_owner {Change the owner of} other {Assign}} {count, plural, one {# contact} other {# contacts}}",
       "assigned_contacts": "{action, select, unassign {Removed the assignment of} set_owner {Changed the owner of} other {Assigned}} {count, plural, one {# contact} other {# contacts}}",
-      "list_contacts": "Reading contacts"
+      "list_contacts": "Reading contacts",
+      "list_price_lists": "Read the price lists",
+      "get_price_list": "Read the price list",
+      "save_price_list": "Saved the price list “{title}”",
+      "saved_price_list": "Saved the price list “{title}”",
+      "save_price_list_items": "Saving {count, plural, one {# price list item} other {# price list items}}",
+      "saved_price_items": "Saved {count, plural, one {# item} other {# items}} in the price list “{title}”",
+      "archive_price_list_item": "Archiving a price list item",
+      "archived_price_item": "Archived “{title}” in its price list",
+      "restored_price_item": "Brought “{title}” back into its price list"
     },
     "actions": {
       "status": {
@@ -3105,7 +3120,8 @@
       "editStages": "Edit stages",
       "doneEditing": "Done",
       "addStage": "Add stage",
-      "more": "More options"
+      "more": "More options",
+      "priceLists": "Price lists"
     },
     "notices": {
       "moveFailed": "The deal could not be moved. Check your connection and try again.",
@@ -6297,6 +6313,9 @@
         },
         "integrations": {
           "mcp": "Connect Claude and other apps (MCP)"
+        },
+        "price_lists": {
+          "update": "Edit price lists"
         }
       },
       "scope": {
@@ -7573,6 +7592,9 @@
         },
         "integrations": {
           "mcp": "connect Claude and other apps"
+        },
+        "price_lists": {
+          "update": "edit price lists"
         }
       }
     },
@@ -17514,6 +17536,149 @@
       "open": "Open",
       "due": "Due {date}",
       "openMilestone": "Open in the milestone"
+    }
+  },
+  "priceLists": {
+    "title": "Price lists",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back to all price lists",
+    "copySuffix": "(copy)",
+    "overview": {
+      "description": "What you sell and for how much. Build your offers from these lists.",
+      "new": "New price list"
+    },
+    "empty": {
+      "title": "No price lists yet",
+      "description": "Write down what you sell once — a service, a product, an hour of work — and build offers from it.",
+      "create": "Create first price list",
+      "sample": "Insert a sample list"
+    },
+    "create": {
+      "title": "New price list",
+      "placeholder": "e.g. Window service",
+      "submit": "Create",
+      "nameRequired": "Give the list a name."
+    },
+    "list": {
+      "name": "Name",
+      "currency": "Currency",
+      "note": "Note",
+      "notePlaceholder": "Note (optional)",
+      "more": "More options for this list",
+      "archive": "Archive list",
+      "restore": "Bring the list back",
+      "delete": "Delete list",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteBody": "{count, plural, one {The list and its # item will be deleted for good.} other {The list and its # items will be deleted for good.}} Archive it instead if you may need it again.",
+      "archivedBadge": "Archived",
+      "archivedNote": "This list is archived: hidden from the overview, nothing is lost.",
+      "count": "{count, plural, one {# item} other {# items}}"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "description": "Description",
+      "unit": "Unit",
+      "price": "Price per unit",
+      "vat": "VAT"
+    },
+    "row": {
+      "more": "More options for {name}",
+      "duplicate": "Duplicate",
+      "move": "Move to another list…",
+      "moveTitle": "Move “{name}” to…",
+      "archive": "Archive",
+      "restore": "Bring back",
+      "deleteForever": "Delete for good",
+      "deleteTitle": "Delete “{name}” for good?",
+      "deleteBody": "An archived item can simply stay archived. Deleting removes it for good.",
+      "new": "New item",
+      "newPlaceholder": "New item: type a name, press Enter"
+    },
+    "search": {
+      "label": "Search items",
+      "placeholder": "Search items",
+      "none": "No item matches."
+    },
+    "archived": {
+      "show": "Show archived items",
+      "showLists": "Show archived lists"
+    },
+    "hint": {
+      "edit": "Type straight into the cells, Enter goes to the next row, and you can paste rows from Excel or Google Sheets.",
+      "readOnly": "You can read this price list. Changing it needs the owner's permission.",
+      "vat": "Prices are per unit, without VAT.",
+      "noVat": "Prices are per unit."
+    },
+    "notices": {
+      "added": "{count, plural, one {Added # item.} other {Added # items.}}",
+      "nothingToPaste": "Nothing to paste: every row needs a name.",
+      "truncated": "Only the first {max} rows were pasted."
+    },
+    "import": {
+      "action": "Import CSV or XLSX…",
+      "title": "Import items",
+      "summary": "{file}: {count, plural, one {# item} other {# items}} found.",
+      "skipped": "{count, plural, one {# row without a name was skipped.} other {# rows without a name were skipped.}}",
+      "truncated": "Only the first {max} items are imported.",
+      "more": "…and {count} more",
+      "confirm": "Add {count, plural, one {# item} other {# items}}",
+      "errors": {
+        "tooBig": "The file is bigger than 2 MB.",
+        "unreadable": "The file could not be read. Use CSV or XLSX.",
+        "empty": "No items found. Every row needs a name."
+      }
+    },
+    "export": {
+      "xlsx": "Export as Excel (XLSX)",
+      "csv": "Export as CSV"
+    },
+    "errors": {
+      "loadFailed": "The price lists could not be loaded. Try again in a moment.",
+      "saveFailed": "That did not save. Try again.",
+      "listFull": "A list holds at most {max} items.",
+      "tooMany": "You can have at most {max} price lists."
+    },
+    "sample": {
+      "name": "Sample price list",
+      "items": {
+        "a": {
+          "name": "Call-out fee",
+          "description": "The technician comes to the customer",
+          "unit": "ks",
+          "price": "600",
+          "code": "SV-1"
+        },
+        "b": {
+          "name": "Technician's work",
+          "description": "",
+          "unit": "hod",
+          "price": "850",
+          "code": "PR-1"
+        },
+        "c": {
+          "name": "Replacing a window seal",
+          "description": "Seal and fitting",
+          "unit": "ks",
+          "price": "350",
+          "code": "TE-1"
+        },
+        "d": {
+          "name": "Window adjustment",
+          "description": "",
+          "unit": "ks",
+          "price": "250",
+          "code": "SE-1"
+        },
+        "e": {
+          "name": "Travel outside the city",
+          "description": "",
+          "unit": "km",
+          "price": "14",
+          "code": "DO-1"
+        }
+      }
     }
   }
 }

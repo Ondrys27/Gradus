@@ -314,6 +314,29 @@ export const EXPORT_TABLES = [
     "created_via",
     "created_via_client",
   ]),
+  // Price lists (36.3): the company's lists and their items.
+  table("price_lists", "price_lists", "user_id", [
+    "id",
+    "name",
+    "currency",
+    "note",
+    "position",
+    "archived_at",
+    "created_at",
+  ]),
+  table("price_list_items", "price_list_items", "user_id", [
+    "id",
+    "price_list_id",
+    "code",
+    "name",
+    "description",
+    "unit",
+    "unit_price",
+    "vat_rate",
+    "position",
+    "archived_at",
+    "created_at",
+  ]),
   // The scheduler (24.3): the person's booking pages, meeting types, hours and bookings.
   table("scheduler_profiles", "scheduler_profiles", "user_id", [
     "id",

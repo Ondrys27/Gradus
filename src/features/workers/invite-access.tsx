@@ -87,7 +87,12 @@ export function accessForRole(
   const rights = template ? templateAccess(template, tables) : null;
   return {
     ...base,
-    grants: rights?.grants ?? { tasks: ["view"], company: ["view"], integrations: ["view", "mcp"] },
+    grants: rights?.grants ?? {
+        tasks: ["view"],
+        company: ["view"],
+        price_lists: ["view"],
+        integrations: ["view", "mcp"],
+      },
     scope: rights?.scope ?? FULL_SCOPE,
     widgets: null,
     reward: template ? ROLE_REWARD[template] : null,

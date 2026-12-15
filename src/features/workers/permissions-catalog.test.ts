@@ -11,10 +11,11 @@ import {
 } from "./permissions-catalog";
 
 describe("grants", () => {
-  it("reads missing rows as the defaults: own tasks, own branch and connected apps", () => {
+  it("reads missing rows as the defaults: own tasks, own branch, price lists and connected apps", () => {
     expect(grantsFromRows([])).toEqual({
       tasks: ["view"],
       company: ["view"],
+      price_lists: ["view"],
       integrations: ["view", "mcp"],
     });
     expect(
@@ -23,7 +24,12 @@ describe("grants", () => {
         { section: "pipeline", action: "view", allowed: true },
         { section: "pipeline", action: "fly", allowed: true },
       ]),
-    ).toEqual({ pipeline: ["view"], tasks: ["view"], integrations: ["view", "mcp"] });
+    ).toEqual({
+      pipeline: ["view"],
+      tasks: ["view"],
+      price_lists: ["view"],
+      integrations: ["view", "mcp"],
+    });
   });
 
   it("stores every right as a row, so a closed one is stored as closed", () => {

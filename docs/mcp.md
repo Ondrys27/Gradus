@@ -116,6 +116,8 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `list_my_comments_to_work_on` | Co na mě čeká k zapracování (připomínky u mých úkolů) | tasks.view |
 | `list_task_attachments` | Soubory a odkazy úkolu | tasks.view |
 | `list_bookings` | Plánovač: rezervace | scheduler.view |
+| `list_price_lists` | Ceníky: přehled | price_lists.view |
+| `get_price_list` | Ceník s položkami | price_lists.view |
 | `meeting_times` | Schůzka s kontaktem: komu jde a volné termíny hostitele | cold_calling.call |
 | `list_conversations` | Zprávy: konverzace a lidé | chat |
 | `list_workers` | Správa firmy: lidé a skupiny | company.view |
@@ -129,6 +131,9 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | Nástroj | Co dělá v aplikaci | Právo |
 |---|---|---|
 | `create_milestone` | Nový milník (i s úkoly) | milestones.update |
+| `save_price_list` | Ceník: nový, název, měna, poznámka, archivace | price_lists.update |
+| `save_price_list_items` | Ceník: přidat nebo změnit až 500 položek najednou (nad 5 vyžaduje potvrzení uživatele) | price_lists.update |
+| `archive_price_list_item` | Ceník: archivovat položku nebo ji vrátit | price_lists.update |
 | `update_milestone` | Upravit milník (název, popis, termín, odměna) | milestones.update |
 | `add_tasks` | Přidat úkoly a podúkoly: u každého popis, termín, řešitel (id, @jméno, e-mail), odměna; celý strom jedním voláním (`subtasks` nebo `ref` / `parentRef`) | milestones.update |
 | `update_task` | Upravit úkol milníku (i termín a řešitel) | milestones.update |
