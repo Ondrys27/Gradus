@@ -2192,39 +2192,6 @@ export type Database = {
           },
         ]
       }
-      contact_assignees: {
-        Row: {
-          assigned_at: string
-          assigned_by: string | null
-          assignee_id: string
-          contact_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          assigned_at?: string
-          assigned_by?: string | null
-          assignee_id: string
-          contact_id: string
-          user_id: string
-        }
-        Update: {
-          assigned_at?: string
-          assigned_by?: string | null
-          assignee_id?: string
-          contact_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "contact_assignees_contact_id_fkey"
-            columns: ["contact_id"]
-            isOneToOne: false
-            referencedRelation: "contacts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       contact_activities: {
         Row: {
           actor_id: string | null
@@ -2296,6 +2263,46 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "deals"
             referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      contact_assignees: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          assignee_id: string
+          contact_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          assignee_id: string
+          contact_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          assignee_id?: string
+          contact_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_assignees_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contact_list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_assignees_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -8727,6 +8734,7 @@ export type Database = {
     Views: {
       contact_list: {
         Row: {
+          assignee_ids: string[] | null
           city: string | null
           company_name: string | null
           created_at: string | null
@@ -8737,6 +8745,7 @@ export type Database = {
           is_demo: boolean | null
           last_contact_at: string | null
           last_name: string | null
+          owner_id: string | null
           phone: string | null
           phone_normalized: string | null
           search_name: string | null
@@ -8744,8 +8753,6 @@ export type Database = {
           table_id: string | null
           user_id: string | null
           website: string | null
-          owner_id: string | null
-          assignee_ids: string[] | null
         }
         ComputedFields: never
         Relationships: []
@@ -10269,49 +10276,83 @@ export type Database = {
         Args: { _contact: string; _owner?: string }
         Returns: boolean
       }
-      contacts_assign: {
-        Args: { _space: string; _contacts: string[]; _people: string[] }
-        Returns: number
+      contact_person_ok: {
+        Args: { _person: string; _space: string }
+        Returns: boolean
       }
-      contacts_assign_next: {
-        Args: { _space: string; _person: string; _table: string; _count: number }
-        Returns: number
-      }
-      contacts_import: {
-        Args: {
-          _space: string
-          _rows: Json
-          _table?: string
-          _owner?: string
-          _assignees?: string[]
-        }
-        Returns: Json
-      }
-      contacts_pick: {
-        Args: {
-          _space: string
-          _table?: string
-          _city?: string
-          _tag?: string
-          _unclaimed?: boolean
-          _limit?: number
-        }
-        Returns: string[]
-      }
-      contacts_set_owner: {
-        Args: { _space: string; _contacts: string[]; _owner: string }
-        Returns: number
-      }
-      contacts_unassign: {
-        Args: { _space: string; _contacts: string[]; _people?: string[] }
-        Returns: number
-      }
+      contact_refill: { Args: { _worker: string }; Returns: number }
       contact_tables_add_interested: {
         Args: { _cs: boolean; _ws: string }
         Returns: string
       }
       contact_tables_untouched: { Args: { _ws: string }; Returns: boolean }
       contact_trashed: { Args: { _id: string }; Returns: boolean }
+      contact_unclaimed: {
+        Args: { _contact: string; _owner: string; _space: string }
+        Returns: boolean
+      }
+      contacts_assign: {
+        Args: { _contacts: string[]; _people: string[]; _space: string }
+        Returns: number
+      }
+      contacts_assign_next: {
+        Args: {
+          _count: number
+          _person: string
+          _space: string
+          _table: string
+        }
+        Returns: number
+      }
+      contacts_assigned_notify: {
+        Args: {
+          _actor: string
+          _count: number
+          _person: string
+          _space: string
+        }
+        Returns: undefined
+      }
+      contacts_filter_ids: {
+        Args: {
+          _city: string
+          _limit: number
+          _space: string
+          _table: string
+          _tag: string
+          _unclaimed: boolean
+        }
+        Returns: string[]
+      }
+      contacts_import: {
+        Args: {
+          _assignees?: string[]
+          _owner?: string
+          _rows: Json
+          _space: string
+          _table?: string
+        }
+        Returns: Json
+      }
+      contacts_pick: {
+        Args: {
+          _city?: string
+          _limit?: number
+          _space: string
+          _table?: string
+          _tag?: string
+          _unclaimed?: boolean
+        }
+        Returns: string[]
+      }
+      contacts_set_owner: {
+        Args: { _contacts: string[]; _owner: string; _space: string }
+        Returns: number
+      }
+      contacts_unassign: {
+        Args: { _contacts: string[]; _people?: string[]; _space: string }
+        Returns: number
+      }
       count_generation_keyword: {
         Args: { _keyword: string }
         Returns: undefined
@@ -10411,6 +10452,10 @@ export type Database = {
       }
       dashboard_context: { Args: { _space: string }; Returns: Json }
       dashboard_items_valid: { Args: { _items: Json }; Returns: boolean }
+      deal_contacts_mine: {
+        Args: { _assignee: string; _deal: string }
+        Returns: boolean
+      }
       deal_entry_attachments_valid: { Args: { _value: Json }; Returns: boolean }
       deal_entry_file_deal: { Args: { _path: string }; Returns: string }
       deal_entry_mentions: { Args: { _text: string }; Returns: string[] }
@@ -12588,6 +12633,10 @@ export type Database = {
           _stage: string
         }
         Returns: boolean
+      }
+      scope_own_contact_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       scope_reachable_tables: {
         Args: Record<PropertyKey, never>
