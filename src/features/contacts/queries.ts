@@ -13,8 +13,11 @@ import { useSession } from "@/features/account/queries";
 import { useWorkspace, useWorkspaceId } from "@/features/account/workspace-queries";
 import { previewOwnContactsOf } from "@/features/account/workspace";
 import { track } from "@/lib/analytics/client";
+import { useTimeZone } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
-import { duplicateEmailKey, duplicatePhoneKey, searchFilter } from "./contact-search";
+import { duplicateEmailKey, duplicatePhoneKey } from "./contact-search";
+import { contactFilterValue, type ListFilterEnv } from "./list-filter";
+import { isEmptyView, orderSpecs, ownContactsFilter, type ListView } from "./list-view";
 import {
   addActivity,
   createContact,
@@ -61,15 +64,13 @@ export type ListFilter = {
    * their own, 36.1): owned or given to them; "" = nobody's.
    */
   ownOf?: string | null;
+  /** The sort, conditions and quick filters of the screen (36.2); absent = the usual order. */
+  view?: ListView;
 };
 
-const NOBODY = "00000000-0000-0000-0000-000000000000";
+export { ownContactsFilter };
 
-/** The PostgREST filter of "own or given to" an account (contact_list columns of 36.1). */
-export function ownContactsFilter(account: string): string {
-  const id = UUID.test(account) ? account : NOBODY;
-  return `owner_id.eq.${id},assignee_ids.cs.{${id}}`;
-}
+export { contactFilterValue, type ListFilterEnv };
 
 export const contactKeys = {
   all: (userId: string) => ["contacts", userId] as const,
@@ -173,16 +174,24 @@ export function useWonDeals(pages: string[][]): WonDealsByContact {
   });
 }
 
-/** Most recently contacted first, never-contacted at the end; one page at a time. */
 /**
+ * Most recently contacted first unless the view sorts; never-contacted at the end; one page
+ * at a time. The database sorts and filters (36.2).
  * `keepPrevious`: while another table or search loads, the previous list stays
  * (`isPlaceholderData`), so the page keeps its height and scroll position.
  */
 export function useContactList(input: ListFilter, { keepPrevious = false } = {}) {
   const { user } = useSession();
   const workspaceId = useWorkspaceId();
+  const timeZone = useTimeZone() ?? "UTC";
   const ownOf = previewOwnContactsOf(useWorkspace());
-  const filter: ListFilter = ownOf === null ? input : { ...input, ownOf };
+  const { view: inputView, ...rest } = input;
+  const view = inputView && !isEmptyView(inputView) ? inputView : undefined;
+  const filter: ListFilter = {
+    ...rest,
+    ...(ownOf === null ? {} : { ownOf }),
+    ...(view ? { view } : {}),
+  };
   return useInfiniteQuery({
     queryKey: contactKeys.list(user.id, filter),
     placeholderData: keepPrevious ? keepPreviousData : undefined,
@@ -190,24 +199,73 @@ export function useContactList(input: ListFilter, { keepPrevious = false } = {})
     queryFn: async ({ pageParam }): Promise<ContactListItem[]> => {
       let query = createClient()
         .from("contact_list")
-        .select(LIST_COLUMNS)
+        // The answers of the table (its own fields as columns) only while a table is open.
+        .select(filter.tableId ? `${LIST_COLUMNS}, answers` : LIST_COLUMNS)
         .eq("user_id", workspaceId);
-      const search = searchFilter(filter.term);
-      const own = typeof filter.ownOf === "string" ? ownContactsFilter(filter.ownOf) : null;
-      // Two groups of alternatives must both hold: one "or" around an "and" of them.
-      if (search && own) query = query.or(`and(or(${search}),or(${own}))`);
-      else if (search ?? own) query = query.or((search ?? own)!);
+      const combined = contactFilterValue(filter, { userId: user.id, timeZone });
+      if (combined) query = query.or(combined);
       if (filter.tableId) query = query.eq("table_id", filter.tableId);
-      const { data, error } = await query
-        .order("last_contact_at", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(pageParam, pageParam + PAGE_SIZE - 1);
+      for (const spec of orderSpecs(view?.sort ?? null)) {
+        query = query.order(spec.column, { ascending: spec.ascending, nullsFirst: spec.nullsFirst });
+      }
+      const { data, error } = await query.range(pageParam, pageParam + PAGE_SIZE - 1);
       if (error) throw error;
-      return data as ContactListItem[];
+      return data as unknown as ContactListItem[];
     },
     getNextPageParam: (last, pages) =>
       last.length === PAGE_SIZE ? pages.length * PAGE_SIZE : undefined,
+  });
+}
+
+/** How many contacts the filter finds in all ("Showing 15 of 88"). */
+export function useContactTotal(input: ListFilter) {
+  const { user } = useSession();
+  const workspaceId = useWorkspaceId();
+  const timeZone = useTimeZone() ?? "UTC";
+  const ownOf = previewOwnContactsOf(useWorkspace());
+  // The order does not change how many there are.
+  const view = input.view && { ...input.view, sort: null };
+  const filter: ListFilter = {
+    term: input.term,
+    tableId: input.tableId,
+    ...(ownOf === null ? {} : { ownOf }),
+    ...(view && !isEmptyView(view) ? { view } : {}),
+  };
+  return useQuery({
+    queryKey: [...contactKeys.lists(user.id), "total", filter] as const,
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<number> => {
+      let query = createClient()
+        .from("contact_list")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", workspaceId);
+      const combined = contactFilterValue(filter, { userId: user.id, timeZone });
+      if (combined) query = query.or(combined);
+      if (filter.tableId) query = query.eq("table_id", filter.tableId);
+      const { count, error } = await query;
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+}
+
+/** The cities that are in the table (or in all), with how many contacts each has. */
+export function useCityCounts(tableId: string | null, enabled = true) {
+  const { user } = useSession();
+  const workspaceId = useWorkspaceId();
+  return useQuery({
+    queryKey: [...contactKeys.all(user.id), "cities", tableId] as const,
+    enabled,
+    queryFn: async (): Promise<{ city: string; contacts: number }[]> => {
+      const { data, error } = await createClient().rpc("contact_city_counts", {
+        _space: workspaceId,
+        ...(tableId ? { _table: tableId } : {}),
+      });
+      if (error) throw error;
+      return (data ?? []).flatMap((row) =>
+        row.city ? [{ city: row.city, contacts: Number(row.contacts) }] : [],
+      );
+    },
   });
 }
 

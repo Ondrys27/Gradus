@@ -237,6 +237,22 @@ function TableCard({
             {t("contactCount", { count })}
           </span>
         )}
+        {!isClients && (
+          // Up here, not at the bottom of the open table: adding a field is what people look for (36.2).
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="contact-field-add-top"
+            aria-label={t("addQuestionNamed", { name: table.name })}
+            onClick={() => {
+              setOpen(true);
+              onAddField();
+            }}
+          >
+            <PlusIcon aria-hidden data-icon="inline-start" />
+            <span className="max-sm:sr-only">{t("addQuestion")}</span>
+          </Button>
+        )}
         <button
           type="button"
           aria-expanded={open}

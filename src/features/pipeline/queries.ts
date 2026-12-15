@@ -8,6 +8,7 @@ import { companyKeys } from "@/features/workers/company/queries";
 import { track } from "@/lib/analytics/client";
 import { clientOps } from "@/lib/ops-client";
 import { createClient } from "@/lib/supabase/client";
+import { orderSpecs, type ListSort } from "@/features/contacts/list-view";
 import { applyMove, nextDealPosition, reorderStages, sortStages } from "./board-logic";
 import { dealAssigneeIds, nextAssignees } from "./assignees";
 import { fetchDealTaskSignals, type DealTaskSignals } from "./health-data";
@@ -724,24 +725,50 @@ function cleanTerm(term: string) {
   return term.replace(/[%_,()*\\"]/g, " ").trim();
 }
 
-export function useContactSearch(term: string) {
+/** What the contact picker may ask of the database besides the words typed (36.2). */
+export type ContactSearchOptions = {
+  /** Only contacts of this city (exactly as written). */
+  city?: string | null;
+  /** Without it the usual order by company name; the database sorts. */
+  sort?: ListSort | null;
+};
+
+export function useContactSearch(term: string, options: ContactSearchOptions = {}) {
   const { user } = useSession();
   const workspaceId = useWorkspaceId();
   const clean = cleanTerm(term);
+  const city = options.city || null;
+  const sort = options.sort ?? null;
+  const advanced = city !== null || sort !== null;
   return useQuery({
-    queryKey: pipelineKeys.contacts(user.id, clean),
-    enabled: clean.length > 0,
+    queryKey: [...pipelineKeys.contacts(user.id, clean), city, sort] as const,
+    enabled: clean.length > 0 || city !== null,
     queryFn: async (): Promise<DealContact[]> => {
       const pattern = `%${clean}%`;
-      const { data, error } = await createClient()
-        .from("contacts")
+      if (!advanced) {
+        const { data, error } = await createClient()
+          .from("contacts")
+          .select("id, company_name, first_name, last_name")
+          .eq("user_id", workspaceId)
+          .or(`company_name.ilike.${pattern},first_name.ilike.${pattern},last_name.ilike.${pattern}`)
+          .order("company_name")
+          .limit(CONTACT_SUGGESTIONS);
+        if (error) throw error;
+        return data;
+      }
+      // The list of contacts: it knows the last contact and the city, and sorts them.
+      let query = createClient()
+        .from("contact_list")
         .select("id, company_name, first_name, last_name")
-        .eq("user_id", workspaceId)
-        .or(`company_name.ilike.${pattern},first_name.ilike.${pattern},last_name.ilike.${pattern}`)
-        .order("company_name")
-        .limit(CONTACT_SUGGESTIONS);
+        .eq("user_id", workspaceId);
+      if (clean) query = query.ilike("search_name", pattern);
+      if (city) query = query.eq("city", city);
+      for (const spec of orderSpecs(sort)) {
+        query = query.order(spec.column, { ascending: spec.ascending, nullsFirst: spec.nullsFirst });
+      }
+      const { data, error } = await query.limit(CONTACT_SUGGESTIONS);
       if (error) throw error;
-      return data;
+      return data.flatMap((row) => (row.id ? [{ ...row, id: row.id }] : []));
     },
   });
 }

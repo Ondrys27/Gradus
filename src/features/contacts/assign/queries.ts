@@ -5,8 +5,7 @@ import { useSession } from "@/features/account/queries";
 import { useWorkspaceId } from "@/features/account/workspace-queries";
 import { clientOps } from "@/lib/ops-client";
 import { createClient } from "@/lib/supabase/client";
-import { searchFilter } from "../contact-search";
-import { contactKeys } from "../queries";
+import { contactFilterValue, contactKeys, type ListFilter } from "../queries";
 import {
   ASSIGN_LIMIT,
   assignContacts,
@@ -26,8 +25,8 @@ const PAGE = 1000;
 
 export const assignKeys = {
   people: (userId: string, contactId: string) => ["contacts", userId, "people", contactId] as const,
-  count: (userId: string, tableId: string | null, term: string) =>
-    ["contacts", userId, "filter-count", tableId, term] as const,
+  count: (userId: string, filter: ListFilter) =>
+    ["contacts", userId, "filter-count", filter.tableId, filter.term, filter.view ?? null] as const,
   worker: (userId: string, account: string) => ["contacts", userId, "worker-contacts", account] as const,
 };
 
@@ -64,22 +63,26 @@ export function useContactPeople(contactId: string) {
   });
 }
 
-export type ListScopeFilter = { tableId: string | null; term: string };
+/** The table, search and view (36.2) that "select all N" means. */
+export type ListScopeFilter = ListFilter & { userId: string; timeZone: string };
 
 function filtered(workspaceId: string, filter: ListScopeFilter) {
   let query = createClient().from("contact_list").select("id", { count: "exact" }).eq("user_id", workspaceId);
-  const search = searchFilter(filter.term);
-  if (search) query = query.or(search);
+  const combined = contactFilterValue(
+    { ...filter, view: filter.view && { ...filter.view, sort: null } },
+    filter,
+  );
+  if (combined) query = query.or(combined);
   if (filter.tableId) query = query.eq("table_id", filter.tableId);
   return query;
 }
 
-/** How many contacts the table and search find ("select all 88"). */
+/** How many contacts the table, search and filters find ("select all 88"). */
 export function useFilterCount(filter: ListScopeFilter, enabled: boolean) {
   const { user } = useSession();
   const workspaceId = useWorkspaceId();
   return useQuery({
-    queryKey: assignKeys.count(user.id, filter.tableId, filter.term),
+    queryKey: assignKeys.count(user.id, filter),
     enabled,
     queryFn: async (): Promise<number> => {
       const { count, error } = await filtered(workspaceId, filter).range(0, 0);

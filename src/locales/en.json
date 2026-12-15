@@ -865,7 +865,8 @@
         "set_task_dependency": "Linking the tasks…",
         "clear_task_dependency": "Cancelling the relay…",
         "import_contacts": "Importing contacts…",
-        "assign_contacts": "Assigning contacts…"
+        "assign_contacts": "Assigning contacts…",
+        "list_contacts": "Looking at contacts…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -902,7 +903,8 @@
       "import_contacts": "Import {count, plural, one {# contact} other {# contacts}}",
       "imported_contacts": "Imported {count, plural, one {# contact} other {# contacts}}",
       "assign_contacts": "{action, select, unassign {Remove the assignment of} set_owner {Change the owner of} other {Assign}} {count, plural, one {# contact} other {# contacts}}",
-      "assigned_contacts": "{action, select, unassign {Removed the assignment of} set_owner {Changed the owner of} other {Assigned}} {count, plural, one {# contact} other {# contacts}}"
+      "assigned_contacts": "{action, select, unassign {Removed the assignment of} set_owner {Changed the owner of} other {Assigned}} {count, plural, one {# contact} other {# contacts}}",
+      "list_contacts": "Reading contacts"
     },
     "actions": {
       "status": {
@@ -3839,9 +3841,9 @@
       "boolean": "Yes / no"
     },
     "fieldForm": {
-      "addTitle": "New question",
-      "editTitle": "Edit question",
-      "label": "Question",
+      "addTitle": "New field",
+      "editTitle": "Edit field",
+      "label": "Field name",
       "labelPlaceholder": "e.g. Why are they not interested?",
       "type": "Type of answer",
       "options": "Answers to choose from",
@@ -3855,16 +3857,16 @@
       "always": "Always",
       "isAnswered": "Only when the answer is",
       "pickAnswer": "Pick an answer",
-      "dependantsWarning": "Questions that depend on a removed answer will be deleted.",
-      "add": "Add question",
-      "save": "Save question",
+      "dependantsWarning": "Fields that depend on a removed answer will be deleted.",
+      "add": "Add field",
+      "save": "Save field",
       "cancel": "Cancel",
       "close": "Close",
-      "saveFailed": "The question could not be saved. Try again."
+      "saveFailed": "The field could not be saved. Try again."
     },
     "tableEditor": {
       "title": "Edit tables",
-      "description": "Your tables and the questions asked when a contact moves into them.",
+      "description": "Your tables and their fields. A contact is asked the fields when it moves into a table, and they show as columns in the list.",
       "back": "Contacts",
       "addTable": "Add table",
       "addTitle": "New table",
@@ -3880,21 +3882,21 @@
       },
       "rename": "Table name (now {name})",
       "contactCount": "{count, plural, one {# contact} other {# contacts}}",
-      "questionCount": "{count, plural, =0 {No questions} one {# question} other {# questions}}",
+      "questionCount": "{count, plural, =0 {No fields} one {# field} other {# fields}}",
       "settings": "Settings",
       "systemTable": "System table, cannot be deleted",
-      "clientsNoQuestions": "Clients fill themselves from won deals, so they ask no questions.",
-      "questions": "Questions",
-      "addQuestion": "Add question",
-      "noQuestions": "No questions: a contact moves here without asking anything.",
+      "clientsNoQuestions": "Clients fill themselves from won deals, so they have no fields.",
+      "questions": "Fields",
+      "addQuestion": "Add field",
+      "noQuestions": "No fields: a contact moves here without asking anything.",
       "required": "Required",
       "meeting": "Books a meeting",
       "dependsOn": "Only when “{question}” is “{answer}”",
-      "editQuestion": "Edit question {name}",
-      "deleteQuestion": "Delete question {name}",
-      "deleteQuestionTitle": "Delete this question?",
-      "deleteQuestionDescription": "“{name}” will be deleted{count, plural, =0 {.} one { together with # question that depends on it.} other { together with # questions that depend on it.}} Answers already given stay in the history.",
-      "deleteQuestionFailed": "The question could not be deleted. Try again.",
+      "editQuestion": "Edit field {name}",
+      "deleteQuestion": "Delete field {name}",
+      "deleteQuestionTitle": "Delete this field?",
+      "deleteQuestionDescription": "“{name}” will be deleted{count, plural, =0 {.} one { together with # field that depends on it.} other { together with # fields that depend on it.}} Answers already given stay in the history.",
+      "deleteQuestionFailed": "The field could not be deleted. Try again.",
       "removeNamed": "Delete table {name}",
       "removeTitle": "Delete table",
       "removeEmpty": "The table “{name}” is empty and will be deleted.",
@@ -3915,7 +3917,8 @@
         "description": "For contacts who want to hear more but have no meeting yet. It asks what they are interested in and when to follow up, and Cold Calling can create a deal from it right away.",
         "add": "Add table",
         "failed": "The table could not be added. Try again."
-      }
+      },
+      "addQuestionNamed": "Add a field to table {name}"
     },
     "move": {
       "open": "Move to",
@@ -4170,6 +4173,80 @@
       "refillBefore": "Keep",
       "refillFrom": "contacts from table",
       "refillHint": "When they resolve a contact (move it out of the table), they get the next one nobody has yet."
+    },
+    "view": {
+      "sortBy": "Sort by: {column}",
+      "yes": "Yes",
+      "no": "No",
+      "columns": {
+        "name": "Name",
+        "city": "City",
+        "table": "Table",
+        "created": "Created",
+        "owner": "Owner",
+        "phone": "Phone",
+        "email": "Email",
+        "lastContact": "Last contact"
+      },
+      "filter": "Filter",
+      "columnsButton": "Columns",
+      "quick": {
+        "mine": "Mine",
+        "unassigned": "Unassigned",
+        "stale": "No contact for {days}+ days"
+      },
+      "clear": "Clear filter and sort",
+      "showing": "Showing {shown} of {total}",
+      "sort": "Sort",
+      "sortDefault": "Sort: latest contact",
+      "sortAscending": "{column}: ascending",
+      "sortDescending": "{column}: descending",
+      "activeFilters": "Active filters",
+      "removeFilter": "Remove filter {filter}",
+      "summary": {
+        "contains": "contains “{value}”",
+        "is": "is “{value}”",
+        "empty": "is empty",
+        "filled": "is filled in",
+        "from": "from {date}",
+        "to": "to {date}"
+      },
+      "filterTitle": "Filter contacts",
+      "close": "Close",
+      "filterHint": "All conditions apply together. Only contacts that meet them are shown.",
+      "addCondition": "Add condition",
+      "clearFilters": "Clear filters",
+      "apply": "Apply filter",
+      "column": "Column",
+      "operator": "Condition",
+      "removeCondition": "Remove condition",
+      "ops": {
+        "contains": "contains",
+        "is": "is",
+        "empty": "is empty",
+        "filled": "is filled in",
+        "in": "is one of",
+        "range": "between",
+        "yes": "yes",
+        "no": "no"
+      },
+      "value": "Value",
+      "valuePlaceholder": "Type a value",
+      "from": "From",
+      "to": "To",
+      "noValues": "The table has no values yet.",
+      "searchValues": "Search values",
+      "columnsTitle": "Columns",
+      "columnsHint": "Choose which columns show and put them in order. It is only your view; the table's fields do not change.",
+      "moveUp": "Move column {column} up",
+      "moveDown": "Move column {column} down",
+      "resetColumns": "Default columns",
+      "done": "Done",
+      "emptyTitle": "No contact matches the filter",
+      "emptyDescription": "Try removing a condition, or clear the filter.",
+      "pickerSortName": "By name",
+      "pickerSortRecent": "Most recently contacted",
+      "pickerAnyCity": "All cities"
     }
   },
   "coldCalling": {

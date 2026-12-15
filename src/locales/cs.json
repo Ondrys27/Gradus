@@ -865,7 +865,8 @@
         "set_task_dependency": "Propojuju úkoly…",
         "clear_task_dependency": "Ruším návaznost…",
         "import_contacts": "Nahrávám kontakty…",
-        "assign_contacts": "Přiděluji kontakty…"
+        "assign_contacts": "Přiděluji kontakty…",
+        "list_contacts": "Dívám se do kontaktů…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -902,7 +903,8 @@
       "import_contacts": "Nahrát {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
       "imported_contacts": "Nahrál jsem {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
       "assign_contacts": "{action, select, unassign {Odebrat přidělení} set_owner {Změnit vlastníka} other {Přidělit}} {count, plural, one {# kontaktu} other {# kontaktům}}",
-      "assigned_contacts": "{action, select, unassign {Odebral jsem přidělení} set_owner {Změnil jsem vlastníka} other {Přidělil jsem}} {count, plural, one {# kontaktu} other {# kontaktům}}"
+      "assigned_contacts": "{action, select, unassign {Odebral jsem přidělení} set_owner {Změnil jsem vlastníka} other {Přidělil jsem}} {count, plural, one {# kontaktu} other {# kontaktům}}",
+      "list_contacts": "Čtu kontakty"
     },
     "actions": {
       "status": {
@@ -3839,9 +3841,9 @@
       "boolean": "Ano / ne"
     },
     "fieldForm": {
-      "addTitle": "Nová otázka",
-      "editTitle": "Upravit otázku",
-      "label": "Otázka",
+      "addTitle": "Nové pole",
+      "editTitle": "Upravit pole",
+      "label": "Název pole",
       "labelPlaceholder": "např. Proč nemají zájem?",
       "type": "Druh odpovědi",
       "options": "Odpovědi na výběr",
@@ -3855,16 +3857,16 @@
       "always": "Vždy",
       "isAnswered": "Jen když je odpověď",
       "pickAnswer": "Vyber odpověď",
-      "dependantsWarning": "Otázky navázané na odebranou odpověď se smažou.",
-      "add": "Přidat otázku",
-      "save": "Uložit otázku",
+      "dependantsWarning": "Pole navázaná na odebranou odpověď se smažou.",
+      "add": "Přidat pole",
+      "save": "Uložit pole",
       "cancel": "Zrušit",
       "close": "Zavřít",
-      "saveFailed": "Otázku se nepodařilo uložit. Zkus to znovu."
+      "saveFailed": "Pole se nepodařilo uložit. Zkus to znovu."
     },
     "tableEditor": {
       "title": "Upravit tabulky",
-      "description": "Tvoje tabulky a otázky, které se položí při přesunu kontaktu do nich.",
+      "description": "Tvoje tabulky a jejich pole. Pole se kontakt zeptá při přesunu do tabulky a ukážou se jako sloupce v seznamu.",
       "back": "Kontakty",
       "addTable": "Přidat tabulku",
       "addTitle": "Nová tabulka",
@@ -3880,21 +3882,21 @@
       },
       "rename": "Název tabulky (nyní {name})",
       "contactCount": "{count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
-      "questionCount": "{count, plural, =0 {Bez otázek} one {# otázka} few {# otázky} other {# otázek}}",
+      "questionCount": "{count, plural, =0 {Bez polí} one {# pole} few {# pole} other {# polí}}",
       "settings": "Nastavení",
       "systemTable": "Systémová tabulka, nejde smazat",
-      "clientsNoQuestions": "Klienti se plní sami z vyhraných obchodů, proto se na nic neptají.",
-      "questions": "Otázky",
-      "addQuestion": "Přidat otázku",
-      "noQuestions": "Bez otázek: kontakt se sem přesune, aniž by se na cokoliv ptal.",
+      "clientsNoQuestions": "Klienti se plní sami z vyhraných obchodů, proto nemají žádná pole.",
+      "questions": "Pole",
+      "addQuestion": "Přidat pole",
+      "noQuestions": "Bez polí: kontakt se sem přesune, aniž by se na cokoliv ptal.",
       "required": "Povinná",
       "meeting": "Zakládá schůzku",
       "dependsOn": "Jen když „{question}“ je „{answer}“",
-      "editQuestion": "Upravit otázku {name}",
-      "deleteQuestion": "Smazat otázku {name}",
-      "deleteQuestionTitle": "Smazat tuto otázku?",
-      "deleteQuestionDescription": "Otázka „{name}“ se smaže{count, plural, =0 {.} one { i s # navázanou otázkou.} few { i s # navázanými otázkami.} other { i s # navázanými otázkami.}} Už zadané odpovědi zůstanou v historii.",
-      "deleteQuestionFailed": "Otázku se nepodařilo smazat. Zkus to znovu.",
+      "editQuestion": "Upravit pole {name}",
+      "deleteQuestion": "Smazat pole {name}",
+      "deleteQuestionTitle": "Smazat toto pole?",
+      "deleteQuestionDescription": "Pole „{name}“ se smaže{count, plural, =0 {.} one { i s # navázaným polem.} few { i s # navázanými poli.} other { i s # navázanými poli.}} Už zadané odpovědi zůstanou v historii.",
+      "deleteQuestionFailed": "Pole se nepodařilo smazat. Zkus to znovu.",
       "removeNamed": "Smazat tabulku {name}",
       "removeTitle": "Smazat tabulku",
       "removeEmpty": "Tabulka „{name}“ je prázdná a smaže se.",
@@ -3915,7 +3917,8 @@
         "description": "Pro kontakty, které o tebe stojí, ale schůzka ještě není. Zeptá se, o co mají zájem a kdy se ozvat, a z Cold Callingu z ní jde rovnou založit obchod.",
         "add": "Přidat tabulku",
         "failed": "Tabulku se nepodařilo přidat. Zkus to znovu."
-      }
+      },
+      "addQuestionNamed": "Přidat pole do tabulky {name}"
     },
     "move": {
       "open": "Přesunout do",
@@ -4170,6 +4173,80 @@
       "refillBefore": "Držet",
       "refillFrom": "kontaktů z tabulky",
       "refillHint": "Když kontakt vyřeší (přesune ho z tabulky pryč), dostane další, který ještě nikdo nemá."
+    },
+    "view": {
+      "sortBy": "Řadit podle: {column}",
+      "yes": "Ano",
+      "no": "Ne",
+      "columns": {
+        "name": "Jméno",
+        "city": "Město",
+        "table": "Tabulka",
+        "created": "Založeno",
+        "owner": "Vlastník",
+        "phone": "Telefon",
+        "email": "E-mail",
+        "lastContact": "Poslední kontakt"
+      },
+      "filter": "Filtr",
+      "columnsButton": "Sloupce",
+      "quick": {
+        "mine": "Moje",
+        "unassigned": "Nepřidělené",
+        "stale": "Bez kontaktu {days}+ dní"
+      },
+      "clear": "Zrušit filtr a řazení",
+      "showing": "Zobrazeno {shown} z {total}",
+      "sort": "Řazení",
+      "sortDefault": "Řazení: nejnovější kontakt",
+      "sortAscending": "{column}: vzestupně",
+      "sortDescending": "{column}: sestupně",
+      "activeFilters": "Použité filtry",
+      "removeFilter": "Zrušit filtr {filter}",
+      "summary": {
+        "contains": "obsahuje „{value}“",
+        "is": "je „{value}“",
+        "empty": "je prázdné",
+        "filled": "je vyplněné",
+        "from": "od {date}",
+        "to": "do {date}"
+      },
+      "filterTitle": "Filtr kontaktů",
+      "close": "Zavřít",
+      "filterHint": "Všechny podmínky platí zároveň. Zobrazí se jen kontakty, které je splní.",
+      "addCondition": "Přidat podmínku",
+      "clearFilters": "Zrušit filtry",
+      "apply": "Použít filtr",
+      "column": "Sloupec",
+      "operator": "Podmínka",
+      "removeCondition": "Odebrat podmínku",
+      "ops": {
+        "contains": "obsahuje",
+        "is": "je",
+        "empty": "je prázdné",
+        "filled": "je vyplněné",
+        "in": "je jedno z",
+        "range": "v rozmezí",
+        "yes": "ano",
+        "no": "ne"
+      },
+      "value": "Hodnota",
+      "valuePlaceholder": "Napiš hodnotu",
+      "from": "Od",
+      "to": "Do",
+      "noValues": "V tabulce zatím nejsou žádné hodnoty.",
+      "searchValues": "Hledat v hodnotách",
+      "columnsTitle": "Sloupce",
+      "columnsHint": "Vyber, které sloupce se ukážou, a seřaď je. Je to jen tvoje zobrazení, pole tabulky se nemění.",
+      "moveUp": "Posunout sloupec {column} nahoru",
+      "moveDown": "Posunout sloupec {column} dolů",
+      "resetColumns": "Výchozí sloupce",
+      "done": "Hotovo",
+      "emptyTitle": "Žádný kontakt nevyhovuje filtru",
+      "emptyDescription": "Zkus ubrat podmínku, nebo filtr zruš.",
+      "pickerSortName": "Podle jména",
+      "pickerSortRecent": "Naposledy kontaktovaní",
+      "pickerAnyCity": "Všechna města"
     }
   },
   "coldCalling": {
