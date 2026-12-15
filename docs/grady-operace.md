@@ -83,6 +83,8 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Zapsat hovor, e-mail, schůzku, SMS, poznámku | `add_contact_activity` | contacts.update | write | ano | ano | ano |
 | Schůzka s kontaktem: komu jde a volné termíny hostitele | `meeting_times` | cold_calling.call | read | ne | ano | ano |
 | Naplánovat schůzku (Domluvená schůzka, rezervace, potvrzení e-mailem) | `schedule_meeting` | cold_calling.call | delete | ne | ano | ano |
+| Importovat kontakty (až 500 najednou, vlastník, přidělení, tabulka, kontrola duplicit) | `import_contacts` | contacts.create | write | ne | ano | ano |
+| Přidělit kontakty lidem, odebrat přidělení, změnit vlastníka (podle id nebo filtru) | `assign_contacts` | contacts.update | write | ne | ano | ne |
 | Smazat kontakt (do koše) | `delete_contact` | contacts.delete | delete | ano | ano | ne |
 | Nový obchod | `create_deal` | pipeline.create | write | ano | ano | ne |
 | Upravit obchod (pole, Close Date, částka) | `update_deal` | pipeline.update | write | ano | ano | ne |
@@ -154,6 +156,12 @@ Poznámky k právům:
 - **Kontakty a Cold Calling** sdílejí tabulky: `list_contact_tables` otevře i
   `cold_calling.view`, `move_contact` a `add_contact_activity` i
   `cold_calling.call` (stejně jako ochrana řádků `contact_activities`).
+- **Vlastník a přidělení kontaktů** (36.1): `import_contacts` volá `contacts_import()` (500 na volání,
+  stejná kontrola duplicit jako import souboru v aplikaci: telefon, e-mail, název + adresa); vlastníka
+  a přidělení jiným smí jen majitel firmy, pracovník importuje své. `assign_contacts` (jen majitel)
+  přiděluje, odebírá a mění vlastníka podle id nebo filtru (`contacts_pick`: tabulka, město, štítek,
+  nepřidělené, limit). Pracovník s rozsahem „Jen své“ čte přes Gradyho i konektor jen své kontakty
+  (rozhoduje ochrana řádků).
 - **Historie obchodu** (33.1): `add_deal_history_entry` je totéž co pole
   „Zapiš, co se stalo…“ (`pipeline/history/ops.ts`): zapisuje, kdo smí obchod
   upravovat, a čte obchod přes RLS, takže bez práva vidět obchod skončí

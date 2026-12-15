@@ -67,6 +67,8 @@ const WRITES_WITHOUT_UNDO: Record<string, string> = {
   share_milestone: "the person it was shared with may already have it open",
   restore_from_trash:
     "restoring takes a deletion back itself; deleting again sends it back to the trash",
+  import_contacts: "hundreds of contacts at once are taken back by deleting them, not by one Undo",
+  assign_contacts: "giving contacts notifies the people at once; taking it back is another assignment",
 };
 
 describe("docs/grady-operace.md and the catalog", () => {

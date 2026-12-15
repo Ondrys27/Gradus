@@ -139,12 +139,14 @@ export async function saveWorkerScope(
   env: OpsEnv,
   args: { ownerId: string; workerId: string; scope: DataScope },
 ): Promise<void> {
-  const { error } = await env.db
-    .from("worker_data_scopes")
-    .upsert(
-      { worker_id: args.workerId, owner_id: args.ownerId, ...scopeToRow(args.scope) },
-      { onConflict: "worker_id" },
-    );
+  const row = { worker_id: args.workerId, owner_id: args.ownerId, ...scopeToRow(args.scope) };
+  let { error } = await env.db.from("worker_data_scopes").upsert(row, { onConflict: "worker_id" });
+  // Before the migration of 36.1 the column is missing; "all contacts" needs no column.
+  if (error && error.code === "PGRST204" && !args.scope.ownContacts) {
+    const older = { ...row };
+    delete older.contacts_own;
+    ({ error } = await env.db.from("worker_data_scopes").upsert(older, { onConflict: "worker_id" }));
+  }
   if (error) throw error;
   // Only whether and what kind of narrowing, never which tables.
   env.track("worker_scope_saved", {
@@ -152,6 +154,7 @@ export async function saveWorkerScope(
     moves: args.scope.moveTables !== null,
     stages: args.scope.stages !== null,
     full: isFullScope(args.scope),
+    own: args.scope.ownContacts,
   });
 }
 

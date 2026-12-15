@@ -863,7 +863,9 @@
         "add_task_attachment": "Attaching the file…",
         "list_task_attachments": "Reading the files of the task…",
         "set_task_dependency": "Linking the tasks…",
-        "clear_task_dependency": "Cancelling the relay…"
+        "clear_task_dependency": "Cancelling the relay…",
+        "import_contacts": "Importing contacts…",
+        "assign_contacts": "Assigning contacts…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -896,7 +898,11 @@
       "set_task_dependency": "Let one task wait for another",
       "set_task_dependency_done": "“{title}” now waits for “{name}”",
       "clear_task_dependency": "Cancel the relay of two tasks",
-      "cleared_task_dependency": "The task no longer waits for the other one"
+      "cleared_task_dependency": "The task no longer waits for the other one",
+      "import_contacts": "Import {count, plural, one {# contact} other {# contacts}}",
+      "imported_contacts": "Imported {count, plural, one {# contact} other {# contacts}}",
+      "assign_contacts": "{action, select, unassign {Remove the assignment of} set_owner {Change the owner of} other {Assign}} {count, plural, one {# contact} other {# contacts}}",
+      "assigned_contacts": "{action, select, unassign {Removed the assignment of} set_owner {Changed the owner of} other {Assigned}} {count, plural, one {# contact} other {# contacts}}"
     },
     "actions": {
       "status": {
@@ -3689,7 +3695,8 @@
       "callName": "Call {name}",
       "emailName": "Write to {name}",
       "loadMore": "Show more",
-      "loadingMore": "Loading…"
+      "loadingMore": "Loading…",
+      "selectShown": "Select all shown"
     },
     "fields": {
       "company_name": "Company",
@@ -4046,6 +4053,123 @@
         "more": "Showing the first {count}. The rest can follow next time."
       },
       "legal": "I only save company contact addresses the company published on its own website. Marketing e-mails follow the rules of the recipient's country: in the Czech Republic you need consent, or legitimate interest for business contacts. This isn't legal advice."
+    },
+    "assign": {
+      "selectRow": "Select {name}",
+      "close": "Close",
+      "cancel": "Cancel",
+      "failed": "That could not be saved. Try again.",
+      "ownerHint": "company owner",
+      "assign": {
+        "title": "Assign {count, plural, one {{shown} contact} other {{shown} contacts}}",
+        "description": "The people you pick will see the contacts and get one notification.",
+        "people": "To whom",
+        "confirm": "Assign"
+      },
+      "unassign": {
+        "title": "Remove assignment",
+        "description": "Removes the assignment of {count, plural, one {{shown} contact} other {{shown} contacts}}. The owner stays.",
+        "people": "From whom",
+        "confirm": "Remove",
+        "everyone": "From everyone"
+      },
+      "owner": {
+        "title": "Change owner",
+        "description": "The new owner of {count, plural, one {{shown} contact} other {{shown} contacts}}. An owner always sees their contact.",
+        "people": "Owner",
+        "confirm": "Change owner"
+      },
+      "bar": {
+        "label": "Selected contacts",
+        "selected": "Selected: {count, plural, one {{shown} contact} other {{shown} contacts}}",
+        "selectAll": "Select all {shown} matching the filter",
+        "assign": "Assign…",
+        "unassign": "Remove assignment",
+        "owner": "Change owner",
+        "clear": "Clear selection"
+      },
+      "done": {
+        "assign": "Assigned: {count, plural, one {{shown} contact} other {{shown} contacts}}",
+        "unassign": "Assignment removed: {count, plural, one {{shown} contact} other {{shown} contacts}}",
+        "owner": "New owner of {count, plural, one {{shown} contact} other {{shown} contacts}}"
+      }
+    },
+    "people": {
+      "owner": "Owner",
+      "assigned": "Assigned to",
+      "changeOwner": "Change owner",
+      "changeAssigned": "Change assignment",
+      "ownerLabel": "Owner: {name}",
+      "assignedLabel": "Assigned to: {people}",
+      "nobody": "Nobody"
+    },
+    "import": {
+      "open": "Import from Excel or CSV",
+      "title": "Import contacts",
+      "close": "Close",
+      "closeButton": "Done",
+      "description": "Upload a table of contacts. We match the columns by their headers; you can change each one. Contacts the company already has (same phone, e-mail, or name and address) are skipped.",
+      "choose": "Choose a file (.xlsx or .csv)",
+      "hint": "Up to 5 MB and 5,000 contacts; the first sheet of an Excel file.",
+      "problems": {
+        "tooBig": "The file is larger than 5 MB.",
+        "unreadable": "We can't read this file. Save it as .xlsx or .csv.",
+        "empty": "The file has no rows."
+      },
+      "columns": "Columns",
+      "column": "Column {n}",
+      "fieldOf": "What column {column} holds",
+      "hasHeader": "The first row is a header",
+      "table": "Into table",
+      "owner": "Owner",
+      "assignTo": "Assign to",
+      "assignToOpen": "Also assign to people…",
+      "summary": "Ready: {count, plural, one {{shown} contact} other {{shown} contacts}}.",
+      "noName": "Without a name: {shown} (skipped).",
+      "badPhones": "Invalid phone: {shown} (imported without it).",
+      "cut": "Over the limit: {shown} (left out).",
+      "failed": "The import failed. Some contacts may already be in; check the table.",
+      "cancel": "Cancel",
+      "run": "Import {count, plural, one {{shown} contact} other {{shown} contacts}}",
+      "running": "Importing {done} of {total}…",
+      "result": {
+        "created": "Created: {count, plural, one {{shown} contact} other {{shown} contacts}}.",
+        "duplicates": "Already in the company: {shown}",
+        "failed": "Could not be imported: {shown}",
+        "rows": "Rows of the file: {rows}",
+        "show": "Show them"
+      },
+      "fields": {
+        "skip": "Don't use",
+        "company_name": "Company",
+        "full_name": "Full name",
+        "first_name": "First name",
+        "last_name": "Last name",
+        "email": "Email",
+        "phone": "Phone",
+        "website": "Website",
+        "address": "Address",
+        "city": "City",
+        "postal_code": "Postal code",
+        "notes": "Note",
+        "tags": "Tags"
+      }
+    },
+    "company": {
+      "title": "Contacts",
+      "stats": "Owns {owned}, assigned {given}",
+      "nextBefore": "Assign another",
+      "countLabel": "Number of contacts",
+      "nextFrom": "unassigned from",
+      "tableLabel": "Table",
+      "next": "Assign {count, plural, one {# contact} other {# contacts}}",
+      "given": "Assigned: {count, plural, one {{shown} contact} other {{shown} contacts}}. They get one notification.",
+      "noneLeft": "No unassigned contacts left in that table.",
+      "failed": "That didn't work. Try again.",
+      "refill": "Top up contacts automatically",
+      "refillBefore": "Keep",
+      "refillFrom": "contacts from table",
+      "refillHint": "When they resolve a contact (move it out of the table), they get the next one nobody has yet."
     }
   },
   "coldCalling": {
@@ -6181,12 +6305,21 @@
           "readOnly": "read only",
           "someTables": "some tables",
           "someStages": "some stages",
-          "some": "selected rights"
+          "some": "selected rights",
+          "ownContacts": "only their own contacts"
         }
       },
       "preview": {
         "as": "View as {name}",
         "asWorker": "View as the worker"
+      },
+      "ownContacts": {
+        "label": "Which contacts they see",
+        "all": "All",
+        "own": "Only their own",
+        "ownHint": "Their own = owned, assigned to them, and contacts of deals they are on. A deal with someone else's contact shows only when they are on it.",
+        "mcp": "Through the Claude connection they also see only their own contacts. If they shouldn't use it at all, switch it off.",
+        "mcpOff": "Switch off the Claude connection"
       }
     },
     "invite": {
@@ -15595,6 +15728,11 @@
         "purpose": "For the chosen contacts with a website and no e-mail, I look up the e-mail on the company's website.",
         "keywords": "email website find look up bulk selected"
       },
+      "contact-import": {
+        "name": "Import from Excel or CSV",
+        "purpose": "I upload a table of contacts, match the columns by their headers and skip duplicates. The owner also picks the owner and who they go to.",
+        "keywords": "import excel csv xlsx upload file database contacts table owner assign"
+      },
       "contact-find-email": {
         "name": "Try to find the e-mail",
         "purpose": "I look at the company's website and add the e-mail to the contact if I find it there.",
@@ -16064,6 +16202,9 @@
       "task_review_resolved": "{name} resolved your comment in “{title}”",
       "task_unblocked": "You can start: “{title}”",
       "task_blocked": "“{title}” waits again"
+    },
+    "contacts": {
+      "contacts_assigned": "{company}: {count, plural, one {{shown} new contact} other {{shown} new contacts}} for you"
     }
   },
   "billing": {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactPeopleCard } from "./assign/contact-people-card";
 import { dealAssigneeIds } from "@/features/pipeline/assignees";
 import { RecordOrigin } from "@/features/task-collab/record-origin";
 import { useMemo, useState, type ReactNode } from "react";
@@ -246,6 +247,7 @@ function DetailBody({ contact, backLink }: { contact: Contact; backLink: ReactNo
             canFindEmail={canEdit}
           />
           <CurrentTableCard contactId={contact.id} />
+          <ContactPeopleCard contactId={contact.id} />
           <GlowCard interactive={false}>
             <TargetTasks
               kind="contact"

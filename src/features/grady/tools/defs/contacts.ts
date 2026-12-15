@@ -27,6 +27,18 @@ import {
   uuid,
 } from "./shared";
 import { restoreTrashed, trashed, trashRecord } from "./trash";
+import { resolvePeople } from "./milestones";
+import {
+  ASSIGN_LIMIT,
+  IMPORT_CHUNK,
+  PEOPLE_LIMIT,
+  assignContacts,
+  importContacts,
+  pickContacts,
+  setContactsOwner,
+  unassignContacts,
+  type ImportRow,
+} from "@/features/contacts/assign/ops";
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -74,6 +86,40 @@ async function readContact(ctx: ToolContext, id: string) {
       .eq("id", id)
       .maybeSingle(),
   );
+}
+
+/** A member of the company as the user names them (resolved like assignees of tasks). */
+const person = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .describe("A member of the company: a user id from list_people, 'me', '@name' or a name, or a member's e-mail.");
+
+const importedContact = z.object({
+  ...contactFields,
+  postalCode: text(20).optional(),
+  notes: text(NOTES_MAX).optional(),
+  tags: z.array(text(40)).max(20).optional(),
+});
+
+/** The people named, all of them found (null = nobody is not a person here). */
+async function peopleIds(ctx: ToolContext, refs: readonly string[]): Promise<string[]> {
+  const found = await resolvePeople(ctx, refs);
+  return refs.flatMap((ref) => {
+    const id = found.get(ref);
+    return id ? [id] : [];
+  });
+}
+
+/** Only the owner of the company names owners and gives contacts to people (36.1). */
+function mustBeOwner(ctx: ToolContext) {
+  if (ctx.workspaceId !== ctx.userId) {
+    throw new ToolError(
+      "ownerOnly",
+      "Only the owner of the company chooses the owner of contacts and gives them to people.",
+    );
+  }
 }
 
 export const contactTools = [
@@ -255,6 +301,145 @@ export const contactTools = [
     },
     undoable: true,
     invalidates: ["contacts", "pipeline"],
+  }),
+
+  defineTool({
+    name: "import_contacts",
+    section: "contacts",
+    action: "create",
+    kind: "write",
+    risk: "instant",
+    description:
+      "Import many contacts at once (up to 500 in one call) into a contact table (tableId from list_contact_tables; default Unreached), skipping duplicates of contacts the company already has (same phone, e-mail, or company name and address). The owner of the company may set the owner of all of them (owner) and give them to people (assignTo); a worker imports their own. Phones as written; they are saved in international form. Returns how many were created, were duplicates and failed (with row numbers).",
+    input: z.object({
+      contacts: z.array(importedContact).min(1).max(IMPORT_CHUNK),
+      tableId: uuid.optional(),
+      owner: person.optional(),
+      assignTo: z.array(person).max(PEOPLE_LIMIT).optional(),
+    }),
+    count: (input) => input.contacts.length,
+    describe: (input, t) => t("import_contacts", { count: input.contacts.length }),
+    async execute(ctx, input) {
+      const [ownerId] = input.owner ? await peopleIds(ctx, [input.owner]) : [];
+      const assignees = input.assignTo?.length ? await peopleIds(ctx, input.assignTo) : [];
+      if ((ownerId && ownerId !== ctx.userId) || assignees.length) mustBeOwner(ctx);
+      let badPhones = 0;
+      const rows: ImportRow[] = input.contacts.map((contact) => {
+        const phone = contact.phone?.trim() ? toE164(contact.phone, ctx.country) : null;
+        if (contact.phone?.trim() && !phone) badPhones += 1;
+        return {
+          company_name: contact.companyName || null,
+          first_name: contact.firstName || null,
+          last_name: contact.lastName || null,
+          email: contact.email?.toLowerCase() || null,
+          phone,
+          website: contact.website || null,
+          address: contact.address || null,
+          city: contact.city || null,
+          postal_code: contact.postalCode || null,
+          notes: contact.notes || null,
+          tags: contact.tags ?? [],
+        };
+      });
+      const result = await importContacts(ops(ctx), {
+        spaceId: ctx.workspaceId,
+        rows,
+        tableId: input.tableId ?? null,
+        ownerId: ownerId ?? null,
+        people: assignees,
+        format: "tool",
+        where: ctx.via === "mcp" ? "mcp" : "grady",
+      });
+      return {
+        output: {
+          created: result.created,
+          duplicates: result.duplicates,
+          failed: result.failed,
+          errors: result.errors.slice(0, 50),
+          phonesNotSaved: badPhones,
+        },
+        summary: ctx.t("imported_contacts", { count: result.created }),
+        href: input.tableId ? `/app/kontakty?table=${input.tableId}` : "/app/kontakty",
+      };
+    },
+    // Hundreds of contacts at once: taken back by deleting them, not by one Undo.
+    undoable: false,
+    invalidates: ["contacts", "cold-calling"],
+  }),
+
+  defineTool({
+    name: "assign_contacts",
+    section: "contacts",
+    action: "update",
+    ownerOnly: true,
+    kind: "write",
+    risk: "instant",
+    description:
+      "Give contacts to people of the company (action assign), take them away (unassign; no people = from everyone) or change their owner (set_owner). Pick the contacts by contactIds, or by a filter: a table (tableId), a city, a tag, only those nobody has yet (unassigned), at most limit (default 100), oldest first. Only the owner of the company. Each person gets one notification per call.",
+    input: z.object({
+      action: z.enum(["assign", "unassign", "set_owner"]).default("assign"),
+      people: z.array(person).max(PEOPLE_LIMIT).optional(),
+      owner: person.optional().describe("The new owner (set_owner)."),
+      contactIds: z.array(uuid).max(ASSIGN_LIMIT).optional(),
+      filter: z
+        .object({
+          tableId: uuid.optional(),
+          city: text(120).optional(),
+          tag: text(40).optional(),
+          unassigned: z.boolean().optional(),
+        })
+        .optional(),
+      limit: z.number().int().min(1).max(ASSIGN_LIMIT).optional(),
+    }),
+    count: (input) => input.contactIds?.length ?? input.limit ?? 100,
+    describe: (input, t) =>
+      t("assign_contacts", { action: input.action ?? "assign", count: input.contactIds?.length ?? input.limit ?? 100 }),
+    async execute(ctx, input) {
+      mustBeOwner(ctx);
+      const action = input.action ?? "assign";
+      if (!input.contactIds?.length && !input.filter) {
+        throw new ToolError("invalid", "Give contactIds or a filter.");
+      }
+      const contactIds = input.contactIds?.length
+        ? input.contactIds
+        : await pickContacts(ops(ctx), {
+            spaceId: ctx.workspaceId,
+            tableId: input.filter?.tableId ?? null,
+            city: input.filter?.city ?? null,
+            tag: input.filter?.tag ?? null,
+            unclaimed: input.filter?.unassigned ?? false,
+            limit: input.limit ?? 100,
+          });
+      const where = ctx.via === "mcp" ? "mcp" : "grady";
+      let changed = 0;
+      if (action === "set_owner") {
+        if (!input.owner) throw new ToolError("invalid", "Name the new owner.");
+        const [ownerId] = await peopleIds(ctx, [input.owner]);
+        if (!ownerId) throw new ToolError("assigneeNotFound", "Name the new owner.");
+        changed = await setContactsOwner(ops(ctx), { spaceId: ctx.workspaceId, contactIds, ownerId, where });
+      } else if (action === "unassign") {
+        const people = input.people?.length ? await peopleIds(ctx, input.people) : null;
+        changed = await unassignContacts(ops(ctx), { spaceId: ctx.workspaceId, contactIds, people, where });
+      } else {
+        if (!input.people?.length) throw new ToolError("invalid", "Name the people to give them to.");
+        const people = await peopleIds(ctx, input.people);
+        changed = await assignContacts(ops(ctx), {
+          spaceId: ctx.workspaceId,
+          contactIds,
+          people,
+          where,
+          byFilter: !input.contactIds?.length,
+        });
+      }
+      return {
+        output: { contacts: contactIds.length, changed },
+        summary: ctx.t("assigned_contacts", { action, count: changed }),
+        href: "/app/kontakty",
+      };
+    },
+    // Giving contacts notifies the people at once; taking it back is another assignment.
+    undoable: false,
+    invalidates: ["contacts", "cold-calling"],
   }),
 
   defineTool({

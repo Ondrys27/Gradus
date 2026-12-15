@@ -2192,6 +2192,39 @@ export type Database = {
           },
         ]
       }
+      contact_assignees: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          assignee_id: string
+          contact_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          assignee_id: string
+          contact_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          assignee_id?: string
+          contact_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_assignees_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_activities: {
         Row: {
           actor_id: string | null
@@ -2603,6 +2636,7 @@ export type Database = {
           is_demo: boolean
           last_name: string | null
           notes: string | null
+          owner_id: string | null
           phone: string | null
           phone_normalized: string | null
           postal_code: string | null
@@ -2639,6 +2673,7 @@ export type Database = {
           is_demo?: boolean
           last_name?: string | null
           notes?: string | null
+          owner_id?: string | null
           phone?: string | null
           phone_normalized?: string | null
           postal_code?: string | null
@@ -2673,6 +2708,7 @@ export type Database = {
           is_demo?: boolean
           last_name?: string | null
           notes?: string | null
+          owner_id?: string | null
           phone?: string | null
           phone_normalized?: string | null
           postal_code?: string | null
@@ -7999,29 +8035,38 @@ export type Database = {
       worker_data_scopes: {
         Row: {
           contact_tables: string[] | null
+          contacts_own: boolean
           created_at: string
           move_tables: string[] | null
           owner_id: string
           pipeline_stages: string[] | null
+          refill_table: string | null
+          refill_target: number | null
           updated_at: string
           worker_id: string
         }
         ComputedFields: never
         Insert: {
           contact_tables?: string[] | null
+          contacts_own?: boolean
           created_at?: string
           move_tables?: string[] | null
           owner_id?: string
           pipeline_stages?: string[] | null
+          refill_table?: string | null
+          refill_target?: number | null
           updated_at?: string
           worker_id: string
         }
         Update: {
           contact_tables?: string[] | null
+          contacts_own?: boolean
           created_at?: string
           move_tables?: string[] | null
           owner_id?: string
           pipeline_stages?: string[] | null
+          refill_table?: string | null
+          refill_target?: number | null
           updated_at?: string
           worker_id?: string
         }
@@ -8699,6 +8744,8 @@ export type Database = {
           table_id: string | null
           user_id: string | null
           website: string | null
+          owner_id: string | null
+          assignee_ids: string[] | null
         }
         ComputedFields: never
         Relationships: []
@@ -10217,6 +10264,47 @@ export type Database = {
       contact_in_scope: {
         Args: { _contact: string; _created_by: string; _tables: string[] }
         Returns: boolean
+      }
+      contact_is_mine: {
+        Args: { _contact: string; _owner?: string }
+        Returns: boolean
+      }
+      contacts_assign: {
+        Args: { _space: string; _contacts: string[]; _people: string[] }
+        Returns: number
+      }
+      contacts_assign_next: {
+        Args: { _space: string; _person: string; _table: string; _count: number }
+        Returns: number
+      }
+      contacts_import: {
+        Args: {
+          _space: string
+          _rows: Json
+          _table?: string
+          _owner?: string
+          _assignees?: string[]
+        }
+        Returns: Json
+      }
+      contacts_pick: {
+        Args: {
+          _space: string
+          _table?: string
+          _city?: string
+          _tag?: string
+          _unclaimed?: boolean
+          _limit?: number
+        }
+        Returns: string[]
+      }
+      contacts_set_owner: {
+        Args: { _space: string; _contacts: string[]; _owner: string }
+        Returns: number
+      }
+      contacts_unassign: {
+        Args: { _space: string; _contacts: string[]; _people?: string[] }
+        Returns: number
       }
       contact_tables_add_interested: {
         Args: { _cs: boolean; _ws: string }

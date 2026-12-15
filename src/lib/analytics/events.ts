@@ -813,6 +813,31 @@ export const EVENTS = {
     meeting_booked: bool(),
     reason: optional(oneOf(FAILURE_REASONS)),
   }),
+  /** Contacts given to people (36.1): how many, to how many, from where; never who. */
+  contacts_assigned: event("contacts", "both", true, {
+    count: count(100_000),
+    people: count(20),
+    where: oneOf(["contacts", "detail", "company", "grady", "mcp"]),
+    by_filter: bool(),
+  }),
+  contacts_unassigned: event("contacts", "both", true, {
+    count: count(100_000),
+    where: oneOf(["contacts", "detail", "grady", "mcp"]),
+  }),
+  contact_owner_changed: event("contacts", "both", true, {
+    count: count(100_000),
+    where: oneOf(["contacts", "detail", "grady", "mcp"]),
+  }),
+  /** A file (or a tool call) of contacts imported at once (36.1); counts only. */
+  contacts_imported: event("contacts", "both", true, {
+    format: oneOf(["csv", "xlsx", "tool"]),
+    created: count(100_000),
+    duplicates: count(100_000),
+    failed: count(100_000),
+    with_owner: bool(),
+    people: count(20),
+    where: oneOf(["contacts", "grady", "mcp"]),
+  }),
   contact_activity_logged: event("contacts", "client", true, { type: oneOf(ACTIVITY_TYPES) }),
   contact_activity_deleted: event("contacts", "client", true, {}),
   contact_duplicate_warned: event("contacts", "client", false, {
@@ -1333,6 +1358,13 @@ export const EVENTS = {
     moves: bool(),
     stages: bool(),
     full: bool(),
+    /** "Which contacts they see": only their own (36.1). */
+    own: optional(bool()),
+  }),
+  /** "Keep N contacts of a table" switched on or off for a worker (36.1). */
+  worker_contact_refill_saved: event("workers", "client", true, {
+    on: bool(),
+    target: count(500),
   }),
   /** "View as …": the owner looks at the app through a worker's eyes (32.1). */
   worker_preview_started: event("workers", "client", true, {}),

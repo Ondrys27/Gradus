@@ -54,6 +54,8 @@ export const GROUP_B_ELEMENTS: readonly UiElement[] = [
   { key: "generate-find-emails", section: "contacts", path: CONTACTS, via: ["contacts-more", "contact-generate"], needs: [contactsGenerate] },
   // E-mails from the company's website (31.3): for the chosen contacts, or one contact
   { key: "contact-find-emails", section: "contacts", path: CONTACTS, via: ["contacts-more"], needs: [{ anyOf: [contactsUpdate, call] }], safe: true },
+  // Contacts from Excel or CSV (36.1)
+  { key: "contact-import", section: "contacts", path: CONTACTS, via: ["contacts-more"], needs: [contactsCreate], safe: true },
   { key: "contact-find-email", section: "contacts", path: CONTACTS, via: detail, needs: [{ anyOf: [contactsUpdate, call] }] },
   { key: "contact-tables-edit", section: "contacts", path: CONTACTS, via: ["contacts-more"], needs: [contactsUpdate], safe: true },
   { key: "contact-table-add", section: "contacts", path: TABLES, needs: [contactsUpdate], safe: true },
@@ -177,6 +179,7 @@ export const GROUP_B_GUIDES: readonly SectionGuideDef[] = [
       { el: "generate-submit" },
       { el: "generate-show" },
       { el: "contact-find-emails" },
+      { el: "contact-import" },
       { el: "contact-row", act: "do" },
       { el: "contact-find-email" },
       { el: "contact-edit" },

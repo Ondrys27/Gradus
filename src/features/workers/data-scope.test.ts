@@ -132,7 +132,7 @@ describe("the stored row", () => {
   it("reads a missing row as everything and keeps each id once", () => {
     expect(scopeFromRow(null)).toEqual(FULL_SCOPE);
     const scope = scopeFromRow({ contact_tables: ["a", "a", "b"], move_tables: null, pipeline_stages: [] });
-    expect(scope).toEqual({ contactTables: ["a", "b"], moveTables: null, stages: [] });
+    expect(scope).toEqual({ contactTables: ["a", "b"], moveTables: null, stages: [], ownContacts: false });
     expect(scopeFromRow(scopeToRow(scope))).toEqual(scope);
     expect(sameScope(scope, { ...scope, contactTables: ["b", "a"] })).toBe(true);
     expect(sameScope(scope, FULL_SCOPE)).toBe(false);
@@ -161,5 +161,34 @@ describe("the plain-words overview", () => {
 describe("the analytics catalog", () => {
   it("names every section of the Rights editor", () => {
     expect([...RIGHTS_SECTIONS].sort()).toEqual([...GRANT_SECTIONS].sort());
+  });
+});
+
+describe("which contacts they see (36.1)", () => {
+  it("is all by default, also for a stored row from before 36.1", () => {
+    expect(FULL_SCOPE.ownContacts).toBe(false);
+    expect(scopeFromRow({ contact_tables: null, move_tables: null, pipeline_stages: null }).ownContacts).toBe(
+      false,
+    );
+    expect(scopeFromRow(null)).toEqual(FULL_SCOPE);
+  });
+
+  it("stores and reads only their own, and it narrows Contacts and Cold Calling", () => {
+    const scope = { ...FULL_SCOPE, ownContacts: true };
+    expect(scopeToRow(scope).contacts_own).toBe(true);
+    expect(scopeFromRow(scopeToRow(scope))).toEqual(scope);
+    expect(sameScope(scope, FULL_SCOPE)).toBe(false);
+    const value: AccessValue = { grants: everythingAccess().grants, scope };
+    expect(sectionMode(value, "contacts")).toBe("selected");
+    expect(sectionMode(value, "cold_calling")).toBe("selected");
+    expect(sectionMode(value, "pipeline")).toBe("all");
+    // "All" of the section drops it again.
+    expect(setSectionMode(value, "contacts", "all").scope.ownContacts).toBe(false);
+    const line = accessOverview(value).seen.find((item) => item.section === "contacts");
+    expect(line?.parts).toContain("ownContacts");
+  });
+
+  it("templates never narrow it", () => {
+    expect(templateAccess("coldCaller", tables).scope.ownContacts).toBe(false);
   });
 });

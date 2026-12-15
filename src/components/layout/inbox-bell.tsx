@@ -7,6 +7,7 @@ import {
   AtSignIcon,
   BellIcon,
   CircleCheckIcon,
+  ContactRoundIcon,
   ClipboardCheckIcon,
   ClockAlertIcon,
   LockIcon,
@@ -38,6 +39,7 @@ import {
   inboxCount,
   inviterName,
   isCalendarNotification,
+  contactsNotificationHref,
   noteNotificationHref,
   useInbox,
   useMarkInboxRead,
@@ -68,6 +70,7 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   access_requested: KeyRoundIcon,
   access_granted: KeyRoundIcon,
   deal_mention: AtSignIcon,
+  contacts_assigned: ContactRoundIcon,
   task_assigned: UserRoundPlusIcon,
   task_comment: MessageSquareTextIcon,
   task_mention: AtSignIcon,
@@ -184,6 +187,7 @@ export function InboxBell({ className }: { className?: string }) {
                   : "";
               const aboutBooking = note.kind === "booking_scheduled";
               const aboutDeal = note.kind === "deal_mention";
+              const aboutContacts = note.kind === "contacts_assigned";
               const aboutTask = isTaskNotification(note.kind);
               const aboutAccess =
                 note.kind === "access_requested" || note.kind === "access_granted";
@@ -191,7 +195,13 @@ export function InboxBell({ className }: { className?: string }) {
                 spaces.find((space) => space.spaceId === note.spaceId)?.companyName ??
                 spaces.find((space) => space.spaceId === note.spaceId)?.ownerName ??
                 t("someone");
-              const text = aboutTask
+              const text = aboutContacts
+                ? t("contacts.contacts_assigned", {
+                    company,
+                    count: note.itemCount ?? 0,
+                    shown: formatNumber(note.itemCount ?? 0, {}, settings),
+                  })
+                : aboutTask
                 ? note.title
                   ? t(`tasks.${note.kind}`, { name: who, title: note.title })
                   : t("tasks.gone", { name: who })
@@ -246,7 +256,9 @@ export function InboxBell({ className }: { className?: string }) {
                   render={
                     <Link
                       href={
-                        aboutTask
+                        aboutContacts
+                          ? contactsNotificationHref(note, spaceId)
+                          : aboutTask
                           ? taskNotificationHref(note, spaceId)
                           : aboutDeal
                           ? dealNotificationHref(note, spaceId)
@@ -285,7 +297,7 @@ export function InboxBell({ className }: { className?: string }) {
                           ? "text-gold"
                         : aboutNotes || aboutCalendar || aboutBooking
                           ? "text-teal"
-                          : aboutDeal
+                          : aboutDeal || aboutContacts
                             ? "text-violet"
                           : note.kind === "task_overdue"
                             ? "text-pink"

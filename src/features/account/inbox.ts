@@ -81,6 +81,8 @@ export type AccountNotification = {
     | "access_granted"
     /** A colleague mentioned the account in a deal's history (33.1). */
     | "deal_mention"
+    /** Contacts given to the account, one per batch with the count (36.1). */
+    | "contacts_assigned"
     /** Tasks of every kind (34.2): assignment, thread, due dates, relays. */
     | TaskNotificationKind;
   workerId: string | null;
@@ -140,6 +142,7 @@ const KINDS = new Set([
   "access_requested",
   "access_granted",
   "deal_mention",
+  "contacts_assigned",
   ...TASK_NOTIFICATION_KINDS,
 ]);
 
@@ -199,6 +202,13 @@ export function bookingNotificationHref(
   activeSpace: string,
 ): string {
   const path = note.bookingId ? bookingAppPath(note.bookingId) : SCHEDULER_PATH;
+  if (!note.spaceId || note.spaceId === activeSpace) return path;
+  return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
+}
+
+/** Where "contacts were given to you" leads: the contacts, through their company. */
+export function contactsNotificationHref(note: Pick<AccountNotification, "spaceId">, activeSpace: string): string {
+  const path = "/app/kontakty";
   if (!note.spaceId || note.spaceId === activeSpace) return path;
   return `/app/prostor/${encodeURIComponent(note.spaceId)}?next=${encodeURIComponent(path)}`;
 }

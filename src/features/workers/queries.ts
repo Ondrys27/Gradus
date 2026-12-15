@@ -233,7 +233,8 @@ export function useWorkerScope(workerId: string, enabled = true) {
     queryFn: async (): Promise<DataScope> => {
       const { data, error } = await createClient()
         .from("worker_data_scopes")
-        .select("contact_tables, move_tables, pipeline_stages")
+        // One small row; every column, so the app keeps working before and after a new one (36.1).
+        .select("*")
         .eq("worker_id", workerId)
         .maybeSingle();
       // Before the migration of 32.1 there is no scope: everything, as before.

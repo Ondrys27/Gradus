@@ -24,6 +24,7 @@ import { RequestShareButton } from "@/features/calendar/sharing/ui/request-share
 import { DocumentsTab } from "./documents-tab";
 import { InfoCard } from "./info-card";
 import { OverviewTab } from "./overview-tab";
+import { WorkerContactsCard } from "@/features/contacts/assign/worker-contacts-card";
 import { useCompanyWorker } from "./queries";
 import { RemoveZone } from "./remove-zone";
 import { RewardsTab } from "./rewards-tab";
@@ -240,6 +241,9 @@ function DashboardBody({
               onShowGroups={onShowGroups}
             />
             <OverviewTab worker={worker} />
+            {viewer === "owner" && worker.userId && worker.status === "active" && (
+              <WorkerContactsCard workerId={worker.id} account={worker.userId} />
+            )}
             {viewer === "owner" && <MentionedInNotes kind="worker" id={worker.id} card />}
             {viewer === "owner" && worker.status !== "inactive" && (
               <RemoveZone worker={worker} readOnly={workspace.readOnly} />

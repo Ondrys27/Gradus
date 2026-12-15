@@ -57,7 +57,8 @@ export async function fetchWorkerAccess(workerId: string): Promise<WorkerAccessS
       .limit(GRANT_ROWS_LIMIT),
     supabase
       .from("worker_data_scopes")
-      .select("contact_tables, move_tables, pipeline_stages")
+      // One small row; every column, so the app keeps working before and after a new one (36.1).
+        .select("*")
       .eq("worker_id", workerId)
       .maybeSingle(),
   ]);
