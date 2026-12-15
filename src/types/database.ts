@@ -10198,6 +10198,13 @@ export type Database = {
           open_worker_tasks: number
         }[]
       }
+      contact_city_counts: {
+        Args: { _space: string; _table?: string }
+        Returns: {
+          city: string
+          contacts: number
+        }[]
+      }
       contact_email_host: { Args: { _website: string }; Returns: string }
       contact_email_lookup_progress: {
         Args: { _space: string }
@@ -10233,14 +10240,6 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      contact_city_counts: {
-        Args: { _space: string; _table?: string }
-        Returns: {
-          city: string
-          contacts: number
-        }[]
-      }
-      contact_owner_name: { Args: { _owner: string; _space: string }; Returns: string }
       contact_email_lookups_enqueue: {
         Args: { _contact_ids: string[]; _origin: string; _space: string }
         Returns: {
@@ -10286,6 +10285,10 @@ export type Database = {
       contact_is_mine: {
         Args: { _contact: string; _owner?: string }
         Returns: boolean
+      }
+      contact_owner_name: {
+        Args: { _owner: string; _space: string }
+        Returns: string
       }
       contact_person_ok: {
         Args: { _person: string; _space: string }
