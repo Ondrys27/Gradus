@@ -202,7 +202,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] K35 | reviewer | 2026-12-15 Kontrola fáze 35 opravila hydrataci volby pohybu, zkrátila start pod 1,1 s a srovnala režimy pohybu, klik během přechodu a CountUp.
 - [x] STOP | Konec fáze 35. Přečti tabulku před/po v docs/rychlost/po.md. Zavři a otevři aplikaci (start s logem), proklikej rychle všechny sekce na počítači i na telefonu, otevři a zavři obchod, sleduj čísla na přehledu a ve financích. Zkus v Nastavení → Vzhled → Pohyb všechny tři režimy. Porovnej s videem z Instagramu a napiš, co má být rychlejší, pomalejší nebo jinak. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno nočním během 2026-12-15, zkontroluj ručně (.noc/zkontroluj.md)
 - [x] 36.1 | architect | 2026-12-15 Kontakty mají vlastníka a přidělené lidi, pracovník může vidět jen své kontakty (hlídá DB), majitel přiděluje kontakty po dávkách z tabulky, detailu i Správy firmy.
-- [ ] 36.2 | builder |
+- [x] 36.2 | builder | 2026-12-15 Kontakty řadí databáze podle každého sloupce včetně vlastních polí a posledního kontaktu, mají filtry (město s počty, Moje, Nepřidělené, Bez kontaktu 30+ dní) v adrese a pamatované po uživateli, osobní skrytí a pořadí sloupců a totéž v Cold Callingu, výběru kontaktu v obchodu i pro Gradyho a konektor.
 - [ ] 36.3 | builder |
 - [ ] 36.4 | architect | env: RESEND_API_KEY
 - [ ] 36.5 | architect |
