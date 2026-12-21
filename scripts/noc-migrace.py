@@ -141,11 +141,20 @@ def strip_replacements(sql: str) -> str:
     return "".join(out)
 
 
+PRIVILEGES = re.compile(r"\b(?:grant|revoke)\b[^;]*;")
+
+
+def strip_privileges(sql: str) -> str:
+    """Removes grant / revoke statements: they change rights, never data
+    ("revoke delete, truncate … from authenticated" takes a right away)."""
+    return PRIVILEGES.sub(" ; ", sql)
+
+
 def check(paths):
     problems = []
     for path in paths:
         with open(path, encoding="utf-8") as f:
-            sql = strip_replacements(executed_sql(f.read()).lower())
+            sql = strip_privileges(strip_replacements(executed_sql(f.read()).lower()))
         for pattern, reason in FORBIDDEN:
             m = re.search(pattern, sql, re.S)
             if m:
