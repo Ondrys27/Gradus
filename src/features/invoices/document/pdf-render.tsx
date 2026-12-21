@@ -1,5 +1,5 @@
 import path from "node:path";
-import { Document, Font, Page, Path, Svg, Text, View, renderToBuffer, type Styles } from "@react-pdf/renderer";
+import { Document, Font, Image, Page, Path, Svg, Text, View, renderToBuffer, type Styles } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import type { InvoiceDocument } from "./model";
 import { FONT_FILES } from "./palette";
@@ -16,7 +16,8 @@ import { InvoiceTemplate } from "./template";
 const FONT_DIR = path.join(process.cwd(), "public", "fonts", "invoice");
 let registered = false;
 
-function registerFonts() {
+/** The bundled fonts, registered once per process (offers draw with them too). */
+export function registerFonts() {
   if (registered) return;
   const families = new Map<string, { src: string; fontWeight: number }[]>();
   for (const font of FONT_FILES) {
@@ -33,7 +34,7 @@ function registerFonts() {
 /** The shared style subset is valid react-pdf style; only the index signature differs. */
 const pdfStyle = (style: DocStyle | undefined) => style as Styles[string] | undefined;
 
-const PDF_PRIMITIVES: Primitives = {
+export const PDF_PRIMITIVES: Primitives = {
   Page: ({ style, children }) => (
     <Page size="A4" style={pdfStyle(style)}>
       {children}
@@ -56,6 +57,8 @@ const PDF_PRIMITIVES: Primitives = {
     </Svg>
   ),
   Path: ({ d, fill }) => <Path d={d} fill={fill} />,
+  // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image is a drawing, not an <img>.
+  Image: ({ src, style }) => <Image src={src} style={pdfStyle(style)} />,
 };
 
 export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Uint8Array> {

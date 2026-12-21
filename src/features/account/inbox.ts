@@ -83,6 +83,10 @@ export type AccountNotification = {
     | "deal_mention"
     /** Contacts given to the account, one per batch with the count (36.1). */
     | "contacts_assigned"
+    /** The client opened, accepted or declined an offer of the account's deal (36.4). */
+    | "offer_viewed"
+    | "offer_accepted"
+    | "offer_declined"
     /** Tasks of every kind (34.2): assignment, thread, due dates, relays. */
     | TaskNotificationKind;
   workerId: string | null;
@@ -108,6 +112,8 @@ export type AccountNotification = {
   section?: string | null;
   /** The deal of a mention (33.1); its title in `title` while the account sees it. */
   dealId?: string | null;
+  /** The offer's number of an offer notification (36.4), while the account sees its deal. */
+  offerNumber?: string | null;
   /** The task of a task notification (34.2); its title in `title` while the account sees it. */
   taskKind?: TaskKind | null;
   taskId?: string | null;
@@ -143,8 +149,17 @@ const KINDS = new Set([
   "access_granted",
   "deal_mention",
   "contacts_assigned",
+  "offer_viewed",
+  "offer_accepted",
+  "offer_declined",
   ...TASK_NOTIFICATION_KINDS,
 ]);
+
+const OFFER_KINDS = new Set(["offer_viewed", "offer_accepted", "offer_declined"]);
+
+export function isOfferNotification(kind: AccountNotification["kind"]): boolean {
+  return OFFER_KINDS.has(kind);
+}
 
 const CALENDAR_KINDS = new Set([
   "calendar_shared",
@@ -350,6 +365,20 @@ export function useInbox() {
           dealLabels.set(row.id, { actor: row.actor_name || null, title: row.deal_title ?? null });
         }
       }
+      // Offers (36.4): the deal's title, the offer's number and the client, while the account sees the deal.
+      const offerIds = notes.data.filter((note) => OFFER_KINDS.has(note.kind)).map((note) => note.id);
+      const offerLabels = new Map<string, { title: string | null; number: string | null; client: string | null }>();
+      if (offerIds.length) {
+        const { data, error } = await supabase.rpc("offer_notification_labels", { _ids: offerIds });
+        if (error) throw error;
+        for (const row of data ?? []) {
+          offerLabels.set(row.id, {
+            title: row.deal_title ?? null,
+            number: row.offer_number ?? null,
+            client: row.client_name ?? null,
+          });
+        }
+      }
       // Tasks (34.2): who did it, the task's title and milestone, while the account sees it.
       const taskIds = notes.data
         .filter((note) => isTaskNotificationKind(note.kind))
@@ -433,6 +462,7 @@ export function useInbox() {
                     bookingLabels.get(note.id)?.actor ??
                     dealLabels.get(note.id)?.actor ??
                     taskLabels.get(note.id)?.actor ??
+                    offerLabels.get(note.id)?.client ??
                     null,
                   title:
                     labels.get(note.id)?.title ??
@@ -440,7 +470,9 @@ export function useInbox() {
                     bookingLabels.get(note.id)?.guest ??
                     dealLabels.get(note.id)?.title ??
                     taskLabels.get(note.id)?.title ??
+                    offerLabels.get(note.id)?.title ??
                     null,
+                  offerNumber: offerLabels.get(note.id)?.number ?? null,
                   itemCount: note.item_count ?? null,
                   calendarRequestId: note.calendar_request_id ?? null,
                   eventId: note.event_id ?? null,

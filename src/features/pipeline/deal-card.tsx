@@ -6,11 +6,13 @@ import { Menu } from "@base-ui/react/menu";
 import {
   CalendarIcon,
   EllipsisIcon,
+  FileSignatureIcon,
   NotebookPenIcon,
   RotateCcwIcon,
   SquareArrowOutUpRightIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { AvatarGroup } from "@/components/ui/avatar-group";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useCan } from "@/features/account/workspace-queries";
@@ -19,6 +21,9 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { warm } from "@/components/layout/prefetch/prefetch-store";
 import { DemoBadge } from "@/features/tutorial/demo-badge";
+import { OfferBadge } from "@/features/offers/offer-badge";
+import { useCreateOffer } from "@/features/offers/queries";
+import { offerPath } from "@/features/offers/types";
 import { contactLabel, dealCardContacts } from "./board-logic";
 import { dealAssigneeIds } from "./assignees";
 import { DealPeople } from "./deal-people";
@@ -104,6 +109,7 @@ export function DealCardBody({ deal, relaunchable, muted, menuRoom, className }:
           )}
         </span>
       </div>
+      <OfferBadge dealId={deal.id} />
       {relaunchable && (
         <StatusPill tone="gold" className="self-start">
           <RotateCcwIcon aria-hidden />
@@ -126,6 +132,17 @@ export function DealCard({ deal, relaunchable, muted, draggable, onOpen }: CardP
   // Writing into the history needs the right to update the deal (read-only: none).
   const canWrite = useCan("pipeline", "update");
   const writeEntry = openEntry && canWrite ? () => openEntry(deal.id) : null;
+  const router = useRouter();
+  const uiLocale = useLocale();
+  const createOffer = useCreateOffer();
+  // "Create offer" from the card (36.4): a draft of this deal, then its editor.
+  const newOffer = canWrite
+    ? () =>
+        createOffer.mutate(
+          { dealId: deal.id, locale: uiLocale === "en" ? "en" : "cs", from: "card" },
+          { onSuccess: (offer) => router.push(offerPath(offer.id)) },
+        )
+    : null;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: deal.id,
     disabled: !draggable,
@@ -205,6 +222,16 @@ export function DealCard({ deal, relaunchable, muted, draggable, onOpen }: CardP
                     N
                   </kbd>
                 </Menu.Item>
+                {newOffer && (
+                  <Menu.Item
+                    onClick={newOffer}
+                    disabled={createOffer.isPending}
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-ink-soft outline-none data-highlighted:bg-surface-hover data-highlighted:text-ink mouse:min-h-9"
+                  >
+                    <FileSignatureIcon aria-hidden className="size-4" />
+                    {t("createOffer")}
+                  </Menu.Item>
+                )}
                 <Menu.Item
                   onClick={() => onOpen(deal)}
                   className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-ink-soft outline-none data-highlighted:bg-surface-hover data-highlighted:text-ink mouse:min-h-9"

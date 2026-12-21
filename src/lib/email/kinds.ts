@@ -25,6 +25,7 @@ export const EMAIL_KINDS = [
   "worker_left",
   "chat_notification",
   "invoice",
+  "offer",
   "contact_email",
   "booking_guest",
   "booking_host",

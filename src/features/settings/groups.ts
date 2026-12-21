@@ -130,6 +130,7 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
   { id: "coldCallingStage", group: "work", target: "settings-cold-calling-stage", who: "caller" },
   { id: "coldCallingMeetings", group: "work", target: "settings-cold-calling-host", who: "owner" },
   { id: "invoices", group: "work", target: "settings-invoices", who: "owner" },
+  { id: "offers", group: "work", target: "settings-offers", who: "owner" },
   {
     id: "calendarSubscriptions",
     group: "calendar",

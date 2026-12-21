@@ -1161,6 +1161,40 @@ export const EVENTS = {
     format: oneOf(["csv", "xlsx"]),
     items: count(5000),
   }),
+  // --- offers (36.4): counts and choices only, never names, amounts or texts --
+  offer_created: event("pipeline", "both", true, {
+    from: oneOf(["deal", "card", "grady", "mcp"]),
+    items: count(200),
+    from_price_list: count(200),
+  }),
+  offer_updated: event("pipeline", "both", true, {
+    via: oneOf(["editor", "grady", "mcp"]),
+    items: count(200),
+    groups: count(200),
+    optional: count(200),
+    changed_prices: count(200),
+    discount: oneOf(["none", "percent", "amount"]),
+  }),
+  offer_version_created: event("pipeline", "both", true, { version: count(1000) }),
+  offer_sent: event("pipeline", "server", true, {
+    version: count(1000),
+    again: bool(),
+    cc_self: bool(),
+    via: oneOf(["editor", "grady", "mcp"]),
+  }),
+  offer_viewed: event("pipeline", "server", false, {}),
+  offer_accepted: event("pipeline", "server", false, {
+    optional_chosen: count(200),
+    with_message: bool(),
+  }),
+  offer_declined: event("pipeline", "server", false, { with_message: bool() }),
+  offer_pdf_downloaded: event("pipeline", "server", false, { public: bool() }),
+  offer_invoiced: event("pipeline", "server", true, {
+    items: count(100),
+    via: oneOf(["app", "grady", "mcp"]),
+  }),
+  offer_value_applied: event("pipeline", "client", true, {}),
+  offer_profile_saved: event("pipeline", "client", true, { created: bool(), logo: bool() }),
 
   // --- comments, files, links and relays of every kind of task (34.2) --------
   // Kinds, counts and choices only; never the text, a name, an address or a file name.

@@ -872,7 +872,13 @@
         "get_price_list": "Reading the price list…",
         "save_price_list": "Saving the price list…",
         "save_price_list_items": "Saving the price list items…",
-        "archive_price_list_item": "Archiving the item…"
+        "archive_price_list_item": "Archiving the item…",
+        "list_offers": "Reading the offers…",
+        "get_offer": "Reading the offer…",
+        "create_offer": "Preparing the offer…",
+        "update_offer": "Changing the offer…",
+        "send_offer": "Preparing the e-mail with the offer…",
+        "offer_to_invoice": "Preparing an invoice from the offer…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -919,7 +925,17 @@
       "saved_price_items": "Saved {count, plural, one {# item} other {# items}} in the price list “{title}”",
       "archive_price_list_item": "Archiving a price list item",
       "archived_price_item": "Archived “{title}” in its price list",
-      "restored_price_item": "Brought “{title}” back into its price list"
+      "restored_price_item": "Brought “{title}” back into its price list",
+      "list_offers": "I read the offers",
+      "get_offer": "I read the offer",
+      "create_offer": "Create an offer ({count, plural, =0 {no items} one {# item} other {# items}})",
+      "created_offer": "I created an offer for the deal “{title}”",
+      "update_offer": "Change the offer {title}",
+      "updated_offer": "I changed the offer {title}",
+      "send_offer": "E-mail offer {number} to {to}",
+      "sent_offer": "I sent offer {number} to {to}",
+      "offer_to_invoice": "Make an invoice from offer {number}",
+      "offer_invoiced": "I made an invoice draft from offer {number}"
     },
     "actions": {
       "status": {
@@ -1941,6 +1957,10 @@
       "taskEmails": {
         "label": "E-mails about tasks",
         "keywords": "notifications e-mail bell comment mention due digest tasks"
+      },
+      "offers": {
+        "label": "Offers: texts, validity, numbering, signature",
+        "keywords": "offer quote quotation template validity numbering signature logo footer colour"
       }
     },
     "work": {
@@ -2234,6 +2254,11 @@
         "off": "Off",
         "offHint": "Only the bell in the app."
       }
+    },
+    "offers": {
+      "title": "Offers",
+      "description": "How your offers look: texts, validity, numbering, colour and signature.",
+      "open": "Edit offers"
     }
   },
   "milestones": {
@@ -3142,7 +3167,8 @@
       "openDeal": "Open deal",
       "contacts": "Client's contacts: {names}",
       "contactsTitle": "Client's contacts",
-      "primaryContact": "Primary contact"
+      "primaryContact": "Primary contact",
+      "createOffer": "Create offer"
     },
     "stage": {
       "rename": "Stage name (currently {name})",
@@ -3327,6 +3353,14 @@
         "sent": "Invoice {number} sent",
         "paid": "Invoice {number} paid",
         "cancelled": "Invoice {number} cancelled"
+      },
+      "offer": {
+        "created": "Offer {number} created",
+        "sent": "Offer {number} sent",
+        "viewed": "The client opened offer {number}",
+        "accepted": "The client accepted offer {number}",
+        "declined": "The client declined offer {number}",
+        "expired": "Offer {number} expired"
       }
     },
     "health": {
@@ -4665,7 +4699,8 @@
       "recurring": "Recurring",
       "invoices": "Invoices",
       "month": "Month",
-      "overview": "Overview"
+      "overview": "Overview",
+      "offers": "Offers"
     },
     "actions": {
       "newTransaction": "New transaction",
@@ -16304,6 +16339,13 @@
     },
     "contacts": {
       "contacts_assigned": "{company}: {count, plural, one {{shown} new contact} other {{shown} new contacts}} for you"
+    },
+    "offer": {
+      "offer_viewed": "{client} opened offer {number} of the deal “{title}”",
+      "offer_accepted": "{client} accepted offer {number} of the deal “{title}”",
+      "offer_declined": "{client} declined offer {number} of the deal “{title}”",
+      "gone": "A client answered an offer",
+      "client": "The client"
     }
   },
   "billing": {
@@ -17679,6 +17721,319 @@
           "code": "DO-1"
         }
       }
+    }
+  },
+  "offers": {
+    "pageTitle": "Offer",
+    "badgeTitle": "Latest offer: {status}",
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "viewed": "Viewed",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired",
+      "superseded": "Superseded"
+    },
+    "document": {
+      "title": "Offer",
+      "number": "No.",
+      "version": "version {version}",
+      "draftNumber": "Draft",
+      "supplier": "From",
+      "customer": "For",
+      "noCustomer": "No client filled in yet",
+      "companyRegNo": "Company ID",
+      "vatNo": "VAT ID",
+      "createdOn": "Date",
+      "validUntil": "Valid until",
+      "columnItem": "Item",
+      "columnQuantity": "Quantity",
+      "columnUnitPrice": "Unit price",
+      "columnDiscount": "Discount",
+      "columnVat": "VAT",
+      "columnTotal": "Total",
+      "columnTotalNet": "Net",
+      "optional": "Optional",
+      "notIncluded": "not included",
+      "noItems": "No items yet",
+      "itemsTotal": "Items",
+      "discount": "Discount",
+      "discountPercent": "Discount {percent}",
+      "subtotal": "Total excl. VAT",
+      "vatAt": "VAT {rate}",
+      "totalWithVat": "Total incl. VAT",
+      "total": "Total",
+      "notVatPayer": "Not registered for VAT.",
+      "signature": "Kind regards",
+      "page": "Page {page} of {pages}"
+    },
+    "email": {
+      "subject": "Offer {number} – {company}",
+      "subjectNoNumber": "Offer – {company}",
+      "body": "Hello,\n\nplease find our offer {title} attached.\n\nKind regards\n{sender}",
+      "linkIntro": "You can view, download and accept or decline the offer here:",
+      "linkLabel": "Open the offer"
+    },
+    "invoice": {
+      "itemDiscount": "Discount – {name}",
+      "offerDiscount": "Discount as offered in {number}",
+      "offerDiscountAt": "Discount as offered in {number} (VAT {rate})",
+      "note": "As offered in {number}."
+    },
+    "errors": {
+      "forbidden": "You don't have the right to do this.",
+      "readOnly": "The account is read-only; offers can't change right now.",
+      "invalid": "Something in the offer doesn't add up; check the items.",
+      "dealNotFound": "The deal wasn't found.",
+      "offerNotFound": "The offer wasn't found or you can't see it.",
+      "offerNotDraft": "A sent offer doesn't change. Edit it as a new version.",
+      "offerDecided": "The client has already accepted or declined the offer.",
+      "offerSuperseded": "A newer version replaced this one.",
+      "offerExpired": "The offer has expired.",
+      "offerEmpty": "The offer has no items.",
+      "offersLimit": "The deal has too many offers.",
+      "noRecipient": "The client has no e-mail.",
+      "pdfFailed": "The PDF couldn't be made. Try again.",
+      "sendFailed": "The e-mail couldn't be sent. Try again.",
+      "tooManyItems": "An invoice holds at most 100 lines; the offer has more.",
+      "rateLimited": "Too many tries in a row; try again in a moment.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "public": {
+      "metaTitle": "Offer",
+      "metaTitleOf": "Offer – {company}",
+      "paperLabel": "Offer",
+      "total": "Total",
+      "withoutVat": "{amount} excl. VAT",
+      "validUntil": "Valid until {date}",
+      "optionalTitle": "Optional items",
+      "downloadPdf": "Download PDF",
+      "name": "Your name (optional)",
+      "message": "Message (optional)",
+      "honeypot": "Leave empty",
+      "confirmAccept": "Accept the offer for {amount}?",
+      "confirmDecline": "Decline the offer?",
+      "acceptNow": "Yes, I accept",
+      "declineNow": "Yes, decline",
+      "back": "Back",
+      "accept": "Accept the offer",
+      "decline": "Decline",
+      "acceptedOn": "You accepted the offer on {date}. Thank you!",
+      "accepted": "You accepted the offer. Thank you!",
+      "declinedOn": "You declined the offer on {date}.",
+      "declined": "You declined the offer.",
+      "superseded": "A newer version replaced this offer. You'll find it in the latest e-mail.",
+      "expired": "This offer has expired. Contact the sender for a new one.",
+      "problems": {
+        "invalid": "Something went wrong, please try again.",
+        "tooFast": "Too fast. Wait a moment and try again.",
+        "rateLimited": "Too many tries in a row. Please try again in a moment.",
+        "offerDecided": "Someone has already answered this offer.",
+        "offerExpired": "This offer has expired.",
+        "offerSuperseded": "A newer version replaced this offer.",
+        "unknown": "Something went wrong, please try again."
+      }
+    },
+    "picker": {
+      "title": "Add from a price list",
+      "close": "Close",
+      "loadFailed": "The price lists couldn't be loaded.",
+      "noLists": "There's no price list yet. Create one in Pipeline → Price lists.",
+      "chooseList": "Choose a price list:",
+      "otherCurrency": "in {currency}, another currency",
+      "back": "Back to price lists",
+      "search": "Search items",
+      "noMatch": "Nothing like that in the list.",
+      "noItems": "The list is empty.",
+      "add": "Add {count, plural, =0 {items} one {# item} other {# items}}"
+    },
+    "send": {
+      "title": "Send the offer by e-mail",
+      "close": "Close",
+      "to": "To",
+      "subject": "Subject",
+      "body": "Message",
+      "attachment": "The offer's PDF is attached; under the text goes a link to its page, where the client accepts or declines it.",
+      "ccSelf": "Send me a copy ({email})",
+      "cancel": "Cancel",
+      "submit": "Send"
+    },
+    "editor": {
+      "backToPipeline": "Back to Pipeline",
+      "draftNumber": "New offer",
+      "eyebrow": "Offer",
+      "saving": "Saving…",
+      "savedAuto": "Saves on its own",
+      "backToDeal": "Deal",
+      "send": "Send by e-mail",
+      "sendAgain": "Send again",
+      "more": "More options",
+      "downloadPdf": "Download PDF",
+      "newVersion": "Edit (new version)",
+      "toInvoice": "Issue an invoice from the offer",
+      "settings": "Offer settings",
+      "deleteDraft": "Delete draft",
+      "sentNote": "The offer is on its way. We'll tell you when the client opens it or answers.",
+      "panes": "Offer",
+      "paneForm": "Edit",
+      "paneDetails": "Items",
+      "panePreview": "Preview",
+      "items": "Items",
+      "addFromList": "Add from a price list",
+      "addCustom": "Custom item",
+      "addGroup": "Group",
+      "previewLabel": "Preview of the offer",
+      "deleteTitle": "Delete the draft offer?",
+      "deleteText": "The draft goes away. Sent offers stay in the deal's history.",
+      "deleteConfirm": "Delete",
+      "cancel": "Cancel",
+      "close": "Close",
+      "sentOn": "Sent {date}",
+      "viewedOn": "Opened by the client {date} · {count}×",
+      "acceptedBy": "Accepted {date} · {name}",
+      "declinedBy": "Declined {date} · {name}",
+      "theClient": "the client",
+      "client": "Client",
+      "sentLocked": "A sent offer doesn't change. Make your changes as a new version; this one stays in the history.",
+      "title": "Subject of the offer",
+      "validUntil": "Valid until",
+      "fromContact": "Client from the deal's contacts",
+      "noContact": "No contact",
+      "customerName": "Company or name",
+      "customerEmail": "E-mail",
+      "companyRegNo": "Company ID",
+      "vatNo": "VAT ID",
+      "street": "Street",
+      "city": "City",
+      "postalCode": "Postal code",
+      "currency": "Currency",
+      "language": "Language of the offer",
+      "languages": {
+        "cs": "Czech",
+        "en": "English"
+      },
+      "noItems": "No items yet. Add them from a price list or your own.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeLine": "Remove row",
+      "groupPlaceholder": "E.g. Stage 1",
+      "groupName": "Group name",
+      "itemPlaceholder": "Item name",
+      "itemName": "Item name",
+      "descriptionPlaceholder": "Description (optional)",
+      "description": "Description",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitPrice": "Unit price excl. VAT",
+      "changedPrice": "changed",
+      "changedPriceHint": "In the price list: {price}",
+      "discount": "Discount",
+      "vatRate": "VAT",
+      "optional": "Optional item (the client may tick it)",
+      "optionalTotal": "optional {amount}",
+      "discountKind": "Discount in percent or as an amount",
+      "totals": "Totals",
+      "offerDiscount": "Discount on the whole offer",
+      "itemsTotal": "Items",
+      "subtotal": "Total excl. VAT",
+      "vatAt": "VAT {rate} %",
+      "totalWithVat": "Total incl. VAT",
+      "total": "Total",
+      "optionalChosen": "optional, chosen by the client",
+      "optionalNotChosen": "optional, not chosen"
+    },
+    "deal": {
+      "title": "Offers",
+      "create": "Create offer",
+      "draft": "Draft",
+      "acceptedTitle": "The client accepted offer {number}",
+      "askWin": "Mark the deal as won?",
+      "markWon": "Mark as won",
+      "applyValue": "Deal value {amount}",
+      "toInvoice": "Issue an invoice from the offer",
+      "empty": "No offer yet."
+    },
+    "list": {
+      "filterLabel": "Status of the offer",
+      "filter": {
+        "all": "All",
+        "draft": "Drafts",
+        "sent": "Sent",
+        "viewed": "Viewed",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "expired": "Expired"
+      },
+      "loadFailed": "The offers couldn't be loaded.",
+      "emptyTitle": "No offers yet",
+      "emptyDescription": "Create an offer in a deal in the Pipeline: items from a price list, a PDF and sending it to the client.",
+      "noneFound": "Nothing like that here",
+      "noneFoundHint": "Try another status.",
+      "label": "Offers",
+      "column": {
+        "number": "Number",
+        "customer": "Client",
+        "deal": "Deal",
+        "validUntil": "Valid until",
+        "total": "Amount",
+        "status": "Status"
+      },
+      "draftNumber": "Draft",
+      "open": "Open offer {number}",
+      "noCustomer": "No client"
+    },
+    "settings": {
+      "ownerOnly": "The owner of the company changes the offer settings.",
+      "loadFailed": "The settings couldn't be loaded.",
+      "back": "Settings → Work",
+      "title": "Offers",
+      "description": "One template for every offer: texts, validity, numbering, colour, footer and signature. The preview on the right changes as you type.",
+      "headerFromInvoices": "The header takes the company's details from the invoice details ({name}).",
+      "headerMissing": "The company's details for the header (name, company ID, address) are missing so far.",
+      "editHeader": "Edit company details",
+      "logo": "Logo in the header",
+      "logoHint": "The company logo from Settings → Account.",
+      "logoMissing": "The company has no logo yet.",
+      "editLogo": "Upload a logo",
+      "intro": "Introduction",
+      "introHint": "Under the subject, e.g. thanks for the meeting.",
+      "closing": "Closing words",
+      "closingHint": "Under the totals, e.g. delivery and payment terms.",
+      "validDays": "Validity of an offer (days)",
+      "prefix": "Number prefix",
+      "prefixHint": "E.g. {example}",
+      "color": "Colour",
+      "colorPreset": "Colour {color}",
+      "colorHex": "Your own colour (#RRGGBB)",
+      "footer": "Footer",
+      "signature": "Signature",
+      "signatureName": "Name",
+      "signatureTitle": "Position",
+      "signaturePhone": "Phone",
+      "save": "Save",
+      "saved": "Saved. New and draft offers take it over; sent ones don't change.",
+      "saveFailed": "It couldn't be saved. Try again.",
+      "previewLabel": "Sample offer",
+      "errors": {
+        "prefixInvalid": "Only letters without accents, digits and a hyphen, at most 10 characters.",
+        "colorInvalid": "A colour as #RRGGBB.",
+        "phoneInvalid": "The phone number couldn't be read.",
+        "tooLong": "The text is too long.",
+        "invalid": "This field doesn't fit."
+      }
+    },
+    "sample": {
+      "title": "A new website for a café",
+      "customer": "Bridge Café Ltd",
+      "city": "Brno",
+      "stage": "Stage 1 – design and build",
+      "design": "Graphic design",
+      "build": "Building the website",
+      "support": "Care and support",
+      "hour": "h",
+      "piece": "pc",
+      "month": "mo."
     }
   }
 }

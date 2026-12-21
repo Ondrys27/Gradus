@@ -872,7 +872,13 @@
         "get_price_list": "Čtu ceník…",
         "save_price_list": "Ukládám ceník…",
         "save_price_list_items": "Ukládám položky ceníku…",
-        "archive_price_list_item": "Archivuji položku…"
+        "archive_price_list_item": "Archivuji položku…",
+        "list_offers": "Čtu nabídky…",
+        "get_offer": "Čtu nabídku…",
+        "create_offer": "Připravuji nabídku…",
+        "update_offer": "Upravuji nabídku…",
+        "send_offer": "Připravuji e-mail s nabídkou…",
+        "offer_to_invoice": "Připravuji fakturu z nabídky…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -919,7 +925,17 @@
       "saved_price_items": "Uložil jsem {count, plural, one {# položku} few {# položky} other {# položek}} do ceníku „{title}“",
       "archive_price_list_item": "Archivuji položku ceníku",
       "archived_price_item": "Archivoval jsem „{title}“ v ceníku",
-      "restored_price_item": "Vrátil jsem „{title}“ do ceníku"
+      "restored_price_item": "Vrátil jsem „{title}“ do ceníku",
+      "list_offers": "Přečetl jsem nabídky",
+      "get_offer": "Přečetl jsem nabídku",
+      "create_offer": "Vytvořit nabídku ({count, plural, =0 {bez položek} one {# položka} few {# položky} other {# položek}})",
+      "created_offer": "Vytvořil jsem nabídku k obchodu „{title}“",
+      "update_offer": "Upravit nabídku {title}",
+      "updated_offer": "Upravil jsem nabídku {title}",
+      "send_offer": "Poslat nabídku {number} e-mailem na {to}",
+      "sent_offer": "Poslal jsem nabídku {number} na {to}",
+      "offer_to_invoice": "Připravit fakturu z nabídky {number}",
+      "offer_invoiced": "Připravil jsem koncept faktury z nabídky {number}"
     },
     "actions": {
       "status": {
@@ -1941,6 +1957,10 @@
       "taskEmails": {
         "label": "E-maily o úkolech",
         "keywords": "oznámení upozornění e-mail zvonek komentář zmínka termín souhrn úkoly"
+      },
+      "offers": {
+        "label": "Nabídky: texty, platnost, číslování, podpis",
+        "keywords": "nabídka cenová nabídka šablona platnost číselná řada podpis logo patička barva"
       }
     },
     "work": {
@@ -2234,6 +2254,11 @@
         "off": "Vypnuto",
         "offHint": "Jen zvonek v aplikaci."
       }
+    },
+    "offers": {
+      "title": "Nabídky",
+      "description": "Jak vypadají cenové nabídky: texty, platnost, číslování, barva a podpis.",
+      "open": "Upravit nabídky"
     }
   },
   "milestones": {
@@ -3142,7 +3167,8 @@
       "openDeal": "Otevřít obchod",
       "contacts": "Kontakty klienta: {names}",
       "contactsTitle": "Kontakty klienta",
-      "primaryContact": "Hlavní kontakt"
+      "primaryContact": "Hlavní kontakt",
+      "createOffer": "Vytvořit nabídku"
     },
     "stage": {
       "rename": "Název fáze (nyní {name})",
@@ -3327,6 +3353,14 @@
         "sent": "Faktura {number} odeslána",
         "paid": "Faktura {number} zaplacena",
         "cancelled": "Faktura {number} stornována"
+      },
+      "offer": {
+        "created": "Nabídka {number} vytvořena",
+        "sent": "Nabídka {number} odeslána",
+        "viewed": "Klient otevřel nabídku {number}",
+        "accepted": "Klient přijal nabídku {number}",
+        "declined": "Klient odmítl nabídku {number}",
+        "expired": "Nabídce {number} vypršela platnost"
       }
     },
     "health": {
@@ -4665,7 +4699,8 @@
       "recurring": "Automatické platby",
       "invoices": "Faktury",
       "month": "Měsíc",
-      "overview": "Přehled"
+      "overview": "Přehled",
+      "offers": "Nabídky"
     },
     "actions": {
       "newTransaction": "Nová transakce",
@@ -16304,6 +16339,13 @@
     },
     "contacts": {
       "contacts_assigned": "{company}: {count, plural, one {{shown} nový kontakt} few {{shown} nové kontakty} other {{shown} nových kontaktů}} pro tebe"
+    },
+    "offer": {
+      "offer_viewed": "{client} otevřel(a) nabídku {number} u obchodu „{title}“",
+      "offer_accepted": "{client} přijal(a) nabídku {number} u obchodu „{title}“",
+      "offer_declined": "{client} odmítl(a) nabídku {number} u obchodu „{title}“",
+      "gone": "Klient odpověděl na nabídku",
+      "client": "Klient"
     }
   },
   "billing": {
@@ -17679,6 +17721,319 @@
           "code": "DO-1"
         }
       }
+    }
+  },
+  "offers": {
+    "pageTitle": "Nabídka",
+    "badgeTitle": "Poslední nabídka: {status}",
+    "status": {
+      "draft": "Koncept",
+      "sent": "Odesláno",
+      "viewed": "Zobrazeno",
+      "accepted": "Přijato",
+      "declined": "Odmítnuto",
+      "expired": "Vypršelo",
+      "superseded": "Nahrazeno"
+    },
+    "document": {
+      "title": "Cenová nabídka",
+      "number": "č.",
+      "version": "verze {version}",
+      "draftNumber": "Koncept",
+      "supplier": "Od",
+      "customer": "Pro",
+      "noCustomer": "Klient zatím není vyplněný",
+      "companyRegNo": "IČO",
+      "vatNo": "DIČ",
+      "createdOn": "Datum",
+      "validUntil": "Platí do",
+      "columnItem": "Položka",
+      "columnQuantity": "Množství",
+      "columnUnitPrice": "Cena za jednotku",
+      "columnDiscount": "Sleva",
+      "columnVat": "DPH",
+      "columnTotal": "Celkem",
+      "columnTotalNet": "Bez DPH",
+      "optional": "Volitelné",
+      "notIncluded": "nezahrnuto v ceně",
+      "noItems": "Zatím bez položek",
+      "itemsTotal": "Součet položek",
+      "discount": "Sleva na nabídku",
+      "discountPercent": "Sleva na nabídku {percent}",
+      "subtotal": "Celkem bez DPH",
+      "vatAt": "DPH {rate}",
+      "totalWithVat": "Celkem s DPH",
+      "total": "Celkem",
+      "notVatPayer": "Nejsme plátci DPH.",
+      "signature": "S pozdravem",
+      "page": "Strana {page} z {pages}"
+    },
+    "email": {
+      "subject": "Cenová nabídka {number} – {company}",
+      "subjectNoNumber": "Cenová nabídka – {company}",
+      "body": "Dobrý den,\n\nposílám cenovou nabídku {title}. Najdete ji v příloze.\n\nS pozdravem\n{sender}",
+      "linkIntro": "Nabídku si můžete prohlédnout, stáhnout a rovnou přijmout nebo odmítnout zde:",
+      "linkLabel": "Otevřít nabídku"
+    },
+    "invoice": {
+      "itemDiscount": "Sleva – {name}",
+      "offerDiscount": "Sleva podle nabídky {number}",
+      "offerDiscountAt": "Sleva podle nabídky {number} (DPH {rate})",
+      "note": "Podle nabídky {number}."
+    },
+    "errors": {
+      "forbidden": "Na tohle nemáš oprávnění.",
+      "readOnly": "Účet je jen pro čtení, nabídky teď měnit nejde.",
+      "invalid": "Něco v nabídce nesedí, zkontroluj položky.",
+      "dealNotFound": "Obchod se nenašel.",
+      "offerNotFound": "Nabídka se nenašla nebo k ní nemáš přístup.",
+      "offerNotDraft": "Odeslaná nabídka se nemění. Uprav ji jako novou verzi.",
+      "offerDecided": "Klient už nabídku přijal nebo odmítl.",
+      "offerSuperseded": "Tuhle verzi nahradila novější.",
+      "offerExpired": "Nabídce vypršela platnost.",
+      "offerEmpty": "Nabídka nemá žádnou položku.",
+      "offersLimit": "Obchod má už moc nabídek.",
+      "noRecipient": "Klient nemá e-mail.",
+      "pdfFailed": "PDF se nepodařilo připravit. Zkus to znovu.",
+      "sendFailed": "E-mail se nepodařilo odeslat. Zkus to znovu.",
+      "tooManyItems": "Faktura pojme nejvýš 100 řádků, nabídka jich má víc.",
+      "rateLimited": "Moc pokusů za sebou, zkus to za chvíli.",
+      "unknown": "Něco se pokazilo. Zkus to znovu."
+    },
+    "public": {
+      "metaTitle": "Cenová nabídka",
+      "metaTitleOf": "Cenová nabídka – {company}",
+      "paperLabel": "Cenová nabídka",
+      "total": "Celkem",
+      "withoutVat": "{amount} bez DPH",
+      "validUntil": "Platí do {date}",
+      "optionalTitle": "Volitelné položky",
+      "downloadPdf": "Stáhnout PDF",
+      "name": "Vaše jméno (nepovinné)",
+      "message": "Zpráva (nepovinné)",
+      "honeypot": "Nevyplňujte",
+      "confirmAccept": "Opravdu přijmout nabídku za {amount}?",
+      "confirmDecline": "Opravdu nabídku odmítnout?",
+      "acceptNow": "Ano, přijímám",
+      "declineNow": "Ano, odmítám",
+      "back": "Zpět",
+      "accept": "Přijmout nabídku",
+      "decline": "Odmítnout",
+      "acceptedOn": "Nabídku jste přijali {date}. Děkujeme!",
+      "accepted": "Nabídku jste přijali. Děkujeme!",
+      "declinedOn": "Nabídku jste odmítli {date}.",
+      "declined": "Nabídku jste odmítli.",
+      "superseded": "Tuhle nabídku nahradila novější verze. Najdete ji v posledním e-mailu.",
+      "expired": "Platnost nabídky skončila. Pro novou se ozvěte odesílateli.",
+      "problems": {
+        "invalid": "Něco se nepovedlo, zkuste to prosím znovu.",
+        "tooFast": "Moc rychle. Chvíli počkejte a zkuste to znovu.",
+        "rateLimited": "Moc pokusů za sebou. Zkuste to prosím za chvíli.",
+        "offerDecided": "Na nabídku už někdo odpověděl.",
+        "offerExpired": "Platnost nabídky skončila.",
+        "offerSuperseded": "Tuhle nabídku nahradila novější verze.",
+        "unknown": "Něco se nepovedlo, zkuste to prosím znovu."
+      }
+    },
+    "picker": {
+      "title": "Přidat z ceníku",
+      "close": "Zavřít",
+      "loadFailed": "Ceníky se nepodařilo načíst.",
+      "noLists": "Zatím tu není žádný ceník. Založíš ho v Pipeline → Ceníky.",
+      "chooseList": "Vyber ceník:",
+      "otherCurrency": "v {currency}, jiná měna",
+      "back": "Zpět na ceníky",
+      "search": "Hledat položku",
+      "noMatch": "Nic takového v ceníku není.",
+      "noItems": "Ceník je prázdný.",
+      "add": "Přidat {count, plural, =0 {položky} one {# položku} few {# položky} other {# položek}}"
+    },
+    "send": {
+      "title": "Odeslat nabídku e-mailem",
+      "close": "Zavřít",
+      "to": "Komu",
+      "subject": "Předmět",
+      "body": "Text",
+      "attachment": "PDF nabídky bude v příloze, pod textem odkaz na stránku, kde ji klient přijme nebo odmítne.",
+      "ccSelf": "Poslat kopii i mně ({email})",
+      "cancel": "Zrušit",
+      "submit": "Odeslat"
+    },
+    "editor": {
+      "backToPipeline": "Zpět do Pipeline",
+      "draftNumber": "Nová nabídka",
+      "eyebrow": "Nabídka",
+      "saving": "Ukládám…",
+      "savedAuto": "Ukládá se samo",
+      "backToDeal": "Obchod",
+      "send": "Odeslat e-mailem",
+      "sendAgain": "Odeslat znovu",
+      "more": "Další možnosti",
+      "downloadPdf": "Stáhnout PDF",
+      "newVersion": "Upravit (nová verze)",
+      "toInvoice": "Vystavit fakturu z nabídky",
+      "settings": "Nastavení nabídek",
+      "deleteDraft": "Smazat koncept",
+      "sentNote": "Nabídka odešla. Jakmile ji klient otevře nebo odpoví, dáme ti vědět.",
+      "panes": "Nabídka",
+      "paneForm": "Úpravy",
+      "paneDetails": "Položky",
+      "panePreview": "Náhled",
+      "items": "Položky",
+      "addFromList": "Přidat z ceníku",
+      "addCustom": "Vlastní položka",
+      "addGroup": "Skupina",
+      "previewLabel": "Náhled nabídky",
+      "deleteTitle": "Smazat koncept nabídky?",
+      "deleteText": "Koncept zmizí. Odeslané nabídky zůstávají v historii obchodu.",
+      "deleteConfirm": "Smazat",
+      "cancel": "Zrušit",
+      "close": "Zavřít",
+      "sentOn": "Odesláno {date}",
+      "viewedOn": "Klient otevřel {date} · {count}×",
+      "acceptedBy": "Přijato {date} · {name}",
+      "declinedBy": "Odmítnuto {date} · {name}",
+      "theClient": "klient",
+      "client": "Klient",
+      "sentLocked": "Odeslaná nabídka se nemění. Změny udělej jako novou verzi, tahle zůstane v historii.",
+      "title": "Předmět nabídky",
+      "validUntil": "Platí do",
+      "fromContact": "Klient z kontaktů obchodu",
+      "noContact": "Bez kontaktu",
+      "customerName": "Název nebo jméno",
+      "customerEmail": "E-mail",
+      "companyRegNo": "IČO",
+      "vatNo": "DIČ",
+      "street": "Ulice",
+      "city": "Město",
+      "postalCode": "PSČ",
+      "currency": "Měna",
+      "language": "Jazyk nabídky",
+      "languages": {
+        "cs": "Čeština",
+        "en": "Angličtina"
+      },
+      "noItems": "Zatím žádné položky. Přidej je z ceníku nebo vlastní.",
+      "moveUp": "Posunout nahoru",
+      "moveDown": "Posunout dolů",
+      "removeLine": "Odebrat řádek",
+      "groupPlaceholder": "Např. Etapa 1",
+      "groupName": "Název skupiny",
+      "itemPlaceholder": "Název položky",
+      "itemName": "Název položky",
+      "descriptionPlaceholder": "Popis (nepovinné)",
+      "description": "Popis",
+      "quantity": "Množství",
+      "unit": "Jednotka",
+      "unitPrice": "Cena za jednotku bez DPH",
+      "changedPrice": "upravená",
+      "changedPriceHint": "V ceníku {price}",
+      "discount": "Sleva",
+      "vatRate": "DPH",
+      "optional": "Volitelná položka (klient si ji může zaškrtnout)",
+      "optionalTotal": "volitelně {amount}",
+      "discountKind": "Sleva v procentech nebo částkou",
+      "totals": "Součty",
+      "offerDiscount": "Sleva na celou nabídku",
+      "itemsTotal": "Součet položek",
+      "subtotal": "Celkem bez DPH",
+      "vatAt": "DPH {rate} %",
+      "totalWithVat": "Celkem s DPH",
+      "total": "Celkem",
+      "optionalChosen": "volitelná, klient vybral",
+      "optionalNotChosen": "volitelná, klient nevybral"
+    },
+    "deal": {
+      "title": "Nabídky",
+      "create": "Vytvořit nabídku",
+      "draft": "Koncept",
+      "acceptedTitle": "Klient přijal nabídku {number}",
+      "askWin": "Označit obchod jako úspěšný?",
+      "markWon": "Označit jako úspěšný",
+      "applyValue": "Hodnota obchodu {amount}",
+      "toInvoice": "Vystavit fakturu z nabídky",
+      "empty": "Zatím žádná nabídka."
+    },
+    "list": {
+      "filterLabel": "Stav nabídky",
+      "filter": {
+        "all": "Všechny",
+        "draft": "Koncepty",
+        "sent": "Odeslané",
+        "viewed": "Zobrazené",
+        "accepted": "Přijaté",
+        "declined": "Odmítnuté",
+        "expired": "Vypršelé"
+      },
+      "loadFailed": "Nabídky se nepodařilo načíst.",
+      "emptyTitle": "Zatím žádné nabídky",
+      "emptyDescription": "Nabídku vytvoříš v detailu obchodu v Pipeline: položky z ceníku, PDF a odeslání klientovi.",
+      "noneFound": "Nic takového tu není",
+      "noneFoundHint": "Zkus jiný stav.",
+      "label": "Nabídky",
+      "column": {
+        "number": "Číslo",
+        "customer": "Klient",
+        "deal": "Obchod",
+        "validUntil": "Platí do",
+        "total": "Částka",
+        "status": "Stav"
+      },
+      "draftNumber": "Koncept",
+      "open": "Otevřít nabídku {number}",
+      "noCustomer": "Bez klienta"
+    },
+    "settings": {
+      "ownerOnly": "Nastavení nabídek mění majitel firmy.",
+      "loadFailed": "Nastavení se nepodařilo načíst.",
+      "back": "Nastavení → Práce",
+      "title": "Nabídky",
+      "description": "Jedna šablona pro všechny cenové nabídky: texty, platnost, číslování, barva, patička a podpis. Náhled vpravo se mění při psaní.",
+      "headerFromInvoices": "Hlavička nabídky bere údaje firmy z fakturačních údajů ({name}).",
+      "headerMissing": "Údaje firmy do hlavičky (název, IČO, adresa) zatím chybí.",
+      "editHeader": "Upravit údaje firmy",
+      "logo": "Logo v hlavičce",
+      "logoHint": "Logo firmy z Nastavení → Účet.",
+      "logoMissing": "Firma zatím nemá logo.",
+      "editLogo": "Nahrát logo",
+      "intro": "Úvodní text",
+      "introHint": "Pod předmětem nabídky, např. poděkování za schůzku.",
+      "closing": "Závěrečný text",
+      "closingHint": "Pod součty, např. dodací a platební podmínky.",
+      "validDays": "Platnost nabídky (dny)",
+      "prefix": "Předpona čísla",
+      "prefixHint": "Např. {example}",
+      "color": "Barva",
+      "colorPreset": "Barva {color}",
+      "colorHex": "Vlastní barva (#RRGGBB)",
+      "footer": "Patička",
+      "signature": "Podpis",
+      "signatureName": "Jméno",
+      "signatureTitle": "Funkce",
+      "signaturePhone": "Telefon",
+      "save": "Uložit",
+      "saved": "Uloženo. Nové a rozpracované nabídky to převezmou, odeslané se nemění.",
+      "saveFailed": "Uložit se nepodařilo. Zkus to znovu.",
+      "previewLabel": "Ukázka nabídky",
+      "errors": {
+        "prefixInvalid": "Jen písmena bez diakritiky, číslice a pomlčka, nejvýš 10 znaků.",
+        "colorInvalid": "Barva ve tvaru #RRGGBB.",
+        "phoneInvalid": "Telefon se nepodařilo přečíst.",
+        "tooLong": "Text je moc dlouhý.",
+        "invalid": "Tohle pole nesedí."
+      }
+    },
+    "sample": {
+      "title": "Nový web pro kavárnu",
+      "customer": "Kavárna U Mostu s.r.o.",
+      "city": "Brno",
+      "stage": "Etapa 1 – návrh a výroba",
+      "design": "Návrh grafiky",
+      "build": "Výroba webu",
+      "support": "Správa a podpora",
+      "hour": "hod",
+      "piece": "ks",
+      "month": "měs."
     }
   }
 }
