@@ -11,6 +11,7 @@ export const RIGHTS_SECTIONS = [
   "milestones",
   "contacts",
   "pipeline",
+  "price_lists",
   "tasks",
   "cold_calling",
   "calendar",
@@ -1133,6 +1134,33 @@ export const EVENTS = {
   }),
   crm_task_reopened: event("pipeline", "client", true, {}),
   crm_task_deleted: event("pipeline", "client", true, {}),
+
+  // --- price lists (36.3): counts and choices only, never a name, a price or a code ---
+  price_list_opened: event("pipeline", "client", true, {
+    view: oneOf(["overview", "editor"]),
+  }),
+  price_list_created: event("pipeline", "both", true, {
+    via: oneOf(["editor", "sample", "import", "grady", "mcp"]),
+    items: count(5000),
+  }),
+  price_list_updated: event("pipeline", "both", true, {
+    what: oneOf(["name", "currency", "note", "archive", "restore"]),
+  }),
+  price_list_deleted: event("pipeline", "both", true, { items: count(5000) }),
+  price_items_added: event("pipeline", "both", true, {
+    via: oneOf(["row", "paste", "import", "duplicate", "move", "grady", "mcp"]),
+    count: count(5000),
+  }),
+  price_item_changed: event("pipeline", "both", true, {
+    field: oneOf(["code", "name", "description", "unit", "price", "vat"]),
+  }),
+  price_item_removed: event("pipeline", "both", true, {
+    kind: oneOf(["archive", "restore", "delete"]),
+  }),
+  price_list_exported: event("pipeline", "client", true, {
+    format: oneOf(["csv", "xlsx"]),
+    items: count(5000),
+  }),
 
   // --- comments, files, links and relays of every kind of task (34.2) --------
   // Kinds, counts and choices only; never the text, a name, an address or a file name.

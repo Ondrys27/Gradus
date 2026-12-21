@@ -249,7 +249,8 @@
     },
     "integrations": "Integrace",
     "editMenu": "Upravit menu",
-    "newlyAvailable": "Nově dostupné"
+    "newlyAvailable": "Nově dostupné",
+    "priceLists": "Ceníky"
   },
   "topBar": {
     "home": "Přejít na přehled",
@@ -866,7 +867,12 @@
         "clear_task_dependency": "Ruším návaznost…",
         "import_contacts": "Nahrávám kontakty…",
         "assign_contacts": "Přiděluji kontakty…",
-        "list_contacts": "Dívám se do kontaktů…"
+        "list_contacts": "Dívám se do kontaktů…",
+        "list_price_lists": "Dívám se na ceníky…",
+        "get_price_list": "Čtu ceník…",
+        "save_price_list": "Ukládám ceník…",
+        "save_price_list_items": "Ukládám položky ceníku…",
+        "archive_price_list_item": "Archivuji položku…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -904,7 +910,16 @@
       "imported_contacts": "Nahrál jsem {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
       "assign_contacts": "{action, select, unassign {Odebrat přidělení} set_owner {Změnit vlastníka} other {Přidělit}} {count, plural, one {# kontaktu} other {# kontaktům}}",
       "assigned_contacts": "{action, select, unassign {Odebral jsem přidělení} set_owner {Změnil jsem vlastníka} other {Přidělil jsem}} {count, plural, one {# kontaktu} other {# kontaktům}}",
-      "list_contacts": "Čtu kontakty"
+      "list_contacts": "Čtu kontakty",
+      "list_price_lists": "Přečetl jsem ceníky",
+      "get_price_list": "Přečetl jsem ceník",
+      "save_price_list": "Uložil jsem ceník „{title}“",
+      "saved_price_list": "Uložil jsem ceník „{title}“",
+      "save_price_list_items": "Ukládám {count, plural, one {# položku ceníku} few {# položky ceníku} other {# položek ceníku}}",
+      "saved_price_items": "Uložil jsem {count, plural, one {# položku} few {# položky} other {# položek}} do ceníku „{title}“",
+      "archive_price_list_item": "Archivuji položku ceníku",
+      "archived_price_item": "Archivoval jsem „{title}“ v ceníku",
+      "restored_price_item": "Vrátil jsem „{title}“ do ceníku"
     },
     "actions": {
       "status": {
@@ -3105,7 +3120,8 @@
       "editStages": "Upravit fáze",
       "doneEditing": "Hotovo",
       "addStage": "Přidat fázi",
-      "more": "Další možnosti"
+      "more": "Další možnosti",
+      "priceLists": "Ceníky"
     },
     "notices": {
       "moveFailed": "Obchod se nepodařilo přesunout. Zkontroluj připojení a zkus to znovu.",
@@ -6297,6 +6313,9 @@
         },
         "integrations": {
           "mcp": "Připojit Clauda a jiné aplikace (MCP)"
+        },
+        "price_lists": {
+          "update": "Upravovat ceníky"
         }
       },
       "scope": {
@@ -7573,6 +7592,9 @@
         },
         "integrations": {
           "mcp": "připojit Clauda a jiné aplikace"
+        },
+        "price_lists": {
+          "update": "upravovat ceníky"
         }
       }
     },
@@ -17514,6 +17536,149 @@
       "open": "Otevřený",
       "due": "Termín {date}",
       "openMilestone": "Otevřít v milníku"
+    }
+  },
+  "priceLists": {
+    "title": "Ceníky",
+    "close": "Zavřít",
+    "cancel": "Zrušit",
+    "back": "Zpět na všechny ceníky",
+    "copySuffix": "(kopie)",
+    "overview": {
+      "description": "Co prodáváš a za kolik. Z těchto ceníků skládáš nabídky.",
+      "new": "Nový ceník"
+    },
+    "empty": {
+      "title": "Zatím žádný ceník",
+      "description": "Jednou si zapiš, co prodáváš — službu, zboží, hodinu práce — a skládej z toho nabídky.",
+      "create": "Vytvořit první ceník",
+      "sample": "Vložit ukázkový ceník"
+    },
+    "create": {
+      "title": "Nový ceník",
+      "placeholder": "např. Servis oken",
+      "submit": "Vytvořit",
+      "nameRequired": "Dej ceníku název."
+    },
+    "list": {
+      "name": "Název",
+      "currency": "Měna",
+      "note": "Poznámka",
+      "notePlaceholder": "Poznámka (nepovinná)",
+      "more": "Další možnosti ceníku",
+      "archive": "Archivovat ceník",
+      "restore": "Vrátit ceník",
+      "delete": "Smazat ceník",
+      "deleteTitle": "Smazat „{name}“?",
+      "deleteBody": "{count, plural, one {Ceník i jeho # položka se smažou nadobro.} few {Ceník i jeho # položky se smažou nadobro.} other {Ceník i jeho # položek se smažou nadobro.}} Pokud ho možná ještě budeš potřebovat, raději ho archivuj.",
+      "archivedBadge": "Archivovaný",
+      "archivedNote": "Ceník je archivovaný: nezobrazuje se v přehledu, nic se neztratilo.",
+      "count": "{count, plural, one {# položka} few {# položky} other {# položek}}"
+    },
+    "columns": {
+      "code": "Kód",
+      "name": "Název",
+      "description": "Popis",
+      "unit": "Jednotka",
+      "price": "Cena za jednotku",
+      "vat": "DPH"
+    },
+    "row": {
+      "more": "Další možnosti: {name}",
+      "duplicate": "Duplikovat",
+      "move": "Přesunout do jiného ceníku…",
+      "moveTitle": "Přesunout „{name}“ do…",
+      "archive": "Archivovat",
+      "restore": "Vrátit",
+      "deleteForever": "Smazat nadobro",
+      "deleteTitle": "Smazat „{name}“ nadobro?",
+      "deleteBody": "Archivovaná položka může klidně zůstat archivovaná. Smazáním zmizí nadobro.",
+      "new": "Nová položka",
+      "newPlaceholder": "Nová položka: napiš název a stiskni Enter"
+    },
+    "search": {
+      "label": "Hledat v položkách",
+      "placeholder": "Hledat v položkách",
+      "none": "Žádná položka nesedí."
+    },
+    "archived": {
+      "show": "Ukázat archivované položky",
+      "showLists": "Ukázat archivované ceníky"
+    },
+    "hint": {
+      "edit": "Piš rovnou do buněk, Enter jde na další řádek a řádky můžeš vložit z Excelu nebo Google Sheets.",
+      "readOnly": "Ceník si můžeš prohlížet. Úpravy potřebují povolení od majitele.",
+      "vat": "Ceny jsou za jednotku, bez DPH.",
+      "noVat": "Ceny jsou za jednotku."
+    },
+    "notices": {
+      "added": "{count, plural, one {Přidána # položka.} few {Přidány # položky.} other {Přidáno # položek.}}",
+      "nothingToPaste": "Není co vložit: každý řádek potřebuje název.",
+      "truncated": "Vloženo jen prvních {max} řádků."
+    },
+    "import": {
+      "action": "Importovat CSV nebo XLSX…",
+      "title": "Import položek",
+      "summary": "{file}: nalezeno {count, plural, one {# položka} few {# položky} other {# položek}}.",
+      "skipped": "{count, plural, one {Přeskočen # řádek bez názvu.} few {Přeskočeny # řádky bez názvu.} other {Přeskočeno # řádků bez názvu.}}",
+      "truncated": "Importuje se jen prvních {max} položek.",
+      "more": "…a dalších {count}",
+      "confirm": "Přidat {count, plural, one {# položku} few {# položky} other {# položek}}",
+      "errors": {
+        "tooBig": "Soubor je větší než 2 MB.",
+        "unreadable": "Soubor se nepodařilo přečíst. Použij CSV nebo XLSX.",
+        "empty": "Nenašly se žádné položky. Každý řádek potřebuje název."
+      }
+    },
+    "export": {
+      "xlsx": "Exportovat do Excelu (XLSX)",
+      "csv": "Exportovat do CSV"
+    },
+    "errors": {
+      "loadFailed": "Ceníky se nepodařilo načíst. Zkus to za chvíli znovu.",
+      "saveFailed": "Uložení se nepovedlo. Zkus to znovu.",
+      "listFull": "Ceník pojme nejvýš {max} položek.",
+      "tooMany": "Ceníků můžeš mít nejvýš {max}."
+    },
+    "sample": {
+      "name": "Ukázkový ceník",
+      "items": {
+        "a": {
+          "name": "Servisní výjezd",
+          "description": "Technik přijede k zákazníkovi",
+          "unit": "ks",
+          "price": "600",
+          "code": "SV-1"
+        },
+        "b": {
+          "name": "Práce technika",
+          "description": "",
+          "unit": "hod",
+          "price": "850",
+          "code": "PR-1"
+        },
+        "c": {
+          "name": "Výměna těsnění okna",
+          "description": "Těsnění včetně montáže",
+          "unit": "ks",
+          "price": "350",
+          "code": "TE-1"
+        },
+        "d": {
+          "name": "Seřízení okna",
+          "description": "",
+          "unit": "ks",
+          "price": "250",
+          "code": "SE-1"
+        },
+        "e": {
+          "name": "Doprava mimo město",
+          "description": "",
+          "unit": "km",
+          "price": "14",
+          "code": "DO-1"
+        }
+      }
     }
   }
 }

@@ -5928,6 +5928,103 @@ export type Database = {
         }
         Relationships: []
       }
+      price_list_items: {
+        Row: {
+          archived_at: string | null
+          code: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          position: number
+          price_list_id: string
+          unit: string
+          unit_price: number
+          updated_at: string
+          user_id: string
+          vat_rate: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          position?: number
+          price_list_id: string
+          unit?: string
+          unit_price?: number
+          updated_at?: string
+          user_id: string
+          vat_rate?: number | null
+        }
+        Update: {
+          archived_at?: string | null
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          position?: number
+          price_list_id?: string
+          unit?: string
+          unit_price?: number
+          updated_at?: string
+          user_id?: string
+          vat_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_list_items_list_fkey"
+            columns: ["price_list_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "price_lists"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      price_lists: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          id: string
+          name: string
+          note: string | null
+          position: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          name: string
+          note?: string | null
+          position?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          id?: string
+          name?: string
+          note?: string | null
+          position?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
