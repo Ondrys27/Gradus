@@ -69,7 +69,6 @@ export type Database = {
           comment_id: string | null
           created_at: string
           deal_id: string | null
-          offer_id: string | null
           dedupe_key: string | null
           email_state: string | null
           emailed_at: string | null
@@ -79,6 +78,7 @@ export type Database = {
           item_count: number | null
           kind: string
           note_id: string | null
+          offer_id: string | null
           read_at: string | null
           section: string | null
           share_level: string | null
@@ -96,7 +96,6 @@ export type Database = {
           comment_id?: string | null
           created_at?: string
           deal_id?: string | null
-          offer_id?: string | null
           dedupe_key?: string | null
           email_state?: string | null
           emailed_at?: string | null
@@ -106,6 +105,7 @@ export type Database = {
           item_count?: number | null
           kind: string
           note_id?: string | null
+          offer_id?: string | null
           read_at?: string | null
           section?: string | null
           share_level?: string | null
@@ -122,7 +122,6 @@ export type Database = {
           comment_id?: string | null
           created_at?: string
           deal_id?: string | null
-          offer_id?: string | null
           dedupe_key?: string | null
           email_state?: string | null
           emailed_at?: string | null
@@ -132,6 +131,7 @@ export type Database = {
           item_count?: number | null
           kind?: string
           note_id?: string | null
+          offer_id?: string | null
           read_at?: string | null
           section?: string | null
           share_level?: string | null
@@ -5598,13 +5598,13 @@ export type Database = {
         Insert: {
           client_hash: string
           created_at?: string
-          id?: number
+          id?: never
           kind: string
         }
         Update: {
           client_hash?: string
           created_at?: string
-          id?: number
+          id?: never
           kind?: string
         }
         Relationships: []
@@ -5646,8 +5646,9 @@ export type Database = {
           version: number
           view_count: number
           viewed_at: string | null
+          offer_require_sender: undefined | null
         }
-        ComputedFields: never
+        ComputedFields: "offer_require_sender"
         Insert: {
           contact_id?: string | null
           created_at?: string
@@ -5724,11 +5725,32 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "offers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contact_list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "offers_deal_fkey"
             columns: ["deal_id", "user_id"]
             isOneToOne: false
             referencedRelation: "deals"
             referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "offers_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -12202,10 +12224,7 @@ export type Database = {
           updated_at: string
         }[]
       }
-      offer_assign_number: {
-        Args: { _offer: string }
-        Returns: string
-      }
+      offer_assign_number: { Args: { _offer: string }; Returns: string }
       offer_badges: {
         Args: { _space: string }
         Returns: {
@@ -12213,14 +12232,12 @@ export type Database = {
           offer_id: string
           status: string
           superseded: boolean
-          valid_until: string | null
+          valid_until: string
           version: number
         }[]
       }
-      offer_items_valid: {
-        Args: { _items: Json }
-        Returns: boolean
-      }
+      offer_count: { Args: { _deal: string }; Returns: number }
+      offer_items_valid: { Args: { _items: Json }; Returns: boolean }
       offer_mark_sent: {
         Args: { _offer: string; _token_hash: string }
         Returns: {
@@ -12316,11 +12333,21 @@ export type Database = {
       offer_notification_labels: {
         Args: { _ids: string[] }
         Returns: {
-          client_name: string | null
-          deal_title: string | null
+          client_name: string
+          deal_title: string
           id: string
-          offer_number: string | null
+          offer_number: string
         }[]
+      }
+      offer_notify: {
+        Args: {
+          _kind: string
+          _row: Omit<
+            Database["public"]["Tables"]["offers"]["Row"],
+            Database["public"]["Tables"]["offers"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
       }
       offer_public_decide: {
         Args: {
@@ -12374,18 +12401,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      offer_public_view: {
-        Args: { _token_hash: string }
-        Returns: string
-      }
+      offer_public_view: { Args: { _token_hash: string }; Returns: string }
       offer_rate_take: {
         Args: { _client: string; _kind: string; _limit: number }
         Returns: undefined
       }
+      offer_refs_ok: {
+        Args: { _contact: string; _deal: string; _space: string }
+        Returns: boolean
+      }
+      offer_require_sender: {
+        Args: {
+          _offer: Omit<
+            Database["public"]["Tables"]["offers"]["Row"],
+            Database["public"]["Tables"]["offers"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      offer_snapshot: { Args: { _space: string }; Returns: Json }
+      offer_space_today: { Args: { _space: string }; Returns: string }
       offer_totals: {
         Args: {
-          _discount_kind: string | null
-          _discount_value: number | null
+          _discount_kind: string
+          _discount_value: number
           _items: Json
           _vat_mode: string
         }
