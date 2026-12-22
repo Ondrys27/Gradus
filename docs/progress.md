@@ -205,7 +205,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 36.2 | builder | 2026-12-15 Kontakty řadí databáze podle každého sloupce včetně vlastních polí a posledního kontaktu, mají filtry (město s počty, Moje, Nepřidělené, Bez kontaktu 30+ dní) v adrese a pamatované po uživateli, osobní skrytí a pořadí sloupců a totéž v Cold Callingu, výběru kontaktu v obchodu i pro Gradyho a konektor.
 - [x] 36.3 | builder | 2026-12-21 Pipeline má tlačítko Ceníky s přehledem a editorem ceníků jako tabulka v Excelu (vkládání ze schránky, import a export, přesun a duplikace položek), novým právem pracovníků Ceníky a operacemi pro Gradyho i konektor.
 - [x] 36.4 | architect | env: RESEND_API_KEY · 2026-12-22 Nabídky v Pipeline: editor z ceníků, PDF, odeslání e-mailem s odkazem na klientskou stránku s přijetím, verze a nástroje pro Gradyho i konektor.
-- [ ] 36.5 | architect |
+- [x] 36.5 | architect | 2026-12-22 Návrh víc vlastních firem v docs/vic-firem.md (zastaveno v kroku 1, protože by měnil kontrolu majitele v RLS všech firem) a přepínač firem v horní liště a v menu profilu se zkratkou ⌘⇧F, vlastními a cizími firmami zvlášť a pojmenováním nepojmenované firmy.
 - [ ] 36.6 | architect |
 - [ ] 36.7 | builder |
 - [ ] 36.8 | builder |
