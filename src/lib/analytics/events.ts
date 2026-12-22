@@ -174,6 +174,8 @@ const SETTINGS = [
   "chat_email",
   "chat_sound",
   "calendar_owner_busy",
+  /** The own company named from the switcher (36.5); value offer | menu, never the name. */
+  "company_name",
 ] as const;
 const SHARE_LEVELS = ["busy", "read", "write"] as const;
 const CRON_JOBS = [

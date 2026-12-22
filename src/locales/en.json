@@ -16244,9 +16244,28 @@
     "badge": "You are working in {space}",
     "switcher": {
       "open": "Company: {space}. Switch company",
-      "title": "Where you work",
+      "title": "Companies",
+      "shortcut": "Ctrl+Shift+F",
+      "shortcutMac": "⌘⇧F",
+      "own": "Your companies",
+      "foreign": "Where you work",
       "current": "You are here",
-      "failed": "Switching did not work. Please try again."
+      "failed": "Switching did not work. Please try again.",
+      "roleWorker": "Worker",
+      "roleWith": "{role} · {owner}",
+      "nameIt": "No name yet · name it",
+      "rename": "Name the company"
+    },
+    "name": {
+      "title": "What is your company called?",
+      "text": "You will see the name in the company switcher, and so will the people you invite. You can change it any time in Settings → Account.",
+      "label": "Company name",
+      "placeholder": "For example Novak Design",
+      "save": "Save name",
+      "later": "Not now",
+      "close": "Close",
+      "failed": "The name could not be saved. Please try again.",
+      "required": "Type the company's name."
     }
   },
   "invites": {
@@ -16269,7 +16288,7 @@
     "declineText": "{who} will see that you declined. If you change your mind, they have to invite you again.",
     "cancel": "Back",
     "acceptedTitle": "You are in the team of {name}",
-    "acceptedText": "The company is in the switcher top right now (on a phone under More). Switch whenever you like.",
+    "acceptedText": "The company is in the company switcher at the top now (on a phone in your profile menu). Switch whenever you like.",
     "switch": "Go to {name}",
     "stay": "Stay here",
     "switchFailed": "Switching did not work. Try the switcher top right.",

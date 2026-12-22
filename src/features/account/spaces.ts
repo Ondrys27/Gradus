@@ -23,6 +23,9 @@ export {
   spaceHeaders,
 } from "./space-cookie";
 
+/** The longest company name (profiles_company_name_length). */
+export const COMPANY_NAME_MAX = 80;
+
 /** One space of the switcher (my_spaces()). */
 export type SpaceMembership = {
   spaceId: string;
@@ -31,6 +34,8 @@ export type SpaceMembership = {
   companyName: string | null;
   logoUrl: string | null;
   ownerName: string | null;
+  /** In a company: the person's position there (workers.job_title), shown as the role in the switcher. */
+  jobTitle?: string | null;
 };
 
 type MySpacesRow = {
@@ -82,4 +87,80 @@ export function spaceLinkPath(space: string): string {
 /** The name the switcher shows for a company: its name, else its owner's. */
 export function spaceName(space: SpaceMembership): string | null {
   return space.companyName ?? space.ownerName;
+}
+
+/**
+ * The person's position in each company (their own worker records), added to
+ * the switcher's rows by worker id. The own space has none.
+ */
+export function withJobTitles(
+  spaces: readonly SpaceMembership[],
+  workers: readonly { id: string; job_title: string | null }[] | null | undefined,
+): SpaceMembership[] {
+  const titles = new Map((workers ?? []).map((row) => [row.id, row.job_title?.trim() || null]));
+  return spaces.map((space) =>
+    space.role === "worker" && space.workerId
+      ? { ...space, jobTitle: titles.get(space.workerId) ?? null }
+      : space,
+  );
+}
+
+/** The switcher's two lists (36.5): the account's own companies, then those it works for. */
+export function groupSpaces(spaces: readonly SpaceMembership[]): {
+  own: SpaceMembership[];
+  foreign: SpaceMembership[];
+} {
+  return {
+    own: spaces.filter((space) => space.role === "owner"),
+    foreign: spaces.filter((space) => space.role === "worker"),
+  };
+}
+
+/**
+ * A company's colour, the one of the stripe along the top bar (SpaceStripe):
+ * teal in somebody else's company, violet in one's own.
+ */
+export function spaceTone(space: Pick<SpaceMembership, "role"> | null): "violet" | "teal" {
+  return space?.role === "worker" ? "teal" : "violet";
+}
+
+/**
+ * The own company has no name yet: the name the profile has (live, so a
+ * company named a moment ago counts) or the name on its invoices, as
+ * my_spaces() reads it. Companies of others are never "to name" here.
+ */
+export function needsName(space: SpaceMembership | null, profileCompanyName: string | null | undefined): boolean {
+  if (!space || space.role !== "owner") return false;
+  return !profileCompanyName?.trim() && !space.companyName;
+}
+
+/** Cmd/Ctrl+Shift+F ("F" as in firm) opens the company switcher. */
+export function isSpaceSwitcherShortcut(
+  event: Pick<KeyboardEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "code" | "key">,
+): boolean {
+  return (
+    (event.metaKey || event.ctrlKey) &&
+    event.shiftKey &&
+    !event.altKey &&
+    (event.code === "KeyF" || event.key.toLowerCase() === "f")
+  );
+}
+
+/**
+ * After switching into an own company without a name the app offers to name
+ * it (36.5). The switch reloads the page, so the wish travels in this tab's
+ * session storage and is taken once, only in the space it was made for.
+ */
+export const NAME_OFFER_KEY = "gradus.space.nameOffer";
+
+export function takeNameOffer(storage: Pick<Storage, "getItem" | "removeItem"> | null, spaceId: string): boolean {
+  if (!storage) return false;
+  let wanted: string | null = null;
+  try {
+    wanted = storage.getItem(NAME_OFFER_KEY);
+    if (wanted !== null) storage.removeItem(NAME_OFFER_KEY);
+  } catch {
+    return false;
+  }
+  return wanted === spaceId;
 }

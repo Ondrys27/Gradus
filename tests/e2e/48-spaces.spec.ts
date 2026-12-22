@@ -57,11 +57,21 @@ test("48 · one account, two companies: switch, the data stay apart, a foreign c
 
   // Switch to the own company: the same section, only the own contacts.
   await page.getByTestId("space-switcher").click();
+  // 36.5: own and foreign companies are listed apart; the foreign one with the role.
+  await expect(page.getByRole("group", { name: t("spaces.switcher.own") })).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: t("spaces.switcher.foreign") }).getByText(t("spaces.switcher.roleWorker")),
+  ).toBeVisible();
   await page.getByRole("menuitem", { name: new RegExp(t("spaces.mine")) }).click();
   await expect(current).toHaveText(t("spaces.mine"));
   await waitForApp(page);
   await expect(page).toHaveURL(/\/app\/kontakty$/);
   await expect(page.getByTestId("space-stripe")).toHaveCount(0);
+  // The own company has no name yet: the app offers one; "Not now" leaves it.
+  const naming = page.getByTestId("space-name-dialog");
+  await expect(naming).toBeVisible();
+  await page.getByRole("button", { name: t("spaces.name.later") }).click();
+  await expect(naming).toHaveCount(0);
   await expect(main.getByText("E2E Klient vlastní firmy").first()).toBeVisible();
   await expect(main.getByText("E2E Klient firmy B")).toHaveCount(0);
 
@@ -90,6 +100,19 @@ test("48 · one account, two companies: switch, the data stay apart, a foreign c
   await openApp(page, "/app/kontakty");
   await expect(main.getByText("E2E Klient firmy B").first()).toBeVisible();
   await expect(main.getByText("E2E Klient vlastní firmy")).toHaveCount(0);
+
+  // Cmd/Ctrl+Shift+F opens the switcher; naming the own company from it shows the name at once.
+  await page.goto("/app");
+  await waitForApp(page);
+  await page.getByTestId("space-switcher").click();
+  await page.getByRole("menuitem", { name: new RegExp(t("spaces.mine")) }).click();
+  await waitForApp(page);
+  await page.getByRole("button", { name: t("spaces.name.later") }).click();
+  await page.keyboard.press("ControlOrMeta+Shift+F");
+  await page.getByRole("menuitem", { name: t("spaces.switcher.rename") }).click();
+  await page.getByLabel(t("spaces.name.label")).fill("E2E Moje Studio");
+  await page.getByRole("button", { name: t("spaces.name.save") }).click();
+  await expect(current).toHaveText("E2E Moje Studio");
 
   // The short id is in Settings → Account, in either company.
   await openApp(page, "/app/nastaveni/ucet");

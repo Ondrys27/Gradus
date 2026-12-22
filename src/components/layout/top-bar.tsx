@@ -11,6 +11,7 @@ import { useLevelUnseen } from "@/features/game/overview-queries";
 import { useGameState, useIsPlaying } from "@/features/game/queries";
 import { SearchIconButton, SearchTrigger } from "@/features/search/search-trigger";
 import { GuideButton } from "@/features/tutorial/guide/guide-button";
+import { SpaceNameHost } from "@/features/account/space-name-dialog";
 import { useAnimationsEnabled } from "@/lib/animation-preference";
 import { formatNumber } from "@/lib/format";
 import { TRANSITION } from "@/lib/motion";
@@ -30,8 +31,9 @@ const LevelDialog = dynamic(
 );
 
 /**
- * 72 px bar above the content column: search in the middle, streak, level and
- * account on the right. On phones search sits behind a magnifier.
+ * 72 px bar above the content column: search in the middle, then the company
+ * switcher, help, streak, level and account on the right. On phones search
+ * sits behind a magnifier and the companies are in the profile menu.
  */
 export function TopBar() {
   const t = useTranslations("topBar");
@@ -96,6 +98,11 @@ export function TopBar() {
         <SearchIconButton className="md:hidden" />
 
         <div className="flex shrink-0 items-center gap-1 md:gap-2 md:justify-self-end">
+          {/* Search, then the company switcher, then help (36.5). */}
+          <SpaceSwitcher className="hidden md:inline-flex" />
+          <Suspense>
+            <GuideButton />
+          </Suspense>
           {showGame && (
             <div data-tour="level" className="flex items-center gap-1 md:gap-2">
               {/* A phone has room for the level only; the streak is in the level window. */}
@@ -162,15 +169,12 @@ export function TopBar() {
               </motion.button>
             </div>
           )}
-          <Suspense>
-            <GuideButton />
-          </Suspense>
           <InboxBell />
-          <SpaceSwitcher className="hidden md:inline-flex" />
           <AccountMenu />
         </div>
       </div>
       {showGame && levelMounted && <LevelDialog open={levelOpen} onOpenChange={setLevelOpen} />}
+      <SpaceNameHost />
     </header>
   );
 }

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { USER_SETTINGS_COLUMNS } from "@/lib/user-settings";
 import { showcaseRoleFor } from "@/features/tutorial/showcase/server/settings";
 import { loadWorkerBillingVisible } from "@/features/plan/worker-billing-server";
-import { toSpaces } from "./spaces";
+import { toSpaces, withJobTitles } from "./spaces";
 import { PROFILE_COLUMNS, type AccountSnapshot, type WorkerAccount } from "./types";
 
 /**
@@ -37,6 +37,13 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
       supabase.from("user_roles").select("role").eq("user_id", userId),
       supabase.rpc("current_workspace_id"),
       supabase.rpc("my_spaces"),
+      // The person's position in each company: the role the switcher shows (36.5).
+      supabase
+        .from("workers")
+        .select("id, job_title")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .limit(50),
     ]);
 
   // The own space's plan is the usual answer: asked together with the rest
@@ -47,13 +54,13 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
   // Neither depends on the account's rows; both cached on the server.
   const workerBillingRead = loadWorkerBillingVisible().catch(() => false);
 
-  let [profile, settings, roles, space, spaceRows] = await fetchAll();
+  let [profile, settings, roles, space, spaceRows, workerTitles] = await fetchAll();
 
   // Accounts created before the sign-up trigger existed get initialised on first visit.
   if (!profile.data || !settings.data) {
     const { error } = await createAdminClient().rpc("initialize_user", { _user_id: userId });
     if (error) throw error;
-    [profile, settings, roles, space, spaceRows] = await fetchAll();
+    [profile, settings, roles, space, spaceRows, workerTitles] = await fetchAll();
     ownPlan = readOwnPlan();
   }
   if (!profile.data || !settings.data) throw new Error("Account data is missing");
@@ -116,6 +123,7 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
     workerBilling,
     worker,
     spaceId: worker?.ownerId ?? userId,
-    spaces: toSpaces(spaceRows.data),
+    // Without the positions the switcher only says "worker"; never a reason to fail the start.
+    spaces: withJobTitles(toSpaces(spaceRows.data), workerTitles.error ? null : workerTitles.data),
   };
 }

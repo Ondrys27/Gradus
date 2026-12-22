@@ -16244,9 +16244,28 @@
     "badge": "Pracuješ ve firmě {space}",
     "switcher": {
       "open": "Firma: {space}. Přepnout firmu",
-      "title": "Kde pracuješ",
+      "title": "Firmy",
+      "shortcut": "Ctrl+Shift+F",
+      "shortcutMac": "⌘⇧F",
+      "own": "Tvoje firmy",
+      "foreign": "Kde pracuješ",
       "current": "Právě tady",
-      "failed": "Přepnout se nepodařilo. Zkus to prosím znovu."
+      "failed": "Přepnout se nepodařilo. Zkus to prosím znovu.",
+      "roleWorker": "Pracovník",
+      "roleWith": "{role} · {owner}",
+      "nameIt": "Bez názvu · pojmenuj ji",
+      "rename": "Pojmenovat firmu"
+    },
+    "name": {
+      "title": "Jak se tvoje firma jmenuje?",
+      "text": "Název uvidíš v přepínači firem a uvidí ho i lidé, které do firmy pozveš. Změnit ho jde kdykoli v Nastavení → Účet.",
+      "label": "Název firmy",
+      "placeholder": "Například Novák Design",
+      "save": "Uložit název",
+      "later": "Teď ne",
+      "close": "Zavřít",
+      "failed": "Název se nepodařilo uložit. Zkus to znovu.",
+      "required": "Napiš název firmy."
     }
   },
   "invites": {
@@ -16269,7 +16288,7 @@
     "declineText": "{who} uvidí, že pozvánku odmítáš. Pokud si to rozmyslíš, musí tě pozvat znovu.",
     "cancel": "Zpět",
     "acceptedTitle": "Jsi v týmu {name}",
-    "acceptedText": "Firma je teď v přepínači vpravo nahoře (na telefonu ve Více). Přepnout se můžeš kdykoli.",
+    "acceptedText": "Firma je teď v přepínači firem nahoře (na telefonu v nabídce profilu). Přepnout se můžeš kdykoli.",
     "switch": "Přejít do {name}",
     "stay": "Zůstat tady",
     "switchFailed": "Přepnout se nepodařilo. Zkus to přepínačem vpravo nahoře.",
