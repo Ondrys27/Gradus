@@ -92,7 +92,8 @@ const GROUPS_OF_TOPIC: Record<ChatTopic, readonly ToolGroup[]> = {
 
 /** Words of the groups the context's topics do not cover (stems without diacritics). */
 const GROUP_WORDS: Partial<Record<ToolGroup, readonly string[]>> = {
-  price_lists: ["cenik", "price list", "pricelist", "price-list"],
+  price_lists: ["cenik", "price list", "pricelist", "price-list", "nabidk", "offer", "quote"],
+  pipeline: ["nabidk", "offer", "quote"],
   notes: ["poznam", "zapis si", "zapis do", "note", "mapu", "mind map", "myslenkov"],
   company: ["pracovnik", "kolega", "kolegyn", "tym", "team", "worker", "skupin", "group", "prav", "permission"],
   chat: ["zprav", "napis kolegovi", "napis mu", "napis ji", "message", "chat"],
@@ -187,7 +188,7 @@ export function missingGroups(
 const GROUP_HINTS: Record<ToolGroup, string> = {
   milestones: "milestones and their tasks",
   tasks: "sales tasks (with due dates, of deals and contacts), people to assign",
-  pipeline: "deals: create, change, stages, people, history",
+  pipeline: "deals: create, change, stages, people, history; price offers of deals",
   contacts: "contacts, contact tables, cold calling, booking meetings",
   calendar: "calendar events, availability",
   scheduler: "the meeting scheduler: bookings, event types, blocked days",

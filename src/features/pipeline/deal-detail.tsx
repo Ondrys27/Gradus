@@ -43,6 +43,7 @@ import { useFormatSettings } from "@/lib/use-format-settings";
 import { useIsPhone } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import { useGrowOrigin } from "@/components/ui/use-grow-origin";
+import { DealOffers } from "@/features/offers/deal-offers";
 import { DealContacts } from "./deal-contacts";
 import { DealHistory } from "./history/deal-history";
 import { isTypingTarget } from "./history/shortcut";
@@ -172,6 +173,9 @@ function DetailBody({
     />
   );
   const contacts = <DealContacts dealId={deal.id} canEdit={canEdit} />;
+  const offers = (
+    <DealOffers deal={deal} stages={stages} onRequestMove={onRequestMove} onSave={save} />
+  );
   const tasks = (
     <div data-tutorial="deal-tasks">
       <TargetTasks
@@ -268,6 +272,7 @@ function DetailBody({
           {tab === "overview" && (
             <>
               {properties}
+              {offers}
               {notes}
               {actions}
             </>
@@ -290,6 +295,7 @@ function DetailBody({
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)_288px] border-t border-line">
         <div className="flex min-w-0 flex-col gap-8 px-6 py-5">
           {contacts}
+          {offers}
           {tasks}
           {history}
         </div>

@@ -78,6 +78,7 @@ export type Database = {
           item_count: number | null
           kind: string
           note_id: string | null
+          offer_id: string | null
           read_at: string | null
           section: string | null
           share_level: string | null
@@ -104,6 +105,7 @@ export type Database = {
           item_count?: number | null
           kind: string
           note_id?: string | null
+          offer_id?: string | null
           read_at?: string | null
           section?: string | null
           share_level?: string | null
@@ -129,6 +131,7 @@ export type Database = {
           item_count?: number | null
           kind?: string
           note_id?: string | null
+          offer_id?: string | null
           read_at?: string | null
           section?: string | null
           share_level?: string | null
@@ -5512,6 +5515,241 @@ export type Database = {
             columns: ["grant_id"]
             isOneToOne: false
             referencedRelation: "mcp_grants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offer_counters: {
+        Row: {
+          last_number: number
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          last_number?: number
+          user_id: string
+          year: number
+        }
+        Update: {
+          last_number?: number
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
+      offer_profiles: {
+        Row: {
+          accent_color: string
+          closing_text: string | null
+          created_at: string
+          footer_text: string | null
+          intro_text: string | null
+          number_prefix: string
+          show_logo: boolean
+          signature_name: string | null
+          signature_phone: string | null
+          signature_title: string | null
+          updated_at: string
+          user_id: string
+          valid_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          accent_color?: string
+          closing_text?: string | null
+          created_at?: string
+          footer_text?: string | null
+          intro_text?: string | null
+          number_prefix?: string
+          show_logo?: boolean
+          signature_name?: string | null
+          signature_phone?: string | null
+          signature_title?: string | null
+          updated_at?: string
+          user_id: string
+          valid_days?: number
+        }
+        Update: {
+          accent_color?: string
+          closing_text?: string | null
+          created_at?: string
+          footer_text?: string | null
+          intro_text?: string | null
+          number_prefix?: string
+          show_logo?: boolean
+          signature_name?: string | null
+          signature_phone?: string | null
+          signature_title?: string | null
+          updated_at?: string
+          user_id?: string
+          valid_days?: number
+        }
+        Relationships: []
+      }
+      offer_rate_events: {
+        Row: {
+          client_hash: string
+          created_at: string
+          id: number
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_hash: string
+          created_at?: string
+          id?: never
+          kind: string
+        }
+        Update: {
+          client_hash?: string
+          created_at?: string
+          id?: never
+          kind?: string
+        }
+        Relationships: []
+      }
+      offers: {
+        Row: {
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer: NonNullable<Json>
+          deal_id: string
+          decided_at: string | null
+          decision_message: string | null
+          decision_name: string | null
+          discount_kind: string | null
+          discount_total: number
+          discount_value: number | null
+          id: string
+          items: NonNullable<Json>
+          items_total: number
+          last_sent_at: string | null
+          locale: string
+          number: string | null
+          public_token_hash: string | null
+          root_id: string | null
+          sent_at: string | null
+          snapshot: NonNullable<Json>
+          status: string
+          subtotal: number
+          superseded_by: string | null
+          title: string
+          total: number
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+          vat_mode: string
+          vat_total: number
+          version: number
+          view_count: number
+          viewed_at: string | null
+          offer_require_sender: undefined | null
+        }
+        ComputedFields: "offer_require_sender"
+        Insert: {
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer?: NonNullable<Json>
+          deal_id: string
+          decided_at?: string | null
+          decision_message?: string | null
+          decision_name?: string | null
+          discount_kind?: string | null
+          discount_total?: number
+          discount_value?: number | null
+          id?: string
+          items?: NonNullable<Json>
+          items_total?: number
+          last_sent_at?: string | null
+          locale?: string
+          number?: string | null
+          public_token_hash?: string | null
+          root_id?: string | null
+          sent_at?: string | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          subtotal?: number
+          superseded_by?: string | null
+          title?: string
+          total?: number
+          updated_at?: string
+          user_id: string
+          valid_until?: string | null
+          vat_mode?: string
+          vat_total?: number
+          version?: number
+          view_count?: number
+          viewed_at?: string | null
+        }
+        Update: {
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          customer?: NonNullable<Json>
+          deal_id?: string
+          decided_at?: string | null
+          decision_message?: string | null
+          decision_name?: string | null
+          discount_kind?: string | null
+          discount_total?: number
+          discount_value?: number | null
+          id?: string
+          items?: NonNullable<Json>
+          items_total?: number
+          last_sent_at?: string | null
+          locale?: string
+          number?: string | null
+          public_token_hash?: string | null
+          root_id?: string | null
+          sent_at?: string | null
+          snapshot?: NonNullable<Json>
+          status?: string
+          subtotal?: number
+          superseded_by?: string | null
+          title?: string
+          total?: number
+          updated_at?: string
+          user_id?: string
+          valid_until?: string | null
+          vat_mode?: string
+          vat_total?: number
+          version?: number
+          view_count?: number
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contact_list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_deal_fkey"
+            columns: ["deal_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "offers_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "offers"
             referencedColumns: ["id"]
           },
         ]
@@ -11985,6 +12223,212 @@ export type Database = {
           title: string
           updated_at: string
         }[]
+      }
+      offer_assign_number: { Args: { _offer: string }; Returns: string }
+      offer_badges: {
+        Args: { _space: string }
+        Returns: {
+          deal_id: string
+          offer_id: string
+          status: string
+          superseded: boolean
+          valid_until: string
+          version: number
+        }[]
+      }
+      offer_count: { Args: { _deal: string }; Returns: number }
+      offer_items_valid: { Args: { _items: Json }; Returns: boolean }
+      offer_mark_sent: {
+        Args: { _offer: string; _token_hash: string }
+        Returns: {
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer: NonNullable<Json>
+          deal_id: string
+          decided_at: string | null
+          decision_message: string | null
+          decision_name: string | null
+          discount_kind: string | null
+          discount_total: number
+          discount_value: number | null
+          id: string
+          items: NonNullable<Json>
+          items_total: number
+          last_sent_at: string | null
+          locale: string
+          number: string | null
+          public_token_hash: string | null
+          root_id: string | null
+          sent_at: string | null
+          snapshot: NonNullable<Json>
+          status: string
+          subtotal: number
+          superseded_by: string | null
+          title: string
+          total: number
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+          vat_mode: string
+          vat_total: number
+          version: number
+          view_count: number
+          viewed_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "offers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      offer_new_version: {
+        Args: { _offer: string }
+        Returns: {
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer: NonNullable<Json>
+          deal_id: string
+          decided_at: string | null
+          decision_message: string | null
+          decision_name: string | null
+          discount_kind: string | null
+          discount_total: number
+          discount_value: number | null
+          id: string
+          items: NonNullable<Json>
+          items_total: number
+          last_sent_at: string | null
+          locale: string
+          number: string | null
+          public_token_hash: string | null
+          root_id: string | null
+          sent_at: string | null
+          snapshot: NonNullable<Json>
+          status: string
+          subtotal: number
+          superseded_by: string | null
+          title: string
+          total: number
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+          vat_mode: string
+          vat_total: number
+          version: number
+          view_count: number
+          viewed_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "offers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      offer_notification_labels: {
+        Args: { _ids: string[] }
+        Returns: {
+          client_name: string
+          deal_title: string
+          id: string
+          offer_number: string
+        }[]
+      }
+      offer_notify: {
+        Args: {
+          _kind: string
+          _row: Omit<
+            Database["public"]["Tables"]["offers"]["Row"],
+            Database["public"]["Tables"]["offers"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      offer_public_decide: {
+        Args: {
+          _accept: boolean
+          _message: string
+          _name: string
+          _selected: string[]
+          _token_hash: string
+        }
+        Returns: {
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer: NonNullable<Json>
+          deal_id: string
+          decided_at: string | null
+          decision_message: string | null
+          decision_name: string | null
+          discount_kind: string | null
+          discount_total: number
+          discount_value: number | null
+          id: string
+          items: NonNullable<Json>
+          items_total: number
+          last_sent_at: string | null
+          locale: string
+          number: string | null
+          public_token_hash: string | null
+          root_id: string | null
+          sent_at: string | null
+          snapshot: NonNullable<Json>
+          status: string
+          subtotal: number
+          superseded_by: string | null
+          title: string
+          total: number
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+          vat_mode: string
+          vat_total: number
+          version: number
+          view_count: number
+          viewed_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "offers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      offer_public_view: { Args: { _token_hash: string }; Returns: string }
+      offer_rate_take: {
+        Args: { _client: string; _kind: string; _limit: number }
+        Returns: undefined
+      }
+      offer_refs_ok: {
+        Args: { _contact: string; _deal: string; _space: string }
+        Returns: boolean
+      }
+      offer_require_sender: {
+        Args: {
+          _offer: Omit<
+            Database["public"]["Tables"]["offers"]["Row"],
+            Database["public"]["Tables"]["offers"]["ComputedFields"]
+          >
+        }
+        Returns: undefined
+      }
+      offer_snapshot: { Args: { _space: string }; Returns: Json }
+      offer_space_today: { Args: { _space: string }; Returns: string }
+      offer_totals: {
+        Args: {
+          _discount_kind: string
+          _discount_value: number
+          _items: Json
+          _vat_mode: string
+        }
+        Returns: Json
       }
       pause_prospecting: {
         Args: Record<PropertyKey, never>

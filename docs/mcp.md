@@ -118,6 +118,8 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `list_bookings` | Plánovač: rezervace | scheduler.view |
 | `list_price_lists` | Ceníky: přehled | price_lists.view |
 | `get_price_list` | Ceník s položkami | price_lists.view |
+| `list_offers` | Nabídky: seznam (filtr stavu, obchod) | pipeline.view |
+| `get_offer` | Nabídka s položkami, součty a odpovědí klienta | pipeline.view |
 | `meeting_times` | Schůzka s kontaktem: komu jde a volné termíny hostitele | cold_calling.call |
 | `list_conversations` | Zprávy: konverzace a lidé | chat |
 | `list_workers` | Správa firmy: lidé a skupiny | company.view |
@@ -134,6 +136,9 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `save_price_list` | Ceník: nový, název, měna, poznámka, archivace | price_lists.update |
 | `save_price_list_items` | Ceník: přidat nebo změnit až 500 položek najednou (nad 5 vyžaduje potvrzení uživatele) | price_lists.update |
 | `archive_price_list_item` | Ceník: archivovat položku nebo ji vrátit | price_lists.update |
+| `create_offer` | Nabídka k obchodu: položky z ceníku (podle id) nebo vlastní, počty, slevy, volitelné položky, skupiny | pipeline.update |
+| `update_offer` | Upravit nabídku (u odeslané vznikne nová verze) | pipeline.update |
+| `offer_to_invoice` | Koncept faktury z nabídky | invoices.issue |
 | `update_milestone` | Upravit milník (název, popis, termín, odměna) | milestones.update |
 | `add_tasks` | Přidat úkoly a podúkoly: u každého popis, termín, řešitel (id, @jméno, e-mail), odměna; celý strom jedním voláním (`subtasks` nebo `ref` / `parentRef`) | milestones.update |
 | `update_task` | Upravit úkol milníku (i termín a řešitel) | milestones.update |
@@ -211,6 +216,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `delete_recurring_payment` | Smazat automatickou platbu | finance.write |
 | `issue_invoice` | Vystavit fakturu | invoices.issue |
 | `send_invoice` | Poslat fakturu e-mailem | invoices.issue |
+| `send_offer` | Poslat nabídku e-mailem (text ze šablony, PDF, odkaz na stránku nabídky) | invoices.issue |
 | `mark_invoice_paid` | Zaplaceno (zaúčtuje příjem) | invoices.issue |
 | `cancel_invoice` | Stornovat fakturu (dobropis) | invoices.issue |
 | `send_chat_message` | Zprávy: poslat zprávu | chat |

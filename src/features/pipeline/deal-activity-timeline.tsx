@@ -9,6 +9,7 @@ import {
   CircleCheckBigIcon,
   CirclePlusIcon,
   CircleXIcon,
+  FileSignatureIcon,
   FileTextIcon,
   ListPlusIcon,
   TrophyIcon,
@@ -28,8 +29,10 @@ import {
   formatCalendarDate,
   formatCurrency,
   formatDateTime,
+  todayIsoDate,
   type FormatSettings,
 } from "@/lib/format";
+import { useDealOffers } from "@/features/offers/queries";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useMinuteClock } from "@/features/crm-tasks/use-task-dialogs";
 import { cn } from "@/lib/utils";
@@ -88,6 +91,7 @@ export function DealActivityTimeline({
   const meetings = useDealMeetings(deal.id, canCalendar);
   const activities = useDealActivities(deal.id);
   const invoices = useDealInvoices(deal.id, canFinance);
+  const offers = useDealOffers(deal.id);
   const members = useActiveMembers();
   const spaceId = useWorkspaceId();
   const describe = useDescribe();
@@ -113,6 +117,8 @@ export function DealActivityTimeline({
         meetings: meetings.data ?? [],
         activities: activities.data ?? [],
         invoices: invoices.data ?? [],
+        offers: offers.data ?? [],
+        today: todayIsoDate(settings),
         timeZone: settings.timeZone,
       }),
     [
@@ -123,7 +129,8 @@ export function DealActivityTimeline({
       meetings.data,
       activities.data,
       invoices.data,
-      settings.timeZone,
+      offers.data,
+      settings,
     ],
   );
 
@@ -332,6 +339,33 @@ function useDescribe() {
             icon: FileTextIcon,
             tone: entry.step === "paid" ? "green" : entry.step === "cancelled" ? "pink" : "gold",
             title: t(`invoice.${entry.step}`, { number: entry.invoice.number ?? dash }),
+            day: entry.day,
+          };
+        case "offer":
+          return {
+            ...base,
+            icon: FileSignatureIcon,
+            tone:
+              entry.step === "accepted"
+                ? "green"
+                : entry.step === "declined"
+                  ? "pink"
+                  : entry.step === "expired"
+                    ? "gold"
+                    : "violet",
+            title: t(`offer.${entry.step}`, {
+              number: entry.offer.number
+                ? entry.offer.version > 1
+                  ? `${entry.offer.number} (v${entry.offer.version})`
+                  : entry.offer.number
+                : dash,
+            }),
+            detail:
+              (entry.step === "accepted" || entry.step === "declined") && entry.offer.decision_name
+                ? entry.offer.decision_name
+                : null,
+            quote:
+              entry.step === "accepted" || entry.step === "declined" ? entry.offer.decision_message : null,
             day: entry.day,
           };
       }

@@ -28,7 +28,7 @@ const BLOCK: CSSProperties = {
   minWidth: 0,
 };
 
-const HTML_PRIMITIVES: Primitives = {
+export const HTML_PRIMITIVES: Primitives = {
   Page: ({ style, children }) => (
     <div style={{ ...BLOCK, width: PAGE.width, minHeight: PAGE.height, ...css(style) }}>{children}</div>
   ),
@@ -53,6 +53,9 @@ const HTML_PRIMITIVES: Primitives = {
     </svg>
   ),
   Path: ({ d, fill }) => <path d={d} fill={fill} />,
+  // A logo from storage; the paper is one picture for assistive technology (role="img").
+  // eslint-disable-next-line @next/next/no-img-element
+  Image: ({ src, style }) => <img src={src} alt="" style={{ display: "block", ...css(style) }} />,
 };
 
 /** The invoice page, zoomed to the width of its box. */
@@ -65,6 +68,23 @@ export function InvoicePaper({
   className?: string;
   /** Accessible name of the picture, e.g. "Preview of the invoice". */
   label: string;
+}) {
+  return (
+    <PrintPaper className={className} label={label}>
+      {(P) => <InvoiceTemplate doc={doc} P={P} />}
+    </PrintPaper>
+  );
+}
+
+/** A printed page (an invoice, an offer) drawn with DOM elements, zoomed to the width of its box. */
+export function PrintPaper({
+  className,
+  label,
+  children,
+}: {
+  className?: string;
+  label: string;
+  children: (P: Primitives) => ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(0);
@@ -94,7 +114,7 @@ export function InvoicePaper({
       <style>{FONT_FACES}</style>
       {zoom > 0 && (
         <div style={{ zoom, width: PAGE.width }} aria-hidden>
-          <InvoiceTemplate doc={doc} P={HTML_PRIMITIVES} />
+          {children(HTML_PRIMITIVES)}
         </div>
       )}
     </div>

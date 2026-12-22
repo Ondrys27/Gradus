@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { MarkSeenOnVisit } from "@/features/game/mark-seen-on-visit";
 import { InvoiceList } from "@/features/invoices/invoice-list";
+import { OffersList } from "@/features/offers/offers-list";
 import { NEW_INVOICE_PATH } from "@/features/invoices/types";
 import { todayIsoDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -85,8 +86,16 @@ export function FinanceView({
   // A worker with finance only to look at gets no add, edit or delete.
   const canEdit = canDo(workspace, "finance", "write");
   const canIssue = canDo(workspace, "invoices", "issue");
+  // Offers (36.4) are the deals' and sit next to the invoices for whoever sees the pipeline.
+  const canSeeOffers = canDo(workspace, "pipeline", "view") && (canSeeInvoices || canSeeMoney);
   const allowedTabs = FINANCE_TABS.filter((value) =>
-    value === "invoices" ? canSeeInvoices : value === "overview" ? canSeeSummaries : canSeeMoney,
+    value === "invoices"
+      ? canSeeInvoices
+      : value === "offers"
+        ? canSeeOffers
+        : value === "overview"
+          ? canSeeSummaries
+          : canSeeMoney,
   );
   const tab: FinanceTab = allowedTabs.includes(requestedTab)
     ? requestedTab
@@ -139,7 +148,7 @@ export function FinanceView({
                 {t("actions.newInvoice")}
               </Link>
             )
-          ) : !canEdit || tab === "month" || tab === "overview" ? null : (
+          ) : !canEdit || tab === "month" || tab === "overview" || tab === "offers" ? null : (
             <Button
               data-tutorial={tab === "recurring" ? "finance-recurring-add" : "finance-add"}
               onClick={() => (tab === "recurring" ? setPayment(null) : setTransaction(null))}>
@@ -202,6 +211,7 @@ export function FinanceView({
           />
         )}
         {tab === "invoices" && <InvoiceList />}
+        {tab === "offers" && <OffersList />}
         {tab === "month" && <MonthView month={month} onMonthChange={changeMonth} categoryNames={categoryNames} />}
         {tab === "overview" && canSeeSummaries && (
           <div className="flex flex-col gap-6" data-tutorial="finance-overview">

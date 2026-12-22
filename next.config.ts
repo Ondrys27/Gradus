@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
   // The invoice PDFs are drawn with the bundled fonts, read from disk by the routes.
   outputFileTracingIncludes: {
     "/api/invoices/**": ["./public/fonts/invoice/*.ttf"],
+    "/api/offers/**": ["./public/fonts/invoice/*.ttf"],
   },
   experimental: {
     // The dev-only segment explorer wraps segments in extra nodes that shift

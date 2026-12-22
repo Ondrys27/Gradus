@@ -11,7 +11,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useUserSettings } from "@/features/account/queries";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { InvoiceSettings } from "@/features/invoices/invoice-settings";
+import { OFFER_SETTINGS_PATH } from "@/features/offers/types";
 import { ColdCallingDealStageSelect } from "./cold-calling-settings";
 import { ColdCallingMeetingSettings } from "./cold-calling-meeting-settings";
 import { GameSettings } from "./game-settings";
@@ -27,7 +30,7 @@ const CUSTOM = "custom";
 /**
  * Settings → Work: how the business parts behave — the game and the path,
  * the pipeline's second chance, where a deal from Cold Calling lands, and
- * the invoices. A worker sees only what their rights cover.
+ * the invoices and the offers. A worker sees only what their rights cover.
  */
 export function WorkView() {
   const t = useTranslations("settings");
@@ -83,6 +86,19 @@ export function WorkView() {
         >
           <div data-setting-row className="rounded-xl">
             <InvoiceSettings />
+          </div>
+        </SettingsSection>
+      )}
+
+      {viewer.owner && (
+        <SettingsSection id="settings-offers" title={t("offers.title")} description={t("offers.description")}>
+          <div data-setting-row className="rounded-xl">
+            <Link
+              href={OFFER_SETTINGS_PATH}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t("offers.open")}
+            </Link>
           </div>
         </SettingsSection>
       )}

@@ -27,6 +27,7 @@ export const UNDO_TABLES = {
   deals: true,
   price_lists: true,
   price_list_items: true,
+  offers: true,
   deal_contacts: true,
   crm_tasks: true,
   calendar_events: true,

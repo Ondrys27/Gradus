@@ -9,6 +9,9 @@ import {
   CircleCheckIcon,
   ContactRoundIcon,
   ClipboardCheckIcon,
+  EyeIcon,
+  FileCheckIcon,
+  FileXIcon,
   ClockAlertIcon,
   LockIcon,
   LockOpenIcon,
@@ -39,6 +42,7 @@ import {
   inboxCount,
   inviterName,
   isCalendarNotification,
+  isOfferNotification,
   contactsNotificationHref,
   noteNotificationHref,
   useInbox,
@@ -71,6 +75,9 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   access_granted: KeyRoundIcon,
   deal_mention: AtSignIcon,
   contacts_assigned: ContactRoundIcon,
+  offer_viewed: EyeIcon,
+  offer_accepted: FileCheckIcon,
+  offer_declined: FileXIcon,
   task_assigned: UserRoundPlusIcon,
   task_comment: MessageSquareTextIcon,
   task_mention: AtSignIcon,
@@ -187,6 +194,7 @@ export function InboxBell({ className }: { className?: string }) {
                   : "";
               const aboutBooking = note.kind === "booking_scheduled";
               const aboutDeal = note.kind === "deal_mention";
+              const aboutOffer = isOfferNotification(note.kind);
               const aboutContacts = note.kind === "contacts_assigned";
               const aboutTask = isTaskNotification(note.kind);
               const aboutAccess =
@@ -195,7 +203,15 @@ export function InboxBell({ className }: { className?: string }) {
                 spaces.find((space) => space.spaceId === note.spaceId)?.companyName ??
                 spaces.find((space) => space.spaceId === note.spaceId)?.ownerName ??
                 t("someone");
-              const text = aboutContacts
+              const text = aboutOffer
+                ? note.title
+                  ? t(`offer.${note.kind}`, {
+                      client: note.actorName ?? t("offer.client"),
+                      number: note.offerNumber ?? "",
+                      title: note.title,
+                    })
+                  : t("offer.gone")
+                : aboutContacts
                 ? t("contacts.contacts_assigned", {
                     company,
                     count: note.itemCount ?? 0,
@@ -260,7 +276,7 @@ export function InboxBell({ className }: { className?: string }) {
                           ? contactsNotificationHref(note, spaceId)
                           : aboutTask
                           ? taskNotificationHref(note, spaceId)
-                          : aboutDeal
+                          : aboutDeal || aboutOffer
                           ? dealNotificationHref(note, spaceId)
                           : aboutAccess
                           ? accessNotificationHref(note, spaceId)
