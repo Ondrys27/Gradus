@@ -204,7 +204,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 36.1 | architect | 2026-12-15 Kontakty mají vlastníka a přidělené lidi, pracovník může vidět jen své kontakty (hlídá DB), majitel přiděluje kontakty po dávkách z tabulky, detailu i Správy firmy.
 - [x] 36.2 | builder | 2026-12-15 Kontakty řadí databáze podle každého sloupce včetně vlastních polí a posledního kontaktu, mají filtry (město s počty, Moje, Nepřidělené, Bez kontaktu 30+ dní) v adrese a pamatované po uživateli, osobní skrytí a pořadí sloupců a totéž v Cold Callingu, výběru kontaktu v obchodu i pro Gradyho a konektor.
 - [x] 36.3 | builder | 2026-12-21 Pipeline má tlačítko Ceníky s přehledem a editorem ceníků jako tabulka v Excelu (vkládání ze schránky, import a export, přesun a duplikace položek), novým právem pracovníků Ceníky a operacemi pro Gradyho i konektor.
-- [ ] 36.4 | architect | env: RESEND_API_KEY
+- [x] 36.4 | architect | env: RESEND_API_KEY · 2026-12-22 Nabídky v Pipeline: editor z ceníků, PDF, odeslání e-mailem s odkazem na klientskou stránku s přijetím, verze a nástroje pro Gradyho i konektor.
 - [ ] 36.5 | architect |
 - [ ] 36.6 | architect |
 - [ ] 36.7 | builder |
