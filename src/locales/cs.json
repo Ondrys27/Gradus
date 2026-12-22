@@ -16266,6 +16266,53 @@
       "close": "Zavřít",
       "failed": "Název se nepodařilo uložit. Zkus to znovu.",
       "required": "Napiš název firmy."
+    },
+    "all": {
+      "label": "Všechny firmy",
+      "hint": "Úkoly, termíny a upozornění ze všech firem",
+      "filter": "Firmy",
+      "filterSome": "Firmy: {shown} z {total}",
+      "filterTitle": "Ukázat firmy",
+      "filterLast": "Aspoň jedna firma zůstává zaškrtnutá.",
+      "openIn": "Otevřít „{title}“ ve firmě {space}",
+      "failed": "Data firem {names} se teď nepodařilo načíst. Ostatní firmy vidíš.",
+      "loadFailed": "Nepodařilo se načíst data firem. Zkus to prosím znovu.",
+      "home": {
+        "title": "Všechny firmy",
+        "description": "Tvoje úkoly a termíny ze všech firem na jednom místě. Klik na záznam tě přepne do jeho firmy a otevře ho.",
+        "open": "Otevřít",
+        "openCompany": "Otevřít firmu {space}",
+        "counts": {
+          "overdue": "Po termínu",
+          "today": "Dnes",
+          "events": "Události dnes"
+        },
+        "urgent": "Po termínu a dnes",
+        "allTasks": "Všechny úkoly",
+        "nothingUrgent": "Nic po termínu a na dnešek nic dalšího.",
+        "upcoming": "Nejbližších 7 dní",
+        "allEvents": "Celý kalendář",
+        "noEvents": "Žádné události v příštích 7 dnech."
+      },
+      "tasks": {
+        "title": "Úkoly ze všech firem",
+        "description": "Úkoly přiřazené tobě: obchodní úkoly, úkoly z milníků a úkoly od vedoucího. Klik na úkol tě přepne do jeho firmy.",
+        "emptyTitle": "Žádné otevřené úkoly",
+        "emptyText": "V žádné z vybraných firem teď nemáš otevřený úkol."
+      },
+      "calendar": {
+        "title": "Kalendář všech firem",
+        "description": "Události a tvoje úkoly ze všech firem po dnech. Klik přepne do firmy a otevře záznam.",
+        "emptyDay": "Nic není naplánováno."
+      },
+      "picker": {
+        "title": "{section} patří vždy jedné firmě",
+        "text": "V pohledu Všechny firmy se data firem nemíchají. Vyber, ve které firmě sekci otevřít.",
+        "open": "Otevřít {section}",
+        "own": "Tvoje firma",
+        "worker": "Pracovník",
+        "hint": "Přehled, Úkoly, Kalendář a upozornění ukazují všechny firmy najednou."
+      }
     }
   },
   "invites": {

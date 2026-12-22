@@ -43,7 +43,7 @@ function dialogOpen(): boolean {
  * screen); closing it or opening a row puts it away.
  */
 export function DaySummary({ panelOpen }: { panelOpen: boolean }) {
-  const { user, worker } = useSession();
+  const { user, worker, allSpaces } = useSession();
   const profile = useProfile();
   const settings = useUserSettings();
   const format = useFormatSettings();
@@ -55,8 +55,10 @@ export function DaySummary({ panelOpen }: { panelOpen: boolean }) {
   const besidePanel = useMediaQuery(BESIDE_PANEL_QUERY);
   const visible = item !== null && !(panelOpen && !besidePanel);
 
+  // One company's summary would mix into "All companies" (36.6): it waits for a company.
   const enabled =
     !worker &&
+    !allSpaces &&
     settings.jarvis_proactive &&
     !!profile.onboarding_completed_at &&
     !!profile.tour_completed_at;

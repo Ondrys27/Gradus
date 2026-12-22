@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { AllSpacesGate } from "@/features/account/all-spaces/picker";
+import { AllSpacesCalendarView } from "@/features/account/all-spaces/views";
 import { CalendarView } from "@/features/calendar/calendar-view";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,5 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function CalendarPage() {
-  return <CalendarView />;
+  // "All companies" (36.6): every company at once.
+  return (
+    <AllSpacesGate all={<AllSpacesCalendarView />}>
+      <CalendarView />
+    </AllSpacesGate>
+  );
 }

@@ -59,6 +59,12 @@ export type AccountSnapshot = {
   spaceId: string;
   /** The own space first, then every company the account works for (the switcher). */
   spaces: SpaceMembership[];
+  /**
+   * "All companies" (36.6): the dashboard, Tasks, Calendar and the bell show
+   * every company at once; the other sections ask which one. The active space
+   * stays underneath. Absent = off.
+   */
+  allSpaces?: boolean;
   /** Plan of the active space (the owner's for a worker). */
   plan: PlanSnapshot;
   /**

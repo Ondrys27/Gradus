@@ -1,3 +1,7 @@
+import { cookies } from "next/headers";
+import { ALL_SPACES_VIEW, SPACE_VIEW_COOKIE } from "@/features/account/space-cookie";
+import { ALL_SPACES_NOTE, ALL_SPACES_UNREADABLE } from "@/features/grady/all-spaces-context";
+import { loadAllSpacesContext } from "@/features/grady/server/all-spaces";
 import { after, NextResponse } from "next/server";
 import { flushUserQuietly } from "@/features/calendar/sync/server/sync";
 import { adminAccess, adminAccessFor, adminNotFound } from "@/features/admin/server/guard";
@@ -201,11 +205,14 @@ async function context() {
   // The space the calls are made in: its owner pays for them (the AI cap of that space).
   const { data: space } = await supabase.rpc("current_workspace_id");
   const email = data.claims.email;
+  // "All companies" (36.6): the chat reads every company and changes nothing.
+  const allSpaces = (await cookies()).get(SPACE_VIEW_COOKIE)?.value === ALL_SPACES_VIEW;
   return {
     supabase,
     admin: createAdminClient(),
     userId,
     spaceId: typeof space === "string" && space ? space : userId,
+    allSpaces,
     email: typeof email === "string" ? email : null,
     // The showcase's stage (27.4) never reaches a model: prepared answers instead.
     stage: isShowcaseStage(data.claims.app_metadata),
@@ -577,6 +584,10 @@ async function rateMessage(ctx: Context, body: unknown) {
 async function actionDecision(ctx: Context, body: unknown) {
   const parsed = actionDecisionRequestSchema.safeParse(body);
   if (!parsed.success) return jobError("unknown", 400);
+  // "All companies" (36.6) is read only: a change is confirmed or undone inside its company.
+  if (ctx.allSpaces && parsed.data.kind !== "rejectAction") {
+    return NextResponse.json({ ok: false, code: "readOnly" }, { status: 409 });
+  }
   // Grady's changes are labelled in the company's activity ("through Grady").
   const toolContext = await gradyToolContext(ctx);
   const env = { ctx: toolContext, admin: ctx.admin };
@@ -1338,20 +1349,23 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     },
   );
 
-  const [history, situationRaw, idea, answers, plansParts, rules] = await Promise.all([
+  const [history, situationRaw, idea, answers, plansParts, rules, allSpacesBlock] = await Promise.all([
     supabase
       .from("jarvis_messages")
       .select("id, role, content, created_at")
       .eq("conversation_id", conversationId)
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT),
-    loadSituation(supabase, settings, ctx.row?.country_code ?? null, new Date(), ctx.userId).catch(
-      (error) => {
-        // Grady still answers without the summary; the reason shows in the server log.
-        console.error("grady situation failed", error);
-        return null;
-      },
-    ),
+    // In "All companies" the situation of one company would mix in: <all_companies> instead.
+    ctx.allSpaces
+      ? null
+      : loadSituation(supabase, settings, ctx.row?.country_code ?? null, new Date(), ctx.userId).catch(
+          (error) => {
+            // Grady still answers without the summary; the reason shows in the server log.
+            console.error("grady situation failed", error);
+            return null;
+          },
+        ),
     message
       ? handleFeatureRequest({
           client,
@@ -1388,8 +1402,17 @@ async function chat(ctx: Context, body: unknown, request: Request) {
     }),
     // The owner's instructions from the administration (cached 30 s; defaults on a failed read).
     loadGradyRules(admin),
+    ctx.allSpaces
+      ? loadAllSpacesContext(supabase, userId, settings, new Date()).catch((error) => {
+          // Still read only: Grady says he can not see the companies now rather than act in one.
+          console.error("grady all companies failed", error);
+          return ALL_SPACES_UNREADABLE;
+        })
+      : null,
   ]);
   if (history.error) throw history.error;
+  // The view only exists with more than one company (null otherwise); read only, no tools.
+  const inAllSpaces = allSpacesBlock !== null;
   const rows = history.data.reverse();
   const earlierUserTexts = rows
     .filter((row) => row.role === "user" && row.id !== userMessage.id)
@@ -1442,8 +1465,9 @@ async function chat(ctx: Context, body: unknown, request: Request) {
   const filesFull = earlierFileNames.length > 0 && asksAboutDocument(message, earlierFileNames);
   fitted.filesFull = filesFull;
 
-  // The tools the account may use in the active space now (none when the space can not be read).
-  const toolContext: ToolContext | null = await createToolContext({
+  // The tools the account may use in the active space now (none when the space can not be read,
+  // none in "All companies": it is read only and the company is asked before any action).
+  const toolContext: ToolContext | null = inAllSpaces ? null : await createToolContext({
     db: await createClient({ via: "grady" }),
     userId,
     spaceId: ctx.spaceId,
@@ -1492,7 +1516,8 @@ async function chat(ctx: Context, body: unknown, request: Request) {
       (answers ? `\n${answers}` : "") +
       (idea ? `\n${featureRequestNote()}` : "") +
       (mightBeProblemReport(message) ? `\n${problemReportNote()}` : "") +
-      toolsNote,
+      toolsNote +
+      (allSpacesBlock ? `\n${allSpacesBlock}\n${ALL_SPACES_NOTE}` : ""),
     earlierSummary: earlierSummary.text,
     rows: window.rows,
     filesFull,

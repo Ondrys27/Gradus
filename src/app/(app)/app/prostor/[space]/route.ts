@@ -12,14 +12,14 @@ export const dynamic = "force-dynamic";
  * Switches to it and opens the dashboard there (or `?next=`, a page inside
  * the app, e.g. the chat e-mail opens Messages); a company the account is not
  * in (or that does not exist) is a plain 404, so the address tells nobody
- * anything.
+ * anything. `?via=all` marks a record opened from "All companies" (36.6).
  */
 export const GET = instrumentRoute(
   "app.space.link",
   async (request: Request, context: { params: Promise<{ space: string }> }) => {
     const { space } = await context.params;
-    const result = await switchSpace(space, "link");
     const url = new URL(request.url);
+    const result = await switchSpace(space, url.searchParams.get("via") === "all" ? "all_spaces" : "link");
     if (result === "unauthenticated") {
       return NextResponse.redirect(new URL(loginUrlFor(url.pathname + url.search, "cs"), url));
     }

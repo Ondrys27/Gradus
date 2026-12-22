@@ -16266,6 +16266,53 @@
       "close": "Close",
       "failed": "The name could not be saved. Please try again.",
       "required": "Type the company's name."
+    },
+    "all": {
+      "label": "All companies",
+      "hint": "Tasks, dates and notifications of every company",
+      "filter": "Companies",
+      "filterSome": "Companies: {shown} of {total}",
+      "filterTitle": "Show companies",
+      "filterLast": "At least one company stays ticked.",
+      "openIn": "Open “{title}” in {space}",
+      "failed": "Data of {names} could not be loaded just now. The other companies are shown.",
+      "loadFailed": "The companies' data could not be loaded. Please try again.",
+      "home": {
+        "title": "All companies",
+        "description": "Your tasks and dates of every company in one place. Clicking a record switches to its company and opens it.",
+        "open": "Open",
+        "openCompany": "Open {space}",
+        "counts": {
+          "overdue": "Overdue",
+          "today": "Today",
+          "events": "Events today"
+        },
+        "urgent": "Overdue and today",
+        "allTasks": "All tasks",
+        "nothingUrgent": "Nothing overdue and nothing else due today.",
+        "upcoming": "Next 7 days",
+        "allEvents": "Whole calendar",
+        "noEvents": "No events in the next 7 days."
+      },
+      "tasks": {
+        "title": "Tasks of all companies",
+        "description": "Tasks given to you: sales tasks, milestone tasks and tasks from your lead. Clicking a task switches to its company.",
+        "emptyTitle": "No open tasks",
+        "emptyText": "You have no open task in any of the shown companies."
+      },
+      "calendar": {
+        "title": "Calendar of all companies",
+        "description": "Events and your tasks of every company, day by day. Clicking switches to the company and opens the record.",
+        "emptyDay": "Nothing planned."
+      },
+      "picker": {
+        "title": "{section} always belongs to one company",
+        "text": "All companies never mixes the companies' data. Pick the company to open this section in.",
+        "open": "Open {section}",
+        "own": "Your company",
+        "worker": "Worker",
+        "hint": "The dashboard, Tasks, Calendar and notifications show every company at once."
+      }
     }
   },
   "invites": {

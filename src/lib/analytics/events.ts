@@ -270,11 +270,12 @@ export const EVENTS = {
     suggestion: bool(),
   }),
   /** The active space changed (step 22.4): whose, never which (no ids). */
+  /** Into a company or into "All companies" (36.6); `all_spaces` = a record opened from that view. */
   space_switched: event("account", "server", false, {
-    from: oneOf(["own", "foreign"]),
-    to: oneOf(["own", "foreign"]),
+    from: oneOf(["own", "foreign", "all"]),
+    to: oneOf(["own", "foreign", "all"]),
     spaces: count(50),
-    via: oneOf(["switcher", "link"]),
+    via: oneOf(["switcher", "link", "all_spaces"]),
   }),
   /** A worker left a company on their own (22.5); the owner removing somebody is worker_removed. */
   space_left: event("account", "server", false, {}),

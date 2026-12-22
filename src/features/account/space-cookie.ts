@@ -35,3 +35,21 @@ export function readSpaceCookie(cookieHeader: string | null | undefined): string
 export function spaceHeaders(space: string | null | undefined): Record<string, string> {
   return isSpaceId(space) ? { [SPACE_HEADER]: space } : {};
 }
+
+/**
+ * "All companies" (36.6): a view, not a space. Kept in its own cookie next to
+ * the active space, which stays as it was: the sections that never mix
+ * companies offer a choice, the rest of the app still acts in the active one.
+ * Row level security does not read it; it only decides what the app shows.
+ */
+export const SPACE_VIEW_COOKIE = "space_view";
+export const ALL_SPACES_VIEW = "all";
+
+/** True when a `document.cookie` string has the "All companies" view on. */
+export function readAllSpacesCookie(cookieHeader: string | null | undefined): boolean {
+  for (const part of (cookieHeader ?? "").split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === SPACE_VIEW_COOKIE) return rest.join("=") === ALL_SPACES_VIEW;
+  }
+  return false;
+}

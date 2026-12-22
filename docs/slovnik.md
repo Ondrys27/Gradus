@@ -66,6 +66,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Vlastní nadpis v menu ve vlastním pořadí | **oddělovač** | **divider** | separátor, hlavička, separator, header |
 | Sekce Pracovníci | **Správa firmy** | **Company** | Pracovníci, Tým, Workers, Team |
 | Prostor účtu | **firma** (Moje firma / cizí firma) | **company** | workspace, prostor (jen v kódu), space |
+| Pohled přes všechny firmy (36.6) | **Všechny firmy** | **All companies** | všechny prostory, globální pohled, all workspaces |
 | Člen konverzace ve Zprávách | **člen** | **member** | účastník, participant, user |
 | Účet v administraci | **uživatel** | **user** | účet (jen „Účet“ jako sekce), account |
 | Přehled akcí v administraci (32.4) | **Změny** | **Changes** | audit (jen v kódu a exportu), log, historie |

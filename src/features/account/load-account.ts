@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { toPlanSnapshot } from "@/features/plan/plan";
 import { GRANT_ROWS_LIMIT, grantsFromRows } from "@/features/workers/permissions-catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -6,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { USER_SETTINGS_COLUMNS } from "@/lib/user-settings";
 import { showcaseRoleFor } from "@/features/tutorial/showcase/server/settings";
 import { loadWorkerBillingVisible } from "@/features/plan/worker-billing-server";
+import { ALL_SPACES_VIEW, SPACE_VIEW_COOKIE } from "./space-cookie";
 import { toSpaces, withJobTitles } from "./spaces";
 import { PROFILE_COLUMNS, type AccountSnapshot, type WorkerAccount } from "./types";
 
@@ -100,6 +102,10 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
   }
 
   const roleNames = (roles.data ?? []).map((row) => row.role);
+  const spaces = withJobTitles(toSpaces(spaceRows.data), workerTitles.error ? null : workerTitles.data);
+  // "All companies" (36.6) only means something with more than one.
+  const allSpaces =
+    spaces.length > 1 && (await cookies()).get(SPACE_VIEW_COOKIE)?.value === ALL_SPACES_VIEW;
   // The active space's plan: in a company, the owner's.
   const [{ data: planRows, error: planError }, showcase, workerBilling] = await Promise.all([
     worker ? supabase.rpc("current_plan", { _user_id: worker.ownerId }) : ownPlan,
@@ -124,6 +130,7 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
     worker,
     spaceId: worker?.ownerId ?? userId,
     // Without the positions the switcher only says "worker"; never a reason to fail the start.
-    spaces: withJobTitles(toSpaces(spaceRows.data), workerTitles.error ? null : workerTitles.data),
+    spaces,
+    allSpaces,
   };
 }

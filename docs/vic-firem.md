@@ -93,3 +93,12 @@ Navrhuji rozdělit B do samostatných promptů podle kroků 1–6 výše. Kroky 
 
 - **„Někdo“.** Zástupné jméno je v překladech zhruba na 18 místech (`invites.someone`, `inbox.someone`, „Někdo z firmy“, „Někdo tě zmínil“ a další). Část míst jméno zná, jen ho nečte: například `my_worker_invites()` vrací jen `display_name` majitele, a když ho majitel nevyplnil, ukáže se „Někdo“, i když uživatelské jméno (34.4) má každý účet. Oprava je nezávislá na víc firmách a jde udělat samostatně.
 - **Konektor.** `switch_space` existuje a bez `spaceId` vypíše firmy (ověřeno v `src/features/mcp/tools.ts`). `list_spaces` by byl jen jeho alias. `create_space` čeká na krok 4. Grady nástroje pro firmy nemá.
+
+## Všechny firmy (36.6)
+
+Hotové bez migrace a bez změny RLS, protože jde jen o pohled, ne o nový prostor.
+
+- **Stav.** Cookie `space_view=all` vedle `active_space`, která se nemění. Zapíná ho jen `POST /api/space` s `{ space: "all" }` a jen pro účet ve víc firmách (`enterAllSpaces`). Každé přepnutí do firmy ho vypne, i odkaz `/app/prostor/<id>`. `loadAccount` ho dává do `session.allSpaces`.
+- **Čtení.** Po firmách v `src/features/account/all-spaces/data.ts`, vždy klientem uživatele, s `.eq("user_id", firma)` a hlavičkou `x-gradus-space` té firmy (`setHeader`). RLS tak rozhoduje podle členství v dané firmě. Firma, jejíž čtení selže, chybí a obrazovka ji vypíše jménem.
+- **Kde platí.** Přehled, Úkoly, Kalendář a zvonek. Ostatní sekce ukážou výběr firmy (`allSpacesPage`, `SectionGuard`). Nastavení a pozvánky běží dál nad aktivní firmou.
+- **Grady.** V chatu dostane `<all_companies>` místo situace jedné firmy, žádné nástroje, potvrzení a vrácení akcí odmítne (`readOnly`). Před akcí se zeptá na firmu. Souhrn a proaktivní návrhy počkají, až bude člověk zase v jedné firmě.

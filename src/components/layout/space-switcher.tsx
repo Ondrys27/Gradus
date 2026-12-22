@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
-import { Building2Icon, CheckIcon, ChevronsUpDownIcon, LoaderCircleIcon, PencilIcon } from "lucide-react";
+import { Building2Icon, CheckIcon, ChevronsUpDownIcon, LayersIcon, LoaderCircleIcon, PencilIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { useProfile, useSession } from "@/features/account/queries";
 import { requestSpaceName } from "@/features/account/space-name-dialog";
 import { useSwitchSpace } from "@/features/account/space-switch";
+import { ALL_SPACES_VIEW } from "@/features/account/space-cookie";
 import {
   NAME_OFFER_KEY,
   groupSpaces,
@@ -24,13 +25,15 @@ import { cn } from "@/lib/utils";
 
 /** The spaces of the account and the active one. */
 export function useSpaces() {
-  const { spaces, spaceId, user } = useSession();
+  const { spaces, spaceId, user, allSpaces } = useSession();
   const active = spaces.find((space) => space.spaceId === spaceId) ?? null;
   return {
     spaces,
     active,
+    /** "All companies" (36.6) is on: no single company is shown. */
+    all: Boolean(allSpaces),
     /** The account works in somebody else's company right now. */
-    foreign: spaceId !== user.id,
+    foreign: !allSpaces && spaceId !== user.id,
     /** There is somewhere else to go: the switcher only shows then. */
     canSwitch: spaces.length > 1,
   };
@@ -81,6 +84,17 @@ function ToneStripe({ space, className }: { space: SpaceMembership | null; class
   );
 }
 
+/** "All companies" (36.6): the colours of several companies in one stripe. */
+function AllStripe({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      data-tone="all"
+      className={cn("w-1 shrink-0 rounded-full bg-linear-to-b from-violet via-teal to-gold", className)}
+    />
+  );
+}
+
 const itemClass =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] text-ink-soft outline-none select-none mouse:min-h-10 data-highlighted:bg-surface-hover data-highlighted:text-ink data-disabled:cursor-wait data-disabled:opacity-60";
 
@@ -104,7 +118,8 @@ function useSpacePick() {
     },
     [profile.company_name, switchTo],
   );
-  return { state, pick };
+  const pickAll = useCallback(() => void switchTo(ALL_SPACES_VIEW), [switchTo]);
+  return { state, pick, pickAll };
 }
 
 /**
@@ -115,15 +130,16 @@ function useSpacePick() {
 export function SpaceMenuGroups() {
   const t = useTranslations("spaces");
   const profile = useProfile();
-  const { spaces, active } = useSpaces();
+  const { spaces, active, all } = useSpaces();
   const label = useSpaceLabel();
-  const { state, pick } = useSpacePick();
+  const { state, pick, pickAll } = useSpacePick();
   const { own, foreign } = groupSpaces(spaces);
   const busy = state === "switching";
-  const activeUnnamed = needsName(active, profile.company_name);
+  const activeUnnamed = !all && needsName(active, profile.company_name);
 
   const row = (space: SpaceMembership) => {
-    const current = space.spaceId === active?.spaceId;
+    // In "All companies" none is the current one: each row switches into it.
+    const current = !all && space.spaceId === active?.spaceId;
     const sub =
       space.role === "owner"
         ? needsName(space, profile.company_name)
@@ -160,6 +176,25 @@ export function SpaceMenuGroups() {
 
   return (
     <>
+      {spaces.length > 1 && (
+        <Menu.Item
+          closeOnClick={false}
+          disabled={busy}
+          onClick={() => !all && pickAll()}
+          className={itemClass}
+          data-testid="space-option-all"
+        >
+          <AllStripe className="h-8" />
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-surface-hover text-ink-soft">
+            <LayersIcon className="size-4" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col text-left">
+            <span className={cn("truncate", all && "font-semibold text-ink")}>{t("all.label")}</span>
+            <span className="truncate text-xs text-ink-muted">{t("all.hint")}</span>
+          </span>
+          {all && <CheckIcon aria-label={t("switcher.current")} className="size-4 shrink-0 text-violet" />}
+        </Menu.Item>
+      )}
       {own.length > 0 && (
         <Menu.Group>
           <Menu.GroupLabel className="micro-label px-3 py-1.5">{t("switcher.own")}</Menu.GroupLabel>
@@ -195,8 +230,10 @@ export function SpaceMenuGroups() {
  */
 export function SpaceSwitcher({ className }: { className?: string }) {
   const t = useTranslations("spaces");
-  const { active, foreign, canSwitch } = useSpaces();
-  const label = useSpaceLabel();
+  const { active, foreign, canSwitch, all } = useSpaces();
+  const spaceLabel = useSpaceLabel();
+  const tAll = useTranslations("spaces.all");
+  const label = (space: SpaceMembership | null) => (all ? tAll("label") : spaceLabel(space));
   const isMac = useIsMac();
   const isPhone = useIsPhone();
   const [open, setOpen] = useState(false);
@@ -232,8 +269,19 @@ export function SpaceSwitcher({ className }: { className?: string }) {
           className,
         )}
       >
-        <ToneStripe space={active} className="ml-1 h-5" />
-        <SpaceLogo space={active} className="size-7 mouse:size-6" />
+        {all ? (
+          <>
+            <AllStripe className="ml-1 h-5" />
+            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-surface-hover text-ink-soft mouse:size-6">
+              <LayersIcon className="size-3.5" />
+            </span>
+          </>
+        ) : (
+          <>
+            <ToneStripe space={active} className="ml-1 h-5" />
+            <SpaceLogo space={active} className="size-7 mouse:size-6" />
+          </>
+        )}
         <span className="truncate" data-testid="space-current">
           {label(active)}
         </span>
@@ -282,8 +330,22 @@ export function SpaceStripe() {
 
 export function SpaceBadge({ className }: { className?: string }) {
   const t = useTranslations("spaces");
-  const { active, foreign } = useSpaces();
+  const { active, foreign, all } = useSpaces();
   const label = useSpaceLabel();
+  if (all) {
+    return (
+      <span
+        data-testid="space-badge-all"
+        className={cn(
+          "inline-flex h-7 min-w-0 max-w-40 items-center gap-1.5 rounded-full border border-line bg-surface-hover px-2 text-xs font-semibold text-ink-soft",
+          className,
+        )}
+      >
+        <LayersIcon aria-hidden className="size-3.5 shrink-0" />
+        <span className="truncate">{t("all.label")}</span>
+      </span>
+    );
+  }
   if (!foreign) return null;
   return (
     <span
