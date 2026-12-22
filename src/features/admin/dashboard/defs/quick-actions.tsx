@@ -19,7 +19,8 @@ const ACTIONS: readonly { key: string; href: string; icon: LucideIcon; power?: A
 function QuickActionsView({ size }: WidgetViewProps<true>) {
   const t = useTranslations("admin.widgets.quickActions.actions");
   const actor = useAdminActor();
-  const actions = ACTIONS.filter((action) => !action.power || adminCan(actor, action.power));
+  // A square holds two of them.
+  const actions = ACTIONS.filter((action) => !action.power || adminCan(actor, action.power)).slice(0, size === "S" ? 2 : undefined);
   return (
     <div className={cn("grid gap-2", size === "S" ? "grid-cols-1" : "grid-cols-1 @xs:grid-cols-3")} data-no-open="">
       {actions.map(({ key, href, icon: Icon }) => (

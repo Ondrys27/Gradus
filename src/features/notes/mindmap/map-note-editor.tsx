@@ -77,6 +77,15 @@ import {
 import { NodeDialog } from "./node-dialog";
 import { downloadTree, NoteMenu, TEXT_EXPORTS, type NoteMenuGroup, type TextExport } from "./note-menu";
 import { SuggestDialog } from "./suggest-dialog";
+import {
+  loadRemoved,
+  mergeRemoved,
+  removedBranches,
+  restoreBranch,
+  saveRemoved,
+  type RemovedBranch,
+} from "./removed-branches";
+import { RemovedBranchesDialog } from "./removed-dialog";
 
 type Props = {
   note: NoteDetail;
@@ -216,6 +225,10 @@ function LiveMapEditor({
   const mentionText = useMentionText();
   const reduceMotion = useReducedMotionSafe() ?? false;
   const containerRef = useRef<HTMLDivElement>(null);
+  const shortcutKey = useMemo(
+    () => (typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+"),
+    [],
+  );
 
   const [binding] = useState(() => new MapBinding(session.doc));
   const [, rerender] = useReducer((count: number) => count + 1, 0);
@@ -253,10 +266,14 @@ function LiveMapEditor({
   /** One step: the map changes in the shared document (saved by the session) and can be undone. */
   const change = useCallback(
     (next: MapDoc) => {
-      if (readOnly || next === binding.current()) return;
+      const before = binding.current();
+      if (readOnly || next === before) return;
+      // Whatever this takes out is also kept on this device, for after the map is closed.
+      const gone = removedBranches(before, next);
+      if (gone.length > 0) saveRemoved(note.id, mergeRemoved(loadRemoved(note.id), gone, Date.now()));
       binding.change(next);
     },
-    [binding, readOnly],
+    [binding, readOnly, note.id],
   );
 
   const undo = useCallback(() => {
@@ -272,6 +289,22 @@ function LiveMapEditor({
     setEditing(null);
     setSelectedId((id) => (id && findNode(binding.current(), id) ? id : binding.current().root.id));
   }, [binding, readOnly]);
+
+  const [removedOpen, setRemovedOpen] = useState(false);
+  const [removedList, setRemovedList] = useState<RemovedBranch[]>([]);
+  const openRemoved = () => {
+    setRemovedList(loadRemoved(note.id));
+    setRemovedOpen(true);
+  };
+  const restoreRemoved = (item: RemovedBranch) => {
+    const next = restoreBranch(binding.current(), item);
+    if (next !== binding.current()) change(next);
+    const rest = loadRemoved(note.id).filter((x) => !(x.at === item.at && x.branch.id === item.branch.id));
+    saveRemoved(note.id, rest);
+    setRemovedList(rest);
+    setSelectedId(item.branch.id);
+    setRemovedOpen(false);
+  };
 
   // Leaving the note sends its last change right away.
   useEffect(() => {
@@ -739,6 +772,13 @@ function LiveMapEditor({
                     onSelect: () => setConverting(true),
                     testId: "note-to-text",
                   },
+                  {
+                    key: "removed",
+                    label: t("removed.menu"),
+                    icon: <Undo2Icon aria-hidden />,
+                    onSelect: openRemoved,
+                    testId: "note-map-removed-open",
+                  },
                 ],
               },
             ]),
@@ -747,15 +787,25 @@ function LiveMapEditor({
     />
   );
 
-  const editTools = !readOnly && (
-    <>
-      <ToolButton label={t("undo")} onClick={undo} disabled={!binding.canUndo()} testId="note-map-undo">
+  /** Back and forward side by side, always in view (also on a phone), with the shortcut in the hint. */
+  const historyTools = !readOnly && (
+    <div
+      role="group"
+      aria-label={t("history")}
+      data-testid="note-map-history"
+      className="flex shrink-0 items-center rounded-xl border border-line-strong bg-surface/60"
+    >
+      <ToolButton label={t("undo", { key: shortcutKey })} onClick={undo} disabled={!binding.canUndo()} testId="note-map-undo">
         <Undo2Icon aria-hidden />
       </ToolButton>
-      <ToolButton label={t("redo")} onClick={redo} disabled={!binding.canRedo()} testId="note-map-redo">
+      <ToolButton label={t("redo", { key: shortcutKey })} onClick={redo} disabled={!binding.canRedo()} testId="note-map-redo">
         <Redo2Icon aria-hidden />
       </ToolButton>
-      <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line/70" />
+    </div>
+  );
+
+  const editTools = !readOnly && (
+    <>
       <ToolButton label={t("addChild")} onClick={() => add("child", at.id)} testId="note-map-add-child" data-tutorial="note-map-add">
         <CornerDownRightIcon aria-hidden />
       </ToolButton>
@@ -793,16 +843,7 @@ function LiveMapEditor({
           {back}
           <span className="flex-1" />
           <LivePeople snapshot={snapshot} />
-          {!readOnly && (
-            <>
-              <ToolButton label={t("undo")} onClick={undo} disabled={!binding.canUndo()}>
-                <Undo2Icon aria-hidden />
-              </ToolButton>
-              <ToolButton label={t("redo")} onClick={redo} disabled={!binding.canRedo()}>
-                <Redo2Icon aria-hidden />
-              </ToolButton>
-            </>
-          )}
+          {historyTools}
           {menu}
           {actions}
         </div>
@@ -812,6 +853,8 @@ function LiveMapEditor({
           aria-label={t("toolbar")}
           className="sticky top-0 z-10 -mx-2 flex items-center gap-1 rounded-2xl bg-canvas/50 px-1 py-1 backdrop-blur-xl"
         >
+          {historyTools}
+          <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line/70" />
           <div className="flex min-w-0 flex-1 items-center overflow-x-auto">{editTools}</div>
           <LivePeople snapshot={snapshot} />
           {menu}
@@ -923,6 +966,12 @@ function LiveMapEditor({
         existing={countNodes(mapToMindTree(doc))}
         initialFile={importing?.file ?? null}
         onImport={imported}
+      />
+      <RemovedBranchesDialog
+        open={removedOpen}
+        onOpenChange={setRemovedOpen}
+        items={removedList}
+        onRestore={restoreRemoved}
       />
       <ConvertDialog to={converting ? "text" : null} onClose={() => setConverting(false)} onConvert={convert} />
       {!readOnly && <span className="sr-only">{tNotes("editor.label")}</span>}

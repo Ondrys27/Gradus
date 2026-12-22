@@ -55,12 +55,12 @@ import {
 // Work timer of a worker (their own time in the company)
 // ---------------------------------------------------------------------------
 
-function WorkTimer({ tall = false }: { tall?: boolean }) {
+function WorkTimer({ tall = false, compact = false }: { tall?: boolean; compact?: boolean }) {
   const { worker } = useSession();
   if (!worker) return null;
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", tall && "justify-center")}>
-      <WorkTimerCard workerId={worker.id} bare />
+      <WorkTimerCard workerId={worker.id} bare compact={compact} />
     </div>
   );
 }
@@ -68,7 +68,7 @@ function WorkTimer({ tall = false }: { tall?: boolean }) {
 export const workTimerWidget = defineWidget<true>({
   key: "workTimer",
   useData: () => READY,
-  View: ({ size }) => <WorkTimer tall={size === "L"} />,
+  View: ({ size }) => <WorkTimer tall={size === "L"} compact={size !== "L"} />,
   Detail: () => <WorkTimer />,
 });
 
@@ -380,7 +380,7 @@ function ActivityView({ size, data, tone }: WidgetViewProps<ActivityData>) {
 
   return (
     <Stack>
-      <div className="grid min-h-0 flex-1 gap-4 @3xl:grid-cols-2">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 @3xl:grid-cols-2">
         <div className="flex flex-col gap-2">
           {hero("md")}
           {last}

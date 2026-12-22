@@ -185,13 +185,39 @@ export function Hero({
   size?: "lg" | "md";
   className?: string;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  // A long number (a big sum) shrinks until it fits, never below about half: cut-off digits are worse than small ones.
+  useEffect(() => {
+    const el = root.current;
+    const box = el?.firstElementChild as HTMLElement | null;
+    const inner = box?.firstElementChild as HTMLElement | null;
+    if (!el || !box || !inner) return;
+    const fit = () => {
+      const current = Number(el.dataset.fit ?? 1);
+      const natural = inner.getBoundingClientRect().width / current;
+      const available = box.clientWidth;
+      if (natural <= 0 || available <= 0) return;
+      const next = natural > available ? Math.max(0.5, (available / natural) * 0.98) : 1;
+      if (Math.abs(next - current) < 0.01) return;
+      el.dataset.fit = String(next);
+      el.style.setProperty("--fit", String(next));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(inner);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div
+      ref={root}
       className={cn(
         "flex items-baseline gap-1.5 leading-none font-bold tracking-[-0.02em] whitespace-nowrap tabular-nums",
         // Grows with the widget's width, but never so far that the line under
         // it and a chart fall out of a one-row widget on a phone.
-        size === "lg" ? "text-[clamp(26px,11cqi,40px)]" : "text-[clamp(22px,9cqi,30px)]",
+        size === "lg"
+          ? "[font-size:calc(clamp(26px,11cqi,40px)*var(--fit,1))]"
+          : "[font-size:calc(clamp(22px,9cqi,30px)*var(--fit,1))]",
         status === "bad" && "text-pink",
         status === "warn" && "text-gold",
         status === "good" && "text-green",
@@ -200,8 +226,10 @@ export function Hero({
       )}
       data-hero=""
     >
-      <span className="min-w-0 truncate">{children}</span>
-      {unit && <span className="text-[0.42em] font-semibold text-ink-soft">{unit}</span>}
+      <span className="min-w-0 truncate">
+        <span className="inline-block">{children}</span>
+      </span>
+      {unit && <span className="shrink-0 text-[length:max(0.42em,11px)] font-semibold text-ink-soft">{unit}</span>}
     </div>
   );
 }
@@ -688,8 +716,11 @@ export function Empty({
   action?: { label: string; href: string };
   /** The formatted zero: the widget is a count and it is a clean zero. */
   zero?: string;
-  /** No icon, left aligned: the small sizes. */
-  compact?: boolean;
+  /**
+   * No icon, left aligned: the small sizes. `"m"` (see `emptyCompact`) is a
+   * count that has room for its action but not for the hint under it.
+   */
+  compact?: boolean | "m";
 }) {
   if (zero !== undefined) {
     return (
@@ -697,7 +728,7 @@ export function Empty({
         <Hero status="good">{zero}</Hero>
         <Sub>{title}</Sub>
         {hint && !compact && <Sub className="text-xs text-ink-muted">{hint}</Sub>}
-        {action && !compact && <EmptyAction {...action} />}
+        {action && compact !== true && <EmptyAction {...action} />}
       </Stack>
     );
   }
@@ -716,6 +747,11 @@ export function Empty({
       {action && <EmptyAction {...action} />}
     </div>
   );
+}
+
+/** How a count with nothing to count shows itself by size: S bare, M without the hint, L and XL whole. */
+export function emptyCompact(size: WidgetSize): boolean | "m" {
+  return size === "S" ? true : size === "M" ? "m" : false;
 }
 
 function EmptyAction({ label, href }: { label: string; href: string }) {
@@ -780,15 +816,29 @@ export function Figure({
   label,
   value,
   className,
+  adaptive = false,
 }: {
   label: string;
   value: ReactNode;
   className?: string;
+  /** In a widget: label and value side by side while the widget is narrow, stacked from `@md`. */
+  adaptive?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-line px-2 py-3 sm:px-3">
+    <div
+      className={cn(
+        "flex min-w-0 gap-1 rounded-xl border border-line px-2 py-3 sm:px-3",
+        adaptive ? "flex-row items-baseline justify-between gap-3 py-2 @md:flex-col @md:items-stretch @md:py-3" : "flex-col",
+      )}
+    >
       <span className="micro-label truncate">{label}</span>
-      <span className={cn("truncate text-xl font-bold tracking-[-0.02em] text-ink", className)}>
+      <span
+        className={cn(
+          "min-w-0 truncate font-bold tracking-[-0.02em] text-ink tabular-nums",
+          adaptive ? "text-base @md:text-xl" : "text-xl",
+          className,
+        )}
+      >
         {value}
       </span>
     </div>

@@ -111,6 +111,33 @@ function useIdle(enabled: boolean): boolean {
   return idle;
 }
 
+/**
+ * Whether the app has gone to the background of a phone or tablet (touch
+ * device, page hidden) or the page is being closed: there the person is no
+ * longer present, whatever the idle clock says. A hidden tab of a computer
+ * stays present until the 10 minutes run out.
+ */
+function useGone(enabled: boolean): boolean {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    const touchDevice = () => window.matchMedia?.("(pointer: coarse)").matches ?? false;
+    const onVisibility = () => setGone(document.visibilityState === "hidden" && touchDevice());
+    const onHide = () => setGone(true);
+    const onShow = () => setGone(false);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("pageshow", onShow);
+      setGone(false);
+    };
+  }, [enabled]);
+  return gone;
+}
+
 /** The stored moment: now and every minute while the app is in front, and on leaving. */
 function useLastSeenTouch(enabled: boolean) {
   useEffect(() => {
@@ -159,11 +186,14 @@ function useChannels(
   spaces: readonly string[],
   me: string,
   idle: boolean,
+  gone: boolean,
   onChange: () => void,
 ): Record<string, Map<string, PresenceStatus>> {
   const [statuses, setStatuses] = useState<Record<string, Map<string, PresenceStatus>>>({});
   const idleRef = useRef(idle);
   idleRef.current = idle;
+  const goneRef = useRef(gone);
+  goneRef.current = gone;
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const joined = useRef(new Map<string, RealtimeChannel>());
@@ -198,7 +228,7 @@ function useChannels(
             live.add(space);
             channels.set(space, channel);
             const meta: PresenceMeta = { idle: idleRef.current };
-            void channel.track(meta);
+            if (!goneRef.current) void channel.track(meta);
           } else {
             live.delete(space);
             channels.delete(space);
@@ -223,8 +253,12 @@ function useChannels(
   // A change of the idle flag goes to every joined channel at once.
   useEffect(() => {
     const meta: PresenceMeta = { idle };
-    for (const channel of joined.current.values()) void channel.track(meta);
-  }, [idle]);
+    for (const channel of joined.current.values()) {
+      // Gone (closed, or a phone app in the background): leave the channel's presence at once.
+      if (gone) void channel.untrack();
+      else void channel.track(meta);
+    }
+  }, [idle, gone]);
 
   return statuses;
 }
@@ -241,6 +275,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
   const spaces = useMemo(() => channelSpaces(list, user.id), [list, user.id]);
   const inCompany = spaces.length > 0;
   const idle = useIdle(enabled && inCompany);
+  const gone = useGone(enabled && inCompany);
   useLastSeenTouch(enabled && inCompany);
 
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -257,7 +292,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const statuses = useChannels(enabled ? spaces : [], user.id, idle, refreshPeople);
+  const statuses = useChannels(enabled ? spaces : [], user.id, idle, gone, refreshPeople);
   const lookup = useCallback(
     (userId: string) => (enabled ? presenceIn(list, statuses[spaceId], spaceId, userId) : null),
     [enabled, list, statuses, spaceId],

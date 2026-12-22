@@ -2899,8 +2899,19 @@
       "expand": "Rozbalit ({count, plural, one {# skrytý uzel} few {# skryté uzly} many {# skrytého uzlu} other {# skrytých uzlů}})",
       "collapse": "Sbalit",
       "dragBelow": "{count, plural, one {a {formatted} uzel pod ním} few {a {formatted} uzly pod ním} many {a {formatted} uzlu pod ním} other {a {formatted} uzlů pod ním}}",
-      "undo": "Zpět (⌘Z)",
-      "redo": "Vpřed (⌘⇧Z)",
+      "undo": "Zpět ({key}Z)",
+      "redo": "Vpřed ({key}⇧Z)",
+      "history": "Zpět a vpřed",
+      "removed": {
+        "menu": "Obnovit smazané větve…",
+        "title": "Smazané větve",
+        "hint": "Větve, které jsi z mapy odebral(a) za posledních 30 dní. Zůstávají jen v tomto zařízení.",
+        "empty": "Nic smazaného tu není.",
+        "untitled": "Větev bez názvu",
+        "meta": "{count, plural, one {# uzel} few {# uzly} many {# uzlu} other {# uzlů}} · {when}",
+        "restore": "Obnovit",
+        "close": "Zavřít"
+      },
       "addChild": "Přidat podřízený uzel (Tab)",
       "addSibling": "Přidat sourozence (Enter)",
       "editDetails": "Upravit uzel: text, poznámka, odkaz, barva",
@@ -6597,9 +6608,9 @@
       "you": "ty",
       "ownerRole": "Majitel",
       "status": {
-        "active": "Aktivní",
-        "invited": "Pozvaný",
-        "inactive": "Ukončený"
+        "active": "Člen",
+        "invited": "Čeká na přijetí",
+        "inactive": "Odebraný"
       },
       "openTasks": "{count, plural, one {{shown} otevřený úkol} few {{shown} otevřené úkoly} many {{shown} otevřeného úkolu} other {{shown} otevřených úkolů}}",
       "openDeals": "{count, plural, one {{shown} otevřený obchod} few {{shown} otevřené obchody} many {{shown} otevřeného obchodu} other {{shown} otevřených obchodů}}",

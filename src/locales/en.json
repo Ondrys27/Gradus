@@ -2899,8 +2899,19 @@
       "expand": "Expand ({count, plural, one {# hidden node} other {# hidden nodes}})",
       "collapse": "Collapse",
       "dragBelow": "{count, plural, one {and {formatted} node below} other {and {formatted} nodes below}}",
-      "undo": "Undo (⌘Z)",
-      "redo": "Redo (⌘⇧Z)",
+      "undo": "Undo ({key}Z)",
+      "redo": "Redo ({key}⇧Z)",
+      "history": "Undo and redo",
+      "removed": {
+        "menu": "Restore deleted branches…",
+        "title": "Deleted branches",
+        "hint": "Branches you took out of this map in the last 30 days. They are kept on this device only.",
+        "empty": "Nothing deleted here.",
+        "untitled": "Untitled branch",
+        "meta": "{count, plural, one {# node} other {# nodes}} · {when}",
+        "restore": "Restore",
+        "close": "Close"
+      },
       "addChild": "Add a child node (Tab)",
       "addSibling": "Add a sibling (Enter)",
       "editDetails": "Edit node: text, note, link, colour",
@@ -6597,9 +6608,9 @@
       "you": "you",
       "ownerRole": "Owner",
       "status": {
-        "active": "Active",
-        "invited": "Invited",
-        "inactive": "Ended"
+        "active": "Member",
+        "invited": "Waiting to accept",
+        "inactive": "Removed"
       },
       "openTasks": "{count, plural, one {{shown} open task} other {{shown} open tasks}}",
       "openDeals": "{count, plural, one {{shown} open deal} other {{shown} open deals}}",

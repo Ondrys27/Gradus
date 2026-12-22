@@ -203,7 +203,7 @@ function Part({
 }) {
   const settings = useFormatSettings();
   return (
-    <section className={cn("flex min-h-0 flex-col gap-1", className)}>
+    <section className={cn("flex min-h-0 min-w-0 flex-col gap-1", className)}>
       <h3 className="flex items-center gap-1.5">
         <Icon aria-hidden className={cn("size-3.5 shrink-0", toneText[tone])} />
         <span className="micro-label truncate">{title}</span>
@@ -359,20 +359,37 @@ function TodayXL({ overview, tone }: { overview: Overview; tone: Tone }) {
   if (nothing) return <TodayEmpty compact={false} />;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="grid min-h-0 flex-1 gap-x-6 gap-y-3 overflow-hidden @3xl:grid-cols-2">
-        <Part icon={CircleCheckIcon} title={t("tasks")} count={overview.counts.tasks} tone={tone}>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 overflow-hidden @3xl:grid-cols-2">
+        <Part
+          icon={CircleCheckIcon}
+          title={t("tasks")}
+          count={overview.counts.tasks}
+          tone={tone}
+          // Narrow (a phone): three rows fit under the heading, five need the width of two columns.
+          className="[&_ul>li:nth-child(n+4)]:hidden @3xl:[&_ul>li:nth-child(n+4)]:flex"
+        >
           {taskRows.length > 0 ? (
             <TaskRows tasks={taskRows} onTick={tick} failed={failed} dialog={gateDialog} />
           ) : (
             <Sub>{t("emptyTitle")}</Sub>
           )}
-          {hidden > 0 && (
-            <Link
-              href="/app/milniky"
-              className="self-start text-xs font-medium text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40"
-            >
-              {t("moreTasks", { count: hidden, formatted: formatNumber(hidden, {}, settings) })}
-            </Link>
+          {[
+            { count: hidden + Math.max(0, taskRows.filter((task) => task.status !== "done").length - 3), show: "@3xl:hidden" },
+            { count: hidden, show: "hidden @3xl:block" },
+          ].map(
+            ({ count, show }) =>
+              count > 0 && (
+                <Link
+                  key={show}
+                  href="/app/milniky"
+                  className={cn(
+                    "self-start text-xs font-medium text-violet outline-none hover:underline focus-visible:ring-3 focus-visible:ring-violet/40",
+                    show,
+                  )}
+                >
+                  {t("moreTasks", { count, formatted: formatNumber(count, {}, settings) })}
+                </Link>
+              ),
           )}
         </Part>
         <div className="hidden min-h-0 flex-col gap-3 overflow-hidden @3xl:flex">

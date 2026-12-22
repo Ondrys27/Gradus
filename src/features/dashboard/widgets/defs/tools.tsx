@@ -311,7 +311,7 @@ function QuickActions({ size, settings }: { size: WidgetSize; settings: WidgetSe
                 !iconsOnly && size === "S" && "min-h-11 flex-col justify-center gap-0.5 px-1 py-1",
                 !iconsOnly &&
                   size === "M" &&
-                  "min-h-11 flex-col justify-center gap-1 px-1.5 py-2 @md:flex-row @md:gap-2 @md:px-3 @md:py-0",
+                  "min-h-11 flex-col justify-center gap-1 px-1.5 py-1.5",
                 !iconsOnly && size !== "S" && size !== "M" && "min-h-11 gap-2 px-3",
               )}
             >
@@ -328,8 +328,7 @@ function QuickActions({ size, settings }: { size: WidgetSize; settings: WidgetSe
                     // Two lines, so "Nový kontakt" is never "Nový…" (31.2).
                     "line-clamp-2 min-w-0 text-center leading-tight break-words",
                     size === "S" ? "text-[10px]" : "text-xs",
-                    size === "M" && "@md:line-clamp-1 @md:text-left",
-                  )}
+                                      )}
                 >
                   {t(`actions.${key}`)}
                 </span>
