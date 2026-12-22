@@ -206,7 +206,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 36.3 | builder | 2026-12-21 Pipeline má tlačítko Ceníky s přehledem a editorem ceníků jako tabulka v Excelu (vkládání ze schránky, import a export, přesun a duplikace položek), novým právem pracovníků Ceníky a operacemi pro Gradyho i konektor.
 - [x] 36.4 | architect | env: RESEND_API_KEY · 2026-12-22 Nabídky v Pipeline: editor z ceníků, PDF, odeslání e-mailem s odkazem na klientskou stránku s přijetím, verze a nástroje pro Gradyho i konektor.
 - [x] 36.5 | architect | 2026-12-22 Návrh víc vlastních firem v docs/vic-firem.md (zastaveno v kroku 1, protože by měnil kontrolu majitele v RLS všech firem) a přepínač firem v horní liště a v menu profilu se zkratkou ⌘⇧F, vlastními a cizími firmami zvlášť a pojmenováním nepojmenované firmy.
-- [ ] 36.6 | architect |
+- [x] 36.6 | architect | 2026-12-22 Pohled „Všechny firmy“ v přepínači firem: Přehled, Úkoly, Kalendář a upozornění ze všech firem se štítkem a filtrem Firmy (každá firma čtená s vlastními právy), ostatní sekce nabídnou výběr firmy a Grady odpovídá jen na čtení a před akcí se zeptá na firmu.
 - [ ] 36.7 | builder |
 - [ ] 36.8 | builder |
 - [ ] 36.9 | designer |
