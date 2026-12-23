@@ -11,6 +11,7 @@ import { ADMIN_PATH } from "../../access";
 import { ADMIN_FORMAT_SETTINGS } from "../../format-metric";
 import { adminCan, parseAdminLevel, parseAdminRole, type AdminActor } from "../../roles";
 import type { AdminContext } from "../../server/guard";
+import { markIssuesReported, trackHealthIssues } from "../../server/health-issues";
 import { composeDigest, type Translate } from "../compose";
 import { hasNews, type DigestFacts } from "../facts";
 import { digestPrefsOf, digestSendAt, digestZone, type DigestPrefs } from "../schedule";
@@ -156,13 +157,37 @@ async function deliver(
   return outcome;
 }
 
+/**
+ * The problems of System health as the summary says them (36.8): new ones and
+ * ones due again, with since when; ones said this week only counted, snoozed
+ * ones left out. Remembered unless `readOnly`.
+ */
+async function withTrackedHealth(
+  facts: DigestFacts,
+  nowMs: number,
+  readOnly: boolean,
+): Promise<{ facts: DigestFacts; reported: string[] }> {
+  try {
+    const plan = await trackHealthIssues(facts.health, { nowMs, readOnly });
+    return {
+      facts: { ...facts, health: plan.report, healthQuiet: plan.quiet.length },
+      reported: plan.report.map((issue) => issue.id),
+    };
+  } catch (error) {
+    // Better the full list every day than none: the memory failing must not hide a problem.
+    console.error("[admin-digest] health tracking failed", error instanceof Error ? error.message : "unknown");
+    return { facts, reported: [] };
+  }
+}
+
 /** The cron job: yesterday's summary to every administrator who wants it. */
 export async function runAdminDigest(now: Date = new Date()): Promise<DigestRun> {
   const day = shiftDay(metricsToday(now), -1);
   const run: DigestRun = { day, scheduled: 0, sent: 0, skipped: 0, failed: 0 };
   const recipients = (await loadRecipients()).filter((recipient) => recipient.prefs.enabled);
   if (!recipients.length) return run;
-  const [facts, origin] = await Promise.all([loadDigestFacts(day, ownerContext()), siteOrigin()]);
+  const [loaded, origin] = await Promise.all([loadDigestFacts(day, ownerContext()), siteOrigin()]);
+  const { facts, reported } = await withTrackedHealth(loaded, now.getTime(), false);
   for (const recipient of recipients) {
     try {
       run[await deliver(recipient, facts, origin, { preview: false, nowMs: now.getTime() })] += 1;
@@ -171,6 +196,8 @@ export async function runAdminDigest(now: Date = new Date()): Promise<DigestRun>
       console.error("[admin-digest] failed", error instanceof Error ? error.message : "unknown");
     }
   }
+  // Only what really went out counts as said (a week of quiet starts from here).
+  if (run.sent + run.scheduled > 0) await markIssuesReported(reported, now.getTime());
   return run;
 }
 
@@ -179,7 +206,9 @@ export async function sendDigestPreview(context: AdminContext, now: Date = new D
   const [recipient] = await loadRecipients(context.userId);
   if (!recipient) return false;
   const day = shiftDay(metricsToday(now), -1);
-  const [facts, origin] = await Promise.all([loadDigestFacts(day, ownerContext()), siteOrigin()]);
+  const [loaded, origin] = await Promise.all([loadDigestFacts(day, ownerContext()), siteOrigin()]);
+  // A preview says what the real one would, and changes nothing.
+  const { facts } = await withTrackedHealth(loaded, now.getTime(), true);
   const outcome = await deliver(recipient, facts, origin, { preview: true, nowMs: now.getTime() });
   return outcome === "sent";
 }

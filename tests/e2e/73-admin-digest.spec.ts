@@ -94,7 +94,8 @@ test("73 · admin digest: own settings are saved, the preview arrives without mo
     )
     .toBe(1);
   expect(mail[0]!.kind).toBe("admin_digest");
-  expect(mail[0]!.subject).toMatch(/^Gradus včera · /);
+  // 36.8: the subject says the state, "all fine" or "N things need attention".
+  expect(mail[0]!.subject).toMatch(/^Gradus: (vše v pořádku|\d+ věc)/);
   expect(mail[0]!.text).toContain(text(L, "email.adminDigest.people.title"));
   expect(mail[0]!.text).not.toContain(text(L, "email.adminDigest.money.title"));
   expect(mail[0]!.text).toContain("/admin");

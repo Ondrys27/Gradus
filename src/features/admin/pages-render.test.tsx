@@ -61,6 +61,7 @@ vi.mock("@/features/admin/ui/admins-controls", (load) => stubClientModule(load))
 vi.mock("@/features/admin/ui/copy-id", (load) => stubClientModule(load));
 vi.mock("@/features/admin/ui/error-alerts-form", (load) => stubClientModule(load));
 vi.mock("@/features/admin/ui/error-log-controls", (load) => stubClientModule(load));
+vi.mock("@/features/admin/ui/health-issue-controls", (load) => stubClientModule(load));
 vi.mock("@/features/admin/ui/anchor-highlight", (load) => stubClientModule(load));
 vi.mock("@/components/layout/motion-sync", (load) => stubClientModule(load));
 vi.mock("@/components/layout/app-start", (load) => stubClientModule(load));

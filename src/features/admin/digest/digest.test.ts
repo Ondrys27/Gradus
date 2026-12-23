@@ -1,9 +1,13 @@
 import { createTranslator } from "next-intl";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import cs from "@/locales/cs.json";
 import en from "@/locales/en.json";
 import { ADMIN_FORMAT_SETTINGS } from "../format-metric";
 import { composeDigest, type Translate } from "./compose";
+import { ENV_CHECKS } from "../env-health";
+import { describeIssue, planIssueReports } from "../health-issues";
 import { attentionOf, hasNews, type DigestFacts } from "./facts";
 import { digestPrefsOf, digestSendAt, digestZone } from "./schedule";
 
@@ -31,11 +35,22 @@ const limited = { money: false };
 describe("attentionOf", () => {
   it("puts a failing system first, then new errors", () => {
     const day = facts({
-      health: [{ key: "rates", status: "warn" }, { key: "cron", status: "bad" }],
+      health: [
+        { id: "rates", area: "rates", status: "warn", name: "rates", since: null },
+        { id: "cron:exchange-rates", area: "cron", status: "bad", name: "exchange-rates", since: null },
+      ],
       errors: { newGroups: 2, occurrences: 9, top: [{ code: "GR-ABC123", message: "TypeError", occurrences: 7 }], resolved: 0 },
     });
-    expect(attentionOf(day, full)).toEqual({ kind: "health", key: "cron" });
-    expect(attentionOf({ ...day, health: [] }, full)).toEqual({ kind: "newErrors", count: 2, code: "GR-ABC123" });
+    const first = attentionOf(day, full);
+    expect(first.kind).toBe("issues");
+    if (first.kind === "issues") {
+      expect(first.items.map((item) => item.kind)).toEqual(["health", "health", "newErrors"]);
+      expect(first.items[0]).toMatchObject({ issue: { id: "cron:exchange-rates" } });
+    }
+    expect(attentionOf({ ...day, health: [] }, full)).toEqual({
+      kind: "issues",
+      items: [{ kind: "newErrors", count: 2, code: "GR-ABC123" }],
+    });
   });
 
   it("picks the largest change of the day, never a money reason for a limited admin", () => {
@@ -48,7 +63,7 @@ describe("attentionOf", () => {
     expect(attentionOf(ai, full).kind).toBe("aiCost");
     expect(attentionOf(ai, limited)).toEqual({ kind: "calm" });
     const cancelled = facts({ money: { ...facts().money, cancelled: 2 } });
-    expect(attentionOf(cancelled, full)).toEqual({ kind: "cancelled", count: 2 });
+    expect(attentionOf(cancelled, full)).toEqual({ kind: "issues", items: [{ kind: "cancelled", count: 2 }] });
     expect(attentionOf(cancelled, limited)).toEqual({ kind: "calm" });
   });
 
@@ -66,7 +81,7 @@ describe("composeDigest", () => {
   it("is a short all-is-well e-mail with the numbers on a calm day", () => {
     const mail = composeDigest({ facts: facts(), audience: full, t: tCs, settings: ADMIN_FORMAT_SETTINGS, ...urls });
     expect(mail.calm).toBe(true);
-    expect(mail.subject).toBe("Gradus včera · 25. 11. 2026 · vše v pořádku");
+    expect(mail.subject).toBe("Gradus: vše v pořádku");
     expect(mail.text).toContain("Vše v pořádku");
     // Intl writes a no-break space before % and the currency.
     expect(mail.text).toMatch(/Noví uživatelé: 4 · stejně jako den předtím · \+1 \(\+33\s%\) proti minulému týdnu/);
@@ -121,7 +136,7 @@ describe("composeDigest", () => {
           resolved: 1,
         },
         waiting: { errors: 5, reports: 1, payouts: 2, draft: 1 },
-        health: [{ key: "stripe", status: "bad" }],
+        health: [{ id: "stripe", area: "stripe", status: "bad", name: "stripe", since: null }],
       }),
       audience: full,
       t: tEn,
@@ -129,12 +144,103 @@ describe("composeDigest", () => {
       ...urls,
     });
     expect(mail.calm).toBe(false);
-    expect(mail.text).toContain("Something is failing: Stripe webhook.");
+    expect(mail.subject).toBe("Gradus: 2 things need attention");
+    expect(mail.text).toContain("2 things need attention: The Stripe webhook reports errors; 2 new errors");
+    expect(mail.text).toContain("Any administrator can take a look.");
     expect(mail.text).toContain("GR-ABC123 · TypeError: <b>x</b> · 8×");
     expect(mail.html).toContain("TypeError: &#60;b&#62;x&#60;/b&#62;");
     expect(mail.text).toContain("Errors to triage: 5");
     expect(mail.text).toContain("Commission payouts to approve or pay: 2");
     expect(mail.text).toContain("Stripe is in test mode");
+  });
+});
+
+describe("health problems in the summary (36.8)", () => {
+  const urls = { adminUrl: "https://www.gradusgo.com/admin", settingsUrl: "https://www.gradusgo.com/admin/upozorneni" };
+  const encryption = {
+    id: "env:INTEGRATIONS_ENCRYPTION_KEY",
+    area: "env" as const,
+    status: "bad" as const,
+    name: "INTEGRATIONS_ENCRYPTION_KEY",
+    purpose: "encryption",
+    state: "missing" as const,
+  };
+
+  it("names the variable, what does not work, who and how, and since when", () => {
+    const day = facts({ health: [{ ...encryption, since: "2026-12-04T05:00:00.000Z" }] });
+    const mail = composeDigest({ facts: day, audience: limited, t: tCs, settings: ADMIN_FORMAT_SETTINGS, ...urls });
+    expect(mail.subject).toBe("Gradus: 1 věc potřebuje pozornost");
+    expect(mail.text).toContain("Chybí proměnná INTEGRATIONS_ENCRYPTION_KEY.");
+    expect(mail.text).toContain("Bez INTEGRATIONS_ENCRYPTION_KEY nejde připojit kalendář Google");
+    expect(mail.text).toContain("majitel aplikace");
+    expect(mail.text).toContain("Settings → Environment Variables");
+    expect(mail.text).toContain("Trvá od 4. 12. 2026.");
+    expect(mail.text).not.toContain("proměnné prostředí selhává");
+    expect(mail.html).toContain('href="https://vercel.com/dashboard"');
+  });
+
+  it("only counts a problem it has said this week", () => {
+    const mail = composeDigest({
+      facts: facts({ health: [], healthQuiet: 2 }),
+      audience: limited,
+      t: tCs,
+      settings: ADMIN_FORMAT_SETTINGS,
+      ...urls,
+    });
+    expect(mail.subject).toBe("Gradus: vše v pořádku");
+    expect(mail.text).toContain("2 problémy už známe");
+  });
+
+  it("says a new problem at once, daily for a week with since, then once a week, never a snoozed one", () => {
+    const day = 86_400_000;
+    const now = Date.parse("2026-12-23T05:00:00Z");
+    const ago = (days: number) => new Date(now - days * day).toISOString();
+    const row = (id: string, firstDaysAgo: number, reportedDaysAgo: number | null, snoozedUntil: string | null = null) => ({
+      id,
+      first_seen_at: ago(firstDaysAgo),
+      last_reported_at: reportedDaysAgo === null ? null : ago(reportedDaysAgo),
+      snoozed_until: snoozedUntil,
+    });
+    const issue = (id: string) => ({ id, area: "cron" as const, status: "warn" as const, name: id });
+    const plan = planIssueReports(
+      [issue("new"), issue("young"), issue("oldToday"), issue("oldQuiet"), issue("snoozed")],
+      [
+        row("young", 3, 1),
+        row("oldToday", 19, 7),
+        row("oldQuiet", 19, 1),
+        row("snoozed", 19, 7, new Date(now + 3 * day).toISOString()),
+        row("gone", 2, 1),
+      ],
+      now,
+    );
+    expect(plan.report.map((r) => r.id)).toEqual(["new", "young", "oldToday"]);
+    expect(plan.report[0]!.since).toBeNull();
+    expect(plan.report[1]!.since).toBe(ago(3));
+    expect(plan.quiet.map((r) => r.id)).toEqual(["oldQuiet"]);
+    expect(plan.snoozed.map((r) => r.id)).toEqual(["snoozed"]);
+    expect(plan.fresh).toEqual(["new"]);
+    expect(plan.resolved).toEqual(["gone"]);
+    // A snooze that ran out brings the problem back.
+    const back = planIssueReports([issue("snoozed")], [row("snoozed", 19, 7, ago(1))], now);
+    expect(back.report.map((r) => r.id)).toEqual(["snoozed"]);
+  });
+
+  it("every required variable and job has a text in both languages", () => {
+    for (const t of [tCs, tEn]) {
+      for (const check of ENV_CHECKS.filter((check) => check.required)) {
+        const text = describeIssue(
+          { id: `env:${check.name}`, area: "env", status: "bad", name: check.name, purpose: check.purpose },
+          t,
+          "/admin",
+        );
+        expect(text.impact).toContain(check.name);
+      }
+      for (const area of ["cron", "email", "stripe", "rates"] as const) {
+        const text = describeIssue({ id: area, area, status: "warn", name: "x" }, t, "https://x/admin");
+        expect(text.href).toMatch(/^https:\/\/x\/admin\//);
+        expect(text.title.length).toBeGreaterThan(5);
+      }
+    }
   });
 });
 
