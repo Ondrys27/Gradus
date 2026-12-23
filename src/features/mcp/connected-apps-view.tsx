@@ -4,9 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   BookOpenIcon,
-  CheckIcon,
   ChevronDownIcon,
-  CopyIcon,
   PencilLineIcon,
   PlugIcon,
   RotateCcwIcon,
@@ -15,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormAlert } from "@/components/ui/form-alert";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { ChoiceTile, SettingsPage, SettingsSection } from "@/features/settings/ui";
@@ -23,10 +20,13 @@ import { APP_NAME } from "@/lib/constants";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
-import { ConnectSteps } from "./connect-steps";
+import { lastUsedAt } from "./connect-nudge";
+import { AddressCopy, ConnectSteps, OpenClaudeButton } from "./connect-steps";
 import { MCP_LEVELS, type McpLevel } from "./levels";
+import { ClaudeLinkIllustration } from "./link-illustration";
 import {
   McpActionError,
+  useClaudeConnection,
   useConnectedAppCalls,
   useConnectedAppCounts,
   useConnectedApps,
@@ -42,7 +42,8 @@ import {
 const LEVEL_ICONS = { read: BookOpenIcon, write: PencilLineIcon, full: ShieldAlertIcon } as const;
 
 /**
- * Settings → Integrations (28.8): the address of the Gradus MCP server, how
+ * Settings → Connected apps (28.8, 36.9): the state of the connection first
+ * (connected / not, last use), then the address of the Gradus MCP server, how
  * to add it to Claude, the connected apps (level, companies, when, how many
  * actions, their history, Disconnect) and the trash of what Grady and the
  * apps deleted.
@@ -54,6 +55,7 @@ export function ConnectedAppsView({ serverUrl }: { serverUrl: string }) {
       title={t("groups.integrations.title")}
       description={t("groups.integrations.description", { appName: APP_NAME })}
     >
+      <ConnectionStatus />
       <ServerAddress serverUrl={serverUrl} />
       <ConnectSteps serverUrl={serverUrl} />
       <Apps />
@@ -62,42 +64,64 @@ export function ConnectedAppsView({ serverUrl }: { serverUrl: string }) {
   );
 }
 
+/** Connected or not, with the last use; "Open Claude" while nothing is connected. */
+function ConnectionStatus() {
+  const t = useTranslations("mcp.status");
+  const locale = useLocale();
+  const connection = useClaudeConnection();
+  const data = connection.data;
+  const connected = (data?.active.length ?? 0) > 0;
+  const used = data ? lastUsedAt(data) : null;
+  return (
+    <SettingsSection id="settings-mcp-status" title={t("title")}>
+      <div
+        data-testid="mcp-status"
+        data-state={data ? (connected ? "connected" : "disconnected") : "loading"}
+        className="flex flex-col gap-4 rounded-2xl border border-line bg-canvas-deep/60 p-4 py-4 first:pt-4 sm:flex-row sm:items-center sm:gap-6"
+      >
+        <ClaudeLinkIllustration connected={connected} size="sm" className="shrink-0 self-center sm:w-56" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          {connection.isPending ? (
+            <Skeleton className="h-5 w-40" />
+          ) : (
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <span
+                aria-hidden
+                className={cn("size-2 rounded-full", connected ? "bg-green shadow-glow" : "bg-line-strong")}
+              />
+              {connected ? t("connected") : t("disconnected")}
+            </p>
+          )}
+          <p className="text-sm text-ink-soft">
+            {connected
+              ? t("lastUsed", {
+                  used: used
+                    ? formatRelativeTime(new Date(used), new Date(), locale)
+                    : t("neverUsed"),
+                  count: data?.active.length ?? 0,
+                })
+              : t("hint")}
+          </p>
+          {!connected && !connection.isPending && (
+            <div className="mt-2">
+              <OpenClaudeButton where="settings" size="sm" />
+            </div>
+          )}
+        </div>
+      </div>
+    </SettingsSection>
+  );
+}
+
 function ServerAddress({ serverUrl }: { serverUrl: string }) {
   const t = useTranslations("mcp.settings");
-  const [copied, setCopied] = useState(false);
   return (
     <SettingsSection
       id="settings-mcp-address"
       title={t("addressTitle")}
       description={t("addressHint", { appName: APP_NAME })}
     >
-      <div className="flex flex-col gap-2 py-4 first:pt-0 sm:flex-row">
-        <Input
-          readOnly
-          data-tutorial="apps-server-address"
-          value={serverUrl}
-          aria-label={t("addressTitle")}
-          className="font-mono text-sm"
-          onFocus={(event) => event.target.select()}
-        />
-        <Button
-          variant="secondary"
-          data-tutorial="apps-copy-address"
-          onClick={() => {
-            void navigator.clipboard?.writeText(serverUrl).then(() => {
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 2000);
-            });
-          }}
-        >
-          {copied ? (
-            <CheckIcon aria-hidden data-icon="inline-start" />
-          ) : (
-            <CopyIcon aria-hidden data-icon="inline-start" />
-          )}
-          {copied ? t("copied") : t("copy")}
-        </Button>
-      </div>
+      <AddressCopy serverUrl={serverUrl} className="py-4 first:pt-0" />
     </SettingsSection>
   );
 }

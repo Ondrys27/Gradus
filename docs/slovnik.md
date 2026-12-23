@@ -30,6 +30,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Seznam zájemců před spuštěním (`waitlist`) | **čekací listina** | **waitlist** | waiting list, pořadník, lead |
 | Odkud člověk přišel (34.3) | **zdroj** (kanál: Instagram, Google…); první návštěva = **první dotek** jen v administraci | **source**; **first touch** | atribuce, attribution, referrer (na obrazovce) |
 | Odkaz z generátoru marketingu (`tracked_links`) | **odkaz** (s UTM), **krátký odkaz** | **link**, **short link** | tracking link, trackovací odkaz |
+| Claude pracující s účtem přes MCP | **propojit s Claudem**, **propojená aplikace**, sekce **Propojené aplikace** (Nastavení), stav **Propojeno** / **Nepropojeno**, **Odpojit** | **connect with Claude**, **connected app**, **Connected apps**, **Connected** / **Not connected**, **Disconnect** | integrace, integration, připojit, konektor, MCP (na obrazovce) |
 | Původ záznamu (`created_via`) | **přes Gradyho**, **přes Claude** (název připojené aplikace); filtr **Vytvořeno AI** | **through Grady**, **through Claude**; **Made by AI** | MCP, konektor (na obrazovce), via |
 | E-maily o úkolech (Nastavení) | **Oznámení**: **hned** · **denní souhrn** · **vypnuto** | **Notifications**: **at once** · **daily digest** · **off** | notifikace, digest |
 | Kdo na úkolu milníku pracuje (`tasks.assignee_id`, 34.1) | **řešitel**, „řeší“, **přiřadit** | „works on it“, **give to** | odpovědná osoba, vykonavatel, owner |

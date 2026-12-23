@@ -43,6 +43,8 @@ for (const journey of journeys) {
       // The @username step (34.4): prefilled with the name the database picked; Continue keeps it.
       await expect(wizard.locator("#onboarding-username")).toHaveValue(/^[a-z0-9._]{3,20}$/);
       await wizard.getByRole("button", { name: exact(locale, "onboarding.actions.next") }).click();
+      // Connecting Claude (36.9) is offered right away and passed with "Not now".
+      await wizard.getByRole("button", { name: exact(locale, "onboarding.claude.later") }).click();
       await wizard.getByRole("radio", { name: new RegExp(t(`onboarding.mode.${mode}.title`)) }).click();
       await wizard.getByRole("radio", { name: t(`onboarding.industry.industries.${industry}.label`) }).click();
       await wizard.getByRole("button", { name: exact(locale, "onboarding.actions.next") }).click();
