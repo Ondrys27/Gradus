@@ -136,10 +136,9 @@ test("15 · wizard: Back button and browser Back, reload in the middle, nothing 
   await expect(
     wizard.getByRole("radio", { name: new RegExp(t("onboarding.mode.tool.title")) }),
   ).toHaveAttribute("aria-checked", "true");
+  // The mode's entry came from the typed-in address, so Back replaces it with Claude's step.
   await back.click();
   await at(page, "claude");
-  await page.goForward();
-  await at(page, "rezim");
 
   // And forward again to the end.
   await page.goForward();
@@ -194,7 +193,7 @@ test("15 · wizard: Back button and browser Back, reload in the middle, nothing 
     .filter((e) => e.event === "onboarding_step_completed")
     .map((e) => (e.props as { step: string }).step)
     .sort();
-  expect(completed).toEqual(["contact", "industry", "milestone", "mode", "region", "username", "welcome"]);
+  expect(completed).toEqual(["claude", "contact", "industry", "milestone", "mode", "region", "username", "welcome"]);
   const backs = events.filter((e) => e.event === "onboarding_step_back").map((e) => e.props);
   expect(backs).toContainEqual({ step: "closing", to: "contact", via: "button" });
   expect(backs).toContainEqual({ step: "contact", to: "milestone", via: "browser" });

@@ -11,7 +11,7 @@ import {
   PlusIcon,
   SettingsIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/features/finance/segmented";
 import { SettingsSection } from "@/features/settings/ui";
@@ -146,17 +146,17 @@ export function OpenClaudeButton({
 }) {
   const t = useTranslations("mcp.guide");
   return (
-    <Button
-      variant={variant}
-      size={size}
+    <a
+      href={CLAUDE_CONNECTORS_URL}
+      target="_blank"
+      rel="noopener"
       autoFocus={autoFocus}
-      className={className}
+      className={buttonVariants({ variant, size, className })}
       onClick={() => track("claude_connect_nudge", { where, action: "opened" })}
-      render={<a href={CLAUDE_CONNECTORS_URL} target="_blank" rel="noopener" />}
     >
       {t("open")}
       <ExternalLinkIcon aria-hidden data-icon="inline-end" />
-    </Button>
+    </a>
   );
 }
 

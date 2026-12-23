@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useProfile, useSession } from "@/features/account/queries";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { OpenClaudeButton } from "@/features/mcp/connect-steps";
@@ -101,13 +101,12 @@ export function ClaudeConnectCard() {
               <p className="text-sm text-ink-soft">{t("description", { appName: APP_NAME })}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <OpenClaudeButton where="dashboard" size="sm" />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  render={<Link href={settingsGroupPath("integrations")} />}
+                <Link
+                  href={settingsGroupPath("integrations")}
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
                 >
                   {t("how")}
-                </Button>
+                </Link>
               </div>
             </div>
             <button
