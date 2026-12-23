@@ -95,4 +95,8 @@ test("93 · contacts: assign rows to a worker who sees only their own", async ({
   await openApp(page, `/app/firma?worker=${worker.id}&wtab=rights`);
   const contacts = page.getByTestId("worker-dashboard").locator('[data-rights-section="contacts"]');
   await expect(contacts).toHaveAttribute("data-rights-mode", "selected");
+  // Leave the app before the accounts are removed: the page's first presence
+  // touch lands after mount, and against an already deleted account it is a
+  // foreign-key 409 in the console.
+  await page.goto("about:blank");
 });

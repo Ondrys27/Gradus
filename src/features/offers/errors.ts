@@ -10,6 +10,7 @@ export const OFFER_ERROR_CODES = [
   "dealNotFound",
   "offerNotFound",
   "offerNotDraft",
+  "offerNumbered",
   "offerDecided",
   "offerSuperseded",
   "offerExpired",
@@ -36,6 +37,7 @@ export class OfferError extends Error {
 /** Database messages and the codes they stand for; the first match wins. */
 const DATABASE_ERRORS: [string, OfferErrorCode][] = [
   ["offer_not_found", "offerNotFound"],
+  ["offer_numbered", "offerNumbered"],
   ["offer_sent", "offerNotDraft"],
   ["offerNotDraft", "offerNotDraft"],
   ["offer_decided", "offerDecided"],

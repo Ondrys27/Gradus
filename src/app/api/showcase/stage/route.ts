@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { ACTIVE_SPACE_COOKIE } from "@/features/account/space-cookie";
+import { ACTIVE_SPACE_COOKIE, SPACE_VIEW_COOKIE } from "@/features/account/space-cookie";
 import { stagePresenter } from "@/features/tutorial/showcase/access";
 import { parseShowcaseParams } from "@/features/tutorial/showcase/params";
 import { loadShowcaseAccess } from "@/features/tutorial/showcase/server/settings";
@@ -55,8 +55,9 @@ export const POST = instrumentRoute("api.showcase.stage", async (request: Reques
     return NextResponse.json({ error: "failed" }, { status: 500 });
   }
   const store = await cookies();
-  // The stage's own space and the scenario's language.
+  // The stage's own space (never "All companies" of the presenter) and the scenario's language.
   store.delete(ACTIVE_SPACE_COOKIE);
+  store.delete(SPACE_VIEW_COOKIE);
   store.set(LOCALE_COOKIE, params.locale, {
     path: "/",
     maxAge: LOCALE_COOKIE_MAX_AGE,

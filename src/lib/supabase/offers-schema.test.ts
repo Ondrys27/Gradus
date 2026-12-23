@@ -399,6 +399,64 @@ describe("an offer of a deal", () => {
     ).rejects.toThrow(/offer_expired/);
   });
 
+  it("numbers have no gaps: a numbered first draft stays, numbers never repeat", async () => {
+    const make = (title: string) =>
+      as(
+        owner,
+        () => one<{ id: string }>(`insert into offers (user_id, deal_id, title) values ($1, $2, $3) returning id`, [owner, dealId, title]),
+        owner,
+      );
+    const plain = await make("Bez čísla");
+    const numbered = await make("S číslem");
+    const [first, second] = await Promise.all([
+      as(owner, () => one<{ n: string }>(`select offer_assign_number($1) as n`, [numbered.id]), owner),
+      as(owner, () => one<{ n: string }>(`select offer_assign_number($1) as n`, [numbered.id]), owner),
+    ]);
+    // Asked twice, the offer keeps one number.
+    expect(first.n).toBe(second.n);
+    await as(
+      owner,
+      async () => {
+        // A draft whose e-mail never left keeps its number; an unnumbered draft goes.
+        await expect(db.query(`delete from offers where id = $1`, [numbered.id])).rejects.toThrow(/offer_numbered/);
+        expect((await db.query(`delete from offers where id = $1`, [plain.id])).affectedRows).toBe(1);
+      },
+      owner,
+    );
+    const { duplicates } = await one<{ duplicates: number }>(
+      `select count(*)::int as duplicates from (
+         select number from offers where user_id = $1 and number is not null and id = root_id
+         group by number having count(*) > 1) d`,
+      [owner],
+    );
+    expect(duplicates).toBe(0);
+    await expect(
+      db.query(`update offers set number = $2 where id = (select id from offers where user_id = $1 and number is null and id = root_id limit 1)`, [owner, first.n]),
+    ).rejects.toThrow();
+  });
+
+  it("deleting a whole deal still takes its numbered offers along", async () => {
+    const stageId = (
+      await one<{ id: string }>(
+        `select id from pipeline_stages where user_id = $1 and not is_won and not is_lost order by position limit 1`,
+        [owner],
+      )
+    ).id;
+    const deal = await one<{ id: string }>(
+      `insert into deals (user_id, stage_id, title, created_by) values ($1, $2, 'Smazat celé', $1) returning id`,
+      [owner, stageId],
+    );
+    const offer = await as(
+      owner,
+      () => one<{ id: string }>(`insert into offers (user_id, deal_id, title) values ($1, $2, 'S číslem') returning id`, [owner, deal.id]),
+      owner,
+    );
+    await as(owner, () => db.query(`select offer_assign_number($1)`, [offer.id]), owner);
+    // The app deletes a deal with the user's client: the cascade is not stopped.
+    await as(owner, () => db.query(`delete from deals where id = $1`, [deal.id]), owner);
+    expect(await rows(`select id from offers where id = $1`, [offer.id])).toEqual([]);
+  });
+
   it("the visitor's limit counts every attempt in the hour", async () => {
     const client = "f".repeat(32);
     for (let i = 0; i < 3; i += 1) await db.query(`select offer_rate_take($1, 'decide', 3)`, [client]);

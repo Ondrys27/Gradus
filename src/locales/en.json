@@ -17987,6 +17987,7 @@
       "dealNotFound": "The deal wasn't found.",
       "offerNotFound": "The offer wasn't found or you can't see it.",
       "offerNotDraft": "A sent offer doesn't change. Edit it as a new version.",
+      "offerNumbered": "The offer already has a number, so it stays to keep the series without gaps. Send it or keep it as a draft.",
       "offerDecided": "The client has already accepted or declined the offer.",
       "offerSuperseded": "A newer version replaced this one.",
       "offerExpired": "The offer has expired.",

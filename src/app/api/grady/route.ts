@@ -205,8 +205,16 @@ async function context() {
   // The space the calls are made in: its owner pays for them (the AI cap of that space).
   const { data: space } = await supabase.rpc("current_workspace_id");
   const email = data.claims.email;
-  // "All companies" (36.6): the chat reads every company and changes nothing.
-  const allSpaces = (await cookies()).get(SPACE_VIEW_COOKIE)?.value === ALL_SPACES_VIEW;
+  // "All companies" (36.6): the chat reads every company and changes nothing. As in
+  // loadAccount, the view only exists in more than one company: a cookie left from an
+  // account that has since left a company (or from another account in this browser)
+  // must not keep Grady read only. A failed read keeps the view (read only is safe).
+  const allSpacesCookie = (await cookies()).get(SPACE_VIEW_COOKIE)?.value === ALL_SPACES_VIEW;
+  const allSpaces = allSpacesCookie
+    ? await supabase.rpc("my_spaces").then(({ data: spaces, error: spacesError }) =>
+        Boolean(spacesError) || (spaces?.length ?? 0) > 1,
+      )
+    : false;
   return {
     supabase,
     admin: createAdminClient(),
