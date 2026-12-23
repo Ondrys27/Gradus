@@ -126,6 +126,8 @@ function OfferScreen({ offer }: { offer: OfferRow }) {
   const owner = workspace.role === "owner";
   const draft = offer.status === "draft";
   const editable = draft && canEdit;
+  // The first version with a number stays (the series has no gaps); the database refuses it too.
+  const deletable = editable && !(offer.number && offer.id === offer.root_id);
 
   const [state, setState] = useState<EditorState>(() => stateFromOffer(offer));
   const [pane, setPane] = useState<Pane>("form");
@@ -310,7 +312,7 @@ function OfferScreen({ offer }: { offer: OfferRow }) {
                 href={OFFER_SETTINGS_PATH}
               />
             )}
-            {editable && (
+            {deletable && (
               <MoreMenuItem
                 label={t("deleteDraft")}
                 icon={<Trash2Icon aria-hidden />}

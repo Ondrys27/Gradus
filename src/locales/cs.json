@@ -17987,6 +17987,7 @@
       "dealNotFound": "Obchod se nenašel.",
       "offerNotFound": "Nabídka se nenašla nebo k ní nemáš přístup.",
       "offerNotDraft": "Odeslaná nabídka se nemění. Uprav ji jako novou verzi.",
+      "offerNumbered": "Nabídka už má číslo, a tak se nemaže, aby v řadě nevznikla díra. Pošli ji, nebo ji nech jako koncept.",
       "offerDecided": "Klient už nabídku přijal nebo odmítl.",
       "offerSuperseded": "Tuhle verzi nahradila novější.",
       "offerExpired": "Nabídce vypršela platnost.",

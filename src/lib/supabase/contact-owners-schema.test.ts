@@ -332,6 +332,100 @@ describe("only their own contacts", () => {
     expect(await seenBy(caller, all)).toEqual([...all].sort());
   });
 
+  it("keeps someone else's contact out of moves, deal links and e-mail lookups (K36)", async () => {
+    await setOwn(callerWorker, true);
+    const foreign = await addContact("Own Reach Cizí");
+    const mine = await as(caller, () =>
+      one<{ id: string }>(
+        `insert into contacts (user_id, company_name) values ($1, 'Own Reach Moje') returning id`,
+        [owner],
+      ),
+    );
+    await db.query(`update contacts set website = 'https://example.com' where id = any ($1)`, [
+      [foreign, mine.id],
+    ]);
+    const stage = await one<{ id: string }>(
+      `select id from pipeline_stages where user_id = $1 order by position limit 1`,
+      [owner],
+    );
+    const foreignDeal = await one<{ id: string }>(
+      `insert into deals (user_id, stage_id, title, contact_id) values ($1, $2, 'Own reach foreign', $3) returning id`,
+      [owner, stage.id, foreign],
+    );
+
+    // A move of a contact they do not see, by its id.
+    expect(
+      await attempt(caller, `select move_contact($1, $2, '{}'::jsonb)`, [foreign, tables.no_answer]),
+    ).toContain("contact_scope_denied");
+    expect(
+      await attempt(caller, `select move_contact($1, $2, '{}'::jsonb)`, [mine.id, tables.no_answer]),
+    ).toBe("ok");
+
+    // Deal links of someone else's contact are hidden, and cannot be made.
+    const links = await as(caller, () =>
+      rows(`select contact_id from deal_contacts where deal_id = $1`, [foreignDeal.id]),
+    );
+    expect(links).toEqual([]);
+    const theirDeal = await as(caller, () =>
+      one<{ id: string }>(
+        `insert into deals (user_id, stage_id, title, contact_id) values ($1, $2, 'Own reach theirs', $3) returning id`,
+        [owner, stage.id, mine.id],
+      ),
+    );
+    expect(
+      await attempt(
+        caller,
+        `insert into deal_contacts (user_id, deal_id, contact_id) values ($1, $2, $3)`,
+        [owner, theirDeal.id, foreign],
+      ),
+    ).toContain("row-level security");
+    expect(
+      await attempt(caller, `update deals set contact_id = $2 where id = $1`, [theirDeal.id, foreign]),
+    ).toContain("row-level security");
+    expect(
+      await attempt(
+        caller,
+        `insert into deals (user_id, stage_id, title, contact_id) values ($1, $2, 'Own reach steal', $3)`,
+        [owner, stage.id, foreign],
+      ),
+    ).toContain("row-level security");
+    expect(await seenBy(caller, [foreign])).toEqual([]);
+    // A worker with all contacts still sees the links.
+    const plainLinks = await as(plain, () =>
+      rows(`select contact_id from deal_contacts where deal_id = $1`, [foreignDeal.id]),
+    );
+    expect(plainLinks).toEqual([{ contact_id: foreign }]);
+
+    // E-mail lookups: only their own contact is queued and visible.
+    const queued = await as(caller, () =>
+      one<{ queued: number }>(
+        `select queued from contact_email_lookups_enqueue($1, $2, 'manual')`,
+        [owner, [foreign, mine.id]],
+      ),
+    );
+    expect(queued.queued).toBe(1);
+    await db.query(
+      `insert into contact_email_lookups (user_id, contact_id, batch_id, origin, website, host)
+       values ($1, $2, gen_random_uuid(), 'manual', 'https://example.com', 'example.com')`,
+      [owner, foreign],
+    );
+    const lookups = await as(caller, () =>
+      rows<{ contact_id: string }>(
+        `select contact_id from contact_email_lookups where contact_id = any ($1)`,
+        [[foreign, mine.id]],
+      ),
+    );
+    expect(lookups.map((r) => r.contact_id)).toEqual([mine.id]);
+    const plainLookups = await as(plain, () =>
+      rows(`select contact_id from contact_email_lookups where contact_id = any ($1)`, [
+        [foreign, mine.id],
+      ]),
+    );
+    expect(plainLookups).toHaveLength(2);
+
+    await setOwn(callerWorker, false);
+  });
+
   it("lets only the owner of the space change owners and give contacts", async () => {
     const contact = await addContact("Own Guard");
     expect(
