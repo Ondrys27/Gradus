@@ -6,6 +6,7 @@
  * second way, no model is called.
  */
 
+import type { TrackedIssue } from "../health-issues";
 import { averageWithoutFiles, overTarget, type ChatMessageCosts } from "../chat-costs";
 import { CHAT_ATTACHMENT_TARGET_USD, CHAT_MESSAGE_TARGET_USD } from "@/features/grady/chat-settings";
 
@@ -54,22 +55,31 @@ export type DigestFacts = {
   } | null;
   /** What waits for an administrator's decision now. */
   waiting: { errors: number; reports: number; payouts: number; draft: number };
-  /** Systems that are not fine now (health widget); empty when all is well. */
-  health: { key: string; status: "warn" | "bad" }[];
+  /**
+   * Problems of System health to say today (36.8), each with when it began;
+   * one that was said lately is not here but in `healthQuiet`.
+   */
+  health: TrackedIssue[];
+  /** Problems still there that the summary said this week and does not repeat. */
+  healthQuiet?: number;
 };
 
 /** The parts of the summary only who may see money gets (adminCan "viewMoney"). */
 export type DigestAudience = { money: boolean };
 
-/** What the "worth your attention" sentence says, chosen by rules from the numbers. */
-export type Attention =
-  | { kind: "health"; key: string }
+/** One thing that needs somebody's attention (36.8); the subject counts them. */
+export type AttentionItem =
+  | { kind: "health"; issue: TrackedIssue }
   | { kind: "newErrors"; count: number; code: string }
+  | { kind: "cancelled"; count: number }
+  | { kind: "chatCost"; value: number; target: number; files: boolean };
+
+/** What the one sentence on top says, chosen by rules from the numbers. */
+export type Attention =
+  | { kind: "issues"; items: AttentionItem[] }
   | { kind: "signups"; value: number; previous: number; versus: "dayBefore" | "weekAgo" }
   | { kind: "active"; value: number; previous: number; versus: "dayBefore" | "weekAgo" }
-  | { kind: "cancelled"; count: number }
   | { kind: "aiCost"; value: number; previous: number }
-  | { kind: "chatCost"; value: number; target: number; files: boolean }
   | { kind: "reports"; count: number }
   | { kind: "calm" };
 
@@ -115,23 +125,30 @@ function biggest(trend: DayTrend): { previous: number; versus: "dayBefore" | "we
 }
 
 /**
- * The one sentence worth reading first, by fixed rules: a system that is
- * broken, new errors, then the largest change of the day (sign-ups, active
- * people, AI cost per active person; cancellations always matter), new
- * reports, otherwise calm. Who may not see money never gets a money reason.
+ * What needs attention, in the order it matters: a system that is broken
+ * (failing before only worrying), new errors, cancellations, a chat message
+ * over its target. Who may not see money never gets a money reason.
+ */
+export function attentionItems(facts: DigestFacts, audience: DigestAudience): AttentionItem[] {
+  const items: AttentionItem[] = [...facts.health]
+    .sort((a, b) => Number(b.status === "bad") - Number(a.status === "bad"))
+    .map((issue): AttentionItem => ({ kind: "health", issue }));
+  const top = facts.errors.top[0];
+  if (facts.errors.newGroups > 0 && top) items.push({ kind: "newErrors", count: facts.errors.newGroups, code: top.code });
+  if (audience.money && facts.money.cancelled > 0) items.push({ kind: "cancelled", count: facts.money.cancelled });
+  const chat = audience.money ? chatOverTarget(facts.ai.chat) : null;
+  if (chat) items.push({ kind: "chatCost", ...chat });
+  return items;
+}
+
+/**
+ * The one sentence worth reading first, by fixed rules: the things that need
+ * attention (counted), otherwise the largest change of the day (sign-ups,
+ * active people, AI cost per active person), new reports, otherwise calm.
  */
 export function attentionOf(facts: DigestFacts, audience: DigestAudience): Attention {
-  const broken = facts.health.find((item) => item.status === "bad") ?? facts.health[0];
-  if (broken) return { kind: "health", key: broken.key };
-  const top = facts.errors.top[0];
-  if (facts.errors.newGroups > 0 && top) {
-    return { kind: "newErrors", count: facts.errors.newGroups, code: top.code };
-  }
-  if (audience.money && facts.money.cancelled > 0) {
-    return { kind: "cancelled", count: facts.money.cancelled };
-  }
-  const chat = audience.money ? chatOverTarget(facts.ai.chat) : null;
-  if (chat) return { kind: "chatCost", ...chat };
+  const items = attentionItems(facts, audience);
+  if (items.length) return { kind: "issues", items };
   const candidates: { attention: Attention; size: number }[] = [];
   const signups = biggest(facts.newUsers);
   if (signups) {

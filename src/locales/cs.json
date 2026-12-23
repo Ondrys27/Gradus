@@ -6052,11 +6052,10 @@
     "adminDigest": {
       "title": "{appName} včera · {date}",
       "subject": "{appName} včera · {date}",
-      "subjectCalm": "{appName} včera · {date} · vše v pořádku",
+      "subjectCalm": "{appName}: vše v pořádku",
       "attention": {
         "label": "Stojí za pozornost:",
         "calm": "Vše v pořádku, nic nového nečeká na rozhodnutí.",
-        "health": "Něco selhává: {system}. Podívej se do Zdraví systému.",
         "newErrors": "{count, plural, one {Objevila se # nová chyba} few {Objevily se # nové chyby} other {Objevilo se # nových chyb}}, nejčastější {code}.",
         "cancelled": "{count, plural, one {# předplatné bylo zrušeno} few {# předplatná byla zrušena} other {# předplatných bylo zrušeno}}.",
         "signups": {
@@ -6079,7 +6078,13 @@
           "plain": "Běžná zpráva chatu stála v průměru {value}, nad cílem {target}.",
           "files": "Zpráva chatu s přílohou stála v průměru {value}, nad cílem {target}."
         },
-        "reports": "{count, plural, one {Přišlo # nové hlášení} few {Přišla # nová hlášení} other {Přišlo # nových hlášení}}."
+        "reports": "{count, plural, one {Přišlo # nové hlášení} few {Přišla # nová hlášení} other {Přišlo # nových hlášení}}.",
+        "issues": "{count, plural, one {# věc potřebuje pozornost} few {# věci potřebují pozornost} other {# věcí potřebuje pozornost}}: {list}.",
+        "more": " a další",
+        "title": "Co potřebuje pozornost",
+        "since": "Trvá od {date}.",
+        "knownTitle": "Trvá dál",
+        "known": "{count, plural, one {# problém už známe} few {# problémy už známe} other {# problémů už známe}} z minulých e-mailů a připomínáme ho jednou týdně. Je ve Zdraví systému."
       },
       "change": {
         "same": {
@@ -6148,7 +6153,8 @@
         "summary": "Čekací listina: {waitlist} nových · nové účty: {accounts}",
         "top": "Nejvíc z: {sources}",
         "source": "{source} {count}"
-      }
+      },
+      "subjectIssues": "{appName}: {count, plural, one {# věc potřebuje pozornost} few {# věci potřebují pozornost} other {# věcí potřebuje pozornost}}"
     },
     "tasks": {
       "someone": "Někdo",
@@ -10128,6 +10134,16 @@
           "stripeWebhook": "Podpis webhooku Stripe",
           "stripePublishable": "Veřejný klíč Stripe v prohlížeči"
         }
+      },
+      "issues": {
+        "title": "Co potřebuje pozornost",
+        "description": "Stejný text jako v denním e-mailu: co přesně, co kvůli tomu nefunguje, kdo to má udělat a jak.",
+        "empty": "Všechno běží, nic nepotřebuje pozornost.",
+        "since": "Trvá od {date}.",
+        "snoozedUntil": "Odloženo do {date}.",
+        "snooze": "Odložit na {days} dní",
+        "snoozeFailed": "Odložení se nepovedlo. Zkus to znovu.",
+        "unsnooze": "Zrušit odložení"
       }
     },
     "feedback": {
@@ -11635,8 +11651,8 @@
       "status": {
         "new": "Nová",
         "in_progress": "Řeší se",
-        "resolved": "Vyřešená",
-        "ignored": "Ignorovat"
+        "resolved": "Vyřešeno",
+        "ignored": "Odloženo"
       },
       "statusLabel": "Stav chyby",
       "statusFailed": "Stav se nepodařilo změnit. Zkus to znovu.",
@@ -12663,6 +12679,52 @@
           "emailLimit": "Dnešní limit e-mailů je vyčerpaný. Další dávku pošli zítra.",
           "failed": "Pozvánky se nepodařilo poslat. Zkus to znovu."
         }
+      }
+    },
+    "healthIssues": {
+      "title": {
+        "env": {
+          "missing": "Chybí proměnná {name}",
+          "invalid": "Proměnná {name} má špatný tvar"
+        },
+        "cron": "Plánovaná úloha {name} selhala nebo neběží",
+        "email": "E-maily s upozorněním se neodesílají",
+        "stripe": "Webhook Stripe hlásí chyby",
+        "rates": "Kurzy měn se nestahují"
+      },
+      "impact": {
+        "env": {
+          "supabaseUrl": "Bez {name} se aplikace nepřipojí k databázi a nefunguje nic.",
+          "supabasePublic": "Bez {name} se nikdo nepřihlásí a prohlížeč nenačte žádná data.",
+          "supabaseSecret": "Bez {name} nefunguje nic, co běží na serveru: registrace, platby, plánované úlohy.",
+          "siteUrl": "Bez {name} mají odkazy v e-mailech špatnou adresu (reset hesla, pozvánky).",
+          "cron": "Bez {name} se nespustí žádná plánovaná úloha (kurzy měn, souhrny, hlídání, koš).",
+          "anthropic": "Bez {name} Grady neodpovídá.",
+          "resend": "Bez {name} aplikace neodešle žádný e-mail (pozvánky, faktury, upozornění).",
+          "resendFrom": "Bez {name} e-maily dojdou jen na adresu účtu Resend, ostatním ne.",
+          "ownerEmail": "Bez {name} nedostane majitel upozornění (platby, hlášení, výplaty).",
+          "encryption": "Bez {name} nejde připojit kalendář Google ani odebírat cizí kalendáře.",
+          "other": "Bez {name} nemusí část aplikace fungovat."
+        },
+        "cron": "Co úloha dělá, se teď nedělá (třeba kurzy měn, souhrny nebo mazání starých dat).",
+        "email": "Majitel a administrátoři nedostanou upozornění e-mailem.",
+        "stripe": "Platby zákazníků se nemusí zapsat do aplikace (tarif, historie plateb).",
+        "rates": "Ceny v jiných měnách se ukazují v EUR."
+      },
+      "who": {
+        "owner": "Udělat to musí majitel aplikace, který má přístup do Vercelu.",
+        "admin": "Podívat se může kterýkoli administrátor."
+      },
+      "how": {
+        "env": "Ve Vercelu otevři projekt, Settings → Environment Variables, nastav {name} a aplikaci znovu nasaď.",
+        "cron": "V Administraci → Zdraví systému je poslední běh úlohy {name} a její chyba; po opravě doběhne sama.",
+        "email": "V Administraci → Chyby → Upozornění e-mailem zkontroluj odesílatele a pošli zkušební e-mail.",
+        "stripe": "Ve Stripe → Developers → Webhooks zkontroluj poslední doručení a v Administraci → Náklady chyby plateb.",
+        "rates": "V Administraci → Zdraví systému → Kurzy měn je vidět, který zdroj selhal."
+      },
+      "open": {
+        "vercel": "Otevřít Vercel",
+        "admin": "Otevřít v administraci"
       }
     }
   },

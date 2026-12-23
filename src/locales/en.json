@@ -6052,11 +6052,10 @@
     "adminDigest": {
       "title": "{appName} yesterday · {date}",
       "subject": "{appName} yesterday · {date}",
-      "subjectCalm": "{appName} yesterday · {date} · all is well",
+      "subjectCalm": "{appName}: all is well",
       "attention": {
         "label": "Worth your attention:",
         "calm": "All is well, nothing new waits for a decision.",
-        "health": "Something is failing: {system}. Have a look at System health.",
         "newErrors": "{count, plural, one {# new error appeared} other {# new errors appeared}}, the most frequent {code}.",
         "cancelled": "{count, plural, one {# subscription was cancelled} other {# subscriptions were cancelled}}.",
         "signups": {
@@ -6079,7 +6078,13 @@
           "plain": "An ordinary chat message cost {value} on average, over the target of {target}.",
           "files": "A chat message with a file cost {value} on average, over the target of {target}."
         },
-        "reports": "{count, plural, one {# new report came in} other {# new reports came in}}."
+        "reports": "{count, plural, one {# new report came in} other {# new reports came in}}.",
+        "issues": "{count, plural, one {# thing needs attention} other {# things need attention}}: {list}.",
+        "more": " and more",
+        "title": "What needs attention",
+        "since": "Going on since {date}.",
+        "knownTitle": "Still there",
+        "known": "{count, plural, one {# problem is} other {# problems are}} already known from earlier e-mails and reminded once a week. See System health."
       },
       "change": {
         "same": {
@@ -6148,7 +6153,8 @@
         "summary": "Waitlist: {waitlist} new · new accounts: {accounts}",
         "top": "Most from: {sources}",
         "source": "{source} {count}"
-      }
+      },
+      "subjectIssues": "{appName}: {count, plural, one {# thing needs attention} other {# things need attention}}"
     },
     "tasks": {
       "someone": "Someone",
@@ -10128,6 +10134,16 @@
           "stripeWebhook": "Stripe webhook signature",
           "stripePublishable": "Stripe public key in the browser"
         }
+      },
+      "issues": {
+        "title": "What needs attention",
+        "description": "The same text as in the daily e-mail: what exactly, what does not work because of it, who is to fix it and how.",
+        "empty": "All is running, nothing needs attention.",
+        "since": "Going on since {date}.",
+        "snoozedUntil": "Snoozed until {date}.",
+        "snooze": "Snooze for {days} days",
+        "snoozeFailed": "Could not snooze. Try again.",
+        "unsnooze": "Cancel snooze"
       }
     },
     "feedback": {
@@ -11636,7 +11652,7 @@
         "new": "New",
         "in_progress": "Being fixed",
         "resolved": "Resolved",
-        "ignored": "Ignore"
+        "ignored": "Snoozed"
       },
       "statusLabel": "Error state",
       "statusFailed": "The state could not be changed. Try again.",
@@ -12663,6 +12679,52 @@
           "emailLimit": "Today's e-mail limit is used up. Send the next batch tomorrow.",
           "failed": "The invitations could not be sent. Try again."
         }
+      }
+    },
+    "healthIssues": {
+      "title": {
+        "env": {
+          "missing": "The variable {name} is missing",
+          "invalid": "The variable {name} has the wrong shape"
+        },
+        "cron": "The scheduled job {name} failed or is not running",
+        "email": "Alert e-mails are not going out",
+        "stripe": "The Stripe webhook reports errors",
+        "rates": "Exchange rates are not being fetched"
+      },
+      "impact": {
+        "env": {
+          "supabaseUrl": "Without {name} the app cannot reach the database and nothing works.",
+          "supabasePublic": "Without {name} nobody can sign in and the browser loads no data.",
+          "supabaseSecret": "Without {name} nothing that runs on the server works: sign-up, payments, scheduled jobs.",
+          "siteUrl": "Without {name} links in e-mails point to the wrong address (password reset, invitations).",
+          "cron": "Without {name} no scheduled job runs (exchange rates, summaries, watching, trash).",
+          "anthropic": "Without {name} Grady does not answer.",
+          "resend": "Without {name} the app sends no e-mail (invitations, invoices, alerts).",
+          "resendFrom": "Without {name} e-mails reach only the Resend account's own address, nobody else.",
+          "ownerEmail": "Without {name} the owner gets no alerts (payments, reports, payouts).",
+          "encryption": "Without {name} you cannot connect Google Calendar or subscribe to outside calendars.",
+          "other": "Without {name} part of the app may not work."
+        },
+        "cron": "What the job does is not being done now (exchange rates, summaries or deleting old data, for example).",
+        "email": "The owner and administrators get no e-mail alerts.",
+        "stripe": "Customers' payments may not be recorded in the app (plan, payment history).",
+        "rates": "Prices in other currencies are shown in EUR."
+      },
+      "who": {
+        "owner": "The app's owner has to do this, who has access to Vercel.",
+        "admin": "Any administrator can take a look."
+      },
+      "how": {
+        "env": "In Vercel open the project, Settings → Environment Variables, set {name} and redeploy the app.",
+        "cron": "Administration → System health shows the last run of {name} and its error; once fixed it catches up by itself.",
+        "email": "In Administration → Errors → E-mail alerts check the sender and send a test e-mail.",
+        "stripe": "In Stripe → Developers → Webhooks check the last deliveries, and in Administration → Costs the payment errors.",
+        "rates": "Administration → System health → Exchange rates shows which source failed."
+      },
+      "open": {
+        "vercel": "Open Vercel",
+        "admin": "Open in administration"
       }
     }
   },

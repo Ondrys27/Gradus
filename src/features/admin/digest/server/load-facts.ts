@@ -10,6 +10,7 @@ import {
   moneyQuery,
   within,
 } from "../../dashboard/server/widget-data";
+import { collectHealthIssues } from "../../server/health-issues";
 import { loadPeriodSpend } from "../../server/ai-caps-data";
 import type { AdminContext } from "../../server/guard";
 import { seriesTile, type AdminQuery } from "../../server/metrics-data";
@@ -71,7 +72,11 @@ export async function loadDigestFacts(day: IsoDate, owner: AdminContext): Promis
       loadPeriodSpend(before, before),
       createAdminClient().rpc("admin_digest_facts", { _day: day }),
       loadAdminWidget("waiting", q, owner),
-      loadAdminWidget("health", q, owner),
+      // Problems of System health (36.8); what to say about them is decided in send.ts.
+      collectHealthIssues(q).catch((error) => {
+        console.error("[digest] health issues failed", error instanceof Error ? error.message : error);
+        return [];
+      }),
     ]);
   // Step 31.1: what one chat message cost that day, for the line and the warning over the target.
   const chat = await loadChatMessageCosts({ from: day, to: day }).catch((error) => {
@@ -147,8 +152,6 @@ export async function loadDigestFacts(day: IsoDate, owner: AdminContext): Promis
       payouts: waitingOf("payouts"),
       draft: waitingOf("draft"),
     },
-    health: (health?.rows ?? [])
-      .filter((row) => row.status === "warn" || row.status === "bad")
-      .map((row) => ({ key: row.id, status: row.status as "warn" | "bad" })),
+    health: health.map((issue) => ({ ...issue, since: null })),
   };
 }

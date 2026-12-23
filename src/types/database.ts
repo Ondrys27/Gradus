@@ -364,6 +364,28 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_health_issues: {
+        Row: {
+          first_seen_at: string
+          id: string
+          last_reported_at: string | null
+          snoozed_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          first_seen_at?: string
+          id: string
+          last_reported_at?: string | null
+          snoozed_until?: string | null
+        }
+        Update: {
+          first_seen_at?: string
+          id?: string
+          last_reported_at?: string | null
+          snoozed_until?: string | null
+        }
+        Relationships: []
+      }
       admin_invites: {
         Row: {
           accepted_at: string | null
