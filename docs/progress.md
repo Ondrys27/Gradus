@@ -208,7 +208,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 36.5 | architect | 2026-12-22 Návrh víc vlastních firem v docs/vic-firem.md (zastaveno v kroku 1, protože by měnil kontrolu majitele v RLS všech firem) a přepínač firem v horní liště a v menu profilu se zkratkou ⌘⇧F, vlastními a cizími firmami zvlášť a pojmenováním nepojmenované firmy.
 - [x] 36.6 | architect | 2026-12-22 Pohled „Všechny firmy“ v přepínači firem: Přehled, Úkoly, Kalendář a upozornění ze všech firem se štítkem a filtrem Firmy (každá firma čtená s vlastními právy), ostatní sekce nabídnou výběr firmy a Grady odpovídá jen na čtení a před akcí se zeptá na firmu.
 - [x] 36.7 | builder | 2026-12-23 Správa firmy odděluje stav člena (Člen · Čeká na přijetí · Odebraný) od přítomnosti online, mapa má viditelné Zpět a Vpřed v horní liště a obnovu smazaných větví i po zavření a všechny widgety mají snímky ve všech stavech s testem, který je vyžaduje.
-- [ ] 36.8 | builder |
+- [x] 36.8 | builder | 2026-12-23 Denní e-mail administrace má předmět podle stavu („vše v pořádku“ / „2 věci potřebují pozornost“), každou věc lidsky s tím, co nefunguje a kdo ji jak opraví (stejně ve Zdraví systému), trvající problémy posílá jako „trvá od …“ a po týdnu jen jednou týdně a stav chyby jde měnit přímo v řádku seznamu chyb.
 - [ ] 36.9 | designer |
 - [ ] 36.10 | designer |
 - [ ] K36 | reviewer |
