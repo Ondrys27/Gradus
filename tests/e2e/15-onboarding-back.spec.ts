@@ -20,6 +20,7 @@ async function onStep(page: Page, slug: string, heading: string) {
 const HEADINGS = {
   uvod: () => t("onboarding.welcome.title"),
   jmeno: () => t("onboarding.username.title"),
+  claude: () => t("onboarding.claude.title", { appName: "Gradus" }),
   rezim: () => t("onboarding.mode.title"),
   obor: () => t("onboarding.industry.title"),
   cesta: () => t("onboarding.path.title"),
@@ -65,6 +66,11 @@ test("15 · wizard: Back button and browser Back, reload in the middle, nothing 
   expect(named?.username).toMatch(/^[a-z0-9._]{3,20}$/);
   await expect(wizard.locator("#onboarding-username")).toHaveValue(named!.username);
   await next.click();
+  // Connecting Claude (36.9): the picture, the address and the guide; "Not now" moves on.
+  await at(page, "claude");
+  await expect(wizard.getByRole("tablist", { name: t("mcp.guide.platformLabel") })).toBeVisible();
+  await expect(wizard.getByRole("textbox", { name: t("mcp.settings.addressTitle") })).toHaveValue(/\/api\/mcp$/);
+  await wizard.getByRole("button", { name: exact(L, "onboarding.claude.later") }).click();
   await at(page, "rezim");
 
   // A step typed in ahead of time quietly becomes the first unfinished one.
@@ -130,6 +136,10 @@ test("15 · wizard: Back button and browser Back, reload in the middle, nothing 
   await expect(
     wizard.getByRole("radio", { name: new RegExp(t("onboarding.mode.tool.title")) }),
   ).toHaveAttribute("aria-checked", "true");
+  await back.click();
+  await at(page, "claude");
+  await page.goForward();
+  await at(page, "rezim");
 
   // And forward again to the end.
   await page.goForward();
@@ -203,6 +213,8 @@ test("15 · wizard: tool first, then back to game — the path replaces the hand
   await wizard.getByRole("button", { name: exact(L, "onboarding.actions.start") }).click();
   await at(page, "jmeno");
   await next.click();
+  await at(page, "claude");
+  await wizard.getByRole("button", { name: exact(L, "onboarding.claude.later") }).click();
   await wizard.getByRole("radio", { name: new RegExp(t("onboarding.mode.tool.title")) }).click();
   await wizard.getByRole("radio", { name: t("onboarding.industry.industries.realEstate.label") }).click();
   await next.click();

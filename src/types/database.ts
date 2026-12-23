@@ -6298,6 +6298,8 @@ export type Database = {
           is_internal: boolean
           last_daily_brief_on: string | null
           marketing_consent_at: string | null
+          mcp_nudge_dismissed_at: string | null
+          mcp_nudge_shown_at: string | null
           mode: string
           notes_intro_seen_at: string | null
           nps_asked_at: string | null
@@ -6330,6 +6332,8 @@ export type Database = {
           is_internal?: boolean
           last_daily_brief_on?: string | null
           marketing_consent_at?: string | null
+          mcp_nudge_dismissed_at?: string | null
+          mcp_nudge_shown_at?: string | null
           mode?: string
           notes_intro_seen_at?: string | null
           nps_asked_at?: string | null
@@ -6361,6 +6365,8 @@ export type Database = {
           is_internal?: boolean
           last_daily_brief_on?: string | null
           marketing_consent_at?: string | null
+          mcp_nudge_dismissed_at?: string | null
+          mcp_nudge_shown_at?: string | null
           mode?: string
           notes_intro_seen_at?: string | null
           nps_asked_at?: string | null

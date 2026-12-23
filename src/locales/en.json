@@ -247,7 +247,7 @@
       "business": "Business",
       "company": "Company"
     },
-    "integrations": "Integrations",
+    "integrations": "Connected apps",
     "editMenu": "Edit menu",
     "newlyAvailable": "Newly available",
     "priceLists": "Price lists"
@@ -1733,8 +1733,8 @@
         "description": "Other calendars to keep free and your calendar as a link to subscribe to."
       },
       "integrations": {
-        "title": "Integrations",
-        "description": "Connected apps: {appName} in Claude and other MCP clients, and the trash of what they deleted."
+        "title": "Connected apps",
+        "description": "Claude and other apps working with your {appName}: the connection, how to set it up, and the trash of what they deleted."
       },
       "install": {
         "title": "{appName} as an app",
@@ -1914,12 +1914,16 @@
         "label": "Link to subscribe to your calendar",
         "keywords": "ics feed export google apple outlook subscribe calendar link"
       },
+      "mcpStatus": {
+        "label": "Connection with Claude",
+        "keywords": "claude mcp connection connected status last used connector"
+      },
       "mcpAddress": {
         "label": "MCP server address",
         "keywords": "mcp claude connector address url server ai"
       },
       "connectedApps": {
-        "label": "Connected apps",
+        "label": "Your connections",
         "keywords": "claude mcp connector connected apps disconnect level access tokens"
       },
       "trash": {
@@ -5060,6 +5064,12 @@
       "close": "Close",
       "thanks": "Thank you! We read every answer."
     },
+    "claudeCard": {
+      "title": "Connect {appName} with Claude",
+      "description": "Tell Claude “load my contacts from Excel” or “prepare my tasks for the week” and it does it right in {appName}.",
+      "how": "How to",
+      "close": "Don't offer again"
+    },
     "summary": {
       "lead": "Today you have {list}.",
       "empty": "Nothing is waiting for you today. A good moment to reach out to a few new contacts.",
@@ -7811,6 +7821,14 @@
       "description": "Colleagues add you to their company and mention you in messages by it.",
       "hint": "We picked it for you. Change it if you like: 3–20 characters, lowercase letters, digits, dot and underscore.",
       "keep": "Keep @{username}"
+    },
+    "claude": {
+      "title": "Connect {appName} with Claude",
+      "description": "The strongest thing in {appName}: Claude then works right on your data. It loads your contacts, plans your week, turns a plan into a map. A moment to set up, easy to skip.",
+      "connected": "Connected. Claude now sees your account and you can talk to it right away.",
+      "addressTitle": "The address to paste into Claude",
+      "later": "Not now",
+      "laterHint": "You can connect any time later in Settings → Connected apps."
     },
     "industry": {
       "title": "What do you do?",
@@ -17320,7 +17338,7 @@
   },
   "mcp": {
     "consent": {
-      "pageTitle": "Connect an app to {appName}",
+      "pageTitle": "Connect an app with {appName}",
       "title": "{client} wants access to your {appName}",
       "description": "The app will read and change in {appName} only what you may, within the scope you choose here.",
       "errorTitle": "This app can not be connected",
@@ -17353,7 +17371,7 @@
       "company": "Company",
       "deny": "Deny",
       "allow": "Allow",
-      "revokeHint": "You can take it back any time in Settings → Integrations.",
+      "revokeHint": "You can take it back any time in Settings → Connected apps.",
       "secondFactorHint": "Your account has a second factor. Enter the code from your authenticator app.",
       "secondFactorLabel": "Code from the authenticator app",
       "secondFactorSubmit": "Verify",
@@ -17369,7 +17387,7 @@
       "addressHint": "Paste this address into Claude (or another MCP app) as a custom {appName} connector.",
       "copy": "Copy",
       "copied": "Copied",
-      "appsTitle": "Connected apps",
+      "appsTitle": "Your connections",
       "appsHint": "Each sees only the chosen companies and does only what you may. Disconnecting stops it at once.",
       "loadFailed": "The list could not be loaded.",
       "none": "No app is connected yet.",
@@ -17396,14 +17414,39 @@
         "failed": "That did not work. Try again."
       }
     },
-    "steps": {
-      "title": "How to connect to Claude",
-      "hint": "Four steps on claude.ai or in the Claude app. It also works in other apps that support custom MCP connectors.",
-      "items": {
-        "settings": "In Claude, open Settings → Connectors.",
-        "add": "Click Add custom connector.",
-        "paste": "Name it {appName}, paste the server address from above and click Add.",
-        "connect": "Click Connect, sign in to {appName} and choose the level and the company."
+    "guide": {
+      "title": "How to connect with Claude",
+      "hint": "A few steps on claude.ai, in the desktop app or on your phone. It also works in other apps that support custom MCP connectors.",
+      "platformLabel": "Where you use Claude",
+      "platforms": {
+        "web": {
+          "label": "On the web",
+          "steps": {
+            "settings": "On claude.ai, open Settings → Connectors.",
+            "add": "Click Add custom connector.",
+            "paste": "Name it {appName}, paste the server address and click Add.",
+            "connect": "Click Connect, sign in to {appName} and choose the level and the company.",
+            "enable": "In a chat, click + → Connectors and switch {appName} on."
+          }
+        },
+        "desktop": {
+          "label": "Desktop app",
+          "steps": {
+            "settings": "In the Claude app, open Settings → Connectors.",
+            "add": "Click Add custom connector.",
+            "paste": "Name it {appName}, paste the server address and click Add.",
+            "connect": "Click Connect, sign in to {appName} and choose the level and the company.",
+            "enable": "In a chat, click + → Connectors and switch {appName} on."
+          }
+        },
+        "mobile": {
+          "label": "On the phone",
+          "steps": {
+            "elsewhere": "Add the connector once on claude.ai or in the desktop app (the phone cannot yet), following the steps there.",
+            "appears": "In the Claude app on your phone, {appName} appears by itself the next time you sign in.",
+            "enable": "In a chat, tap + → Connectors and switch {appName} on."
+          }
+        }
       },
       "teams": "In Claude for teams, the organisation's owner adds a custom connector in Organization settings → Connectors; everyone else just clicks Connect.",
       "pictures": {
@@ -17415,8 +17458,25 @@
         "url": "Remote MCP server URL",
         "addButton": "Add",
         "connect": "Connect",
-        "consent": "Sign in to {appName}"
-      }
+        "consent": "Sign in to {appName}",
+        "onComputer": "On the computer"
+      },
+      "examplesTitle": "Tell Claude",
+      "examples": {
+        "contacts": "“Load my contacts from Excel.”",
+        "tasks": "“Prepare my tasks for this week.”",
+        "mindMap": "“Turn my plan into a mind map in Milestones.”"
+      },
+      "open": "Open Claude",
+      "claude": "Claude"
+    },
+    "status": {
+      "title": "Connection",
+      "connected": "Connected with Claude",
+      "disconnected": "Not connected",
+      "lastUsed": "{count, plural, one {One connection} other {# connections}} · last used {used}",
+      "neverUsed": "never yet",
+      "hint": "Claude does not work with your account yet. Connect it with the steps below; it takes a few minutes."
     },
     "trash": {
       "title": "Trash",

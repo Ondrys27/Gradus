@@ -16,6 +16,7 @@ import { DEFAULT_INDUSTRY } from "./industries";
 import { onboardingSteps } from "./types";
 import { useWizard } from "./use-wizard";
 import { withIndustry, withMode, withPath } from "./wizard-state";
+import { ClaudeStep } from "./steps/claude-step";
 import { ClosingStep } from "./steps/closing-step";
 import { ContactStep } from "./steps/contact-step";
 import { IndustryStep } from "./steps/industry-step";
@@ -28,7 +29,7 @@ import { WelcomeStep } from "./steps/welcome-step";
 
 /**
  * First-login wizard: welcome, the @username (picked by the database, free to
- * change), how to use the app (game or tool), branch,
+ * change), connecting Claude (36.9, easy to pass), how to use the app (game or tool), branch,
  * then the path (game) or a first milestone (tool), region, first contact and
  * a short Grady intro before the completion celebration. Any step can be
  * bypassed at once with "Skip"; the wizard still finishes (in game mode with
@@ -110,6 +111,7 @@ export function OnboardingFlow() {
             <Dialog.Title className="sr-only">{t("title")}</Dialog.Title>
             {step === "welcome" && <WelcomeStep onNext={() => advance()} />}
             {step === "username" && <UsernameStep onNext={() => advance()} onBack={back} />}
+            {step === "claude" && <ClaudeStep onNext={() => advance()} onBack={back} />}
             {step === "mode" && (
               <ModeStep
                 value={draft.mode}

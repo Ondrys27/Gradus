@@ -23,6 +23,7 @@ const toolSoFar = finished(
   { ...EMPTY_DRAFT, mode: "tool", industry: "coaching" },
   "welcome",
   "username",
+  "claude",
   "mode",
   "industry",
   "region",
@@ -48,7 +49,7 @@ describe("resolveStep", () => {
 
   it("keeps any step up to the first unfinished one (a reload stays put)", () => {
     expect(firstUnfinished(toolSoFar)).toBe("milestone");
-    for (const step of ["welcome", "username", "mode", "industry", "region", "milestone"] as const) {
+    for (const step of ["welcome", "username", "claude", "mode", "industry", "region", "milestone"] as const) {
       expect(resolveStep(step, toolSoFar)).toBe(step);
     }
   });
@@ -64,7 +65,7 @@ describe("resolveStep", () => {
   });
 
   it("does not count a step as done without its answer", () => {
-    const broken = finished(EMPTY_DRAFT, "welcome", "username", "mode");
+    const broken = finished(EMPTY_DRAFT, "welcome", "username", "claude", "mode");
     expect(firstUnfinished(broken)).toBe("mode");
     expect(resolveStep("industry", broken)).toBe("mode");
   });
@@ -81,7 +82,8 @@ describe("previousStep and nextStep", () => {
   it("have no Back on the welcome and go one step either way", () => {
     expect(previousStep("welcome", "game")).toBeNull();
     expect(previousStep("username", "game")).toBe("welcome");
-    expect(previousStep("mode", "game")).toBe("username");
+    expect(previousStep("claude", "game")).toBe("username");
+    expect(previousStep("mode", "game")).toBe("claude");
     expect(nextStep("welcome", "tool")).toBe("username");
     expect(previousStep("region", "game")).toBe("path");
     expect(previousStep("region", "tool")).toBe("industry");
@@ -108,6 +110,7 @@ describe("changing an answer", () => {
       { ...EMPTY_DRAFT, mode: "game", industry: "coaching", pathKey: "coach" },
       "welcome",
       "username",
+      "claude",
       "mode",
       "industry",
       "path",

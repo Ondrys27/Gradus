@@ -104,6 +104,7 @@ const GUIDE_SECTION_KEYS = ["none", ...GUIDE_SECTIONS] as const;
 const ONBOARDING_STEPS = [
   "welcome",
   "username",
+  "claude",
   "mode",
   "industry",
   "path",
@@ -345,6 +346,16 @@ export const EVENTS = {
     industry: optional(oneOf(INDUSTRY_KEYS)),
     path: optional(key()),
     skipped_at: optional(oneOf(ONBOARDING_STEPS)),
+  }),
+  /**
+   * "Connect Gradus with Claude" (36.9): the step of the first-login wizard,
+   * the one-time card on the dashboard and the status in Settings. `opened`
+   * = Claude's connectors page opened from there, `later` = the step passed
+   * without connecting, `connected` = a connection appeared while it was open.
+   */
+  claude_connect_nudge: event("onboarding", "client", false, {
+    where: oneOf(["onboarding", "dashboard", "settings"]),
+    action: oneOf(["shown", "opened", "later", "dismissed", "connected"]),
   }),
   tour_step_viewed: event("onboarding", "client", false, {
     step: oneOf(TOUR_STEPS),
