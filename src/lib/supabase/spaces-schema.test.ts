@@ -6,117 +6,29 @@
 // and an owner column, a row of a space the account does not belong to is
 // invisible to it and it can not insert, change or delete one, even with the
 // header naming that space. Runs every migration in PGlite with the same
-// Supabase stubs as schema.test.ts.
+// Supabase stubs as schema.test.ts (shared helpers in pglite-harness.ts).
 
-import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PGLITE_EXTENSIONS } from "./pglite-extensions";
-
-const MIGRATIONS_DIR = path.resolve(__dirname, "../../../supabase/migrations");
-
-const SUPABASE_STUBS = `
-create role anon nologin;
-create role authenticated nologin;
-create role service_role nologin bypassrls;
-create role supabase_auth_admin nologin;
-create schema auth;
-create table auth.users (
-  id uuid primary key default gen_random_uuid(),
-  email text,
-  raw_user_meta_data jsonb not null default '{}'
-);
-create function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
-$$;
-create schema extensions;
-create schema storage;
-create table storage.buckets (
-  id text primary key, name text not null, public boolean default false,
-  file_size_limit bigint, allowed_mime_types text[]
-);
-create table storage.objects (
-  id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid
-);
-create function storage.foldername(name text) returns text[] language plpgsql as $$
-declare _parts text[];
-begin
-  _parts := string_to_array(name, '/');
-  return _parts[1:array_length(_parts, 1) - 1];
-end $$;
-alter table storage.objects enable row level security;
-grant all on storage.objects, storage.buckets to authenticated;
-grant usage on schema public, auth, storage, extensions to anon, authenticated, service_role, supabase_auth_admin;
-alter default privileges in schema public grant all on tables to authenticated, service_role;
-alter default privileges in schema public grant all on functions to authenticated, service_role;
-alter default privileges in schema public grant all on sequences to authenticated, service_role;
-`;
-
-type Row = Record<string, unknown>;
+import {
+  applyMigrations,
+  dropCheckConstraints,
+  migrationFiles,
+  ONE_PER_ACCOUNT,
+  openStubbedDb,
+  pgSession,
+  sweepTargets as sweepTargetsOf,
+  type Row,
+  type Target,
+} from "./pglite-harness";
 
 let db: PGlite;
 
-async function rows<T = Row>(sql: string, params?: unknown[]): Promise<T[]> {
-  return (await db.query<T>(sql, params as never)).rows;
-}
-async function one<T = Row>(sql: string, params?: unknown[]): Promise<T> {
-  return (await rows<T>(sql, params))[0] as T;
-}
-/** Signs in as uid; `space` is what the app would send as x-gradus-space. */
-async function asUser(uid: string, space?: string) {
-  const headers = JSON.stringify(space === undefined ? {} : { "x-gradus-space": space });
-  await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [uid]);
-  await db.query(`select set_config('request.headers', $1, false)`, [headers]);
-  await db.exec(`set role authenticated`);
-}
-async function asServer() {
-  await db.exec(
-    `reset role; select set_config('request.jwt.claim.sub', '', false); select set_config('request.headers', '', false);`,
-  );
-}
-async function createAuthUser() {
-  const { id } = await one<{ id: string }>(
-    `insert into auth.users (email) values ($1) returning id`,
-    [`${crypto.randomUUID()}@example.com`],
-  );
-  await db.query(`select initialize_user($1, 'cs')`, [id]);
-  return id;
-}
+const session = pgSession(() => db);
+const { rows, one, asUser, asServer, createAuthUser, hire } = session;
+
 async function workspace() {
   return (await one<{ ws: string }>(`select current_workspace_id() as ws`)).ws;
-}
-
-/** A worker record of `owner` for `account`, with every right of the catalog or the listed ones. */
-async function hire(
-  owner: string,
-  account: string,
-  rights: "all" | Array<[string, string]> = "all",
-  status: "active" | "inactive" = "active",
-) {
-  await asServer();
-  const { id } = await one<{ id: string }>(
-    `insert into workers (owner_id, user_id, name, status) values ($1, $2, 'Member', $3) returning id`,
-    [owner, account, status],
-  );
-  if (rights === "all") {
-    await db.query(
-      `insert into worker_permission_grants (owner_id, worker_id, section, action, allowed)
-       select $1, $2, c.section, c.action, true from permission_catalog() c
-       on conflict (worker_id, section, action) do update set allowed = true`,
-      [owner, id],
-    );
-  } else {
-    for (const [section, action] of rights) {
-      await db.query(
-        `insert into worker_permission_grants (owner_id, worker_id, section, action, allowed)
-         values ($1, $2, $3, $4, true)
-         on conflict (worker_id, section, action) do update set allowed = true`,
-        [owner, id, section, action],
-      );
-    }
-  }
-  return id;
 }
 
 let ownerX: string;
@@ -130,13 +42,8 @@ let memberInY: string;
 let stranger: string;
 
 beforeAll(async () => {
-  db = new PGlite({ extensions: PGLITE_EXTENSIONS });
-  await db.exec(SUPABASE_STUBS);
-  for (const file of readdirSync(MIGRATIONS_DIR)
-    .filter((f) => f.endsWith(".sql"))
-    .sort()) {
-    await db.exec(readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"));
-  }
+  db = await openStubbedDb();
+  await applyMigrations(db, migrationFiles());
   ownerX = await createAuthUser();
   ownerY = await createAuthUser();
   ownerZ = await createAuthUser();
@@ -411,136 +318,11 @@ describe("short id", () => {
 });
 
 // -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // The sweep
 // -----------------------------------------------------------------------------
 
-type Column = {
-  column_name: string;
-  data_type: string;
-  udt_name: string;
-  is_nullable: string;
-  column_default: string | null;
-  is_generated: string;
-  identity_generation: string | null;
-};
-
-const OWNER_COLUMNS = ["user_id", "owner_id", "space_id"] as const;
-
-/** One row per account, made with the account: the sweep reads the existing one. */
-const ONE_PER_ACCOUNT = new Set(["profiles", "subscriptions", "user_settings"]);
-
-/** A literal that fits a column of this type. */
-async function sampleValue(column: Column): Promise<string> {
-  if (column.data_type === "ARRAY") return `'{}'`;
-  if (column.data_type === "USER-DEFINED") {
-    const label = await rows<{ enumlabel: string }>(
-      `select e.enumlabel from pg_enum e join pg_type t on t.oid = e.enumtypid
-       where t.typname = $1 order by e.enumsortorder limit 1`,
-      [column.udt_name],
-    );
-    if (label[0]) return `'${label[0].enumlabel.replace(/'/g, "''")}'::public.${column.udt_name}`;
-    return `null`;
-  }
-  switch (column.udt_name) {
-    case "uuid":
-      return "gen_random_uuid()";
-    case "text":
-    case "varchar":
-    case "bpchar":
-    case "citext":
-      return `'x'`;
-    case "int2":
-    case "int4":
-    case "int8":
-    case "numeric":
-    case "float4":
-    case "float8":
-      return "1";
-    case "bool":
-      return "false";
-    case "json":
-    case "jsonb":
-      return `'{}'`;
-    case "timestamptz":
-    case "timestamp":
-      return "now()";
-    case "date":
-      return "current_date";
-    case "time":
-    case "timetz":
-      return `'00:00'`;
-    case "interval":
-      return `'1 hour'`;
-    case "bytea":
-      return `'\\x00'`;
-    case "tsvector":
-      return `''`;
-    case "inet":
-      return `'127.0.0.1'`;
-    default:
-      return `null`;
-  }
-}
-
-type Target = {
-  table: string;
-  ownerColumn: string;
-  /**
-   * The table names the account in user_id besides the space in ownerColumn
-   * (workers, memberships): the person's own rows of a company are theirs to
-   * read (CLAUDE.md, tables of workers), so the sweep leaves them out.
-   */
-  personal: boolean;
-  insertSql: (owner: string) => string;
-};
-
-async function sweepTargets(): Promise<Target[]> {
-  await asServer();
-  const tables = await rows<{ table_name: string }>(
-    `select c.relname as table_name from pg_class c
-     join pg_namespace n on n.oid = c.relnamespace
-     where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
-     order by c.relname`,
-  );
-  const targets: Target[] = [];
-  for (const { table_name: table } of tables) {
-    const columns = await rows<Column>(
-      `select column_name, data_type, udt_name, is_nullable, column_default, is_generated, identity_generation
-       from information_schema.columns where table_schema = 'public' and table_name = $1
-       order by ordinal_position`,
-      [table],
-    );
-    const names = columns.map((c) => c.column_name);
-    // Every owner column of the table: workers is the account's (user_id) and
-    // the company's (owner_id), memberships the account's and the space's.
-    const ownerColumns: string[] = OWNER_COLUMNS.filter((name) => names.includes(name));
-    if (!ownerColumns.length && table === "profiles") ownerColumns.push("id");
-    for (const ownerColumn of ownerColumns) {
-      const filled: Array<[string, string]> = [];
-      for (const column of columns) {
-        if (column.column_name === ownerColumn) continue;
-        if (column.is_generated === "ALWAYS" || column.identity_generation === "ALWAYS") continue;
-        // A default of the signed-in account is null for the seed, so it is filled too.
-        const sessionDefault = column.column_default?.includes("auth.uid()") ?? false;
-        if (column.is_nullable === "YES" || (column.column_default !== null && !sessionDefault)) continue;
-        filled.push([column.column_name, await sampleValue(column)]);
-      }
-      targets.push({
-        table,
-        ownerColumn,
-        personal: ownerColumn !== "user_id" && names.includes("user_id"),
-        insertSql: (owner) => {
-          const cols = [ownerColumn, ...filled.map(([name]) => name)]
-            .map((c) => `"${c}"`)
-            .join(", ");
-          const values = [`'${owner}'::uuid`, ...filled.map(([, value]) => value)].join(", ");
-          return `insert into public."${table}" (${cols}) values (${values})`;
-        },
-      });
-    }
-  }
-  return targets;
-}
+const sweepTargets = () => sweepTargetsOf(session);
 
 /** The rows of space `owner` in a target, without the ones naming `account` itself. */
 function ofSpace(target: Target, owner: string, account?: string): string {
@@ -561,15 +343,7 @@ describe("isolation sweep: a space the account does not belong to", () => {
     await asServer();
     // A throw-away database: checks off, triggers and foreign keys off for the
     // seed, so every table gets one row of space Y however its rules look.
-    const checks = await rows<{ table_name: string; conname: string }>(
-      `select c.relname as table_name, k.conname from pg_constraint k
-       join pg_class c on c.oid = k.conrelid
-       join pg_namespace n on n.oid = c.relnamespace
-       where n.nspname = 'public' and k.contype = 'c'`,
-    );
-    for (const { table_name, conname } of checks) {
-      await db.exec(`alter table public."${table_name}" drop constraint "${conname}"`);
-    }
+    await dropCheckConstraints(session, db);
     await db.exec(`set session_replication_role = replica`);
     for (const target of targets) {
       if (ONE_PER_ACCOUNT.has(target.table) && !target.personal) {
@@ -748,8 +522,14 @@ describe("isolation sweep: a space the account does not belong to", () => {
       [`select reward_manager_in($1)`, [ownerY]],
       [`select reward_set_price('deal', $1, 100, 'CZK')`, [yDeal]],
       [`select reward_add_manual($1, 100, 'CZK', current_date, 'x', null, null)`, [yWorker]],
-      [`select reward_payout_create($1, array[gen_random_uuid()], current_date, null, 'x')`, [yWorker]],
-      [`select * from reward_totals(now() - interval '1 year', now() + interval '1 day', $1)`, [yWorker]],
+      [
+        `select reward_payout_create($1, array[gen_random_uuid()], current_date, null, 'x')`,
+        [yWorker],
+      ],
+      [
+        `select * from reward_totals(now() - interval '1 year', now() + interval '1 day', $1)`,
+        [yWorker],
+      ],
       [`select start_work_session($1)`, [yWorker]],
       [`select pause_work_session($1)`, [yWorker]],
       [`select issue_invoice($1)`, [yInvoice]],
