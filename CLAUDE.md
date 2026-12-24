@@ -452,6 +452,18 @@ Registrace jen s pozvánkovým kódem. **První účet = owner.** Potvrzování 
 - **Migrace, kterou noční běh spustí sám** (`scripts/noc-migrace.py check`): výměna funkce nebo pohledu projde (`drop function` / `drop view` bez `cascade`, když tentýž soubor stejný objekt potom znovu vytvoří), stejně jako `drop policy`, `drop trigger` a `drop constraint` s novou definicí. Zastaví se na `delete from` mimo tělo funkce, `drop table` / `column`, `cascade`, `rename`, změně typu a `truncate`. Funkce s `SET "pg_trgm.word_similarity_threshold"` (hledání) potřebuje v téže migraci před sebou `select extensions.similarity('', '');`, jinak `db push` spadne na „permission denied to set parameter“. Jednorázový úklid starých dat do migrace nedávej: když nová pravidla fungují i bez něj, vynech ho a napiš to do souhrnu; když bez něj nefungují, dej ho do samostatné migrace, ať se zbytek spustí sám.
 - **Plánované úlohy max 1× denně** (Vercel Hobby), viz Cron úlohy.
 
+## Volání Ondřejovi
+
+Když se zasekneš nebo potřebuješ jeho rozhodnutí, zavolej mu: `python3 ~/.claude/eleven/eleven_hook.py ask "zpráva" "kontext"` (ElevenLabs + Twilio). Vypíše `rozhodnuti: allow | deny | bez odpovědi`, `pokyn: …` a co Ondřej v hovoru řekl; řiď se celým hovorem, nejen rozhodnutím. Ondřej si s agentem může povídat o čemkoli, proto mu dej co nejvíc kontextu. API klíč z `~/.claude/eleven/config.json` nikdy nevypisuj ani nedávej do projektu.
+- Stejnou chybu zkus opravit nejvýš dvakrát. Když to nejde, nezkoušej to dokola a zavolej přes ask.
+- Volej také, když potřebuješ rozhodnutí, přístup nebo údaj, bez kterého nemůžeš dál.
+- Zpráva má nanejvýš tři věty: co se stalo, co navrhuješ a na co se ptáš, aby šlo odpovědět ano nebo ne. Do kontextu (až 9 000 znaků) napiš česky, na čem pracuješ, co jsi zkoušel, chybu a možnosti; stav projektu (větev, commity, nasazení, plán, noční log, blokace) přidá hook sám.
+- ask spouštěj s timeoutem 600 s (Bash `timeout` 600000); hook čeká na konec hovoru nejvýš 560 s. Mezi hovory nech nejméně minutu.
+- Odpověď ano = udělej jen to, na co ses ptal. Jiná odpověď = řiď se pokynem.
+- Hovor nevzal nebo odpověď není jasná = nic neschvaluj, zapiš problém do `BLOKACE.md` a pokračuj na práci, která na něm nezávisí. Když žádná není, skonči.
+- Mazání dat, force push, zásahy do produkce a placené věci po telefonu nedělej. Jen zavolej, ať se na to podívá u počítače.
+- Povolení, které má vlastní dialog v Claude Code, přes ask neřeš; o to se stará hook.
+
 ## Do prosince nepatří
 
 Přátelé a chat, plná mailová schránka, mobilní aplikace, další jazyky. Uživatelské jméno v profilu je rezervované pro budoucí přátele.

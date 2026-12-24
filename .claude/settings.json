@@ -23,7 +23,9 @@
       "Bash(ls:*)",
       "Bash(mkdir:*)",
       "Bash(bun run db:migrate)",
-      "Bash(bun run db:types)"
+      "Bash(bun run db:types)",
+      "Bash(python3 ~/.claude/eleven/eleven_hook.py ask:*)",
+      "Bash(python3 $HOME/.claude/eleven/eleven_hook.py ask:*)"
     ],
     "deny": [
       "Read(./.env.local)",

@@ -8020,6 +8020,154 @@ Zkontroluj fázi 36:
 
 ---
 
+# FÁZE 37 — Víc vlastních firem: příprava bez změny chování, jména místo „Někdo", plynulé animace
+
+*Navazuje na návrh v docs/vic-firem.md (cesta B, kroky 1–3). Cíl: připravit databázi tak, aby majitelem firmy mohl být člověk přes členství, ale **po celé fázi se pro nikoho nic nezmění**. Pomocník `owned_spaces()` zatím vrací jen `{auth.uid()}`, takže každé přepsané pravidlo a funkce se chová přesně jako dřív. Založení druhé firmy (kroky 4–6) až po Ondřejově rozhodnutí o platbách, zkušebce, stropu AI a limitu firem (zastávka na konci fáze).*
+
+*Pravidla celé fáze:*
+- *Jedna databáze pro vývoj i produkci. Migrace jen `create or replace function`, `drop policy` + `create policy` se stejným jménem a stejným příkazem, nic jiného. Žádná změna dat, sloupců ani grantů.*
+- *Pojistkou je test ekvivalence v PGlite (37.1): pro každé přepsané pravidlo a funkci porovná výsledky staré a nové podoby na matici účtů. Bez zeleného testu se nic nemerguje.*
+- *`spaces-schema.test.ts` a všechny testy schémat musí zůstat zelené beze změny očekávání.*
+
+## Prompt 37.1 — Pomocníci vlastnictví a test ekvivalence · **Opus 5.5**
+
+```
+Přečti docs/vic-firem.md (cesta B). Udělej krok 1, nic víc.
+
+1. Migrace: public.owned_spaces() returns uuid[] (stable,
+   SECURITY DEFINER, search_path prázdný) = array[auth.uid()]
+   bez nullů a public.is_space_owner(_space uuid) returns
+   boolean = _space = auth.uid(). Granty jen authenticated
+   (a service_role). Komentář: „Dnes jen vlastní účet; víc
+   vlastních firem přes memberships přijde v kroku 4."
+2. Test ekvivalence v PGlite (vedle spaces-schema.test.ts,
+   sdílené pomocníky): nad všemi migracemi založ matici účtů
+   (majitel A, majitel B, pracovník A s plnými právy,
+   pracovník A jen se „zobrazit", pracovník A s „jen své",
+   ukončený pracovník, účet bez členství, anonym) a data ve
+   všech tabulkách s RLS. Pro každé pravidlo umí porovnat
+   „co vidí / smí zapsat" pod starou a novou definicí
+   (stará definice uložená jako snímek z pg_policies před
+   migrací) a pro funkce výsledek pro každý účet a hlavičku
+   x-gradus-space (prázdná, vlastní, cizí, podvržená).
+   Test zatím porovná jen dvě nové funkce s jejich ručně
+   psaným ekvivalentem; 37.2 a 37.3 ho rozšíří.
+3. Skript scripts/owner-rewrite.ts, který z pg_policies
+   v PGlite vypíše pravidla a funkce porovnávající majitele
+   s auth.uid() (seznam jako v docs/vic-firem.md: 289 pravidel,
+   83 funkcí) do docs/vic-firem-seznam.md, ať 37.2 a 37.3
+   vědí, co přepsat. Rozliš „auth.uid() jako majitel/prostor"
+   od „auth.uid() jako aktér" (actor_id, created_by,
+   completed_by, sender…), aktéra se nedotýkej.
+Nic jiného neměň. Lint, test, build; e2e jen 01–10 jako kouř.
+```
+
+## Prompt 37.2 — Pravidla RLS přes owned_spaces() · **Opus 5.5**
+
+```
+Přečti docs/vic-firem.md a docs/vic-firem-seznam.md. Udělej
+krok 2: ve všech pravidlech RLS, kde auth.uid() vystupuje
+jako majitel nebo prostor řádku, nahraď
+(select auth.uid()) = <sloupec> za
+<sloupec> = any((select public.owned_spaces())::uuid[])
+(a obdobné tvary, např. auth.uid() = owner_id). Aktéra
+(actor_id, created_by…) neměň.
+
+- Generuj skriptem z pg_policies, ne ručně; migrace po
+  dávkách tabulek (nejvýš ~60 pravidel v souboru), každé
+  pravidlo drop policy + create policy se stejným jménem,
+  příkazem, rolemi, USING i WITH CHECK, jen s nahrazeným
+  výrazem. Žádné cascade.
+- Rozšiř test ekvivalence z 37.1 na každé přepsané pravidlo:
+  pro celou matici účtů musí stará i nová definice vidět
+  a smět zapsat přesně tytéž řádky. Přidej test, že žádné
+  pravidlo už neporovnává majitele přímo s auth.uid()
+  (kromě vyjmenovaných výjimek s důvodem).
+- spaces-schema.test.ts beze změny očekávání.
+- Na konci v souhrnu: počet přepsaných pravidel po
+  tabulkách, výjimky a proč. Lint, test, build, celé e2e.
+```
+
+## Prompt 37.3 — Funkce přes owned_spaces() · **Opus 5.5**
+
+```
+Přečti docs/vic-firem.md a docs/vic-firem-seznam.md. Udělej
+krok 3: přepiš funkce, které porovnávají majitele nebo
+prostor s auth.uid(), na owned_spaces() / is_space_owner()
+(has_section_access, has_permission, is_space_member,
+member_spaces, section_spaces, permitted_spaces,
+current_plan, current_workspace_id, default_space_id,
+my_spaces, deal_set_assignees, company_can_edit_worker,
+chat_set_muted_all a ostatní ze seznamu). Projdi i zbylé
+funkce s auth.uid() a v docs/vic-firem-seznam.md u každé
+napiš „aktér, beze změny" nebo co se změnilo.
+
+- Jen create or replace function se stejnou signaturou,
+  návratovým typem, SECURITY a search_path; po dávkách.
+- Test ekvivalence pro každou přepsanou funkci na matici
+  účtů a hlaviček x-gradus-space. Výsledek musí být shodný.
+- V aplikaci zatím nic neměň (session.role a „jsem majitel"
+  přijdou v kroku 5).
+- Lint, test, build, celé e2e. V souhrnu, co zbývá pro
+  krok 4 a jaká rozhodnutí potřebuješ od Ondřeje.
+```
+
+## Prompt 37.4 — Jména místo „Někdo" · **Sonnet 5.5**
+
+```
+Bod 4 promptu 36.5, nezávislý na víc firmách (viz
+docs/vic-firem.md, oddíl Body 4 a 5): projdi všechna místa
+se zástupným „Někdo" / „Someone" (invites.someone,
+inbox.someone, „Někdo z firmy", „Někdo tě zmínil" a další)
+a ukaž skutečné jméno, kde je známé: zobrazované jméno,
+jinak @uživatelské jméno (34.4), jinak název firmy, až pak
+„Někdo". Pozvánka ukazuje název firmy a jméno toho, kdo
+zve (my_worker_invites() vrátí i uživatelské jméno; jen
+přidávací migrace, create or replace se stejnou signaturou
+nebo nová funkce). U čekající pozvánky majitel vidí, do kdy
+platí. E-maily totéž. Texty do en.json i cs.json, Vitest
+na výběr jména, e2e pozvánky.
+```
+
+## Prompt 37.5 — Plynulé animace (větev motion-smooth) · **Sonnet 5.5**
+
+```
+Na větvi motion-smooth je hotový commit ac1fbe1 „Motion:
+smooth, compositor-only transitions" (animují se jen opacity
+a transform, kratší a plynulejší přechody). Nebyl sloučen,
+protože neprošlo celé e2e. Sluč do něj aktuální main
+(merge, ne rebase), vyřeš konflikty tak, aby zůstaly změny
+z fáze 36 i plynulost, a ověř:
+- motion.test.ts a pravidla Pohybu v CLAUDE.md sedí (délky,
+  křivky; když větev mění délky, uprav CLAUDE.md),
+- bun run lint, test, build, celé e2e včetně 92-motion
+  a 91-speed,
+- ruční kontrola na 390 a 1440 px: start aplikace, přechod
+  sekcí, otevření obchodu, nic nebliká ani necuká.
+Pak sluč do main.
+```
+
+## Kontrola fáze 37 · **Opus 5.5**
+
+```
+Zkontroluj fázi 37:
+- po fázi se pro žádný stávající účet nic nezměnilo: test
+  ekvivalence pokrývá každé přepsané pravidlo a funkci a je
+  zelený; spaces-schema.test.ts beze změny očekávání,
+- žádné pravidlo ani funkce neporovnává majitele s auth.uid()
+  mimo vyjmenované výjimky; aktér zůstal auth.uid(),
+- migrace jen create or replace / drop + create policy se
+  stejným jménem, žádná změna dat, sloupců ani grantů,
+- owned_spaces() nejde zneužít (search_path, granty, null),
+- jména místo „Někdo" neprozradí nic, co volající vidět
+  nesmí (jméno jen ze sdílené firmy nebo pozvánky),
+- animace: jen opacity a transform, reduced motion a volba
+  Pohyb fungují,
+- bun run lint, test, build a e2e projdou.
+```
+
+---
+
 ## Odloženo
 
 - **Sklad** (Váša, 13. 12.): skladové položky v ceníku, stav zásob, vyskladnění při úspěšném obchodu, potřeba materiálu u obchodu. Napojení popsané v docs/sklad.md (36.4). Až po nabídkách a prvních platících.
