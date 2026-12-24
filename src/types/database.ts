@@ -11158,6 +11158,7 @@ export type Database = {
       is_deal_assignee: { Args: { _deal: string }; Returns: boolean }
       is_internal_account: { Args: { _user_id: string }; Returns: boolean }
       is_space_member: { Args: { _space: string }; Returns: boolean }
+      is_space_owner: { Args: { _space: string }; Returns: boolean }
       is_workspace_member: {
         Args: { _owner: string; _user: string }
         Returns: boolean
@@ -12458,6 +12459,7 @@ export type Database = {
         }
         Returns: Json
       }
+      owned_spaces: { Args: Record<PropertyKey, never>; Returns: string[] }
       pause_prospecting: {
         Args: Record<PropertyKey, never>
         Returns: {
