@@ -111,7 +111,12 @@ export function useMotionSetting(): { level: MotionLevel; setLevel: (level: Moti
     (next: MotionLevel) => {
       if (next === chosenMotionLevel() && next === level) return;
       writeLocal(user.id, next);
-      queryClient.setQueryData(motionKey(user.id), next);
+      const key = motionKey(user.id);
+      queryClient.setQueryData(key, next);
+      // A read of /api/motion still on its way would answer with the level
+      // from before this choice and put it back; cancelling reverts the query
+      // a tick later, so the choice is written again once that is done.
+      void queryClient.cancelQueries({ queryKey: key }).then(() => queryClient.setQueryData(key, next));
       applyMotionLevel(next);
       mutate(next);
       // The mirror for the celebrations and the metric "animations".
