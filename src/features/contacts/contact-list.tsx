@@ -76,7 +76,7 @@ export function ContactList(props: Props) {
       <div className="hidden md:block">
         <ContactTableView {...props} />
       </div>
-      <ul data-stagger="" className="flex flex-col gap-2 md:hidden">
+      <ul className="flex flex-col gap-2 md:hidden">
         {props.contacts.map((contact) => (
           <ContactCard key={contact.id} contact={contact} {...props} />
         ))}
@@ -230,7 +230,7 @@ function ContactTableView({
             ))}
           </tr>
         </thead>
-        <tbody data-stagger="">
+        <tbody>
           {contacts.map((contact) => {
             const name = contactName(contact);
             const person = contactPerson(contact);

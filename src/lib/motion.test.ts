@@ -10,7 +10,6 @@ import {
   STAGGER,
   staggerDelayMs,
   TRANSITION,
-  wordStepMs,
 } from "./motion";
 
 const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
@@ -42,12 +41,6 @@ describe("motion tokens", () => {
     expect(staggerDelayMs(-1)).toBe(0);
     // Everything of a page is in place within pageEnter.
     expect(staggerDelayMs(100) + MOTION_MS.base).toBeLessThanOrEqual(MOTION_MS.pageEnter);
-  });
-
-  it("writes a title word by word within 300 ms", () => {
-    expect(wordStepMs(1)).toBe(0);
-    expect(wordStepMs(3)).toBe(STAGGER.stepMs);
-    expect(wordStepMs(12) * 11).toBeLessThanOrEqual(STAGGER.titleMs);
   });
 
   it("fits the start of the app into its budget without waiting on purpose", () => {

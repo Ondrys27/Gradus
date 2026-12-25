@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { animate } from "framer-motion";
 import { MARK } from "@/components/brand/logo-geometry";
 import { whenContentHydrated } from "@/lib/content-hydrated";
-import { APP_START_MS, EASE, MOTION_MS } from "@/lib/motion";
+import { APP_START_MS, EASE_CSS, MOTION_MS } from "@/lib/motion";
 import { START_COOKIE } from "@/lib/motion-level";
 import { motionLevel } from "@/lib/motion-preference";
 
@@ -12,16 +11,22 @@ import { motionLevel } from "@/lib/motion-preference";
  * The start of the app (35.2): a plate in the canvas colour over the page,
  * the mark in the middle. Its three steps rise one after another; the mark
  * flies to its place in the menu (the rail, the bar of a phone, the
- * administration: whichever `[data-start-target]` is on screen) and from
- * there a circle opens on the page, which already stands underneath and is
- * assembling. The server renders the plate when the start is due (no cookie
- * from the last half hour, motion in full), so there is no flash before it.
+ * administration: whichever `[data-start-target]` is on screen) while the
+ * plate fades away from the page, which already stands underneath. The
+ * server renders the plate when the start is due (no cookie from the last
+ * half hour, motion in full), so there is no flash before it.
+ *
+ * Only `transform` and `opacity` move, as CSS transitions the compositor
+ * plays on its own: the page hydrating underneath can keep the main thread
+ * busy without a single frame of the start dropping. (The circle of 35.2 was
+ * a `clip-path` recomputed and repainted over the whole screen in every
+ * frame, exactly while the page hydrated: it stuttered.)
  *
  * As long as needed, never longer: the mark flies as soon as the page under
  * the plate has hydrated (from 300 ms on), at the latest after the steps have
  * risen plus a short hold; the whole thing stays within `MOTION_MS.appStart`.
  * The plate takes no clicks (pointer-events: none) and a click, a key or a
- * hidden tab ends it at once. The frames of the circle are counted: a device
+ * hidden tab ends it at once. The frames of the flight are counted: a device
  * that could not keep up is noted for motion-sync.tsx, which then offers the
  * subtle level once.
  */
@@ -35,7 +40,10 @@ const MIN_RISE_MS = 300;
 export const WEAK_FPS = 40;
 export const WEAK_DEVICE_KEY = "gradus.motion.weak";
 
-type Phase = "rise" | "fly" | "reveal" | "done";
+type Phase = "rise" | "fly" | "done";
+
+/** The plate starts to fade this share of the flight after the mark took off. */
+export const REVEAL_DELAY_SHARE = 0.25;
 
 /** The box of the three steps inside a `[data-start-target]` (a lockup is wider than the mark). */
 export function markBox(rect: { left: number; top: number; height: number }): {
@@ -59,23 +67,8 @@ export function flightTo(
   return `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(4)})`;
 }
 
-/** The farthest corner of the viewport from the circle's centre: the radius that uncovers everything. */
-export function fullRadius(cx: number, cy: number, viewport: { width: number; height: number }): number {
-  const dx = Math.max(cx, viewport.width - cx);
-  const dy = Math.max(cy, viewport.height - cy);
-  return Math.hypot(dx, dy);
-}
-
-/** The plate with a round hole of `r` at (cx, cy): everything but the circle. */
-export function holePath(cx: number, cy: number, r: number, viewport: { width: number; height: number }): string {
-  const radius = Math.max(r, 0).toFixed(2);
-  const x = (cx - Math.max(r, 0)).toFixed(2);
-  const d = (2 * Math.max(r, 0)).toFixed(2);
-  return `path(evenodd, "M0 0H${viewport.width}V${viewport.height}H0Z M${x} ${cy.toFixed(2)}a${radius} ${radius} 0 1 0 ${d} 0a${radius} ${radius} 0 1 0 -${d} 0")`;
-}
-
 /**
- * Frames per second of the circle from the times of its frames, by the median
+ * Frames per second of the start from the times of its frames, by the median
  * gap between them: a device that cannot keep up drops every frame, while a
  * few stalls (a screenshot, a tab in the background, a burst of hydration)
  * only lengthen some gaps and do not count. 60 when there is too little to say.
@@ -87,11 +80,11 @@ export function typicalFps(frameTimes: number[]): number {
   return median > 0 ? 1000 / median : 60;
 }
 
-/** The flight and the circle never shrink below this share of their length. */
+/** The flight and the fade never shrink below this share of their length. */
 export const MIN_BEAT_SHARE = 0.5;
 
 /**
- * The flight and the circle (ms) that still fit in `remainingMs`, the time
+ * The flight and the fade (ms) that still fit in `remainingMs`, the time
  * left of `MOTION_MS.appStart` since the plate was first painted: in full
  * when there is room, shorter in proportion (never below half) when the
  * page came late, so the whole start stays within its 1.1 s.
@@ -116,10 +109,6 @@ export function clearStartCookie() {
   document.cookie = `${START_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }
 
-function supportsHole(): boolean {
-  return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("clip-path", 'path(evenodd, "M0 0H1V1H0Z")');
-}
-
 function visibleTarget(): { cx: number; cy: number; height: number } | null {
   const targets = document.querySelectorAll<HTMLElement>("[data-start-target]");
   for (const element of targets) {
@@ -131,7 +120,6 @@ function visibleTarget(): { cx: number; cy: number; height: number } | null {
 
 export function AppStart() {
   const [phase, setPhase] = useState<Phase>("rise");
-  const plate = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLDivElement>(null);
   const flight = useRef<string | null>(null);
   const beats = useRef<{ fly: number; reveal: number }>({ fly: APP_START_MS.fly, reveal: APP_START_MS.reveal });
@@ -151,75 +139,64 @@ export function AppStart() {
     const deadline = platePaintedAt(mountedAt) + MOTION_MS.appStart;
     let cancelled = false;
     let timer: number | null = null;
-    let controls: { stop: () => void } | null = null;
     const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
+    // Frames while the start moves, by requestAnimationFrame: the transitions
+    // themselves run on the compositor, so this only says whether the device
+    // keeps up, it draws nothing.
+    const frameTimes: number[] = [];
+    let frame: number | null = null;
 
     const finish = () => {
       if (cancelled) return;
       cancelled = true;
       if (timer !== null) window.clearTimeout(timer);
-      controls?.stop();
+      if (frame !== null) window.cancelAnimationFrame(frame);
       delete root.dataset.appStartHide;
       setPhase("done");
     };
 
-    const reveal = () => {
-      if (cancelled) return;
-      delete root.dataset.appStartHide;
-      setPhase("reveal");
-      const node = plate.current;
-      const target = visibleTarget();
-      const size = viewport();
-      const cx = target?.cx ?? size.width / 2;
-      const cy = target?.cy ?? size.height / 2;
-      const markNode = mark.current;
-      if (markNode) {
-        markNode.style.transition = `opacity ${MOTION_MS.fast}ms linear`;
-        markNode.style.opacity = "0";
-      }
-      if (!node || !supportsHole()) {
-        if (node) {
-          node.style.transition = `opacity ${beats.current.reveal}ms linear`;
-          node.style.opacity = "0";
+    const countFrames = () => {
+      frameTimes.push(performance.now());
+      frame = window.requestAnimationFrame(countFrames);
+    };
+
+    const end = () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      frame = null;
+      if (typicalFps(frameTimes) < WEAK_FPS) {
+        try {
+          window.localStorage.setItem(WEAK_DEVICE_KEY, String(Date.now()));
+        } catch {
+          // Private mode: no note, no offer.
         }
-        timer = window.setTimeout(finish, beats.current.reveal);
-        return;
       }
-      const full = fullRadius(cx, cy, size) + 2;
-      const frameTimes: number[] = [];
-      controls = animate(0, full, {
-        duration: beats.current.reveal / 1000,
-        ease: EASE.enter,
-        onUpdate: (r) => {
-          frameTimes.push(performance.now());
-          node.style.clipPath = holePath(cx, cy, r, size);
-        },
-        onComplete: () => {
-          if (typicalFps(frameTimes) < WEAK_FPS) {
-            try {
-              window.localStorage.setItem(WEAK_DEVICE_KEY, String(Date.now()));
-            } catch {
-              // Private mode: no note, no offer.
-            }
-          }
-          finish();
-        },
-      });
+      finish();
     };
 
     const fly = () => {
       if (cancelled) return;
       // A page that came late shortens the rest; nothing ever waits longer.
       beats.current = startBeats(deadline - performance.now());
+      const { fly: flyMs, reveal: revealMs } = beats.current;
+      const fadeFrom = Math.round(flyMs * REVEAL_DELAY_SHARE);
       const target = visibleTarget();
       const markNode = mark.current;
       if (target && markNode) {
         flight.current = flightTo(target, viewport(), PLATE_MARK_HEIGHT);
-        setPhase("fly");
-        timer = window.setTimeout(reveal, beats.current.fly);
-      } else {
-        reveal();
+      } else if (markNode) {
+        // Nowhere to land (a page without the menu): the mark leaves with the plate.
+        markNode.style.transition = `opacity ${revealMs}ms ${EASE_CSS.standard} ${fadeFrom}ms`;
+        markNode.style.opacity = "0";
       }
+      setPhase("fly");
+      frame = window.requestAnimationFrame(countFrames);
+      // Landed: the menu's own mark takes over on the very spot.
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        delete root.dataset.appStartHide;
+        if (markNode && flight.current) markNode.style.visibility = "hidden";
+        timer = window.setTimeout(end, Math.max(0, fadeFrom + revealMs - flyMs));
+      }, flyMs);
     };
 
     // The steps have risen and the page is there (or the hold has run out).
@@ -261,12 +238,15 @@ export function AppStart() {
     "--start-step": `${APP_START_MS.stepDelay}ms`,
     // Set by the effect just before the phase that draws the flight.
     "--start-fly": `${beats.current.fly}ms`,
+    "--start-reveal": `${beats.current.reveal}ms`,
+    "--start-reveal-delay": `${Math.round(beats.current.fly * REVEAL_DELAY_SHARE)}ms`,
   } as CSSProperties;
   const markStyle: CSSProperties =
     phase !== "rise" && flight.current ? { transform: flight.current } : {};
 
   return (
-    <div ref={plate} data-app-start={phase} aria-hidden style={style} data-testid="app-start">
+    <div data-app-start={phase} aria-hidden style={style} data-testid="app-start">
+      <div data-start-plate="" />
       <div ref={mark} data-start-mark="" style={markStyle}>
         <svg
           viewBox={`0 0 ${MARK.width} ${MARK.height}`}

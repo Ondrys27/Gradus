@@ -30,7 +30,7 @@ export function CallList({ contacts, openId, onOpen, deals }: Props) {
   const t = useTranslations("coldCalling.list");
   const country = useUserSettings().country_code;
   return (
-    <ul data-stagger="" className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-2">
       <AnimatePresence initial={false}>
         {contacts.map((contact) => {
           const name = contactName(contact);

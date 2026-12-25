@@ -40,7 +40,6 @@ test("92 · motion: the start, a change of section and the choice of level", asy
   await expect(page.locator("main h1")).toBeVisible();
   await expect(page.locator("[data-route-loading]")).toHaveCount(0);
   await expect(page.locator("main[data-navigating]")).toHaveCount(0);
-  await expect(page.locator("html[data-vt]")).toHaveCount(0, { timeout: 5_000 });
 
   // Back plays the other way and lands on the dashboard.
   await page.goBack();

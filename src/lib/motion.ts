@@ -6,8 +6,8 @@
  *
  * Rules (CLAUDE.md → Rozhraní → Pohyb):
  *  - only `opacity` and `transform` move (the compositor does them without
- *    the main thread); the two named exceptions are the circle of the start
- *    (`clip-path`) and the fill of a ring (`stroke-dashoffset`),
+ *    the main thread); the one named exception is the fill of a ring
+ *    (`stroke-dashoffset`),
  *  - motion never blocks a click: a navigation under way cuts the running
  *    animation short, overlays let pointer events through,
  *  - nothing takes longer than `max` (600 ms) except the start of the app,
@@ -76,11 +76,9 @@ export const SPRING = {
 /** The assembly of a page: how far apart the elements enter. */
 export const STAGGER = {
   /** Milliseconds between one element and the next. */
-  stepMs: 40,
+  stepMs: 30,
   /** How many elements wait their turn; everything after them arrives with the last. */
   max: 8,
-  /** A title writes itself word by word, all of it within this. */
-  titleMs: 300,
   /** A row of a list rises this many pixels while it fades in. */
   risePx: 6,
 } as const;
@@ -88,12 +86,6 @@ export const STAGGER = {
 /** The delay (ms) of the `index`-th element of a staggered group. */
 export function staggerDelayMs(index: number, stepMs: number = STAGGER.stepMs): number {
   return Math.min(Math.max(index, 0), STAGGER.max - 1) * stepMs;
-}
-
-/** The step (ms) between the words of a title, so the whole title is in within `titleMs`. */
-export function wordStepMs(wordCount: number): number {
-  if (wordCount <= 1) return 0;
-  return Math.min(STAGGER.stepMs, Math.floor(STAGGER.titleMs / (wordCount - 1)));
 }
 
 /** Framer Motion transitions built from the tokens. */
@@ -110,14 +102,14 @@ export const TRANSITION = {
 /** The start of the app (app-start.tsx): the beats, in ms, within `appStart`. */
 export const APP_START_MS = {
   /** The three steps of the mark rise one after another. */
-  stepDelay: 60,
-  stepRise: 240,
+  stepDelay: 50,
+  stepRise: 220,
   /** The mark flies to its place in the menu. */
   fly: 280,
-  /** The page opens in a circle from the mark. */
-  reveal: 400,
+  /** The plate fades away from the page, starting a quarter into the flight. */
+  reveal: 320,
   /** After the mark has risen, the start waits for the page at most this long. */
-  maxHold: MOTION_MS.appStart - (240 + 2 * 60) - 280 - 400,
+  maxHold: MOTION_MS.appStart - (220 + 2 * 50) - 280 - 320,
   /** The start counts as played again only after this long away (ms). */
   replayAfter: 30 * 60_000,
 } as const;

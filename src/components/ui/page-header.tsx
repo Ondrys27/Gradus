@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { RevealWords } from "./stagger";
 
 type PageHeaderProps = {
   title: string;
@@ -8,8 +7,6 @@ type PageHeaderProps = {
   description?: ReactNode;
   /** Primary page actions sit next to the title, never in a floating corner. */
   actions?: ReactNode;
-  /** The title writes itself word by word (35.2): only the skeleton of a section does this. */
-  animateTitle?: boolean;
   className?: string;
 };
 
@@ -18,7 +15,6 @@ export function PageHeader({
   eyebrow,
   description,
   actions,
-  animateTitle = false,
   className,
 }: PageHeaderProps) {
   return (
@@ -32,7 +28,7 @@ export function PageHeader({
       <div className="flex min-w-0 flex-col gap-2 md:min-w-[min(100%,24rem)] md:flex-1">
         {eyebrow && <span className="micro-label">{eyebrow}</span>}
         <h1 className="page-title text-balance">
-          {animateTitle ? <RevealWords text={title} /> : title}
+          {title}
         </h1>
         {description && <p className="max-w-2xl text-base text-ink-soft">{description}</p>}
       </div>

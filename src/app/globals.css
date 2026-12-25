@@ -84,7 +84,7 @@
   --motion-slow: 320ms;
   --motion-count: 600ms;
   /* The assembly of a page: one step between elements, how far a row rises. */
-  --motion-step: 40ms;
+  --motion-step: 30ms;
   --motion-rise: 6px;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -216,8 +216,7 @@
  *  - [data-reveal]: fades in and rises --motion-rise; --reveal-i = its turn,
  *  - [data-stagger] > *: the children take their turns from the DOM order,
  *    the ninth and later arrive with the eighth,
- *  - [data-words] > span: the words of a title, one after another,
- *  - [data-route-loading]: a skeleton fades in, so a change of page never pops.
+ *  - the page root ([data-page-root], template.tsx) fades in with its skeleton.
  * <html data-motion> is the person's level (motion-preference.ts): "reduced"
  * keeps only the fade, "off" stops everything; the OS's "reduce motion" gives
  * "reduced" from the first paint on (the media query below).
@@ -275,14 +274,6 @@
 [data-stagger] [data-stagger] > * {
   --reveal-after: var(--motion-fast);
 }
-[data-words] > span {
-  display: inline-block;
-  animation: motion-reveal var(--motion-base) var(--ease-enter) both;
-  animation-delay: calc(var(--word-i, 0) * var(--word-step, var(--motion-step)));
-}
-[data-route-loading] {
-  animation: motion-fade var(--motion-fast) var(--ease-enter) both;
-}
 /* A notice arriving from the side (the undo of a note, a saved mark). */
 @keyframes motion-slide-in {
   from {
@@ -316,8 +307,7 @@
 /* Reduced: only the fade, no rise, no turns. */
 html[data-motion="reduced"] [data-reveal],
 html[data-motion="reduced"] [data-stagger] > *,
-html[data-motion="reduced"] [data-slide-in],
-html[data-motion="reduced"] [data-words] > span {
+html[data-motion="reduced"] [data-slide-in] {
   animation-name: motion-fade;
   animation-delay: 0s;
   animation-duration: var(--motion-fast);
@@ -328,8 +318,7 @@ html[data-motion="reduced"] [data-fill] {
 /* The OS's "reduce motion" from the first paint on; the showcase stage (27.4) plays in full regardless. */
 @media (prefers-reduced-motion: reduce) {
   html[data-motion="full"]:not([data-showcase]) [data-reveal],
-  html[data-motion="full"]:not([data-showcase]) [data-stagger] > *,
-  html[data-motion="full"]:not([data-showcase]) [data-words] > span {
+  html[data-motion="full"]:not([data-showcase]) [data-stagger] > * {
     animation-name: motion-fade;
     animation-delay: 0s;
     animation-duration: var(--motion-fast);
@@ -354,126 +343,50 @@ html[data-motion="off"] [data-app-start] {
 }
 
 /*
- * A change of section (35.2): the clicked item lights up at once; the old
- * page fades (and, on a computer, blurs a little) in --motion-fast while the
- * skeleton of the new one takes its place and assembles. With the View
- * Transitions API the browser crosses the two snapshots of <main> (nav-link.tsx
- * starts it; the menu, the bar and the bottom bar are their own groups, so
- * they do not move); without it, the same on the page root while the page
- * is on its way (nav-pending.ts).
+ * A change of section (35.2, smoothed in 36): the clicked item lights up at
+ * once and the skeleton of the next page (prefetched with the menu) stands
+ * in the next frame, so there is nothing to cover. The page root fades in
+ * (opacity only: a transform on it would carry its fixed and sticky children
+ * along while it plays). A page that is slow to come dims the old one a
+ * little, only after a short beat, so a quick change never flickers. No View
+ * Transitions: the browser freezes the screen while it snapshots the old
+ * page and waits for the new one, which read as a stutter on every click.
  */
-@view-transition {
-  navigation: none;
-}
-/*
- * The overlay of snapshots would take every click while the change plays
- * (a quick second click in the menu landed on <html> and was lost): clicks
- * pass through to the live page underneath, which already stands there.
- */
-::view-transition {
-  pointer-events: none;
-}
-/*
- * Named only while a transition runs (html[data-vt], set before the capture):
- * a view-transition-name makes the element a stacking context, and a
- * permanent one on <main> would trap the full-screen editors drawn inside it
- * (a note on a phone, the theme editor) under the menu and the bars.
- */
-html[data-vt] [data-vt-name="app-main"] {
-  view-transition-name: app-main;
-}
-html[data-vt] [data-vt-name="app-sidebar"] {
-  view-transition-name: app-sidebar;
-}
-html[data-vt] [data-vt-name="app-topbar"] {
-  view-transition-name: app-topbar;
-}
-html[data-vt] [data-vt-name="app-bottom-nav"] {
-  view-transition-name: app-bottom-nav;
-}
-@keyframes vt-leave {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes vt-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-rise));
-  }
-}
-::view-transition-group(root),
-::view-transition-group(app-sidebar),
-::view-transition-group(app-topbar),
-::view-transition-group(app-bottom-nav) {
-  animation: none;
-}
-::view-transition-old(root),
-::view-transition-old(app-sidebar),
-::view-transition-old(app-topbar),
-::view-transition-old(app-bottom-nav) {
-  animation: none;
-  opacity: 0;
-}
-::view-transition-new(root),
-::view-transition-new(app-sidebar),
-::view-transition-new(app-topbar),
-::view-transition-new(app-bottom-nav) {
-  animation: none;
-}
-::view-transition-old(app-main) {
-  animation: vt-leave var(--motion-fast) var(--ease-exit) both;
-}
-::view-transition-new(app-main) {
-  animation: vt-arrive var(--motion-base) var(--ease-enter) both;
-}
-/* Back in the browser plays it the other way: the page comes from above. */
-html[data-vt-direction="back"]::view-transition-new(app-main) {
-  --motion-rise: -6px;
-}
-@media (min-width: 48rem) {
-  ::view-transition-old(app-main) {
-    /* A short, slight blur over the page only; replaced by the fade alone on phones. */
-    filter: blur(3px);
-  }
-}
-html[data-motion="reduced"]::view-transition-old(app-main),
-html[data-motion="reduced"]::view-transition-new(app-main) {
-  animation-name: vt-leave;
-  animation-duration: var(--motion-fast);
-  filter: none;
-}
-html[data-motion="reduced"]::view-transition-new(app-main) {
+[data-page-root][data-reveal] {
   animation-name: motion-fade;
 }
-/* Without the View Transitions API: the page root while the next page is on its way. */
-html:not([data-vt]) main[data-navigating] [data-page-root] {
-  opacity: 0;
-  transition:
-    opacity var(--motion-fast) var(--ease-exit),
-    filter var(--motion-fast) var(--ease-exit);
-  @variant md {
-    filter: blur(3px);
-  }
+main[data-navigating] [data-page-root] {
+  opacity: 0.55;
+  transition: opacity var(--motion-base) var(--ease-standard) var(--motion-fast);
 }
-html[data-motion="reduced"]:not([data-vt]) main[data-navigating] [data-page-root] {
-  filter: none;
+html[data-motion="reduced"] main[data-navigating] [data-page-root] {
+  opacity: 1;
 }
 
 /*
  * The start of the app (35.2, app-start.tsx): a plate in the canvas colour
  * over everything, the mark in the middle. Its three steps rise one after
- * another, the mark flies to its place in the menu and from there a circle
- * opens on the page, which already stands underneath and is filling in.
- * The plate never takes a click (pointer-events: none); the mark of the menu
- * underneath hides until the flying one has landed on it.
+ * another, the mark flies to its place in the menu while the plate fades
+ * from the page, which already stands underneath. Only transform and
+ * opacity, as transitions: the compositor plays them while the page below
+ * hydrates. The plate never takes a click (pointer-events: none); the mark
+ * of the menu underneath hides until the flying one has landed on it.
  */
 [data-app-start] {
   position: fixed;
   inset: 0;
   z-index: 99;
   pointer-events: none;
+}
+[data-start-plate] {
+  position: absolute;
+  inset: 0;
   background: var(--color-canvas);
+  will-change: opacity;
+}
+[data-app-start="fly"] [data-start-plate] {
+  opacity: 0;
+  transition: opacity var(--start-reveal) var(--ease-standard) var(--start-reveal-delay);
 }
 [data-app-start] [data-start-mark] {
   position: absolute;

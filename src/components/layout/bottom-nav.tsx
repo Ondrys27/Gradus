@@ -64,7 +64,6 @@ export function BottomNav() {
       <EditMenuContext>
       <nav
         aria-label={t("label")}
-        data-vt-name="app-bottom-nav"
         className="fixed right-[calc(max(16px,env(safe-area-inset-right))+64px+8px)] bottom-[calc(12px+env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] z-nav flex h-16 items-stretch justify-around rounded-2xl border border-line/70 bg-surface/60 px-0.5 shadow-popover backdrop-blur-xl select-none md:hidden"
       >
         {primaryItems.map((item) =>
