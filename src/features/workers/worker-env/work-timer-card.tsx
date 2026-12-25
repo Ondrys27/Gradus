@@ -30,8 +30,11 @@ const PAUSED_TICK_MS = 30_000;
 export function WorkTimerCard({
   workerId,
   bare = false,
+  compact = false,
 }: {
   workerId: string;
+  /** In a small widget: a smaller number, normal buttons and no hint line. */
+  compact?: boolean;
   /** Without the card (the dashboard widget has its own frame). */
   bare?: boolean;
 }) {
@@ -87,15 +90,70 @@ export function WorkTimerCard({
     });
   }
 
+  if (compact && bare) {
+    // A small widget: the number and the month on the left, both buttons on the right.
+    return (
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            {reading.isPending ? (
+              <Skeleton className="h-9 w-32" />
+            ) : reading.isError ? (
+              <FormAlert>{t("loadFailed")}</FormAlert>
+            ) : (
+              <>
+                <p
+                  className="font-mono text-3xl leading-none font-bold text-ink tabular-nums"
+                  aria-label={t("todayLabel", { time: formatStopwatch(today) })}
+                >
+                  {formatStopwatch(today)}
+                </p>
+                <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs text-ink-soft">
+                  <span
+                    aria-hidden
+                    className={cn("size-2 shrink-0 rounded-full", running ? "bg-teal motion-safe:animate-pulse" : "bg-ink-muted")}
+                  />
+                  <span className="truncate">
+                    {running ? t("running") : t("paused")} ·{" "}
+                    {t("month", {
+                      hours: formatNumber(monthParts.hours, {}, settings),
+                      minutes: formatNumber(monthParts.minutes, {}, settings),
+                    })}
+                  </span>
+                </p>
+              </>
+            )}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button size="icon" aria-label={t("start")} title={t("start")} disabled={!data || running || action.isPending} onClick={() => run("start")}>
+              <PlayIcon aria-hidden />
+            </Button>
+            <Button size="icon" variant="outline" aria-label={t("pause")} title={t("pause")} disabled={!data || !running || action.isPending} onClick={() => run("pause")}>
+              <PauseIcon aria-hidden />
+            </Button>
+          </div>
+        </div>
+        {idleNotice && (
+          <p role="status" className="truncate text-xs text-gold">
+            {t("idleStopped", { time: formatTime(new Date(idleNotice), settings) })}
+          </p>
+        )}
+        {action.isError && <FormAlert>{t("actionFailed")}</FormAlert>}
+      </div>
+    );
+  }
+
   return (
     <GlowCard
       interactive={false}
       className={
-        bare ? "flex flex-col gap-4 border-0 bg-transparent p-0 shadow-none" : "flex flex-col gap-4"
+        bare
+          ? cn("flex min-w-0 flex-col border-0 bg-transparent p-0 shadow-none", compact ? "gap-2" : "gap-4")
+          : "flex flex-col gap-4"
       }
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="micro-label">{t("title")}</h2>
+        <h2 className={cn("micro-label truncate", compact && "sr-only")}>{t("title")}</h2>
         <span
           className={cn(
             "inline-flex items-center gap-1.5 text-xs font-medium",
@@ -120,7 +178,10 @@ export function WorkTimerCard({
       ) : (
         <div className="flex flex-col gap-1">
           <p
-            className="font-mono text-5xl leading-none font-bold text-ink tabular-nums sm:text-6xl"
+            className={cn(
+              "font-mono leading-none font-bold text-ink tabular-nums",
+              compact ? "text-3xl @sm:text-4xl" : "text-5xl sm:text-6xl",
+            )}
             aria-label={t("todayLabel", { time: formatStopwatch(today) })}
           >
             {formatStopwatch(today)}
@@ -156,7 +217,7 @@ export function WorkTimerCard({
 
       <div className="grid grid-cols-2 gap-2">
         <Button
-          size="lg"
+          size={compact ? "default" : "lg"}
           disabled={!data || running || action.isPending}
           onClick={() => run("start")}
         >
@@ -164,7 +225,7 @@ export function WorkTimerCard({
           {t("start")}
         </Button>
         <Button
-          size="lg"
+          size={compact ? "default" : "lg"}
           variant="outline"
           disabled={!data || !running || action.isPending}
           onClick={() => run("pause")}
@@ -174,7 +235,7 @@ export function WorkTimerCard({
         </Button>
       </div>
       {action.isError && <FormAlert>{t("actionFailed")}</FormAlert>}
-      <p className="text-xs text-ink-muted">{t("idleHint")}</p>
+      {!compact && <p className="text-xs text-ink-muted">{t("idleHint")}</p>}
     </GlowCard>
   );
 }

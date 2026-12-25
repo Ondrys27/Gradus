@@ -71,6 +71,17 @@ export const PERMISSION_CATALOG = [
     ],
   },
   {
+    // Price lists (36.3), next to the deals: workers read them until the owner
+    // switches it off; "update" is the right to change them.
+    key: "price_lists",
+    nav: "priceLists",
+    viewByDefault: true,
+    actions: [
+      { key: "view", kind: "view" },
+      { key: "update", kind: "write" },
+    ],
+  },
+  {
     key: "tasks",
     nav: "tasks",
     viewByDefault: true,
@@ -361,6 +372,7 @@ const TEMPLATE_GRANTS: Record<Exclude<PermissionTemplate, "all">, PermissionGran
     calendar: ["view", "create", "update"],
     scheduler: ["view", "own"],
     company: ["view"],
+    price_lists: ["view"],
     integrations: ["view", "mcp"],
   },
   // Calls (30.2): Cold Calling with its tables, their own tasks; no deals, no money.
@@ -368,6 +380,7 @@ const TEMPLATE_GRANTS: Record<Exclude<PermissionTemplate, "all">, PermissionGran
     cold_calling: ["view", "call"],
     tasks: ["view", "create", "update"],
     company: ["view"],
+    price_lists: ["view"],
     integrations: ["view", "mcp"],
   },
   // Keeps the plan and the diary: milestones, everyone's tasks and events, contacts.
@@ -377,6 +390,7 @@ const TEMPLATE_GRANTS: Record<Exclude<PermissionTemplate, "all">, PermissionGran
     tasks: ["view", "view_all", "create", "update", "assign_others"],
     calendar: ["view", "view_all", "create", "update"],
     company: ["view"],
+    price_lists: ["view"],
     integrations: ["view", "mcp"],
   },
   // Keeps the books: finance and invoices, deals and contacts to look up.
@@ -386,6 +400,7 @@ const TEMPLATE_GRANTS: Record<Exclude<PermissionTemplate, "all">, PermissionGran
     finance: ["view", "summaries", "write"],
     invoices: ["view", "issue"],
     company: ["view"],
+    price_lists: ["view"],
     integrations: ["view", "mcp"],
   },
 };

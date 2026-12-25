@@ -247,9 +247,10 @@
       "business": "Podnikání",
       "company": "Firma"
     },
-    "integrations": "Integrace",
+    "integrations": "Propojené aplikace",
     "editMenu": "Upravit menu",
-    "newlyAvailable": "Nově dostupné"
+    "newlyAvailable": "Nově dostupné",
+    "priceLists": "Ceníky"
   },
   "topBar": {
     "home": "Přejít na přehled",
@@ -866,7 +867,18 @@
         "clear_task_dependency": "Ruším návaznost…",
         "import_contacts": "Nahrávám kontakty…",
         "assign_contacts": "Přiděluji kontakty…",
-        "list_contacts": "Dívám se do kontaktů…"
+        "list_contacts": "Dívám se do kontaktů…",
+        "list_price_lists": "Dívám se na ceníky…",
+        "get_price_list": "Čtu ceník…",
+        "save_price_list": "Ukládám ceník…",
+        "save_price_list_items": "Ukládám položky ceníku…",
+        "archive_price_list_item": "Archivuji položku…",
+        "list_offers": "Čtu nabídky…",
+        "get_offer": "Čtu nabídku…",
+        "create_offer": "Připravuji nabídku…",
+        "update_offer": "Upravuji nabídku…",
+        "send_offer": "Připravuji e-mail s nabídkou…",
+        "offer_to_invoice": "Připravuji fakturu z nabídky…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -904,7 +916,26 @@
       "imported_contacts": "Nahrál jsem {count, plural, one {# kontakt} few {# kontakty} other {# kontaktů}}",
       "assign_contacts": "{action, select, unassign {Odebrat přidělení} set_owner {Změnit vlastníka} other {Přidělit}} {count, plural, one {# kontaktu} other {# kontaktům}}",
       "assigned_contacts": "{action, select, unassign {Odebral jsem přidělení} set_owner {Změnil jsem vlastníka} other {Přidělil jsem}} {count, plural, one {# kontaktu} other {# kontaktům}}",
-      "list_contacts": "Čtu kontakty"
+      "list_contacts": "Čtu kontakty",
+      "list_price_lists": "Přečetl jsem ceníky",
+      "get_price_list": "Přečetl jsem ceník",
+      "save_price_list": "Uložil jsem ceník „{title}“",
+      "saved_price_list": "Uložil jsem ceník „{title}“",
+      "save_price_list_items": "Ukládám {count, plural, one {# položku ceníku} few {# položky ceníku} other {# položek ceníku}}",
+      "saved_price_items": "Uložil jsem {count, plural, one {# položku} few {# položky} other {# položek}} do ceníku „{title}“",
+      "archive_price_list_item": "Archivuji položku ceníku",
+      "archived_price_item": "Archivoval jsem „{title}“ v ceníku",
+      "restored_price_item": "Vrátil jsem „{title}“ do ceníku",
+      "list_offers": "Přečetl jsem nabídky",
+      "get_offer": "Přečetl jsem nabídku",
+      "create_offer": "Vytvořit nabídku ({count, plural, =0 {bez položek} one {# položka} few {# položky} other {# položek}})",
+      "created_offer": "Vytvořil jsem nabídku k obchodu „{title}“",
+      "update_offer": "Upravit nabídku {title}",
+      "updated_offer": "Upravil jsem nabídku {title}",
+      "send_offer": "Poslat nabídku {number} e-mailem na {to}",
+      "sent_offer": "Poslal jsem nabídku {number} na {to}",
+      "offer_to_invoice": "Připravit fakturu z nabídky {number}",
+      "offer_invoiced": "Připravil jsem koncept faktury z nabídky {number}"
     },
     "actions": {
       "status": {
@@ -1702,8 +1733,8 @@
         "description": "Další kalendáře, které se mají držet volné, a tvůj kalendář jako odkaz k odběru."
       },
       "integrations": {
-        "title": "Integrace",
-        "description": "Připojené aplikace: {appName} v Claudovi a dalších klientech MCP, a koš toho, co smazaly."
+        "title": "Propojené aplikace",
+        "description": "Claude a další aplikace, které pracují s tvým {appName}: stav propojení, jak ho nastavit, a koš toho, co smazaly."
       },
       "install": {
         "title": "{appName} jako aplikace",
@@ -1883,13 +1914,17 @@
         "label": "Odkaz pro odběr tvého kalendáře",
         "keywords": "ics feed export google apple outlook odebírat kalendář odkaz"
       },
+      "mcpStatus": {
+        "label": "Stav propojení s Claudem",
+        "keywords": "claude mcp propojení propojeno stav naposledy použito konektor"
+      },
       "mcpAddress": {
         "label": "Adresa serveru MCP",
         "keywords": "mcp claude konektor connector adresa url server ai"
       },
       "connectedApps": {
-        "label": "Připojené aplikace",
-        "keywords": "claude mcp konektor připojené aplikace odpojit úroveň přístup tokeny"
+        "label": "Seznam propojení",
+        "keywords": "claude mcp konektor propojené aplikace odpojit úroveň přístup tokeny"
       },
       "trash": {
         "label": "Koš",
@@ -1926,6 +1961,10 @@
       "taskEmails": {
         "label": "E-maily o úkolech",
         "keywords": "oznámení upozornění e-mail zvonek komentář zmínka termín souhrn úkoly"
+      },
+      "offers": {
+        "label": "Nabídky: texty, platnost, číslování, podpis",
+        "keywords": "nabídka cenová nabídka šablona platnost číselná řada podpis logo patička barva"
       }
     },
     "work": {
@@ -2219,6 +2258,11 @@
         "off": "Vypnuto",
         "offHint": "Jen zvonek v aplikaci."
       }
+    },
+    "offers": {
+      "title": "Nabídky",
+      "description": "Jak vypadají cenové nabídky: texty, platnost, číslování, barva a podpis.",
+      "open": "Upravit nabídky"
     }
   },
   "milestones": {
@@ -2859,8 +2903,19 @@
       "expand": "Rozbalit ({count, plural, one {# skrytý uzel} few {# skryté uzly} many {# skrytého uzlu} other {# skrytých uzlů}})",
       "collapse": "Sbalit",
       "dragBelow": "{count, plural, one {a {formatted} uzel pod ním} few {a {formatted} uzly pod ním} many {a {formatted} uzlu pod ním} other {a {formatted} uzlů pod ním}}",
-      "undo": "Zpět (⌘Z)",
-      "redo": "Vpřed (⌘⇧Z)",
+      "undo": "Zpět ({key}Z)",
+      "redo": "Vpřed ({key}⇧Z)",
+      "history": "Zpět a vpřed",
+      "removed": {
+        "menu": "Obnovit smazané větve…",
+        "title": "Smazané větve",
+        "hint": "Větve, které jsi z mapy odebral(a) za posledních 30 dní. Zůstávají jen v tomto zařízení.",
+        "empty": "Nic smazaného tu není.",
+        "untitled": "Větev bez názvu",
+        "meta": "{count, plural, one {# uzel} few {# uzly} many {# uzlu} other {# uzlů}} · {when}",
+        "restore": "Obnovit",
+        "close": "Zavřít"
+      },
       "addChild": "Přidat podřízený uzel (Tab)",
       "addSibling": "Přidat sourozence (Enter)",
       "editDetails": "Upravit uzel: text, poznámka, odkaz, barva",
@@ -3105,7 +3160,8 @@
       "editStages": "Upravit fáze",
       "doneEditing": "Hotovo",
       "addStage": "Přidat fázi",
-      "more": "Další možnosti"
+      "more": "Další možnosti",
+      "priceLists": "Ceníky"
     },
     "notices": {
       "moveFailed": "Obchod se nepodařilo přesunout. Zkontroluj připojení a zkus to znovu.",
@@ -3126,7 +3182,8 @@
       "openDeal": "Otevřít obchod",
       "contacts": "Kontakty klienta: {names}",
       "contactsTitle": "Kontakty klienta",
-      "primaryContact": "Hlavní kontakt"
+      "primaryContact": "Hlavní kontakt",
+      "createOffer": "Vytvořit nabídku"
     },
     "stage": {
       "rename": "Název fáze (nyní {name})",
@@ -3311,6 +3368,14 @@
         "sent": "Faktura {number} odeslána",
         "paid": "Faktura {number} zaplacena",
         "cancelled": "Faktura {number} stornována"
+      },
+      "offer": {
+        "created": "Nabídka {number} vytvořena",
+        "sent": "Nabídka {number} odeslána",
+        "viewed": "Klient otevřel nabídku {number}",
+        "accepted": "Klient přijal nabídku {number}",
+        "declined": "Klient odmítl nabídku {number}",
+        "expired": "Nabídce {number} vypršela platnost"
       }
     },
     "health": {
@@ -4649,7 +4714,8 @@
       "recurring": "Automatické platby",
       "invoices": "Faktury",
       "month": "Měsíc",
-      "overview": "Přehled"
+      "overview": "Přehled",
+      "offers": "Nabídky"
     },
     "actions": {
       "newTransaction": "Nová transakce",
@@ -4997,6 +5063,12 @@
       "submit": "Odeslat",
       "close": "Zavřít",
       "thanks": "Díky! Každou odpověď čteme."
+    },
+    "claudeCard": {
+      "title": "Propoj {appName} s Claudem",
+      "description": "Řekni Claudovi „nahraj moje kontakty z Excelu“ nebo „připrav mi úkoly na týden“ a udělá to rovnou v {appName}.",
+      "how": "Jak na to",
+      "close": "Už nenabízet"
     },
     "summary": {
       "lead": "Dnes máš {list}.",
@@ -5990,11 +6062,10 @@
     "adminDigest": {
       "title": "{appName} včera · {date}",
       "subject": "{appName} včera · {date}",
-      "subjectCalm": "{appName} včera · {date} · vše v pořádku",
+      "subjectCalm": "{appName}: vše v pořádku",
       "attention": {
         "label": "Stojí za pozornost:",
         "calm": "Vše v pořádku, nic nového nečeká na rozhodnutí.",
-        "health": "Něco selhává: {system}. Podívej se do Zdraví systému.",
         "newErrors": "{count, plural, one {Objevila se # nová chyba} few {Objevily se # nové chyby} other {Objevilo se # nových chyb}}, nejčastější {code}.",
         "cancelled": "{count, plural, one {# předplatné bylo zrušeno} few {# předplatná byla zrušena} other {# předplatných bylo zrušeno}}.",
         "signups": {
@@ -6017,7 +6088,13 @@
           "plain": "Běžná zpráva chatu stála v průměru {value}, nad cílem {target}.",
           "files": "Zpráva chatu s přílohou stála v průměru {value}, nad cílem {target}."
         },
-        "reports": "{count, plural, one {Přišlo # nové hlášení} few {Přišla # nová hlášení} other {Přišlo # nových hlášení}}."
+        "reports": "{count, plural, one {Přišlo # nové hlášení} few {Přišla # nová hlášení} other {Přišlo # nových hlášení}}.",
+        "issues": "{count, plural, one {# věc potřebuje pozornost} few {# věci potřebují pozornost} other {# věcí potřebuje pozornost}}: {list}.",
+        "more": " a další",
+        "title": "Co potřebuje pozornost",
+        "since": "Trvá od {date}.",
+        "knownTitle": "Trvá dál",
+        "known": "{count, plural, one {# problém už známe} few {# problémy už známe} other {# problémů už známe}} z minulých e-mailů a připomínáme ho jednou týdně. Je ve Zdraví systému."
       },
       "change": {
         "same": {
@@ -6086,7 +6163,8 @@
         "summary": "Čekací listina: {waitlist} nových · nové účty: {accounts}",
         "top": "Nejvíc z: {sources}",
         "source": "{source} {count}"
-      }
+      },
+      "subjectIssues": "{appName}: {count, plural, one {# věc potřebuje pozornost} few {# věci potřebují pozornost} other {# věcí potřebuje pozornost}}"
     },
     "tasks": {
       "someone": "Někdo",
@@ -6297,6 +6375,9 @@
         },
         "integrations": {
           "mcp": "Připojit Clauda a jiné aplikace (MCP)"
+        },
+        "price_lists": {
+          "update": "Upravovat ceníky"
         }
       },
       "scope": {
@@ -6543,9 +6624,9 @@
       "you": "ty",
       "ownerRole": "Majitel",
       "status": {
-        "active": "Aktivní",
-        "invited": "Pozvaný",
-        "inactive": "Ukončený"
+        "active": "Člen",
+        "invited": "Čeká na přijetí",
+        "inactive": "Odebraný"
       },
       "openTasks": "{count, plural, one {{shown} otevřený úkol} few {{shown} otevřené úkoly} many {{shown} otevřeného úkolu} other {{shown} otevřených úkolů}}",
       "openDeals": "{count, plural, one {{shown} otevřený obchod} few {{shown} otevřené obchody} many {{shown} otevřeného obchodu} other {{shown} otevřených obchodů}}",
@@ -6653,6 +6734,7 @@
         "extraNoPrice": "nad rámec tarifu",
         "declined": "pozvánka odmítnuta",
         "waiting": "čeká na přijetí",
+        "waitingUntil": "čeká na přijetí, platí do {date}",
         "replaced": "nahrazena novější",
         "extraBeforeSales": "navíc {price} po spuštění plateb",
         "extraBeforeSalesHint": "Platby zatím běží jen v testovacím režimu, za pracovníka teď nic neplatíš.",
@@ -7573,6 +7655,9 @@
         },
         "integrations": {
           "mcp": "připojit Clauda a jiné aplikace"
+        },
+        "price_lists": {
+          "update": "upravovat ceníky"
         }
       }
     },
@@ -7737,6 +7822,14 @@
       "description": "Podle něj tě kolegové přidají do firmy a zmíní ve zprávách.",
       "hint": "Navrhli jsme ho za tebe. Můžeš ho přepsat: 3–20 znaků, malá písmena, číslice, tečka a podtržítko.",
       "keep": "Nechat @{username}"
+    },
+    "claude": {
+      "title": "Propoj {appName} s Claudem",
+      "description": "Nejsilnější věc v {appName}: Claude pak pracuje přímo s tvými daty. Nahraje kontakty, naplánuje týden, udělá mapu z plánu. Chvilka nastavení, jde přeskočit.",
+      "connected": "Propojeno. Claude teď vidí tvůj účet a můžeš mu psát rovnou.",
+      "addressTitle": "Adresa, kterou vložíš do Clauda",
+      "later": "Teď ne",
+      "laterHint": "Propojit jde kdykoli později v Nastavení → Propojené aplikace."
     },
     "industry": {
       "title": "Čím se zabýváš?",
@@ -10060,6 +10153,16 @@
           "stripeWebhook": "Podpis webhooku Stripe",
           "stripePublishable": "Veřejný klíč Stripe v prohlížeči"
         }
+      },
+      "issues": {
+        "title": "Co potřebuje pozornost",
+        "description": "Stejný text jako v denním e-mailu: co přesně, co kvůli tomu nefunguje, kdo to má udělat a jak.",
+        "empty": "Všechno běží, nic nepotřebuje pozornost.",
+        "since": "Trvá od {date}.",
+        "snoozedUntil": "Odloženo do {date}.",
+        "snooze": "Odložit na {days} dní",
+        "snoozeFailed": "Odložení se nepovedlo. Zkus to znovu.",
+        "unsnooze": "Zrušit odložení"
       }
     },
     "feedback": {
@@ -10830,7 +10933,7 @@
         "deviationAbove": "O {percent} víc než podle kurzu ({exact}).",
         "deviationBelow": "O {percent} míň než podle kurzu ({exact}).",
         "derivedPlaceholder": "z kurzu",
-        "mcp": "Připojené aplikace (Claude, MCP)",
+        "mcp": "Propojené aplikace (Claude, MCP)",
         "customThemes": "Vlastní vzhledy"
       },
       "fields": {
@@ -11567,8 +11670,8 @@
       "status": {
         "new": "Nová",
         "in_progress": "Řeší se",
-        "resolved": "Vyřešená",
-        "ignored": "Ignorovat"
+        "resolved": "Vyřešeno",
+        "ignored": "Odloženo"
       },
       "statusLabel": "Stav chyby",
       "statusFailed": "Stav se nepodařilo změnit. Zkus to znovu.",
@@ -11905,7 +12008,7 @@
         "mcp": {
           "name": "MCP",
           "shortName": "MCP",
-          "description": "Připojené aplikace a jejich akce v Gradusu."
+          "description": "Propojené aplikace a jejich akce v Gradusu."
         },
         "satisfaction": {
           "name": "Spokojenost",
@@ -12595,6 +12698,52 @@
           "emailLimit": "Dnešní limit e-mailů je vyčerpaný. Další dávku pošli zítra.",
           "failed": "Pozvánky se nepodařilo poslat. Zkus to znovu."
         }
+      }
+    },
+    "healthIssues": {
+      "title": {
+        "env": {
+          "missing": "Chybí proměnná {name}",
+          "invalid": "Proměnná {name} má špatný tvar"
+        },
+        "cron": "Plánovaná úloha {name} selhala nebo neběží",
+        "email": "E-maily s upozorněním se neodesílají",
+        "stripe": "Webhook Stripe hlásí chyby",
+        "rates": "Kurzy měn se nestahují"
+      },
+      "impact": {
+        "env": {
+          "supabaseUrl": "Bez {name} se aplikace nepřipojí k databázi a nefunguje nic.",
+          "supabasePublic": "Bez {name} se nikdo nepřihlásí a prohlížeč nenačte žádná data.",
+          "supabaseSecret": "Bez {name} nefunguje nic, co běží na serveru: registrace, platby, plánované úlohy.",
+          "siteUrl": "Bez {name} mají odkazy v e-mailech špatnou adresu (reset hesla, pozvánky).",
+          "cron": "Bez {name} se nespustí žádná plánovaná úloha (kurzy měn, souhrny, hlídání, koš).",
+          "anthropic": "Bez {name} Grady neodpovídá.",
+          "resend": "Bez {name} aplikace neodešle žádný e-mail (pozvánky, faktury, upozornění).",
+          "resendFrom": "Bez {name} e-maily dojdou jen na adresu účtu Resend, ostatním ne.",
+          "ownerEmail": "Bez {name} nedostane majitel upozornění (platby, hlášení, výplaty).",
+          "encryption": "Bez {name} nejde připojit kalendář Google ani odebírat cizí kalendáře.",
+          "other": "Bez {name} nemusí část aplikace fungovat."
+        },
+        "cron": "Co úloha dělá, se teď nedělá (třeba kurzy měn, souhrny nebo mazání starých dat).",
+        "email": "Majitel a administrátoři nedostanou upozornění e-mailem.",
+        "stripe": "Platby zákazníků se nemusí zapsat do aplikace (tarif, historie plateb).",
+        "rates": "Ceny v jiných měnách se ukazují v EUR."
+      },
+      "who": {
+        "owner": "Udělat to musí majitel aplikace, který má přístup do Vercelu.",
+        "admin": "Podívat se může kterýkoli administrátor."
+      },
+      "how": {
+        "env": "Ve Vercelu otevři projekt, Settings → Environment Variables, nastav {name} a aplikaci znovu nasaď.",
+        "cron": "V Administraci → Zdraví systému je poslední běh úlohy {name} a její chyba; po opravě doběhne sama.",
+        "email": "V Administraci → Chyby → Upozornění e-mailem zkontroluj odesílatele a pošli zkušební e-mail.",
+        "stripe": "Ve Stripe → Developers → Webhooks zkontroluj poslední doručení a v Administraci → Náklady chyby plateb.",
+        "rates": "V Administraci → Zdraví systému → Kurzy měn je vidět, který zdroj selhal."
+      },
+      "open": {
+        "vercel": "Otevřít Vercel",
+        "admin": "Otevřít v administraci"
       }
     }
   },
@@ -15489,17 +15638,17 @@
         "try": "**Zkopíruj** si adresu serveru."
       },
       "apps-connect-steps": {
-        "name": "Jak připojit Claude",
+        "name": "Jak propojit Claude",
         "purpose": "Krok za krokem, jak aplikaci přidáš do Claude.",
         "keywords": "připojit claude návod kroky integrace"
       },
       "apps-list": {
-        "name": "Připojené aplikace",
+        "name": "Propojené aplikace",
         "purpose": "Aplikace, které máš připojené, s tím, kdy a kolik toho udělaly.",
         "keywords": "připojené aplikace seznam claude integrace"
       },
       "apps-app-row": {
-        "name": "Připojená aplikace",
+        "name": "Propojená aplikace",
         "purpose": "Rozklikni aplikaci a uvidíš, co smí a co udělala.",
         "keywords": "aplikace detail rozbalit",
         "try": "**Rozklikni** jednu připojenou aplikaci."
@@ -15525,7 +15674,7 @@
         "keywords": "koš obnovit smazané vrátit"
       },
       "apps-company-mcp": {
-        "name": "Připojené aplikace ve firmě",
+        "name": "Propojené aplikace ve firmě",
         "purpose": "Kdo z firmy má připojenou aplikaci a vypínač pro celou firmu.",
         "keywords": "firma mcp připojené aplikace pracovníci vypnout"
       },
@@ -16003,10 +16152,10 @@
         }
       },
       "connectedApps": {
-        "name": "Připojené aplikace",
-        "intro": "Připoj Claude nebo jinou aplikaci, ať pracuje s tvými daty v {appName}.",
+        "name": "Propojené aplikace",
+        "intro": "Propoj Claude nebo jinou aplikaci, ať pracuje s tvými daty v {appName}.",
         "examples": {
-          "q1": "Jak připojím Claude?",
+          "q1": "Jak propojím Claude?",
           "q2": "Jak odpojím aplikaci?",
           "q3": "Jak obnovím, co aplikace smazala?"
         }
@@ -16187,9 +16336,75 @@
     "badge": "Pracuješ ve firmě {space}",
     "switcher": {
       "open": "Firma: {space}. Přepnout firmu",
-      "title": "Kde pracuješ",
+      "title": "Firmy",
+      "shortcut": "Ctrl+Shift+F",
+      "shortcutMac": "⌘⇧F",
+      "own": "Tvoje firmy",
+      "foreign": "Kde pracuješ",
       "current": "Právě tady",
-      "failed": "Přepnout se nepodařilo. Zkus to prosím znovu."
+      "failed": "Přepnout se nepodařilo. Zkus to prosím znovu.",
+      "roleWorker": "Pracovník",
+      "roleWith": "{role} · {owner}",
+      "nameIt": "Bez názvu · pojmenuj ji",
+      "rename": "Pojmenovat firmu"
+    },
+    "name": {
+      "title": "Jak se tvoje firma jmenuje?",
+      "text": "Název uvidíš v přepínači firem a uvidí ho i lidé, které do firmy pozveš. Změnit ho jde kdykoli v Nastavení → Účet.",
+      "label": "Název firmy",
+      "placeholder": "Například Novák Design",
+      "save": "Uložit název",
+      "later": "Teď ne",
+      "close": "Zavřít",
+      "failed": "Název se nepodařilo uložit. Zkus to znovu.",
+      "required": "Napiš název firmy."
+    },
+    "all": {
+      "label": "Všechny firmy",
+      "hint": "Úkoly, termíny a upozornění ze všech firem",
+      "filter": "Firmy",
+      "filterSome": "Firmy: {shown} z {total}",
+      "filterTitle": "Ukázat firmy",
+      "filterLast": "Aspoň jedna firma zůstává zaškrtnutá.",
+      "openIn": "Otevřít „{title}“ ve firmě {space}",
+      "failed": "Data firem {names} se teď nepodařilo načíst. Ostatní firmy vidíš.",
+      "loadFailed": "Nepodařilo se načíst data firem. Zkus to prosím znovu.",
+      "home": {
+        "title": "Všechny firmy",
+        "description": "Tvoje úkoly a termíny ze všech firem na jednom místě. Klik na záznam tě přepne do jeho firmy a otevře ho.",
+        "open": "Otevřít",
+        "openCompany": "Otevřít firmu {space}",
+        "counts": {
+          "overdue": "Po termínu",
+          "today": "Dnes",
+          "events": "Události dnes"
+        },
+        "urgent": "Po termínu a dnes",
+        "allTasks": "Všechny úkoly",
+        "nothingUrgent": "Nic po termínu a na dnešek nic dalšího.",
+        "upcoming": "Nejbližších 7 dní",
+        "allEvents": "Celý kalendář",
+        "noEvents": "Žádné události v příštích 7 dnech."
+      },
+      "tasks": {
+        "title": "Úkoly ze všech firem",
+        "description": "Úkoly přiřazené tobě: obchodní úkoly, úkoly z milníků a úkoly od vedoucího. Klik na úkol tě přepne do jeho firmy.",
+        "emptyTitle": "Žádné otevřené úkoly",
+        "emptyText": "V žádné z vybraných firem teď nemáš otevřený úkol."
+      },
+      "calendar": {
+        "title": "Kalendář všech firem",
+        "description": "Události a tvoje úkoly ze všech firem po dnech. Klik přepne do firmy a otevře záznam.",
+        "emptyDay": "Nic není naplánováno."
+      },
+      "picker": {
+        "title": "{section} patří vždy jedné firmě",
+        "text": "V pohledu Všechny firmy se data firem nemíchají. Vyber, ve které firmě sekci otevřít.",
+        "open": "Otevřít {section}",
+        "own": "Tvoje firma",
+        "worker": "Pracovník",
+        "hint": "Přehled, Úkoly, Kalendář a upozornění ukazují všechny firmy najednou."
+      }
     }
   },
   "invites": {
@@ -16212,7 +16427,7 @@
     "declineText": "{who} uvidí, že pozvánku odmítáš. Pokud si to rozmyslíš, musí tě pozvat znovu.",
     "cancel": "Zpět",
     "acceptedTitle": "Jsi v týmu {name}",
-    "acceptedText": "Firma je teď v přepínači vpravo nahoře (na telefonu ve Více). Přepnout se můžeš kdykoli.",
+    "acceptedText": "Firma je teď v přepínači firem nahoře (na telefonu v nabídce profilu). Přepnout se můžeš kdykoli.",
     "switch": "Přejít do {name}",
     "stay": "Zůstat tady",
     "switchFailed": "Přepnout se nepodařilo. Zkus to přepínačem vpravo nahoře.",
@@ -16282,6 +16497,13 @@
     },
     "contacts": {
       "contacts_assigned": "{company}: {count, plural, one {{shown} nový kontakt} few {{shown} nové kontakty} other {{shown} nových kontaktů}} pro tebe"
+    },
+    "offer": {
+      "offer_viewed": "{client} otevřel(a) nabídku {number} u obchodu „{title}“",
+      "offer_accepted": "{client} přijal(a) nabídku {number} u obchodu „{title}“",
+      "offer_declined": "{client} odmítl(a) nabídku {number} u obchodu „{title}“",
+      "gone": "Klient odpověděl na nabídku",
+      "client": "Klient"
     }
   },
   "billing": {
@@ -17117,13 +17339,13 @@
   },
   "mcp": {
     "consent": {
-      "pageTitle": "Připojit aplikaci k {appName}",
+      "pageTitle": "Propojit aplikaci s {appName}",
       "title": "{client} chce přístup k tvému {appName}",
       "description": "Aplikace bude v {appName} číst a měnit jen to, co smíš ty, v rozsahu, který tu vybereš.",
-      "errorTitle": "Tuhle aplikaci nejde připojit",
+      "errorTitle": "Tuhle aplikaci nejde propojit",
       "error": {
         "client": "Aplikaci se nepodařilo ověřit. Zkus ji v Claudovi přidat znovu.",
-        "redirect": "Aplikace chce vrátit přihlášení na adresu, kterou si neregistrovala. Z bezpečnostních důvodů ji nepřipojíme."
+        "redirect": "Aplikace chce vrátit přihlášení na adresu, kterou si neregistrovala. Z bezpečnostních důvodů ji nepropojíme."
       },
       "verifiedClient": "Ověřená identita aplikace",
       "returnsTo": "Po povolení se vrátíš na {host}.",
@@ -17145,20 +17367,20 @@
       "fullWarning": "S plným přístupem může aplikace posílat e-maily a vystavovat faktury. Claude se tě na takové kroky má vždy zeptat.",
       "spacesLabel": "Ve kterých firmách",
       "spacesHint": "Aplikace uvidí jen vybrané firmy a v každé jen to, co tam smíš.",
-      "spaceClosed": "Připojené aplikace tu majitel firmy vypnul.",
+      "spaceClosed": "Propojené aplikace tu majitel firmy vypnul.",
       "ownCompany": "Moje firma",
       "company": "Firma",
       "deny": "Zamítnout",
       "allow": "Povolit",
-      "revokeHint": "Kdykoli to zrušíš v Nastavení → Integrace.",
+      "revokeHint": "Kdykoli to zrušíš v Nastavení → Propojené aplikace.",
       "secondFactorHint": "Tvůj účet má druhý faktor. Opiš kód z aplikace pro ověřování.",
       "secondFactorLabel": "Kód z aplikace pro ověřování",
       "secondFactorSubmit": "Ověřit",
       "errors": {
-        "invalid": "Žádost o připojení už neplatí. Zkus to v aplikaci znovu.",
-        "spaces": "Vyber aspoň jednu firmu, kde jsou připojené aplikace povolené.",
+        "invalid": "Žádost o propojení už neplatí. Zkus to v aplikaci znovu.",
+        "spaces": "Vyber aspoň jednu firmu, kde jsou propojené aplikace povolené.",
         "secondFactor": "Kód nesedí. Zkus nový.",
-        "failed": "Připojení se nepovedlo. Zkus to znovu."
+        "failed": "Propojení se nepovedlo. Zkus to znovu."
       }
     },
     "settings": {
@@ -17166,15 +17388,15 @@
       "addressHint": "Tuhle adresu vložíš do Clauda (nebo jiné aplikace MCP) jako vlastní konektor {appName}.",
       "copy": "Kopírovat",
       "copied": "Zkopírováno",
-      "appsTitle": "Připojené aplikace",
+      "appsTitle": "Seznam propojení",
       "appsHint": "Každá vidí jen vybrané firmy a dělá jen to, co smíš ty. Odpojením přestane fungovat hned.",
       "loadFailed": "Seznam se nepodařilo načíst.",
-      "none": "Zatím žádná aplikace není připojená.",
+      "none": "Zatím není propojená žádná aplikace.",
       "ownCompany": "Moje firma",
       "company": "Firma",
       "summary": "{level} · {company}",
       "companies": "{active} a další ({count})",
-      "dates": "Připojeno {connected} · naposledy {used}",
+      "dates": "Propojeno {connected} · naposledy {used}",
       "never": "zatím nikdy",
       "actions": "{count, plural, one {# akce} few {# akce} other {# akcí}}",
       "levelLabel": "Úroveň přístupu",
@@ -17183,7 +17405,7 @@
       "callFailed": "nepovedlo se",
       "disconnect": "Odpojit",
       "disconnectTitle": "Odpojit {name}?",
-      "disconnectHint": "Aplikace ztratí přístup hned. Znovu ji připojíš, až ji v ní přidáš.",
+      "disconnectHint": "Aplikace ztratí přístup hned. Znovu ji propojíš, až ji v ní přidáš.",
       "cancel": "Zrušit",
       "errors": {
         "forbidden": "Na tohle nemáš právo.",
@@ -17193,14 +17415,39 @@
         "failed": "Nepovedlo se. Zkus to znovu."
       }
     },
-    "steps": {
-      "title": "Jak připojit do Clauda",
-      "hint": "Čtyři kroky na claude.ai nebo v aplikaci Claude. Funguje i v jiných aplikacích, které umí vlastní konektory MCP.",
-      "items": {
-        "settings": "V Claudovi otevři Nastavení → Konektory.",
-        "add": "Klikni na Přidat vlastní konektor.",
-        "paste": "Pojmenuj ho {appName}, vlož adresu serveru výš a klikni na Přidat.",
-        "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu."
+    "guide": {
+      "title": "Jak propojit s Claudem",
+      "hint": "Pár kroků na claude.ai, v aplikaci pro počítač nebo v telefonu. Funguje i v jiných aplikacích, které umí vlastní konektory MCP.",
+      "platformLabel": "Kde Clauda používáš",
+      "platforms": {
+        "web": {
+          "label": "Na webu",
+          "steps": {
+            "settings": "Na claude.ai otevři Nastavení → Konektory.",
+            "add": "Klikni na Přidat vlastní konektor.",
+            "paste": "Pojmenuj ho {appName}, vlož adresu serveru a klikni na Přidat.",
+            "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu.",
+            "enable": "V chatu klikni na + → Konektory a zapni {appName}."
+          }
+        },
+        "desktop": {
+          "label": "V počítači",
+          "steps": {
+            "settings": "V aplikaci Claude otevři Nastavení → Konektory.",
+            "add": "Klikni na Přidat vlastní konektor.",
+            "paste": "Pojmenuj ho {appName}, vlož adresu serveru a klikni na Přidat.",
+            "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu.",
+            "enable": "V chatu klikni na + → Konektory a zapni {appName}."
+          }
+        },
+        "mobile": {
+          "label": "V telefonu",
+          "steps": {
+            "elsewhere": "Konektor přidej jednou na claude.ai nebo v počítači (telefon to zatím neumí) podle kroků vedle.",
+            "appears": "V aplikaci Claude v telefonu se {appName} objeví sám, jakmile se znovu přihlásíš.",
+            "enable": "V chatu klepni na + → Konektory a zapni {appName}."
+          }
+        }
       },
       "teams": "V Claudu pro týmy přidává vlastní konektor vlastník organizace v Nastavení organizace → Konektory; ostatní pak jen kliknou na Připojit.",
       "pictures": {
@@ -17212,8 +17459,25 @@
         "url": "Adresa vzdáleného serveru MCP",
         "addButton": "Přidat",
         "connect": "Připojit",
-        "consent": "Přihlášení do {appName}"
-      }
+        "consent": "Přihlášení do {appName}",
+        "onComputer": "Na počítači"
+      },
+      "examplesTitle": "Řekni Claudovi",
+      "examples": {
+        "contacts": "„Nahraj moje kontakty z Excelu.“",
+        "tasks": "„Připrav mi úkoly na tento týden.“",
+        "mindMap": "„Udělej z mého plánu myšlenkovou mapu v milnících.“"
+      },
+      "open": "Otevřít Clauda",
+      "claude": "Claude"
+    },
+    "status": {
+      "title": "Stav propojení",
+      "connected": "Propojeno s Claudem",
+      "disconnected": "Nepropojeno",
+      "lastUsed": "{count, plural, one {Jedno propojení} few {# propojení} other {# propojení}} · naposledy použito {used}",
+      "neverUsed": "zatím nikdy",
+      "hint": "Claude zatím s tvým účtem nepracuje. Propoj ho podle kroků níž; trvá to pár minut."
     },
     "trash": {
       "title": "Koš",
@@ -17246,10 +17510,10 @@
       }
     },
     "company": {
-      "title": "Připojené aplikace ve firmě",
+      "title": "Propojené aplikace ve firmě",
       "off": "Vypnuto: pracovníci tu Clauda ani jiné aplikace nepoužijí.",
-      "nobody": "Zatím je nikdo z firmy nepřipojil.",
-      "connected": "{count, plural, one {Připojenou aplikaci má} few {Připojenou aplikaci mají} other {Připojenou aplikaci má}} {names}.",
+      "nobody": "Zatím je nikdo z firmy nepropojil.",
+      "connected": "{count, plural, one {Propojenou aplikaci má} few {Propojenou aplikaci mají} other {Propojenou aplikaci má}} {names}.",
       "switch": "Povolit ve firmě"
     }
   },
@@ -17514,6 +17778,463 @@
       "open": "Otevřený",
       "due": "Termín {date}",
       "openMilestone": "Otevřít v milníku"
+    }
+  },
+  "priceLists": {
+    "title": "Ceníky",
+    "close": "Zavřít",
+    "cancel": "Zrušit",
+    "back": "Zpět na všechny ceníky",
+    "copySuffix": "(kopie)",
+    "overview": {
+      "description": "Co prodáváš a za kolik. Z těchto ceníků skládáš nabídky.",
+      "new": "Nový ceník"
+    },
+    "empty": {
+      "title": "Zatím žádný ceník",
+      "description": "Jednou si zapiš, co prodáváš — službu, zboží, hodinu práce — a skládej z toho nabídky.",
+      "create": "Vytvořit první ceník",
+      "sample": "Vložit ukázkový ceník"
+    },
+    "create": {
+      "title": "Nový ceník",
+      "placeholder": "např. Servis oken",
+      "submit": "Vytvořit",
+      "nameRequired": "Dej ceníku název."
+    },
+    "list": {
+      "name": "Název",
+      "currency": "Měna",
+      "note": "Poznámka",
+      "notePlaceholder": "Poznámka (nepovinná)",
+      "more": "Další možnosti ceníku",
+      "archive": "Archivovat ceník",
+      "restore": "Vrátit ceník",
+      "delete": "Smazat ceník",
+      "deleteTitle": "Smazat „{name}“?",
+      "deleteBody": "{count, plural, one {Ceník i jeho # položka se smažou nadobro.} few {Ceník i jeho # položky se smažou nadobro.} other {Ceník i jeho # položek se smažou nadobro.}} Pokud ho možná ještě budeš potřebovat, raději ho archivuj.",
+      "archivedBadge": "Archivovaný",
+      "archivedNote": "Ceník je archivovaný: nezobrazuje se v přehledu, nic se neztratilo.",
+      "count": "{count, plural, one {# položka} few {# položky} other {# položek}}"
+    },
+    "columns": {
+      "code": "Kód",
+      "name": "Název",
+      "description": "Popis",
+      "unit": "Jednotka",
+      "price": "Cena za jednotku",
+      "vat": "DPH"
+    },
+    "row": {
+      "more": "Další možnosti: {name}",
+      "duplicate": "Duplikovat",
+      "move": "Přesunout do jiného ceníku…",
+      "moveTitle": "Přesunout „{name}“ do…",
+      "archive": "Archivovat",
+      "restore": "Vrátit",
+      "deleteForever": "Smazat nadobro",
+      "deleteTitle": "Smazat „{name}“ nadobro?",
+      "deleteBody": "Archivovaná položka může klidně zůstat archivovaná. Smazáním zmizí nadobro.",
+      "new": "Nová položka",
+      "newPlaceholder": "Nová položka: napiš název a stiskni Enter"
+    },
+    "search": {
+      "label": "Hledat v položkách",
+      "placeholder": "Hledat v položkách",
+      "none": "Žádná položka nesedí."
+    },
+    "archived": {
+      "show": "Ukázat archivované položky",
+      "showLists": "Ukázat archivované ceníky"
+    },
+    "hint": {
+      "edit": "Piš rovnou do buněk, Enter jde na další řádek a řádky můžeš vložit z Excelu nebo Google Sheets.",
+      "readOnly": "Ceník si můžeš prohlížet. Úpravy potřebují povolení od majitele.",
+      "vat": "Ceny jsou za jednotku, bez DPH.",
+      "noVat": "Ceny jsou za jednotku."
+    },
+    "notices": {
+      "added": "{count, plural, one {Přidána # položka.} few {Přidány # položky.} other {Přidáno # položek.}}",
+      "nothingToPaste": "Není co vložit: každý řádek potřebuje název.",
+      "truncated": "Vloženo jen prvních {max} řádků."
+    },
+    "import": {
+      "action": "Importovat CSV nebo XLSX…",
+      "title": "Import položek",
+      "summary": "{file}: nalezeno {count, plural, one {# položka} few {# položky} other {# položek}}.",
+      "skipped": "{count, plural, one {Přeskočen # řádek bez názvu.} few {Přeskočeny # řádky bez názvu.} other {Přeskočeno # řádků bez názvu.}}",
+      "truncated": "Importuje se jen prvních {max} položek.",
+      "more": "…a dalších {count}",
+      "confirm": "Přidat {count, plural, one {# položku} few {# položky} other {# položek}}",
+      "errors": {
+        "tooBig": "Soubor je větší než 2 MB.",
+        "unreadable": "Soubor se nepodařilo přečíst. Použij CSV nebo XLSX.",
+        "empty": "Nenašly se žádné položky. Každý řádek potřebuje název."
+      }
+    },
+    "export": {
+      "xlsx": "Exportovat do Excelu (XLSX)",
+      "csv": "Exportovat do CSV"
+    },
+    "errors": {
+      "loadFailed": "Ceníky se nepodařilo načíst. Zkus to za chvíli znovu.",
+      "saveFailed": "Uložení se nepovedlo. Zkus to znovu.",
+      "listFull": "Ceník pojme nejvýš {max} položek.",
+      "tooMany": "Ceníků můžeš mít nejvýš {max}."
+    },
+    "sample": {
+      "name": "Ukázkový ceník",
+      "items": {
+        "a": {
+          "name": "Servisní výjezd",
+          "description": "Technik přijede k zákazníkovi",
+          "unit": "ks",
+          "price": "600",
+          "code": "SV-1"
+        },
+        "b": {
+          "name": "Práce technika",
+          "description": "",
+          "unit": "hod",
+          "price": "850",
+          "code": "PR-1"
+        },
+        "c": {
+          "name": "Výměna těsnění okna",
+          "description": "Těsnění včetně montáže",
+          "unit": "ks",
+          "price": "350",
+          "code": "TE-1"
+        },
+        "d": {
+          "name": "Seřízení okna",
+          "description": "",
+          "unit": "ks",
+          "price": "250",
+          "code": "SE-1"
+        },
+        "e": {
+          "name": "Doprava mimo město",
+          "description": "",
+          "unit": "km",
+          "price": "14",
+          "code": "DO-1"
+        }
+      }
+    }
+  },
+  "offers": {
+    "pageTitle": "Nabídka",
+    "badgeTitle": "Poslední nabídka: {status}",
+    "status": {
+      "draft": "Koncept",
+      "sent": "Odesláno",
+      "viewed": "Zobrazeno",
+      "accepted": "Přijato",
+      "declined": "Odmítnuto",
+      "expired": "Vypršelo",
+      "superseded": "Nahrazeno"
+    },
+    "document": {
+      "title": "Cenová nabídka",
+      "number": "č.",
+      "version": "verze {version}",
+      "draftNumber": "Koncept",
+      "supplier": "Od",
+      "customer": "Pro",
+      "noCustomer": "Klient zatím není vyplněný",
+      "companyRegNo": "IČO",
+      "vatNo": "DIČ",
+      "createdOn": "Datum",
+      "validUntil": "Platí do",
+      "columnItem": "Položka",
+      "columnQuantity": "Množství",
+      "columnUnitPrice": "Cena za jednotku",
+      "columnDiscount": "Sleva",
+      "columnVat": "DPH",
+      "columnTotal": "Celkem",
+      "columnTotalNet": "Bez DPH",
+      "optional": "Volitelné",
+      "notIncluded": "nezahrnuto v ceně",
+      "noItems": "Zatím bez položek",
+      "itemsTotal": "Součet položek",
+      "discount": "Sleva na nabídku",
+      "discountPercent": "Sleva na nabídku {percent}",
+      "subtotal": "Celkem bez DPH",
+      "vatAt": "DPH {rate}",
+      "totalWithVat": "Celkem s DPH",
+      "total": "Celkem",
+      "notVatPayer": "Nejsme plátci DPH.",
+      "signature": "S pozdravem",
+      "page": "Strana {page} z {pages}"
+    },
+    "email": {
+      "subject": "Cenová nabídka {number} – {company}",
+      "subjectNoNumber": "Cenová nabídka – {company}",
+      "body": "Dobrý den,\n\nposílám cenovou nabídku {title}. Najdete ji v příloze.\n\nS pozdravem\n{sender}",
+      "linkIntro": "Nabídku si můžete prohlédnout, stáhnout a rovnou přijmout nebo odmítnout zde:",
+      "linkLabel": "Otevřít nabídku"
+    },
+    "invoice": {
+      "itemDiscount": "Sleva – {name}",
+      "offerDiscount": "Sleva podle nabídky {number}",
+      "offerDiscountAt": "Sleva podle nabídky {number} (DPH {rate})",
+      "note": "Podle nabídky {number}."
+    },
+    "errors": {
+      "forbidden": "Na tohle nemáš oprávnění.",
+      "readOnly": "Účet je jen pro čtení, nabídky teď měnit nejde.",
+      "invalid": "Něco v nabídce nesedí, zkontroluj položky.",
+      "dealNotFound": "Obchod se nenašel.",
+      "offerNotFound": "Nabídka se nenašla nebo k ní nemáš přístup.",
+      "offerNotDraft": "Odeslaná nabídka se nemění. Uprav ji jako novou verzi.",
+      "offerNumbered": "Nabídka už má číslo, a tak se nemaže, aby v řadě nevznikla díra. Pošli ji, nebo ji nech jako koncept.",
+      "offerDecided": "Klient už nabídku přijal nebo odmítl.",
+      "offerSuperseded": "Tuhle verzi nahradila novější.",
+      "offerExpired": "Nabídce vypršela platnost.",
+      "offerEmpty": "Nabídka nemá žádnou položku.",
+      "offersLimit": "Obchod má už moc nabídek.",
+      "noRecipient": "Klient nemá e-mail.",
+      "pdfFailed": "PDF se nepodařilo připravit. Zkus to znovu.",
+      "sendFailed": "E-mail se nepodařilo odeslat. Zkus to znovu.",
+      "tooManyItems": "Faktura pojme nejvýš 100 řádků, nabídka jich má víc.",
+      "rateLimited": "Moc pokusů za sebou, zkus to za chvíli.",
+      "unknown": "Něco se pokazilo. Zkus to znovu."
+    },
+    "public": {
+      "metaTitle": "Cenová nabídka",
+      "metaTitleOf": "Cenová nabídka – {company}",
+      "paperLabel": "Cenová nabídka",
+      "total": "Celkem",
+      "withoutVat": "{amount} bez DPH",
+      "validUntil": "Platí do {date}",
+      "optionalTitle": "Volitelné položky",
+      "downloadPdf": "Stáhnout PDF",
+      "name": "Vaše jméno (nepovinné)",
+      "message": "Zpráva (nepovinné)",
+      "honeypot": "Nevyplňujte",
+      "confirmAccept": "Opravdu přijmout nabídku za {amount}?",
+      "confirmDecline": "Opravdu nabídku odmítnout?",
+      "acceptNow": "Ano, přijímám",
+      "declineNow": "Ano, odmítám",
+      "back": "Zpět",
+      "accept": "Přijmout nabídku",
+      "decline": "Odmítnout",
+      "acceptedOn": "Nabídku jste přijali {date}. Děkujeme!",
+      "accepted": "Nabídku jste přijali. Děkujeme!",
+      "declinedOn": "Nabídku jste odmítli {date}.",
+      "declined": "Nabídku jste odmítli.",
+      "superseded": "Tuhle nabídku nahradila novější verze. Najdete ji v posledním e-mailu.",
+      "expired": "Platnost nabídky skončila. Pro novou se ozvěte odesílateli.",
+      "problems": {
+        "invalid": "Něco se nepovedlo, zkuste to prosím znovu.",
+        "tooFast": "Moc rychle. Chvíli počkejte a zkuste to znovu.",
+        "rateLimited": "Moc pokusů za sebou. Zkuste to prosím za chvíli.",
+        "offerDecided": "Na nabídku už někdo odpověděl.",
+        "offerExpired": "Platnost nabídky skončila.",
+        "offerSuperseded": "Tuhle nabídku nahradila novější verze.",
+        "unknown": "Něco se nepovedlo, zkuste to prosím znovu."
+      }
+    },
+    "picker": {
+      "title": "Přidat z ceníku",
+      "close": "Zavřít",
+      "loadFailed": "Ceníky se nepodařilo načíst.",
+      "noLists": "Zatím tu není žádný ceník. Založíš ho v Pipeline → Ceníky.",
+      "chooseList": "Vyber ceník:",
+      "otherCurrency": "v {currency}, jiná měna",
+      "back": "Zpět na ceníky",
+      "search": "Hledat položku",
+      "noMatch": "Nic takového v ceníku není.",
+      "noItems": "Ceník je prázdný.",
+      "add": "Přidat {count, plural, =0 {položky} one {# položku} few {# položky} other {# položek}}"
+    },
+    "send": {
+      "title": "Odeslat nabídku e-mailem",
+      "close": "Zavřít",
+      "to": "Komu",
+      "subject": "Předmět",
+      "body": "Text",
+      "attachment": "PDF nabídky bude v příloze, pod textem odkaz na stránku, kde ji klient přijme nebo odmítne.",
+      "ccSelf": "Poslat kopii i mně ({email})",
+      "cancel": "Zrušit",
+      "submit": "Odeslat"
+    },
+    "editor": {
+      "backToPipeline": "Zpět do Pipeline",
+      "draftNumber": "Nová nabídka",
+      "eyebrow": "Nabídka",
+      "saving": "Ukládám…",
+      "savedAuto": "Ukládá se samo",
+      "backToDeal": "Obchod",
+      "send": "Odeslat e-mailem",
+      "sendAgain": "Odeslat znovu",
+      "more": "Další možnosti",
+      "downloadPdf": "Stáhnout PDF",
+      "newVersion": "Upravit (nová verze)",
+      "toInvoice": "Vystavit fakturu z nabídky",
+      "settings": "Nastavení nabídek",
+      "deleteDraft": "Smazat koncept",
+      "sentNote": "Nabídka odešla. Jakmile ji klient otevře nebo odpoví, dáme ti vědět.",
+      "panes": "Nabídka",
+      "paneForm": "Úpravy",
+      "paneDetails": "Položky",
+      "panePreview": "Náhled",
+      "items": "Položky",
+      "addFromList": "Přidat z ceníku",
+      "addCustom": "Vlastní položka",
+      "addGroup": "Skupina",
+      "previewLabel": "Náhled nabídky",
+      "deleteTitle": "Smazat koncept nabídky?",
+      "deleteText": "Koncept zmizí. Odeslané nabídky zůstávají v historii obchodu.",
+      "deleteConfirm": "Smazat",
+      "cancel": "Zrušit",
+      "close": "Zavřít",
+      "sentOn": "Odesláno {date}",
+      "viewedOn": "Klient otevřel {date} · {count}×",
+      "acceptedBy": "Přijato {date} · {name}",
+      "declinedBy": "Odmítnuto {date} · {name}",
+      "theClient": "klient",
+      "client": "Klient",
+      "sentLocked": "Odeslaná nabídka se nemění. Změny udělej jako novou verzi, tahle zůstane v historii.",
+      "title": "Předmět nabídky",
+      "validUntil": "Platí do",
+      "fromContact": "Klient z kontaktů obchodu",
+      "noContact": "Bez kontaktu",
+      "customerName": "Název nebo jméno",
+      "customerEmail": "E-mail",
+      "companyRegNo": "IČO",
+      "vatNo": "DIČ",
+      "street": "Ulice",
+      "city": "Město",
+      "postalCode": "PSČ",
+      "currency": "Měna",
+      "language": "Jazyk nabídky",
+      "languages": {
+        "cs": "Čeština",
+        "en": "Angličtina"
+      },
+      "noItems": "Zatím žádné položky. Přidej je z ceníku nebo vlastní.",
+      "moveUp": "Posunout nahoru",
+      "moveDown": "Posunout dolů",
+      "removeLine": "Odebrat řádek",
+      "groupPlaceholder": "Např. Etapa 1",
+      "groupName": "Název skupiny",
+      "itemPlaceholder": "Název položky",
+      "itemName": "Název položky",
+      "descriptionPlaceholder": "Popis (nepovinné)",
+      "description": "Popis",
+      "quantity": "Množství",
+      "unit": "Jednotka",
+      "unitPrice": "Cena za jednotku bez DPH",
+      "changedPrice": "upravená",
+      "changedPriceHint": "V ceníku {price}",
+      "discount": "Sleva",
+      "vatRate": "DPH",
+      "optional": "Volitelná položka (klient si ji může zaškrtnout)",
+      "optionalTotal": "volitelně {amount}",
+      "discountKind": "Sleva v procentech nebo částkou",
+      "totals": "Součty",
+      "offerDiscount": "Sleva na celou nabídku",
+      "itemsTotal": "Součet položek",
+      "subtotal": "Celkem bez DPH",
+      "vatAt": "DPH {rate} %",
+      "totalWithVat": "Celkem s DPH",
+      "total": "Celkem",
+      "optionalChosen": "volitelná, klient vybral",
+      "optionalNotChosen": "volitelná, klient nevybral"
+    },
+    "deal": {
+      "title": "Nabídky",
+      "create": "Vytvořit nabídku",
+      "draft": "Koncept",
+      "acceptedTitle": "Klient přijal nabídku {number}",
+      "askWin": "Označit obchod jako úspěšný?",
+      "markWon": "Označit jako úspěšný",
+      "applyValue": "Hodnota obchodu {amount}",
+      "toInvoice": "Vystavit fakturu z nabídky",
+      "empty": "Zatím žádná nabídka."
+    },
+    "list": {
+      "filterLabel": "Stav nabídky",
+      "filter": {
+        "all": "Všechny",
+        "draft": "Koncepty",
+        "sent": "Odeslané",
+        "viewed": "Zobrazené",
+        "accepted": "Přijaté",
+        "declined": "Odmítnuté",
+        "expired": "Vypršelé"
+      },
+      "loadFailed": "Nabídky se nepodařilo načíst.",
+      "emptyTitle": "Zatím žádné nabídky",
+      "emptyDescription": "Nabídku vytvoříš v detailu obchodu v Pipeline: položky z ceníku, PDF a odeslání klientovi.",
+      "noneFound": "Nic takového tu není",
+      "noneFoundHint": "Zkus jiný stav.",
+      "label": "Nabídky",
+      "column": {
+        "number": "Číslo",
+        "customer": "Klient",
+        "deal": "Obchod",
+        "validUntil": "Platí do",
+        "total": "Částka",
+        "status": "Stav"
+      },
+      "draftNumber": "Koncept",
+      "open": "Otevřít nabídku {number}",
+      "noCustomer": "Bez klienta"
+    },
+    "settings": {
+      "ownerOnly": "Nastavení nabídek mění majitel firmy.",
+      "loadFailed": "Nastavení se nepodařilo načíst.",
+      "back": "Nastavení → Práce",
+      "title": "Nabídky",
+      "description": "Jedna šablona pro všechny cenové nabídky: texty, platnost, číslování, barva, patička a podpis. Náhled vpravo se mění při psaní.",
+      "headerFromInvoices": "Hlavička nabídky bere údaje firmy z fakturačních údajů ({name}).",
+      "headerMissing": "Údaje firmy do hlavičky (název, IČO, adresa) zatím chybí.",
+      "editHeader": "Upravit údaje firmy",
+      "logo": "Logo v hlavičce",
+      "logoHint": "Logo firmy z Nastavení → Účet.",
+      "logoMissing": "Firma zatím nemá logo.",
+      "editLogo": "Nahrát logo",
+      "intro": "Úvodní text",
+      "introHint": "Pod předmětem nabídky, např. poděkování za schůzku.",
+      "closing": "Závěrečný text",
+      "closingHint": "Pod součty, např. dodací a platební podmínky.",
+      "validDays": "Platnost nabídky (dny)",
+      "prefix": "Předpona čísla",
+      "prefixHint": "Např. {example}",
+      "color": "Barva",
+      "colorPreset": "Barva {color}",
+      "colorHex": "Vlastní barva (#RRGGBB)",
+      "footer": "Patička",
+      "signature": "Podpis",
+      "signatureName": "Jméno",
+      "signatureTitle": "Funkce",
+      "signaturePhone": "Telefon",
+      "save": "Uložit",
+      "saved": "Uloženo. Nové a rozpracované nabídky to převezmou, odeslané se nemění.",
+      "saveFailed": "Uložit se nepodařilo. Zkus to znovu.",
+      "previewLabel": "Ukázka nabídky",
+      "errors": {
+        "prefixInvalid": "Jen písmena bez diakritiky, číslice a pomlčka, nejvýš 10 znaků.",
+        "colorInvalid": "Barva ve tvaru #RRGGBB.",
+        "phoneInvalid": "Telefon se nepodařilo přečíst.",
+        "tooLong": "Text je moc dlouhý.",
+        "invalid": "Tohle pole nesedí."
+      }
+    },
+    "sample": {
+      "title": "Nový web pro kavárnu",
+      "customer": "Kavárna U Mostu s.r.o.",
+      "city": "Brno",
+      "stage": "Etapa 1 – návrh a výroba",
+      "design": "Návrh grafiky",
+      "build": "Výroba webu",
+      "support": "Správa a podpora",
+      "hour": "hod",
+      "piece": "ks",
+      "month": "měs."
     }
   }
 }

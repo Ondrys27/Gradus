@@ -3,6 +3,9 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HOME_PATH } from "@/lib/auth/routes";
+import { allSpacesPage } from "@/features/account/all-spaces/logic";
+import { AllSpacesPicker } from "@/features/account/all-spaces/picker";
+import { useAllSpaces } from "@/features/account/all-spaces/queries";
 import { NoAccess } from "@/features/workers/access-request/no-access";
 import { NAV_GRANT_SECTION } from "@/features/workers/access-request/sections";
 import { isActivePath, isPathAllowed, navItems, navItemsFor, workerOnlyItems } from "./nav-items";
@@ -16,6 +19,10 @@ import { useNavAccess, useNavItems } from "./use-nav";
  * reads why and may ask for it (32.1) instead of being sent away. A section
  * whose lock state has not loaded yet is let through rather than bounced, so
  * page changes never wait on it.
+ *
+ * In "All companies" (36.6) the dashboard, Tasks and Calendar show every
+ * company (each read with that company's rights), so the active space's
+ * locks do not apply to them; every other section asks for a company first.
  */
 export function SectionGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -27,11 +34,16 @@ export function SectionGuard({ children }: { children: ReactNode }) {
   const section = items.find((item) => isActivePath(pathname, item.href));
   const allowed = permitted && (!section || !section.locked);
   const askFor = !permitted && access ? askableSection(pathname, access) : null;
+  const allSpaces = useAllSpaces();
+  const allMode = allSpaces ? allSpacesPage(pathname) : "pass";
+  const bounce = allMode === "pass" && !allowed && !askFor;
 
   useEffect(() => {
-    if (!allowed && !askFor) router.replace(HOME_PATH);
-  }, [allowed, askFor, router]);
+    if (bounce) router.replace(HOME_PATH);
+  }, [bounce, router]);
 
+  if (allMode === "all") return children;
+  if (allMode === "pick") return <AllSpacesPicker />;
   if (askFor) return <NoAccess section={askFor} />;
   return allowed ? children : null;
 }

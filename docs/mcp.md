@@ -3,7 +3,7 @@
 Gradus jde připojit do Clauda (a jiných klientů MCP) jako **vlastní konektor**.
 Uživatel pak z Clauda čte a mění svůj Gradus přesně v rozsahu svých práv.
 
-- **Adresa serveru:** `https://<doména>/api/mcp` (v aplikaci Nastavení → Integrace, ke zkopírování).
+- **Adresa serveru:** `https://<doména>/api/mcp` (v aplikaci Nastavení → Propojené aplikace, ke zkopírování; v úvodu po registraci jako krok „Propoj Gradus s Claudem“, 36.9).
 - **Transport:** Streamable HTTP, bezstavově (každý požadavek samostatně, jak běží Vercel), odpovědi JSON;
   GET a DELETE vrací 405. Protokol podle SDK `@modelcontextprotocol/sdk` 1.32 (`2025-11-25`, starší
   verze přes vyjednání); Claude dnes otevírá spojení přes `initialize`. Origin z prohlížeče jen
@@ -24,6 +24,13 @@ Uživatel pak z Clauda čte a mění svůj Gradus přesně v rozsahu svých prá
 
 V Claudu pro týmy přidává konektor vlastník organizace (Nastavení organizace → Konektory),
 ostatní jen kliknou na Připojit. Claude Free dovolí jeden vlastní konektor.
+
+## První přihlášení a připomenutí (36.9)
+
+- **Krok úvodu** hned po @jménu (`onboarding/steps/claude-step.tsx`): tři příklady („Nahraj moje kontakty z Excelu“…), adresa serveru s Kopírovat, návod po záložkách Na webu · V počítači · V telefonu (`connect-steps.tsx`, kroky jako data v `connect-nudge.ts`), tlačítko Otevřít Clauda (claude.ai/customize/connectors v nové kartě) a Teď ne. Krok se každé 4 s ptá na `mcp_grants`; jakmile se propojení objeví, obrázek (`link-illustration.tsx`) se uzavře fajfkou a krok je odškrtnutý.
+- **Karta na Přehledu** „Propoj Gradus s Claudem“ (`dashboard/claude-connect-card.tsx`, pravidla `nudgeDue` v `connect-nudge.ts`, Vitest): jen majitel ve vlastním prostoru, po úvodu, až druhý den s otevřenou aplikací (`feedback_status().active_days ≥ 2`), jen ten den (`profiles.mcp_nudge_shown_at`), zavření natrvalo (`profiles.mcp_nudge_dismissed_at`); kdo kdy cokoli propojil (i odpojené), kartu nikdy nevidí. Obě razítka píše klient na svém řádku, nic jiného je nečte.
+- **Stav** v Nastavení → Propojené aplikace nahoře: Propojeno s Claudem / Nepropojeno, počet propojení a poslední použití, bez propojení Otevřít Clauda.
+- Analytika `claude_connect_nudge` (where onboarding | dashboard | settings, action shown | opened | later | dismissed | connected).
 
 ## Autorizace (OAuth 2.1)
 
@@ -48,7 +55,7 @@ ostatní jen kliknou na Připojit. Claude Free dovolí jeden vlastní konektor.
   jejím refresh tokenem, uložená šifrovaně AES-256-GCM pod `INTEGRATIONS_ENCRYPTION_KEY`). Každé
   volání nástroje běží s tokenem té relace, takže platí RLS, strážci a režim jen pro čtení přesně
   jako v aplikaci. Admin klient jen čte token, počítá volání a píše historii.
-- Odpojení (Nastavení → Integrace) smaže tokeny a kódy a ukončí relaci hned.
+- Odpojení (Nastavení → Propojené aplikace) smaže tokeny a kódy a ukončí relaci hned.
 
 ## Úrovně
 
@@ -116,6 +123,10 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `list_my_comments_to_work_on` | Co na mě čeká k zapracování (připomínky u mých úkolů) | tasks.view |
 | `list_task_attachments` | Soubory a odkazy úkolu | tasks.view |
 | `list_bookings` | Plánovač: rezervace | scheduler.view |
+| `list_price_lists` | Ceníky: přehled | price_lists.view |
+| `get_price_list` | Ceník s položkami | price_lists.view |
+| `list_offers` | Nabídky: seznam (filtr stavu, obchod) | pipeline.view |
+| `get_offer` | Nabídka s položkami, součty a odpovědí klienta | pipeline.view |
 | `meeting_times` | Schůzka s kontaktem: komu jde a volné termíny hostitele | cold_calling.call |
 | `list_conversations` | Zprávy: konverzace a lidé | chat |
 | `list_workers` | Správa firmy: lidé a skupiny | company.view |
@@ -129,6 +140,12 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | Nástroj | Co dělá v aplikaci | Právo |
 |---|---|---|
 | `create_milestone` | Nový milník (i s úkoly) | milestones.update |
+| `save_price_list` | Ceník: nový, název, měna, poznámka, archivace | price_lists.update |
+| `save_price_list_items` | Ceník: přidat nebo změnit až 500 položek najednou (nad 5 vyžaduje potvrzení uživatele) | price_lists.update |
+| `archive_price_list_item` | Ceník: archivovat položku nebo ji vrátit | price_lists.update |
+| `create_offer` | Nabídka k obchodu: položky z ceníku (podle id) nebo vlastní, počty, slevy, volitelné položky, skupiny | pipeline.update |
+| `update_offer` | Upravit nabídku (u odeslané vznikne nová verze) | pipeline.update |
+| `offer_to_invoice` | Koncept faktury z nabídky | invoices.issue |
 | `update_milestone` | Upravit milník (název, popis, termín, odměna) | milestones.update |
 | `add_tasks` | Přidat úkoly a podúkoly: u každého popis, termín, řešitel (id, @jméno, e-mail), odměna; celý strom jedním voláním (`subtasks` nebo `ref` / `parentRef`) | milestones.update |
 | `update_task` | Upravit úkol milníku (i termín a řešitel) | milestones.update |
@@ -206,6 +223,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `delete_recurring_payment` | Smazat automatickou platbu | finance.write |
 | `issue_invoice` | Vystavit fakturu | invoices.issue |
 | `send_invoice` | Poslat fakturu e-mailem | invoices.issue |
+| `send_offer` | Poslat nabídku e-mailem (text ze šablony, PDF, odkaz na stránku nabídky) | invoices.issue |
 | `mark_invoice_paid` | Zaplaceno (zaúčtuje příjem) | invoices.issue |
 | `cancel_invoice` | Stornovat fakturu (dobropis) | invoices.issue |
 | `send_chat_message` | Zprávy: poslat zprávu | chat |

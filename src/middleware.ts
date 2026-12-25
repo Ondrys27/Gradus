@@ -52,6 +52,12 @@ export async function middleware(request: NextRequest) {
     }
     return response;
   }
+  // The client's page of an offer (36.4): its link is the secret, never indexed or passed on.
+  if (request.nextUrl.pathname.startsWith("/n/")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
+  }
   // A partner's link (…/?kod=XYZ): the code waits 30 days for the registration.
   const promo = promoCodeFromParam(request.nextUrl.searchParams.get(PROMO_PARAM));
   if (promo) {

@@ -23,7 +23,7 @@ import {
   type UndoRecord,
   type UndoResult,
 } from "../../tools/records";
-import { ToolError, type AnyTool, type ToolContext } from "../../tools/types";
+import { ToolError, waitsForConfirm, type AnyTool, type ToolContext } from "../../tools/types";
 import { keepInTrash, markRestored } from "@/features/trash/server/keep";
 import { runInBackground } from "@/features/errors/alerts/server/background";
 import { dispatchTaskEmails } from "@/features/task-collab/server/notify";
@@ -209,7 +209,8 @@ export async function runToolCall(env: ActionEnv, call: ToolCall): Promise<StepR
   const { tool, input } = resolved;
   if (tool.kind === "read") return runRead(env, tool, input);
 
-  if (tool.risk === "confirm") {
+  // A confirm tool, or an instant one changing more than five records at once.
+  if (waitsForConfirm(tool, input)) {
     try {
       const prepared = tool.prepare
         ? await tool.prepare(env.ctx, input)

@@ -11,6 +11,9 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 |---|---|---|---|
 | Záznam v pipeline | **obchod** | **deal** | příležitost, zakázka, opportunity, order |
 | Fáze pipeline | **fáze** | **stage** | sloupec, krok, column |
+| Ceník | **ceník** | **price list** | tarif (to je plán Gradusu), pricelist, sazebník |
+| Položka ceníku | **položka** | **item** | produkt, služba, řádek |
+| Cenová nabídka | **nabídka** | **offer** | cenová nabídka, quote, quotation |
 | Očekávané datum uzavření obchodu | **Close Date** (CS i EN) | **Close Date** | datum uzavření, termín obchodu |
 | Datum realizace obchodu | **datum realizace** | **delivery date** | deadline |
 | Co člověk napsal do historie obchodu (33.1) | **zápis** (pole „Zapiš, co se stalo…“, akce „Zápis k obchodu“) | **entry** („Write what happened…“, “Deal entry”) | aktivita, log, komentář |
@@ -27,6 +30,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Seznam zájemců před spuštěním (`waitlist`) | **čekací listina** | **waitlist** | waiting list, pořadník, lead |
 | Odkud člověk přišel (34.3) | **zdroj** (kanál: Instagram, Google…); první návštěva = **první dotek** jen v administraci | **source**; **first touch** | atribuce, attribution, referrer (na obrazovce) |
 | Odkaz z generátoru marketingu (`tracked_links`) | **odkaz** (s UTM), **krátký odkaz** | **link**, **short link** | tracking link, trackovací odkaz |
+| Claude pracující s účtem přes MCP | **propojit s Claudem**, **propojená aplikace**, sekce **Propojené aplikace** (Nastavení), stav **Propojeno** / **Nepropojeno**, **Odpojit** | **connect with Claude**, **connected app**, **Connected apps**, **Connected** / **Not connected**, **Disconnect** | integrace, integration, připojit, konektor, MCP (na obrazovce) |
 | Původ záznamu (`created_via`) | **přes Gradyho**, **přes Claude** (název připojené aplikace); filtr **Vytvořeno AI** | **through Grady**, **through Claude**; **Made by AI** | MCP, konektor (na obrazovce), via |
 | E-maily o úkolech (Nastavení) | **Oznámení**: **hned** · **denní souhrn** · **vypnuto** | **Notifications**: **at once** · **daily digest** · **off** | notifikace, digest |
 | Kdo na úkolu milníku pracuje (`tasks.assignee_id`, 34.1) | **řešitel**, „řeší“, **přiřadit** | „works on it“, **give to** | odpovědná osoba, vykonavatel, owner |
@@ -63,6 +67,7 @@ dokumentaci. Synonyma v závorce smí být jen v klíčových slovech hledání
 | Vlastní nadpis v menu ve vlastním pořadí | **oddělovač** | **divider** | separátor, hlavička, separator, header |
 | Sekce Pracovníci | **Správa firmy** | **Company** | Pracovníci, Tým, Workers, Team |
 | Prostor účtu | **firma** (Moje firma / cizí firma) | **company** | workspace, prostor (jen v kódu), space |
+| Pohled přes všechny firmy (36.6) | **Všechny firmy** | **All companies** | všechny prostory, globální pohled, all workspaces |
 | Člen konverzace ve Zprávách | **člen** | **member** | účastník, participant, user |
 | Účet v administraci | **uživatel** | **user** | účet (jen „Účet“ jako sekce), account |
 | Přehled akcí v administraci (32.4) | **Změny** | **Changes** | audit (jen v kódu a exportu), log, historie |

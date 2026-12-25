@@ -58,6 +58,7 @@ import {
   pruneTree,
   type CompanyPerson,
 } from "./tree";
+import { personOnly } from "@/lib/person-name";
 
 type CompanyLayout = "list" | "map";
 /** List or map, remembered per device like the milestone tasks. */
@@ -120,11 +121,11 @@ export function CompanyView() {
       isOwner || !worker
         ? {
             kind: "owner",
-            name: profile.display_name ?? tc("ownerRole"),
+            name: personOnly({ displayName: profile.display_name, username: profile.username }) ?? tc("ownerRole"),
             avatarUrl: profile.avatar_url,
           }
         : { kind: "worker", workerId: worker.id },
-    [isOwner, worker, profile.display_name, profile.avatar_url, tc],
+    [isOwner, worker, profile.display_name, profile.username, profile.avatar_url, tc],
   );
 
   return (

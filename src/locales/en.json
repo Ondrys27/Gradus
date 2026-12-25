@@ -247,9 +247,10 @@
       "business": "Business",
       "company": "Company"
     },
-    "integrations": "Integrations",
+    "integrations": "Connected apps",
     "editMenu": "Edit menu",
-    "newlyAvailable": "Newly available"
+    "newlyAvailable": "Newly available",
+    "priceLists": "Price lists"
   },
   "topBar": {
     "home": "Go to dashboard",
@@ -866,7 +867,18 @@
         "clear_task_dependency": "Cancelling the relay…",
         "import_contacts": "Importing contacts…",
         "assign_contacts": "Assigning contacts…",
-        "list_contacts": "Looking at contacts…"
+        "list_contacts": "Looking at contacts…",
+        "list_price_lists": "Looking at the price lists…",
+        "get_price_list": "Reading the price list…",
+        "save_price_list": "Saving the price list…",
+        "save_price_list_items": "Saving the price list items…",
+        "archive_price_list_item": "Archiving the item…",
+        "list_offers": "Reading the offers…",
+        "get_offer": "Reading the offer…",
+        "create_offer": "Preparing the offer…",
+        "update_offer": "Changing the offer…",
+        "send_offer": "Preparing the e-mail with the offer…",
+        "offer_to_invoice": "Preparing an invoice from the offer…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -904,7 +916,26 @@
       "imported_contacts": "Imported {count, plural, one {# contact} other {# contacts}}",
       "assign_contacts": "{action, select, unassign {Remove the assignment of} set_owner {Change the owner of} other {Assign}} {count, plural, one {# contact} other {# contacts}}",
       "assigned_contacts": "{action, select, unassign {Removed the assignment of} set_owner {Changed the owner of} other {Assigned}} {count, plural, one {# contact} other {# contacts}}",
-      "list_contacts": "Reading contacts"
+      "list_contacts": "Reading contacts",
+      "list_price_lists": "Read the price lists",
+      "get_price_list": "Read the price list",
+      "save_price_list": "Saved the price list “{title}”",
+      "saved_price_list": "Saved the price list “{title}”",
+      "save_price_list_items": "Saving {count, plural, one {# price list item} other {# price list items}}",
+      "saved_price_items": "Saved {count, plural, one {# item} other {# items}} in the price list “{title}”",
+      "archive_price_list_item": "Archiving a price list item",
+      "archived_price_item": "Archived “{title}” in its price list",
+      "restored_price_item": "Brought “{title}” back into its price list",
+      "list_offers": "I read the offers",
+      "get_offer": "I read the offer",
+      "create_offer": "Create an offer ({count, plural, =0 {no items} one {# item} other {# items}})",
+      "created_offer": "I created an offer for the deal “{title}”",
+      "update_offer": "Change the offer {title}",
+      "updated_offer": "I changed the offer {title}",
+      "send_offer": "E-mail offer {number} to {to}",
+      "sent_offer": "I sent offer {number} to {to}",
+      "offer_to_invoice": "Make an invoice from offer {number}",
+      "offer_invoiced": "I made an invoice draft from offer {number}"
     },
     "actions": {
       "status": {
@@ -1702,8 +1733,8 @@
         "description": "Other calendars to keep free and your calendar as a link to subscribe to."
       },
       "integrations": {
-        "title": "Integrations",
-        "description": "Connected apps: {appName} in Claude and other MCP clients, and the trash of what they deleted."
+        "title": "Connected apps",
+        "description": "Claude and other apps working with your {appName}: the connection, how to set it up, and the trash of what they deleted."
       },
       "install": {
         "title": "{appName} as an app",
@@ -1883,12 +1914,16 @@
         "label": "Link to subscribe to your calendar",
         "keywords": "ics feed export google apple outlook subscribe calendar link"
       },
+      "mcpStatus": {
+        "label": "Connection with Claude",
+        "keywords": "claude mcp connection connected status last used connector"
+      },
       "mcpAddress": {
         "label": "MCP server address",
         "keywords": "mcp claude connector address url server ai"
       },
       "connectedApps": {
-        "label": "Connected apps",
+        "label": "Your connections",
         "keywords": "claude mcp connector connected apps disconnect level access tokens"
       },
       "trash": {
@@ -1926,6 +1961,10 @@
       "taskEmails": {
         "label": "E-mails about tasks",
         "keywords": "notifications e-mail bell comment mention due digest tasks"
+      },
+      "offers": {
+        "label": "Offers: texts, validity, numbering, signature",
+        "keywords": "offer quote quotation template validity numbering signature logo footer colour"
       }
     },
     "work": {
@@ -2219,6 +2258,11 @@
         "off": "Off",
         "offHint": "Only the bell in the app."
       }
+    },
+    "offers": {
+      "title": "Offers",
+      "description": "How your offers look: texts, validity, numbering, colour and signature.",
+      "open": "Edit offers"
     }
   },
   "milestones": {
@@ -2859,8 +2903,19 @@
       "expand": "Expand ({count, plural, one {# hidden node} other {# hidden nodes}})",
       "collapse": "Collapse",
       "dragBelow": "{count, plural, one {and {formatted} node below} other {and {formatted} nodes below}}",
-      "undo": "Undo (⌘Z)",
-      "redo": "Redo (⌘⇧Z)",
+      "undo": "Undo ({key}Z)",
+      "redo": "Redo ({key}⇧Z)",
+      "history": "Undo and redo",
+      "removed": {
+        "menu": "Restore deleted branches…",
+        "title": "Deleted branches",
+        "hint": "Branches you took out of this map in the last 30 days. They are kept on this device only.",
+        "empty": "Nothing deleted here.",
+        "untitled": "Untitled branch",
+        "meta": "{count, plural, one {# node} other {# nodes}} · {when}",
+        "restore": "Restore",
+        "close": "Close"
+      },
       "addChild": "Add a child node (Tab)",
       "addSibling": "Add a sibling (Enter)",
       "editDetails": "Edit node: text, note, link, colour",
@@ -3105,7 +3160,8 @@
       "editStages": "Edit stages",
       "doneEditing": "Done",
       "addStage": "Add stage",
-      "more": "More options"
+      "more": "More options",
+      "priceLists": "Price lists"
     },
     "notices": {
       "moveFailed": "The deal could not be moved. Check your connection and try again.",
@@ -3126,7 +3182,8 @@
       "openDeal": "Open deal",
       "contacts": "Client's contacts: {names}",
       "contactsTitle": "Client's contacts",
-      "primaryContact": "Primary contact"
+      "primaryContact": "Primary contact",
+      "createOffer": "Create offer"
     },
     "stage": {
       "rename": "Stage name (currently {name})",
@@ -3311,6 +3368,14 @@
         "sent": "Invoice {number} sent",
         "paid": "Invoice {number} paid",
         "cancelled": "Invoice {number} cancelled"
+      },
+      "offer": {
+        "created": "Offer {number} created",
+        "sent": "Offer {number} sent",
+        "viewed": "The client opened offer {number}",
+        "accepted": "The client accepted offer {number}",
+        "declined": "The client declined offer {number}",
+        "expired": "Offer {number} expired"
       }
     },
     "health": {
@@ -4649,7 +4714,8 @@
       "recurring": "Recurring",
       "invoices": "Invoices",
       "month": "Month",
-      "overview": "Overview"
+      "overview": "Overview",
+      "offers": "Offers"
     },
     "actions": {
       "newTransaction": "New transaction",
@@ -4997,6 +5063,12 @@
       "submit": "Send",
       "close": "Close",
       "thanks": "Thank you! We read every answer."
+    },
+    "claudeCard": {
+      "title": "Connect {appName} with Claude",
+      "description": "Tell Claude “load my contacts from Excel” or “prepare my tasks for the week” and it does it right in {appName}.",
+      "how": "How to",
+      "close": "Don't offer again"
     },
     "summary": {
       "lead": "Today you have {list}.",
@@ -5990,11 +6062,10 @@
     "adminDigest": {
       "title": "{appName} yesterday · {date}",
       "subject": "{appName} yesterday · {date}",
-      "subjectCalm": "{appName} yesterday · {date} · all is well",
+      "subjectCalm": "{appName}: all is well",
       "attention": {
         "label": "Worth your attention:",
         "calm": "All is well, nothing new waits for a decision.",
-        "health": "Something is failing: {system}. Have a look at System health.",
         "newErrors": "{count, plural, one {# new error appeared} other {# new errors appeared}}, the most frequent {code}.",
         "cancelled": "{count, plural, one {# subscription was cancelled} other {# subscriptions were cancelled}}.",
         "signups": {
@@ -6017,7 +6088,13 @@
           "plain": "An ordinary chat message cost {value} on average, over the target of {target}.",
           "files": "A chat message with a file cost {value} on average, over the target of {target}."
         },
-        "reports": "{count, plural, one {# new report came in} other {# new reports came in}}."
+        "reports": "{count, plural, one {# new report came in} other {# new reports came in}}.",
+        "issues": "{count, plural, one {# thing needs attention} other {# things need attention}}: {list}.",
+        "more": " and more",
+        "title": "What needs attention",
+        "since": "Going on since {date}.",
+        "knownTitle": "Still there",
+        "known": "{count, plural, one {# problem is} other {# problems are}} already known from earlier e-mails and reminded once a week. See System health."
       },
       "change": {
         "same": {
@@ -6086,7 +6163,8 @@
         "summary": "Waitlist: {waitlist} new · new accounts: {accounts}",
         "top": "Most from: {sources}",
         "source": "{source} {count}"
-      }
+      },
+      "subjectIssues": "{appName}: {count, plural, one {# thing needs attention} other {# things need attention}}"
     },
     "tasks": {
       "someone": "Someone",
@@ -6297,6 +6375,9 @@
         },
         "integrations": {
           "mcp": "Connect Claude and other apps (MCP)"
+        },
+        "price_lists": {
+          "update": "Edit price lists"
         }
       },
       "scope": {
@@ -6543,9 +6624,9 @@
       "you": "you",
       "ownerRole": "Owner",
       "status": {
-        "active": "Active",
-        "invited": "Invited",
-        "inactive": "Ended"
+        "active": "Member",
+        "invited": "Waiting to accept",
+        "inactive": "Removed"
       },
       "openTasks": "{count, plural, one {{shown} open task} other {{shown} open tasks}}",
       "openDeals": "{count, plural, one {{shown} open deal} other {{shown} open deals}}",
@@ -6653,6 +6734,7 @@
         "extraNoPrice": "beyond the plan",
         "declined": "declined the invite",
         "waiting": "waiting for an answer",
+        "waitingUntil": "waiting for an answer, valid until {date}",
         "replaced": "replaced by a newer one",
         "extraBeforeSales": "extra {price} once payments start",
         "extraBeforeSalesHint": "Payments run in test mode only for now, so you pay nothing for this worker yet.",
@@ -7573,6 +7655,9 @@
         },
         "integrations": {
           "mcp": "connect Claude and other apps"
+        },
+        "price_lists": {
+          "update": "edit price lists"
         }
       }
     },
@@ -7737,6 +7822,14 @@
       "description": "Colleagues add you to their company and mention you in messages by it.",
       "hint": "We picked it for you. Change it if you like: 3–20 characters, lowercase letters, digits, dot and underscore.",
       "keep": "Keep @{username}"
+    },
+    "claude": {
+      "title": "Connect {appName} with Claude",
+      "description": "The strongest thing in {appName}: Claude then works right on your data. It loads your contacts, plans your week, turns a plan into a map. A moment to set up, easy to skip.",
+      "connected": "Connected. Claude now sees your account and you can talk to it right away.",
+      "addressTitle": "The address to paste into Claude",
+      "later": "Not now",
+      "laterHint": "You can connect any time later in Settings → Connected apps."
     },
     "industry": {
       "title": "What do you do?",
@@ -10060,6 +10153,16 @@
           "stripeWebhook": "Stripe webhook signature",
           "stripePublishable": "Stripe public key in the browser"
         }
+      },
+      "issues": {
+        "title": "What needs attention",
+        "description": "The same text as in the daily e-mail: what exactly, what does not work because of it, who is to fix it and how.",
+        "empty": "All is running, nothing needs attention.",
+        "since": "Going on since {date}.",
+        "snoozedUntil": "Snoozed until {date}.",
+        "snooze": "Snooze for {days} days",
+        "snoozeFailed": "Could not snooze. Try again.",
+        "unsnooze": "Cancel snooze"
       }
     },
     "feedback": {
@@ -11568,7 +11671,7 @@
         "new": "New",
         "in_progress": "Being fixed",
         "resolved": "Resolved",
-        "ignored": "Ignore"
+        "ignored": "Snoozed"
       },
       "statusLabel": "Error state",
       "statusFailed": "The state could not be changed. Try again.",
@@ -12595,6 +12698,52 @@
           "emailLimit": "Today's e-mail limit is used up. Send the next batch tomorrow.",
           "failed": "The invitations could not be sent. Try again."
         }
+      }
+    },
+    "healthIssues": {
+      "title": {
+        "env": {
+          "missing": "The variable {name} is missing",
+          "invalid": "The variable {name} has the wrong shape"
+        },
+        "cron": "The scheduled job {name} failed or is not running",
+        "email": "Alert e-mails are not going out",
+        "stripe": "The Stripe webhook reports errors",
+        "rates": "Exchange rates are not being fetched"
+      },
+      "impact": {
+        "env": {
+          "supabaseUrl": "Without {name} the app cannot reach the database and nothing works.",
+          "supabasePublic": "Without {name} nobody can sign in and the browser loads no data.",
+          "supabaseSecret": "Without {name} nothing that runs on the server works: sign-up, payments, scheduled jobs.",
+          "siteUrl": "Without {name} links in e-mails point to the wrong address (password reset, invitations).",
+          "cron": "Without {name} no scheduled job runs (exchange rates, summaries, watching, trash).",
+          "anthropic": "Without {name} Grady does not answer.",
+          "resend": "Without {name} the app sends no e-mail (invitations, invoices, alerts).",
+          "resendFrom": "Without {name} e-mails reach only the Resend account's own address, nobody else.",
+          "ownerEmail": "Without {name} the owner gets no alerts (payments, reports, payouts).",
+          "encryption": "Without {name} you cannot connect Google Calendar or subscribe to outside calendars.",
+          "other": "Without {name} part of the app may not work."
+        },
+        "cron": "What the job does is not being done now (exchange rates, summaries or deleting old data, for example).",
+        "email": "The owner and administrators get no e-mail alerts.",
+        "stripe": "Customers' payments may not be recorded in the app (plan, payment history).",
+        "rates": "Prices in other currencies are shown in EUR."
+      },
+      "who": {
+        "owner": "The app's owner has to do this, who has access to Vercel.",
+        "admin": "Any administrator can take a look."
+      },
+      "how": {
+        "env": "In Vercel open the project, Settings → Environment Variables, set {name} and redeploy the app.",
+        "cron": "Administration → System health shows the last run of {name} and its error; once fixed it catches up by itself.",
+        "email": "In Administration → Errors → E-mail alerts check the sender and send a test e-mail.",
+        "stripe": "In Stripe → Developers → Webhooks check the last deliveries, and in Administration → Costs the payment errors.",
+        "rates": "Administration → System health → Exchange rates shows which source failed."
+      },
+      "open": {
+        "vercel": "Open Vercel",
+        "admin": "Open in administration"
       }
     }
   },
@@ -16187,9 +16336,75 @@
     "badge": "You are working in {space}",
     "switcher": {
       "open": "Company: {space}. Switch company",
-      "title": "Where you work",
+      "title": "Companies",
+      "shortcut": "Ctrl+Shift+F",
+      "shortcutMac": "⌘⇧F",
+      "own": "Your companies",
+      "foreign": "Where you work",
       "current": "You are here",
-      "failed": "Switching did not work. Please try again."
+      "failed": "Switching did not work. Please try again.",
+      "roleWorker": "Worker",
+      "roleWith": "{role} · {owner}",
+      "nameIt": "No name yet · name it",
+      "rename": "Name the company"
+    },
+    "name": {
+      "title": "What is your company called?",
+      "text": "You will see the name in the company switcher, and so will the people you invite. You can change it any time in Settings → Account.",
+      "label": "Company name",
+      "placeholder": "For example Novak Design",
+      "save": "Save name",
+      "later": "Not now",
+      "close": "Close",
+      "failed": "The name could not be saved. Please try again.",
+      "required": "Type the company's name."
+    },
+    "all": {
+      "label": "All companies",
+      "hint": "Tasks, dates and notifications of every company",
+      "filter": "Companies",
+      "filterSome": "Companies: {shown} of {total}",
+      "filterTitle": "Show companies",
+      "filterLast": "At least one company stays ticked.",
+      "openIn": "Open “{title}” in {space}",
+      "failed": "Data of {names} could not be loaded just now. The other companies are shown.",
+      "loadFailed": "The companies' data could not be loaded. Please try again.",
+      "home": {
+        "title": "All companies",
+        "description": "Your tasks and dates of every company in one place. Clicking a record switches to its company and opens it.",
+        "open": "Open",
+        "openCompany": "Open {space}",
+        "counts": {
+          "overdue": "Overdue",
+          "today": "Today",
+          "events": "Events today"
+        },
+        "urgent": "Overdue and today",
+        "allTasks": "All tasks",
+        "nothingUrgent": "Nothing overdue and nothing else due today.",
+        "upcoming": "Next 7 days",
+        "allEvents": "Whole calendar",
+        "noEvents": "No events in the next 7 days."
+      },
+      "tasks": {
+        "title": "Tasks of all companies",
+        "description": "Tasks given to you: sales tasks, milestone tasks and tasks from your lead. Clicking a task switches to its company.",
+        "emptyTitle": "No open tasks",
+        "emptyText": "You have no open task in any of the shown companies."
+      },
+      "calendar": {
+        "title": "Calendar of all companies",
+        "description": "Events and your tasks of every company, day by day. Clicking switches to the company and opens the record.",
+        "emptyDay": "Nothing planned."
+      },
+      "picker": {
+        "title": "{section} always belongs to one company",
+        "text": "All companies never mixes the companies' data. Pick the company to open this section in.",
+        "open": "Open {section}",
+        "own": "Your company",
+        "worker": "Worker",
+        "hint": "The dashboard, Tasks, Calendar and notifications show every company at once."
+      }
     }
   },
   "invites": {
@@ -16212,7 +16427,7 @@
     "declineText": "{who} will see that you declined. If you change your mind, they have to invite you again.",
     "cancel": "Back",
     "acceptedTitle": "You are in the team of {name}",
-    "acceptedText": "The company is in the switcher top right now (on a phone under More). Switch whenever you like.",
+    "acceptedText": "The company is in the company switcher at the top now (on a phone in your profile menu). Switch whenever you like.",
     "switch": "Go to {name}",
     "stay": "Stay here",
     "switchFailed": "Switching did not work. Try the switcher top right.",
@@ -16282,6 +16497,13 @@
     },
     "contacts": {
       "contacts_assigned": "{company}: {count, plural, one {{shown} new contact} other {{shown} new contacts}} for you"
+    },
+    "offer": {
+      "offer_viewed": "{client} opened offer {number} of the deal “{title}”",
+      "offer_accepted": "{client} accepted offer {number} of the deal “{title}”",
+      "offer_declined": "{client} declined offer {number} of the deal “{title}”",
+      "gone": "A client answered an offer",
+      "client": "The client"
     }
   },
   "billing": {
@@ -17117,7 +17339,7 @@
   },
   "mcp": {
     "consent": {
-      "pageTitle": "Connect an app to {appName}",
+      "pageTitle": "Connect an app with {appName}",
       "title": "{client} wants access to your {appName}",
       "description": "The app will read and change in {appName} only what you may, within the scope you choose here.",
       "errorTitle": "This app can not be connected",
@@ -17150,7 +17372,7 @@
       "company": "Company",
       "deny": "Deny",
       "allow": "Allow",
-      "revokeHint": "You can take it back any time in Settings → Integrations.",
+      "revokeHint": "You can take it back any time in Settings → Connected apps.",
       "secondFactorHint": "Your account has a second factor. Enter the code from your authenticator app.",
       "secondFactorLabel": "Code from the authenticator app",
       "secondFactorSubmit": "Verify",
@@ -17166,7 +17388,7 @@
       "addressHint": "Paste this address into Claude (or another MCP app) as a custom {appName} connector.",
       "copy": "Copy",
       "copied": "Copied",
-      "appsTitle": "Connected apps",
+      "appsTitle": "Your connections",
       "appsHint": "Each sees only the chosen companies and does only what you may. Disconnecting stops it at once.",
       "loadFailed": "The list could not be loaded.",
       "none": "No app is connected yet.",
@@ -17193,14 +17415,39 @@
         "failed": "That did not work. Try again."
       }
     },
-    "steps": {
-      "title": "How to connect to Claude",
-      "hint": "Four steps on claude.ai or in the Claude app. It also works in other apps that support custom MCP connectors.",
-      "items": {
-        "settings": "In Claude, open Settings → Connectors.",
-        "add": "Click Add custom connector.",
-        "paste": "Name it {appName}, paste the server address from above and click Add.",
-        "connect": "Click Connect, sign in to {appName} and choose the level and the company."
+    "guide": {
+      "title": "How to connect with Claude",
+      "hint": "A few steps on claude.ai, in the desktop app or on your phone. It also works in other apps that support custom MCP connectors.",
+      "platformLabel": "Where you use Claude",
+      "platforms": {
+        "web": {
+          "label": "On the web",
+          "steps": {
+            "settings": "On claude.ai, open Settings → Connectors.",
+            "add": "Click Add custom connector.",
+            "paste": "Name it {appName}, paste the server address and click Add.",
+            "connect": "Click Connect, sign in to {appName} and choose the level and the company.",
+            "enable": "In a chat, click + → Connectors and switch {appName} on."
+          }
+        },
+        "desktop": {
+          "label": "Desktop app",
+          "steps": {
+            "settings": "In the Claude app, open Settings → Connectors.",
+            "add": "Click Add custom connector.",
+            "paste": "Name it {appName}, paste the server address and click Add.",
+            "connect": "Click Connect, sign in to {appName} and choose the level and the company.",
+            "enable": "In a chat, click + → Connectors and switch {appName} on."
+          }
+        },
+        "mobile": {
+          "label": "On the phone",
+          "steps": {
+            "elsewhere": "Add the connector once on claude.ai or in the desktop app (the phone cannot yet), following the steps there.",
+            "appears": "In the Claude app on your phone, {appName} appears by itself the next time you sign in.",
+            "enable": "In a chat, tap + → Connectors and switch {appName} on."
+          }
+        }
       },
       "teams": "In Claude for teams, the organisation's owner adds a custom connector in Organization settings → Connectors; everyone else just clicks Connect.",
       "pictures": {
@@ -17212,8 +17459,25 @@
         "url": "Remote MCP server URL",
         "addButton": "Add",
         "connect": "Connect",
-        "consent": "Sign in to {appName}"
-      }
+        "consent": "Sign in to {appName}",
+        "onComputer": "On the computer"
+      },
+      "examplesTitle": "Tell Claude",
+      "examples": {
+        "contacts": "“Load my contacts from Excel.”",
+        "tasks": "“Prepare my tasks for this week.”",
+        "mindMap": "“Turn my plan into a mind map in Milestones.”"
+      },
+      "open": "Open Claude",
+      "claude": "Claude"
+    },
+    "status": {
+      "title": "Connection",
+      "connected": "Connected with Claude",
+      "disconnected": "Not connected",
+      "lastUsed": "{count, plural, one {One connection} other {# connections}} · last used {used}",
+      "neverUsed": "never yet",
+      "hint": "Claude does not work with your account yet. Connect it with the steps below; it takes a few minutes."
     },
     "trash": {
       "title": "Trash",
@@ -17514,6 +17778,463 @@
       "open": "Open",
       "due": "Due {date}",
       "openMilestone": "Open in the milestone"
+    }
+  },
+  "priceLists": {
+    "title": "Price lists",
+    "close": "Close",
+    "cancel": "Cancel",
+    "back": "Back to all price lists",
+    "copySuffix": "(copy)",
+    "overview": {
+      "description": "What you sell and for how much. Build your offers from these lists.",
+      "new": "New price list"
+    },
+    "empty": {
+      "title": "No price lists yet",
+      "description": "Write down what you sell once — a service, a product, an hour of work — and build offers from it.",
+      "create": "Create first price list",
+      "sample": "Insert a sample list"
+    },
+    "create": {
+      "title": "New price list",
+      "placeholder": "e.g. Window service",
+      "submit": "Create",
+      "nameRequired": "Give the list a name."
+    },
+    "list": {
+      "name": "Name",
+      "currency": "Currency",
+      "note": "Note",
+      "notePlaceholder": "Note (optional)",
+      "more": "More options for this list",
+      "archive": "Archive list",
+      "restore": "Bring the list back",
+      "delete": "Delete list",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteBody": "{count, plural, one {The list and its # item will be deleted for good.} other {The list and its # items will be deleted for good.}} Archive it instead if you may need it again.",
+      "archivedBadge": "Archived",
+      "archivedNote": "This list is archived: hidden from the overview, nothing is lost.",
+      "count": "{count, plural, one {# item} other {# items}}"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "description": "Description",
+      "unit": "Unit",
+      "price": "Price per unit",
+      "vat": "VAT"
+    },
+    "row": {
+      "more": "More options for {name}",
+      "duplicate": "Duplicate",
+      "move": "Move to another list…",
+      "moveTitle": "Move “{name}” to…",
+      "archive": "Archive",
+      "restore": "Bring back",
+      "deleteForever": "Delete for good",
+      "deleteTitle": "Delete “{name}” for good?",
+      "deleteBody": "An archived item can simply stay archived. Deleting removes it for good.",
+      "new": "New item",
+      "newPlaceholder": "New item: type a name, press Enter"
+    },
+    "search": {
+      "label": "Search items",
+      "placeholder": "Search items",
+      "none": "No item matches."
+    },
+    "archived": {
+      "show": "Show archived items",
+      "showLists": "Show archived lists"
+    },
+    "hint": {
+      "edit": "Type straight into the cells, Enter goes to the next row, and you can paste rows from Excel or Google Sheets.",
+      "readOnly": "You can read this price list. Changing it needs the owner's permission.",
+      "vat": "Prices are per unit, without VAT.",
+      "noVat": "Prices are per unit."
+    },
+    "notices": {
+      "added": "{count, plural, one {Added # item.} other {Added # items.}}",
+      "nothingToPaste": "Nothing to paste: every row needs a name.",
+      "truncated": "Only the first {max} rows were pasted."
+    },
+    "import": {
+      "action": "Import CSV or XLSX…",
+      "title": "Import items",
+      "summary": "{file}: {count, plural, one {# item} other {# items}} found.",
+      "skipped": "{count, plural, one {# row without a name was skipped.} other {# rows without a name were skipped.}}",
+      "truncated": "Only the first {max} items are imported.",
+      "more": "…and {count} more",
+      "confirm": "Add {count, plural, one {# item} other {# items}}",
+      "errors": {
+        "tooBig": "The file is bigger than 2 MB.",
+        "unreadable": "The file could not be read. Use CSV or XLSX.",
+        "empty": "No items found. Every row needs a name."
+      }
+    },
+    "export": {
+      "xlsx": "Export as Excel (XLSX)",
+      "csv": "Export as CSV"
+    },
+    "errors": {
+      "loadFailed": "The price lists could not be loaded. Try again in a moment.",
+      "saveFailed": "That did not save. Try again.",
+      "listFull": "A list holds at most {max} items.",
+      "tooMany": "You can have at most {max} price lists."
+    },
+    "sample": {
+      "name": "Sample price list",
+      "items": {
+        "a": {
+          "name": "Call-out fee",
+          "description": "The technician comes to the customer",
+          "unit": "ks",
+          "price": "600",
+          "code": "SV-1"
+        },
+        "b": {
+          "name": "Technician's work",
+          "description": "",
+          "unit": "hod",
+          "price": "850",
+          "code": "PR-1"
+        },
+        "c": {
+          "name": "Replacing a window seal",
+          "description": "Seal and fitting",
+          "unit": "ks",
+          "price": "350",
+          "code": "TE-1"
+        },
+        "d": {
+          "name": "Window adjustment",
+          "description": "",
+          "unit": "ks",
+          "price": "250",
+          "code": "SE-1"
+        },
+        "e": {
+          "name": "Travel outside the city",
+          "description": "",
+          "unit": "km",
+          "price": "14",
+          "code": "DO-1"
+        }
+      }
+    }
+  },
+  "offers": {
+    "pageTitle": "Offer",
+    "badgeTitle": "Latest offer: {status}",
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "viewed": "Viewed",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired",
+      "superseded": "Superseded"
+    },
+    "document": {
+      "title": "Offer",
+      "number": "No.",
+      "version": "version {version}",
+      "draftNumber": "Draft",
+      "supplier": "From",
+      "customer": "For",
+      "noCustomer": "No client filled in yet",
+      "companyRegNo": "Company ID",
+      "vatNo": "VAT ID",
+      "createdOn": "Date",
+      "validUntil": "Valid until",
+      "columnItem": "Item",
+      "columnQuantity": "Quantity",
+      "columnUnitPrice": "Unit price",
+      "columnDiscount": "Discount",
+      "columnVat": "VAT",
+      "columnTotal": "Total",
+      "columnTotalNet": "Net",
+      "optional": "Optional",
+      "notIncluded": "not included",
+      "noItems": "No items yet",
+      "itemsTotal": "Items",
+      "discount": "Discount",
+      "discountPercent": "Discount {percent}",
+      "subtotal": "Total excl. VAT",
+      "vatAt": "VAT {rate}",
+      "totalWithVat": "Total incl. VAT",
+      "total": "Total",
+      "notVatPayer": "Not registered for VAT.",
+      "signature": "Kind regards",
+      "page": "Page {page} of {pages}"
+    },
+    "email": {
+      "subject": "Offer {number} – {company}",
+      "subjectNoNumber": "Offer – {company}",
+      "body": "Hello,\n\nplease find our offer {title} attached.\n\nKind regards\n{sender}",
+      "linkIntro": "You can view, download and accept or decline the offer here:",
+      "linkLabel": "Open the offer"
+    },
+    "invoice": {
+      "itemDiscount": "Discount – {name}",
+      "offerDiscount": "Discount as offered in {number}",
+      "offerDiscountAt": "Discount as offered in {number} (VAT {rate})",
+      "note": "As offered in {number}."
+    },
+    "errors": {
+      "forbidden": "You don't have the right to do this.",
+      "readOnly": "The account is read-only; offers can't change right now.",
+      "invalid": "Something in the offer doesn't add up; check the items.",
+      "dealNotFound": "The deal wasn't found.",
+      "offerNotFound": "The offer wasn't found or you can't see it.",
+      "offerNotDraft": "A sent offer doesn't change. Edit it as a new version.",
+      "offerNumbered": "The offer already has a number, so it stays to keep the series without gaps. Send it or keep it as a draft.",
+      "offerDecided": "The client has already accepted or declined the offer.",
+      "offerSuperseded": "A newer version replaced this one.",
+      "offerExpired": "The offer has expired.",
+      "offerEmpty": "The offer has no items.",
+      "offersLimit": "The deal has too many offers.",
+      "noRecipient": "The client has no e-mail.",
+      "pdfFailed": "The PDF couldn't be made. Try again.",
+      "sendFailed": "The e-mail couldn't be sent. Try again.",
+      "tooManyItems": "An invoice holds at most 100 lines; the offer has more.",
+      "rateLimited": "Too many tries in a row; try again in a moment.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "public": {
+      "metaTitle": "Offer",
+      "metaTitleOf": "Offer – {company}",
+      "paperLabel": "Offer",
+      "total": "Total",
+      "withoutVat": "{amount} excl. VAT",
+      "validUntil": "Valid until {date}",
+      "optionalTitle": "Optional items",
+      "downloadPdf": "Download PDF",
+      "name": "Your name (optional)",
+      "message": "Message (optional)",
+      "honeypot": "Leave empty",
+      "confirmAccept": "Accept the offer for {amount}?",
+      "confirmDecline": "Decline the offer?",
+      "acceptNow": "Yes, I accept",
+      "declineNow": "Yes, decline",
+      "back": "Back",
+      "accept": "Accept the offer",
+      "decline": "Decline",
+      "acceptedOn": "You accepted the offer on {date}. Thank you!",
+      "accepted": "You accepted the offer. Thank you!",
+      "declinedOn": "You declined the offer on {date}.",
+      "declined": "You declined the offer.",
+      "superseded": "A newer version replaced this offer. You'll find it in the latest e-mail.",
+      "expired": "This offer has expired. Contact the sender for a new one.",
+      "problems": {
+        "invalid": "Something went wrong, please try again.",
+        "tooFast": "Too fast. Wait a moment and try again.",
+        "rateLimited": "Too many tries in a row. Please try again in a moment.",
+        "offerDecided": "Someone has already answered this offer.",
+        "offerExpired": "This offer has expired.",
+        "offerSuperseded": "A newer version replaced this offer.",
+        "unknown": "Something went wrong, please try again."
+      }
+    },
+    "picker": {
+      "title": "Add from a price list",
+      "close": "Close",
+      "loadFailed": "The price lists couldn't be loaded.",
+      "noLists": "There's no price list yet. Create one in Pipeline → Price lists.",
+      "chooseList": "Choose a price list:",
+      "otherCurrency": "in {currency}, another currency",
+      "back": "Back to price lists",
+      "search": "Search items",
+      "noMatch": "Nothing like that in the list.",
+      "noItems": "The list is empty.",
+      "add": "Add {count, plural, =0 {items} one {# item} other {# items}}"
+    },
+    "send": {
+      "title": "Send the offer by e-mail",
+      "close": "Close",
+      "to": "To",
+      "subject": "Subject",
+      "body": "Message",
+      "attachment": "The offer's PDF is attached; under the text goes a link to its page, where the client accepts or declines it.",
+      "ccSelf": "Send me a copy ({email})",
+      "cancel": "Cancel",
+      "submit": "Send"
+    },
+    "editor": {
+      "backToPipeline": "Back to Pipeline",
+      "draftNumber": "New offer",
+      "eyebrow": "Offer",
+      "saving": "Saving…",
+      "savedAuto": "Saves on its own",
+      "backToDeal": "Deal",
+      "send": "Send by e-mail",
+      "sendAgain": "Send again",
+      "more": "More options",
+      "downloadPdf": "Download PDF",
+      "newVersion": "Edit (new version)",
+      "toInvoice": "Issue an invoice from the offer",
+      "settings": "Offer settings",
+      "deleteDraft": "Delete draft",
+      "sentNote": "The offer is on its way. We'll tell you when the client opens it or answers.",
+      "panes": "Offer",
+      "paneForm": "Edit",
+      "paneDetails": "Items",
+      "panePreview": "Preview",
+      "items": "Items",
+      "addFromList": "Add from a price list",
+      "addCustom": "Custom item",
+      "addGroup": "Group",
+      "previewLabel": "Preview of the offer",
+      "deleteTitle": "Delete the draft offer?",
+      "deleteText": "The draft goes away. Sent offers stay in the deal's history.",
+      "deleteConfirm": "Delete",
+      "cancel": "Cancel",
+      "close": "Close",
+      "sentOn": "Sent {date}",
+      "viewedOn": "Opened by the client {date} · {count}×",
+      "acceptedBy": "Accepted {date} · {name}",
+      "declinedBy": "Declined {date} · {name}",
+      "theClient": "the client",
+      "client": "Client",
+      "sentLocked": "A sent offer doesn't change. Make your changes as a new version; this one stays in the history.",
+      "title": "Subject of the offer",
+      "validUntil": "Valid until",
+      "fromContact": "Client from the deal's contacts",
+      "noContact": "No contact",
+      "customerName": "Company or name",
+      "customerEmail": "E-mail",
+      "companyRegNo": "Company ID",
+      "vatNo": "VAT ID",
+      "street": "Street",
+      "city": "City",
+      "postalCode": "Postal code",
+      "currency": "Currency",
+      "language": "Language of the offer",
+      "languages": {
+        "cs": "Czech",
+        "en": "English"
+      },
+      "noItems": "No items yet. Add them from a price list or your own.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeLine": "Remove row",
+      "groupPlaceholder": "E.g. Stage 1",
+      "groupName": "Group name",
+      "itemPlaceholder": "Item name",
+      "itemName": "Item name",
+      "descriptionPlaceholder": "Description (optional)",
+      "description": "Description",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitPrice": "Unit price excl. VAT",
+      "changedPrice": "changed",
+      "changedPriceHint": "In the price list: {price}",
+      "discount": "Discount",
+      "vatRate": "VAT",
+      "optional": "Optional item (the client may tick it)",
+      "optionalTotal": "optional {amount}",
+      "discountKind": "Discount in percent or as an amount",
+      "totals": "Totals",
+      "offerDiscount": "Discount on the whole offer",
+      "itemsTotal": "Items",
+      "subtotal": "Total excl. VAT",
+      "vatAt": "VAT {rate} %",
+      "totalWithVat": "Total incl. VAT",
+      "total": "Total",
+      "optionalChosen": "optional, chosen by the client",
+      "optionalNotChosen": "optional, not chosen"
+    },
+    "deal": {
+      "title": "Offers",
+      "create": "Create offer",
+      "draft": "Draft",
+      "acceptedTitle": "The client accepted offer {number}",
+      "askWin": "Mark the deal as won?",
+      "markWon": "Mark as won",
+      "applyValue": "Deal value {amount}",
+      "toInvoice": "Issue an invoice from the offer",
+      "empty": "No offer yet."
+    },
+    "list": {
+      "filterLabel": "Status of the offer",
+      "filter": {
+        "all": "All",
+        "draft": "Drafts",
+        "sent": "Sent",
+        "viewed": "Viewed",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "expired": "Expired"
+      },
+      "loadFailed": "The offers couldn't be loaded.",
+      "emptyTitle": "No offers yet",
+      "emptyDescription": "Create an offer in a deal in the Pipeline: items from a price list, a PDF and sending it to the client.",
+      "noneFound": "Nothing like that here",
+      "noneFoundHint": "Try another status.",
+      "label": "Offers",
+      "column": {
+        "number": "Number",
+        "customer": "Client",
+        "deal": "Deal",
+        "validUntil": "Valid until",
+        "total": "Amount",
+        "status": "Status"
+      },
+      "draftNumber": "Draft",
+      "open": "Open offer {number}",
+      "noCustomer": "No client"
+    },
+    "settings": {
+      "ownerOnly": "The owner of the company changes the offer settings.",
+      "loadFailed": "The settings couldn't be loaded.",
+      "back": "Settings → Work",
+      "title": "Offers",
+      "description": "One template for every offer: texts, validity, numbering, colour, footer and signature. The preview on the right changes as you type.",
+      "headerFromInvoices": "The header takes the company's details from the invoice details ({name}).",
+      "headerMissing": "The company's details for the header (name, company ID, address) are missing so far.",
+      "editHeader": "Edit company details",
+      "logo": "Logo in the header",
+      "logoHint": "The company logo from Settings → Account.",
+      "logoMissing": "The company has no logo yet.",
+      "editLogo": "Upload a logo",
+      "intro": "Introduction",
+      "introHint": "Under the subject, e.g. thanks for the meeting.",
+      "closing": "Closing words",
+      "closingHint": "Under the totals, e.g. delivery and payment terms.",
+      "validDays": "Validity of an offer (days)",
+      "prefix": "Number prefix",
+      "prefixHint": "E.g. {example}",
+      "color": "Colour",
+      "colorPreset": "Colour {color}",
+      "colorHex": "Your own colour (#RRGGBB)",
+      "footer": "Footer",
+      "signature": "Signature",
+      "signatureName": "Name",
+      "signatureTitle": "Position",
+      "signaturePhone": "Phone",
+      "save": "Save",
+      "saved": "Saved. New and draft offers take it over; sent ones don't change.",
+      "saveFailed": "It couldn't be saved. Try again.",
+      "previewLabel": "Sample offer",
+      "errors": {
+        "prefixInvalid": "Only letters without accents, digits and a hyphen, at most 10 characters.",
+        "colorInvalid": "A colour as #RRGGBB.",
+        "phoneInvalid": "The phone number couldn't be read.",
+        "tooLong": "The text is too long.",
+        "invalid": "This field doesn't fit."
+      }
+    },
+    "sample": {
+      "title": "A new website for a café",
+      "customer": "Bridge Café Ltd",
+      "city": "Brno",
+      "stage": "Stage 1 – design and build",
+      "design": "Graphic design",
+      "build": "Building the website",
+      "support": "Care and support",
+      "hour": "h",
+      "piece": "pc",
+      "month": "mo."
     }
   }
 }

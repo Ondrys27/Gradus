@@ -18,6 +18,7 @@ import { formatList, formatNumber } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { daySummaryParts, greetingPart } from "./dashboard-logic";
+import { ClaudeConnectCard } from "./claude-connect-card";
 import { SatisfactionCard } from "./satisfaction-card";
 import { useTodayOverview } from "./today-card";
 import { systemDefault } from "./widgets/defaults";
@@ -233,6 +234,8 @@ export function DashboardHome() {
         </div>
       </header>
 
+      {/* "Connect Gradus with Claude" (36.9), once, to an owner who passed the wizard's step. */}
+      {editor.items && <ClaudeConnectCard />}
       {/* The survey is not lost when its widget is not on the board. */}
       {!placesSurvey && editor.items && <SatisfactionCard />}
 

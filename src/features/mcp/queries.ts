@@ -1,9 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "@/features/account/queries";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { toSpaces } from "@/features/account/spaces";
 import { createClient } from "@/lib/supabase/client";
+import type { ClaudeConnection } from "./connect-nudge";
 import type { McpLevel } from "./levels";
 import {
   disconnectApp,
@@ -262,5 +264,85 @@ export function useSetCompanyMcp() {
   return useMutation({
     mutationFn: async (enabled: boolean) => ensure(await setCompanyMcp(enabled)),
     onSettled: () => queryClient.invalidateQueries({ queryKey: mcpKeys.company(userId) }),
+  });
+}
+
+// --- "Connect Gradus with Claude" (36.9) ---------------------------------------
+
+/**
+ * What the account has connected, ever and right now; per account, not per
+ * company. With `poll`, asks again every few seconds until a connection
+ * appears (the wizard's step, while the person is over in Claude).
+ */
+export function useClaudeConnection(options: { poll?: boolean } = {}) {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: [...mcpKeys.apps(user.id), "connection"],
+    queryFn: async (): Promise<ClaudeConnection> => {
+      const { data, error } = await createClient()
+        .from("mcp_grants")
+        .select("id, client_name, last_used_at, revoked_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      const rows = data ?? [];
+      return {
+        everConnected: rows.length > 0,
+        active: rows
+          .filter((row) => row.revoked_at === null)
+          .map((row) => ({ id: row.id, clientName: row.client_name, lastUsedAt: row.last_used_at })),
+      };
+    },
+    refetchInterval: options.poll
+      ? (query) => (query.state.data?.active.length ? false : CONNECTION_POLL_MS)
+      : false,
+  });
+}
+
+const CONNECTION_POLL_MS = 4000;
+
+export type ClaudeNudgeState = { shownAt: string | null; dismissedAt: string | null };
+
+/** The dashboard card's own two moments; null while they cannot be read (the card stays away). */
+export function useClaudeNudgeState() {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: [...mcpKeys.apps(user.id), "nudge"],
+    retry: false,
+    staleTime: Infinity,
+    queryFn: async (): Promise<ClaudeNudgeState | null> => {
+      const { data, error } = await createClient()
+        .from("profiles")
+        .select("mcp_nudge_shown_at, mcp_nudge_dismissed_at")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error || !data) return null;
+      return { shownAt: data.mcp_nudge_shown_at, dismissedAt: data.mcp_nudge_dismissed_at };
+    },
+  });
+}
+
+export function useMarkClaudeNudge() {
+  const { user } = useSession();
+  const queryClient = useQueryClient();
+  const key = [...mcpKeys.apps(user.id), "nudge"];
+  return useMutation({
+    mutationFn: async (patch: Partial<ClaudeNudgeState>) => {
+      const { error } = await createClient()
+        .from("profiles")
+        .update({
+          ...(patch.shownAt !== undefined ? { mcp_nudge_shown_at: patch.shownAt } : {}),
+          ...(patch.dismissedAt !== undefined ? { mcp_nudge_dismissed_at: patch.dismissedAt } : {}),
+        })
+        .eq("id", user.id);
+      if (error) throw error;
+      return patch;
+    },
+    onSuccess: (patch) => {
+      queryClient.setQueryData<ClaudeNudgeState | null>(key, (current) =>
+        current ? { ...current, ...patch } : current,
+      );
+    },
   });
 }

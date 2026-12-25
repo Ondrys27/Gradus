@@ -19,6 +19,7 @@ import { useReportProblem } from "@/features/feedback/report-provider";
 import { useIsMac } from "@/lib/use-is-mac";
 import { locales } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
+import { PhoneSpaceSection } from "./space-switcher";
 
 const itemClass =
   "flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-[15px] text-ink-soft outline-none select-none mouse:min-h-9 data-highlighted:bg-surface-hover data-highlighted:text-ink";
@@ -55,7 +56,7 @@ export function AccountMenu() {
         <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-popover">
           <Menu.Popup
             className={cn(
-              "w-64 origin-(--transform-origin) rounded-xl border border-line-strong bg-surface p-1.5 shadow-popover outline-none",
+              "max-h-(--available-height) w-72 origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-surface p-1.5 shadow-popover outline-none",
               "transition-[opacity,scale] duration-(--motion-fast) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             )}
           >
@@ -70,6 +71,9 @@ export function AccountMenu() {
             </div>
 
             <Menu.Separator className="my-1.5 h-px bg-line" />
+
+            {/* Phones: the company switcher lives here (36.5). */}
+            <PhoneSpaceSection separator={<Menu.Separator className="my-1.5 h-px bg-line" />} />
 
             <Menu.LinkItem closeOnClick render={<Link href="/app/nastaveni/ucet" />} className={itemClass}>
               {t("profile")}

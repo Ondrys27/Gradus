@@ -615,7 +615,7 @@ export function StandardView(props: StandardViewProps) {
           <MiniFigure key={figure.key} figure={figure} className="self-end" />
         ))}
       </div>
-      <div className={cn("grid min-h-0 flex-1 gap-x-6 gap-y-3", (data.chart || trend) && rows.length > 0 && "@2xl:grid-cols-2")}>
+      <div className={cn("grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3", (data.chart || trend) && rows.length > 0 && "@2xl:grid-cols-2")}>
         {data.chart ? (
           <ChartColumns chart={data.chart} tone={tone} height={88} labels />
         ) : trend ? (
@@ -625,7 +625,7 @@ export function StandardView(props: StandardViewProps) {
           (data.chart || trend ? (
             <Rows rows={rows} limit={5} tone={tone} />
           ) : (
-            <div className="grid min-h-0 gap-x-6 @2xl:grid-cols-2">
+            <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] gap-x-6 @2xl:grid-cols-2">
               <Rows rows={rows.slice(0, 5)} limit={5} tone={tone} />
               <Rows rows={rows.slice(5, 10)} limit={5} tone={tone} />
             </div>
@@ -640,12 +640,12 @@ export function StandardView(props: StandardViewProps) {
 function RankedInline({ rows, tone }: { rows: WidgetRow[]; tone: Tone }) {
   const nameOf = useRowName();
   const text = useFigureText();
-  const shown = rows.slice(0, 3);
+  // The height of a medium widget holds two lines, however wide it is.
+  const shown = rows.slice(0, 2);
   return (
     <ul className="flex min-w-0 flex-col gap-1">
-      {shown.map((row, index) => (
-        // A narrow widget (a phone) has room for two lines.
-        <li key={row.id} className={cn("flex min-w-0 items-center gap-2 text-xs", index >= 2 && "hidden @md:flex")}>
+      {shown.map((row) => (
+        <li key={row.id} className="flex min-w-0 items-center gap-2 text-xs">
           <span className="w-20 shrink-0 truncate text-ink-soft">{nameOf(row)}</span>
           <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-hover" aria-hidden>
             <span

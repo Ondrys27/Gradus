@@ -20,8 +20,11 @@ import { BreakdownList, DataTable } from "@/features/admin/ui/data-blocks";
 import { ADMIN_FORMAT_SETTINGS, formatMetricValue } from "@/features/admin/format-metric";
 import { Figures } from "@/features/admin/ui/metric-tile";
 import { envHealth } from "@/features/admin/env-health";
+import { describeIssue, type Translate } from "@/features/admin/health-issues";
+import { collectHealthIssues, loadStoredIssues } from "@/features/admin/server/health-issues";
+import { SnoozeButtons } from "@/features/admin/ui/health-issue-controls";
 import { exchangeRateHealth } from "@/features/currency/server/rates";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.health");
@@ -41,6 +44,9 @@ export default async function AdminHealthPage({ searchParams }: Props) {
     <>
       <AdminPageHeader section="health" q={q} />
       <div className="flex flex-col gap-4">
+        <Suspense fallback={<CardSkeleton height={160} />}>
+          <Issues q={q} />
+        </Suspense>
         <Suspense fallback={<FiguresSkeleton count={2} />}>
           <Tiles q={q} />
         </Suspense>
@@ -64,6 +70,70 @@ export default async function AdminHealthPage({ searchParams }: Props) {
         <EnvironmentVariables />
       </div>
     </>
+  );
+}
+
+/**
+ * What needs attention (36.8), in the words of the daily e-mail: what exactly,
+ * what does not work because of it, who is to fix it, how, and since when.
+ */
+async function Issues({ q }: { q: AdminQuery }) {
+  const [loaded, t, translate] = await Promise.all([
+    safe("health issues", async () => {
+      const [issues, stored] = await Promise.all([collectHealthIssues(q), loadStoredIssues()]);
+      return { issues, stored: new Map(stored.map((row) => [row.id, row])) };
+    }),
+    getTranslations("admin.health.issues"),
+    getTranslations(),
+  ]);
+  const say = translate as unknown as Translate;
+  return (
+    <AdminCard title={t("title")} description={t("description")}>
+      <Show loaded={loaded}>
+        {({ issues, stored }) =>
+          issues.length === 0 ? (
+            <p className="text-sm text-ink-soft" data-testid="health-issues-empty">
+              {t("empty")}
+            </p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line/60" data-testid="health-issues">
+              {issues.map((issue) => {
+                const text = describeIssue(issue, say, "/admin");
+                const row = stored.get(issue.id);
+                const snoozedUntil =
+                  row?.snoozed_until && Date.parse(row.snoozed_until) > Date.now() ? row.snoozed_until : null;
+                const external = text.href.startsWith("http");
+                return (
+                  <li key={issue.id} className="flex flex-col gap-2 py-3">
+                    <span className={`text-sm font-semibold ${issue.status === "bad" ? "text-pink" : "text-gold"}`}>
+                      {text.title}
+                    </span>
+                    <span className="text-sm text-ink-soft">{text.impact}</span>
+                    <span className="text-sm text-ink-soft">
+                      {text.who} {text.how}
+                    </span>
+                    <span className="text-xs text-ink-muted">
+                      {row ? t("since", { date: formatDate(new Date(row.first_seen_at), ADMIN_FORMAT_SETTINGS) }) : ""}
+                      {snoozedUntil
+                        ? ` ${t("snoozedUntil", { date: formatDate(new Date(snoozedUntil), ADMIN_FORMAT_SETTINGS) })}`
+                        : ""}
+                    </span>
+                    <a
+                      href={text.href}
+                      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                      className="flex min-h-11 w-fit items-center text-sm text-violet underline-offset-4 hover:underline mouse:min-h-0"
+                    >
+                      {text.hrefLabel}
+                    </a>
+                    <SnoozeButtons id={issue.id} snoozed={snoozedUntil !== null} />
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        }
+      </Show>
+    </AdminCard>
   );
 }
 

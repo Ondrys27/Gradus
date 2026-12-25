@@ -11,6 +11,7 @@ export const RIGHTS_SECTIONS = [
   "milestones",
   "contacts",
   "pipeline",
+  "price_lists",
   "tasks",
   "cold_calling",
   "calendar",
@@ -103,6 +104,7 @@ const GUIDE_SECTION_KEYS = ["none", ...GUIDE_SECTIONS] as const;
 const ONBOARDING_STEPS = [
   "welcome",
   "username",
+  "claude",
   "mode",
   "industry",
   "path",
@@ -173,6 +175,8 @@ const SETTINGS = [
   "chat_email",
   "chat_sound",
   "calendar_owner_busy",
+  /** The own company named from the switcher (36.5); value offer | menu, never the name. */
+  "company_name",
 ] as const;
 const SHARE_LEVELS = ["busy", "read", "write"] as const;
 const CRON_JOBS = [
@@ -267,11 +271,12 @@ export const EVENTS = {
     suggestion: bool(),
   }),
   /** The active space changed (step 22.4): whose, never which (no ids). */
+  /** Into a company or into "All companies" (36.6); `all_spaces` = a record opened from that view. */
   space_switched: event("account", "server", false, {
-    from: oneOf(["own", "foreign"]),
-    to: oneOf(["own", "foreign"]),
+    from: oneOf(["own", "foreign", "all"]),
+    to: oneOf(["own", "foreign", "all"]),
     spaces: count(50),
-    via: oneOf(["switcher", "link"]),
+    via: oneOf(["switcher", "link", "all_spaces"]),
   }),
   /** A worker left a company on their own (22.5); the owner removing somebody is worker_removed. */
   space_left: event("account", "server", false, {}),
@@ -341,6 +346,16 @@ export const EVENTS = {
     industry: optional(oneOf(INDUSTRY_KEYS)),
     path: optional(key()),
     skipped_at: optional(oneOf(ONBOARDING_STEPS)),
+  }),
+  /**
+   * "Connect Gradus with Claude" (36.9): the step of the first-login wizard,
+   * the one-time card on the dashboard and the status in Settings. `opened`
+   * = Claude's connectors page opened from there, `later` = the step passed
+   * without connecting, `connected` = a connection appeared while it was open.
+   */
+  claude_connect_nudge: event("onboarding", "client", false, {
+    where: oneOf(["onboarding", "dashboard", "settings"]),
+    action: oneOf(["shown", "opened", "later", "dismissed", "connected"]),
   }),
   tour_step_viewed: event("onboarding", "client", false, {
     step: oneOf(TOUR_STEPS),
@@ -1133,6 +1148,67 @@ export const EVENTS = {
   }),
   crm_task_reopened: event("pipeline", "client", true, {}),
   crm_task_deleted: event("pipeline", "client", true, {}),
+
+  // --- price lists (36.3): counts and choices only, never a name, a price or a code ---
+  price_list_opened: event("pipeline", "client", true, {
+    view: oneOf(["overview", "editor"]),
+  }),
+  price_list_created: event("pipeline", "both", true, {
+    via: oneOf(["editor", "sample", "import", "grady", "mcp"]),
+    items: count(5000),
+  }),
+  price_list_updated: event("pipeline", "both", true, {
+    what: oneOf(["name", "currency", "note", "archive", "restore"]),
+  }),
+  price_list_deleted: event("pipeline", "both", true, { items: count(5000) }),
+  price_items_added: event("pipeline", "both", true, {
+    via: oneOf(["row", "paste", "import", "duplicate", "move", "grady", "mcp"]),
+    count: count(5000),
+  }),
+  price_item_changed: event("pipeline", "both", true, {
+    field: oneOf(["code", "name", "description", "unit", "price", "vat"]),
+  }),
+  price_item_removed: event("pipeline", "both", true, {
+    kind: oneOf(["archive", "restore", "delete"]),
+  }),
+  price_list_exported: event("pipeline", "client", true, {
+    format: oneOf(["csv", "xlsx"]),
+    items: count(5000),
+  }),
+  // --- offers (36.4): counts and choices only, never names, amounts or texts --
+  offer_created: event("pipeline", "both", true, {
+    from: oneOf(["deal", "card", "grady", "mcp"]),
+    items: count(200),
+    from_price_list: count(200),
+  }),
+  offer_updated: event("pipeline", "both", true, {
+    via: oneOf(["editor", "grady", "mcp"]),
+    items: count(200),
+    groups: count(200),
+    optional: count(200),
+    changed_prices: count(200),
+    discount: oneOf(["none", "percent", "amount"]),
+  }),
+  offer_version_created: event("pipeline", "both", true, { version: count(1000) }),
+  offer_sent: event("pipeline", "server", true, {
+    version: count(1000),
+    again: bool(),
+    cc_self: bool(),
+    via: oneOf(["editor", "grady", "mcp"]),
+  }),
+  offer_viewed: event("pipeline", "server", false, {}),
+  offer_accepted: event("pipeline", "server", false, {
+    optional_chosen: count(200),
+    with_message: bool(),
+  }),
+  offer_declined: event("pipeline", "server", false, { with_message: bool() }),
+  offer_pdf_downloaded: event("pipeline", "server", false, { public: bool() }),
+  offer_invoiced: event("pipeline", "server", true, {
+    items: count(100),
+    via: oneOf(["app", "grady", "mcp"]),
+  }),
+  offer_value_applied: event("pipeline", "client", true, {}),
+  offer_profile_saved: event("pipeline", "client", true, { created: bool(), logo: bool() }),
 
   // --- comments, files, links and relays of every kind of task (34.2) --------
   // Kinds, counts and choices only; never the text, a name, an address or a file name.

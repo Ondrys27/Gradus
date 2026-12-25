@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   ACTIVE_SPACE_COOKIE,
+  NAME_OFFER_KEY,
+  groupSpaces,
+  isSpaceSwitcherShortcut,
+  needsName,
+  spaceTone,
+  takeNameOffer,
+  withJobTitles,
+  type SpaceMembership,
   isSpaceId,
   pathAfterSwitch,
   readSpaceCookie,
@@ -74,5 +82,99 @@ describe("the switcher's list", () => {
     expect(spaceName(spaces[1])).toBe("Novák s.r.o.");
     expect(spaceName({ ...spaces[1], companyName: null })).toBe("Václav Novák");
     expect(toSpaces(null)).toEqual([]);
+  });
+});
+
+describe("the company switcher (36.5)", () => {
+  const OTHER = "1f2e3d4c-5b6a-4789-8abc-def012345678";
+  const own: SpaceMembership = {
+    spaceId: SPACE,
+    role: "owner",
+    workerId: null,
+    companyName: null,
+    logoUrl: null,
+    ownerName: "Ondřej",
+  };
+  const company: SpaceMembership = {
+    spaceId: OTHER,
+    role: "worker",
+    workerId: "w-1",
+    companyName: "Novák s.r.o.",
+    logoUrl: null,
+    ownerName: "Jan Novák",
+  };
+
+  it("lists the own companies apart from those the account works for", () => {
+    expect(groupSpaces([company, own])).toEqual({ own: [own], foreign: [company] });
+    expect(groupSpaces([])).toEqual({ own: [], foreign: [] });
+  });
+
+  it("adds the position in each company as the role, never to the own one", () => {
+    const [mine, theirs] = withJobTitles([own, company], [
+      { id: "w-1", job_title: " Obchodník " },
+      { id: "w-2", job_title: "Účetní" },
+    ]);
+    expect(mine).toBe(own);
+    expect(theirs.jobTitle).toBe("Obchodník");
+    expect(withJobTitles([company], [{ id: "w-1", job_title: "  " }])[0].jobTitle).toBeNull();
+    expect(withJobTitles([company], null)[0].jobTitle).toBeNull();
+  });
+
+  it("colours a company like the stripe of the bar: teal elsewhere, violet at home", () => {
+    expect(spaceTone(company)).toBe("teal");
+    expect(spaceTone(own)).toBe("violet");
+    expect(spaceTone(null)).toBe("violet");
+  });
+
+  it("asks for a name only for the own company that has none", () => {
+    expect(needsName(own, null)).toBe(true);
+    expect(needsName(own, "  ")).toBe(true);
+    expect(needsName(own, "Otava Studio")).toBe(false);
+    // The name on its invoices counts, as my_spaces() reads it.
+    expect(needsName({ ...own, companyName: "Otava s.r.o." }, null)).toBe(false);
+    expect(needsName({ ...company, companyName: null }, null)).toBe(false);
+    expect(needsName(null, null)).toBe(false);
+  });
+
+  it("opens with Cmd or Ctrl + Shift + F only", () => {
+    const key = (over: Partial<KeyboardEvent>) => ({
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: true,
+      altKey: false,
+      code: "KeyF",
+      key: "F",
+      ...over,
+    });
+    expect(isSpaceSwitcherShortcut(key({ metaKey: true }))).toBe(true);
+    expect(isSpaceSwitcherShortcut(key({ ctrlKey: true }))).toBe(true);
+    // Another keyboard layout: the letter decides when the code does not.
+    expect(isSpaceSwitcherShortcut(key({ ctrlKey: true, code: "KeyX", key: "f" }))).toBe(true);
+    expect(isSpaceSwitcherShortcut(key({}))).toBe(false);
+    expect(isSpaceSwitcherShortcut(key({ metaKey: true, shiftKey: false }))).toBe(false);
+    expect(isSpaceSwitcherShortcut(key({ metaKey: true, altKey: true }))).toBe(false);
+    expect(isSpaceSwitcherShortcut(key({ metaKey: true, code: "KeyB", key: "B" }))).toBe(false);
+  });
+
+  it("offers the name once, only in the company the switch was for", () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      removeItem: (k: string) => void store.delete(k),
+    };
+    store.set(NAME_OFFER_KEY, SPACE);
+    expect(takeNameOffer(storage, SPACE)).toBe(true);
+    expect(takeNameOffer(storage, SPACE)).toBe(false);
+    store.set(NAME_OFFER_KEY, SPACE);
+    expect(takeNameOffer(storage, OTHER)).toBe(false);
+    expect(store.has(NAME_OFFER_KEY)).toBe(false);
+    expect(takeNameOffer(null, SPACE)).toBe(false);
+    const broken = {
+      getItem: () => {
+        throw new Error("denied");
+      },
+      removeItem: () => undefined,
+    };
+    expect(takeNameOffer(broken, SPACE)).toBe(false);
   });
 });

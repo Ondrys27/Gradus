@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { currentSpaceCookie, loadedSpace } from "@/lib/supabase/client";
+import { readAllSpacesCookie } from "./space-cookie";
 import { pathAfterSwitch } from "./spaces";
 
 export type SwitchState = "idle" | "switching" | "failed";
@@ -15,6 +16,7 @@ export type SwitchState = "idle" | "switching" | "failed";
  */
 export function useSwitchSpace() {
   const [state, setState] = useState<SwitchState>("idle");
+  /** A company's id, or "all" for "All companies" (36.6). */
   const switchTo = useCallback(async (space: string) => {
     setState("switching");
     try {
@@ -41,9 +43,12 @@ export function SpaceTabSync() {
   useEffect(() => {
     // Remembered now, as the page loaded with it.
     loadedSpace();
+    const loadedAll = readAllSpacesCookie(document.cookie);
     const check = () => {
       if (document.visibilityState !== "visible") return;
-      if (currentSpaceCookie() !== loadedSpace()) window.location.reload();
+      if (currentSpaceCookie() !== loadedSpace() || readAllSpacesCookie(document.cookie) !== loadedAll) {
+        window.location.reload();
+      }
     };
     document.addEventListener("visibilitychange", check);
     window.addEventListener("focus", check);

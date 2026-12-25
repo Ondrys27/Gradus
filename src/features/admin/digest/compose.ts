@@ -1,9 +1,12 @@
 import { APP_NAME } from "@/lib/constants";
 import { escapeHtmlText } from "@/lib/email/escape";
 import { formatDate, formatNumber, formatUsd, type FormatSettings } from "@/lib/format";
+import { describeIssue } from "../health-issues";
 import {
+  attentionItems,
   attentionOf,
   chatOverTarget,
+  type AttentionItem,
   hasNews,
   relativeChange,
   type Attention,
@@ -25,7 +28,8 @@ export type Translate = (key: string, values?: Record<string, string | number>) 
 
 export type DigestEmail = { subject: string; text: string; html: string; calm: boolean };
 
-type Section = { title: string; lines: string[] };
+type Line = string | { text: string; href: string; hrefLabel: string };
+type Section = { title: string; lines: Line[] };
 
 const K = "email.adminDigest";
 
@@ -57,16 +61,43 @@ function trendLine(t: Translate, key: string, trend: DayTrend, settings: FormatS
   });
 }
 
+/** One item of "needs attention" as a short title. */
+function itemTitle(item: AttentionItem, t: Translate, settings: FormatSettings, adminUrl: string): string {
+  switch (item.kind) {
+    case "health":
+      return describeIssue(item.issue, t, adminUrl).title;
+    case "newErrors":
+      return t(`${K}.attention.newErrors`, { count: item.count, code: item.code });
+    case "cancelled":
+      return t(`${K}.attention.cancelled`, { count: item.count });
+    case "chatCost":
+      return t(`${K}.attention.chatCost.${item.files ? "files" : "plain"}`, {
+        value: formatUsd(item.value, settings),
+        target: formatUsd(item.target, settings),
+      });
+  }
+}
+
+/** How many titles the sentence on top lists before "…". */
+const LEAD_TITLES = 3;
+
 /** The one sentence on top, from attentionOf(). */
-export function attentionText(attention: Attention, t: Translate, settings: FormatSettings): string {
+export function attentionText(
+  attention: Attention,
+  t: Translate,
+  settings: FormatSettings,
+  adminUrl = "",
+): string {
   const n = (value: number) => formatNumber(value, {}, settings);
   switch (attention.kind) {
-    case "health":
-      return t(`${K}.attention.health`, { system: t(`${K}.health.items.${attention.key}`) });
-    case "newErrors":
-      return t(`${K}.attention.newErrors`, { count: attention.count, code: attention.code });
-    case "cancelled":
-      return t(`${K}.attention.cancelled`, { count: attention.count });
+    case "issues": {
+      const titles = attention.items.slice(0, LEAD_TITLES).map((item) => itemTitle(item, t, settings, adminUrl));
+      const more = attention.items.length > LEAD_TITLES ? t(`${K}.attention.more`) : "";
+      return t(`${K}.attention.issues`, {
+        count: attention.items.length,
+        list: `${titles.join("; ")}${more}`,
+      });
+    }
     case "signups":
     case "active":
       return t(`${K}.attention.${attention.kind}.${attention.value > attention.previous ? "up" : "down"}`, {
@@ -79,16 +110,46 @@ export function attentionText(attention: Attention, t: Translate, settings: Form
         value: formatUsd(attention.value, settings),
         previous: formatUsd(attention.previous, settings),
       });
-    case "chatCost":
-      return t(`${K}.attention.chatCost.${attention.files ? "files" : "plain"}`, {
-        value: formatUsd(attention.value, settings),
-        target: formatUsd(attention.target, settings),
-      });
     case "reports":
       return t(`${K}.attention.reports`, { count: attention.count });
     case "calm":
       return t(`${K}.attention.calm`);
   }
+}
+
+/** The "needs attention" section: every item in full, a problem with what, why, who, how and since when. */
+function attentionSection(
+  facts: DigestFacts,
+  items: AttentionItem[],
+  t: Translate,
+  settings: FormatSettings,
+  adminUrl: string,
+): Section[] {
+  const out: Section[] = [];
+  if (items.length) {
+    out.push({
+      title: t(`${K}.attention.title`),
+      lines: items.map((item): Line => {
+        if (item.kind !== "health") return itemTitle(item, t, settings, adminUrl);
+        const text = describeIssue(item.issue, t, adminUrl);
+        const since = item.issue.since
+          ? ` ${t(`${K}.attention.since`, { date: formatDate(new Date(item.issue.since), settings) })}`
+          : "";
+        return {
+          text: `${text.title}. ${text.impact} ${text.who} ${text.how}${since}`,
+          href: text.href,
+          hrefLabel: text.hrefLabel,
+        };
+      }),
+    });
+  }
+  if (facts.healthQuiet) {
+    out.push({
+      title: t(`${K}.attention.knownTitle`),
+      lines: [t(`${K}.attention.known`, { count: facts.healthQuiet })],
+    });
+  }
+  return out;
 }
 
 function sections(facts: DigestFacts, audience: DigestAudience, t: Translate, settings: FormatSettings): Section[] {
@@ -221,14 +282,6 @@ function sections(facts: DigestFacts, audience: DigestAudience, t: Translate, se
     });
   }
 
-  if (facts.health.length) {
-    out.push({
-      title: t(`${K}.health.title`),
-      lines: facts.health.map((item) =>
-        t(`${K}.health.${item.status}`, { system: t(`${K}.health.items.${item.key}`) }),
-      ),
-    });
-  }
   return out;
 }
 
@@ -241,20 +294,27 @@ export function composeDigest(input: {
   settingsUrl: string;
 }): DigestEmail {
   const { facts, audience, t, settings } = input;
+  const items = attentionItems(facts, audience);
   const attention = attentionOf(facts, audience);
-  const calm = attention.kind === "calm" && !hasNews(facts, audience);
+  const calm = items.length === 0 && attention.kind === "calm" && !hasNews(facts, audience);
   const date = formatDate(new Date(`${facts.day}T12:00:00Z`), settings);
-  const subject = t(calm ? `${K}.subjectCalm` : `${K}.subject`, { appName: APP_NAME, date });
-  const lead = attentionText(attention, t, settings);
-  const parts = sections(facts, audience, t, settings);
+  const subject = items.length
+    ? t(`${K}.subjectIssues`, { appName: APP_NAME, count: items.length })
+    : t(`${K}.subjectCalm`, { appName: APP_NAME });
+  const lead = attentionText(attention, t, settings, input.adminUrl);
+  const parts = [
+    ...attentionSection(facts, items, t, settings, input.adminUrl),
+    ...sections(facts, audience, t, settings),
+  ];
   const button = t(`${K}.open`);
   const footer = t(`${K}.footer`);
 
+  const plain = (line: Line) => (typeof line === "string" ? line : `${line.text} ${line.href}`);
   const text = [
     t(`${K}.title`, { appName: APP_NAME, date }),
     "",
-    `${t(`${K}.attention.label`)} ${lead}`,
-    ...parts.flatMap((section) => ["", section.title, ...section.lines.map((line) => `· ${line}`)]),
+    lead,
+    ...parts.flatMap((section) => ["", section.title, ...section.lines.map((line) => `· ${plain(line)}`)]),
     "",
     `${button}: ${input.adminUrl}`,
     "",
@@ -262,13 +322,17 @@ export function composeDigest(input: {
   ].join("\n");
 
   const e = escapeHtmlText;
+  const li = (line: Line) =>
+    typeof line === "string"
+      ? `<li>${e(line)}</li>`
+      : `<li>${e(line.text)} <a href="${e(line.href)}" style="color:#7C5CFF">${e(line.hrefLabel)}</a></li>`;
   const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1a1a2e;max-width:560px">
 <p style="margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#646c90">${e(t(`${K}.title`, { appName: APP_NAME, date }))}</p>
 <p style="margin:0 0 20px;font-size:17px;line-height:1.45;font-weight:600">${e(lead)}</p>
 ${parts
   .map(
     (section) => `<h2 style="margin:18px 0 6px;font-size:13px;color:#646c90">${e(section.title)}</h2>
-<ul style="margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.55">${section.lines.map((line) => `<li>${e(line)}</li>`).join("")}</ul>`,
+<ul style="margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.55">${section.lines.map(li).join("")}</ul>`,
   )
   .join("\n")}
 <p style="margin:24px 0"><a href="${e(input.adminUrl)}" style="background:#7C5CFF;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:600">${e(button)}</a></p>

@@ -82,11 +82,13 @@ import {
   Delta,
   DetailHeading,
   Empty,
+  emptyCompact,
   Figure,
   Hero,
   Legend,
   LiveNumber,
   Row,
+  Side,
   RowList,
   Segments,
   Sparkline,
@@ -507,9 +509,8 @@ function OnFireView({ size, data }: WidgetViewProps<OnFireData>) {
   }
   if (size === "M") {
     return (
-      <Stack between>
+      <Stack>
         <HealthFigures health={data.health} />
-        <Sub className="text-xs text-ink-muted">{th(`tiles.${worstTile(data.health)}.hint`)}</Sub>
       </Stack>
     );
   }
@@ -784,7 +785,7 @@ function NewContactsView({ size, data }: WidgetViewProps<ContactsData>) {
         title={t("hint")}
         hint={tw("emptyTitle")}
         action={{ label: tw("add"), href: NEW_CONTACT_HREF }}
-        compact={size === "S"}
+        compact={emptyCompact(size)}
       />
     );
   }
@@ -912,19 +913,22 @@ function ColdCallingView({ size, data, tone }: WidgetViewProps<CallingData>) {
   }
   if (size === "M") {
     return (
-      <Stack between>
-        <div className="flex flex-col gap-1.5">
-          <DurationHero seconds={data.today} />
-          {week}
-        </div>
-        <Columns
-          values={data.bars.map((bar) => bar.value)}
-          tone={tone}
-          label={t("weekChart")}
-          current={current}
-          height={36}
-        />
-      </Stack>
+      <Side
+        aside={
+          <div className="w-24 @md:w-36">
+            <Columns
+              values={data.bars.map((bar) => bar.value)}
+              tone={tone}
+              label={t("weekChart")}
+              current={current}
+              height={40}
+            />
+          </div>
+        }
+      >
+        <DurationHero seconds={data.today} />
+        {week}
+      </Side>
     );
   }
   return (

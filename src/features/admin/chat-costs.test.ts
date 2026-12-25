@@ -47,7 +47,10 @@ describe("what a chat message costs in the administration (31.1)", () => {
       health: [],
     } satisfies DigestFacts;
     expect(chatOverTarget(facts.ai.chat)).toMatchObject({ files: false, target: 0.01 });
-    expect(attentionOf(facts, { money: true })).toMatchObject({ kind: "chatCost", files: false });
+    expect(attentionOf(facts, { money: true })).toMatchObject({
+      kind: "issues",
+      items: [{ kind: "chatCost", files: false }],
+    });
     expect(hasNews(facts, { money: true })).toBe(true);
     // Who may not see money gets no money reason.
     expect(attentionOf(facts, { money: false }).kind).toBe("calm");

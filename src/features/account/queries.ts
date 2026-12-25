@@ -39,6 +39,8 @@ export const SessionContext = createContext<{
   spaceId: string;
   /** The own space first, then every company the account works for. */
   spaces: SpaceMembership[];
+  /** "All companies" (36.6): the dashboard, Tasks, Calendar and the bell show every company. */
+  allSpaces?: boolean;
   /** The workspace's plan as loaded when the app started; usePlan() keeps it current. */
   plan: PlanSnapshot;
   /** The showcase (27.4): the app's owner or an admin with the mode on, or its stage account. */

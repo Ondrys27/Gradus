@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { personOnly } from "@/lib/person-name";
 import { looksLikeWorkerInvite } from "./invite-code";
 import { inviteLinkStatus, type InviteLinkStatus } from "./invite-link";
 
@@ -77,7 +78,7 @@ export async function loadWorkerInviteLink(
           .eq("owner_id", ownerId)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
-    admin.from("profiles").select("display_name, company_name").eq("id", ownerId).maybeSingle(),
+    admin.from("profiles").select("display_name, username, company_name").eq("id", ownerId).maybeSingle(),
     admin.from("invoice_profiles").select("name").eq("user_id", ownerId).maybeSingle(),
   ]);
   if (worker.error) throw worker.error;
@@ -92,7 +93,7 @@ export async function loadWorkerInviteLink(
     invite: invite ? { ownerId, email: invite.email, inviteeId: invite.invitee_id } : null,
     workerName: worker.data?.name ?? null,
     email: worker.data?.email ?? invite?.email ?? null,
-    ownerName: owner.data?.display_name?.trim() || null,
+    ownerName: personOnly({ displayName: owner.data?.display_name, username: owner.data?.username }),
     companyName: owner.data?.company_name?.trim() || invoice.data?.name?.trim() || null,
   };
 }

@@ -18,7 +18,7 @@ const name = (section: string) => section.toUpperCase();
 describe("accessSummary", () => {
   it("says a cold caller sees Cold Calling and their tasks, nothing of money or deals", () => {
     const summary = accessSummary(templateGrants("coldCaller"));
-    expect(summary.lines.map((line) => line.section)).toEqual(["tasks", "cold_calling", "company", "integrations"]);
+    expect(summary.lines.map((line) => line.section)).toEqual(["price_lists", "tasks", "cold_calling", "company", "integrations"]);
     expect(summary.lines.find((line) => line.section === "cold_calling")?.actions).toEqual(["call"]);
     expect(summary.lines.find((line) => line.section === "tasks")?.scope).toBe("own");
     expect(summary.hidden).toEqual(expect.arrayContaining(["pipeline", "finance", "invoices", "contacts"]));
@@ -40,7 +40,7 @@ describe("accessSummary", () => {
 
   it("starts a new worker without a choice on their own tasks and branch only", () => {
     const summary = accessSummary(grantsFromRows([]));
-    expect(summary.lines.map((line) => line.section)).toEqual(["tasks", "company", "integrations"]);
+    expect(summary.lines.map((line) => line.section)).toEqual(["price_lists", "tasks", "company", "integrations"]);
   });
 });
 

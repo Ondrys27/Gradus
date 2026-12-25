@@ -284,3 +284,45 @@ describe("dealPatchSchema", () => {
     expect(dealPatchSchema.safeParse({ value: -1 }).success).toBe(false);
   });
 });
+
+describe("offers in the history (36.4)", () => {
+  const offer = {
+    id: "o1",
+    number: "N-2026-0001",
+    version: 2,
+    status: "accepted",
+    created_at: "2026-11-01T08:00:00Z",
+    sent_at: "2026-11-01T09:00:00Z",
+    viewed_at: "2026-11-02T10:00:00Z",
+    decided_at: "2026-11-03T11:00:00Z",
+    decision_name: "Jana",
+    decision_message: "Platí",
+    valid_until: "2026-11-15",
+    superseded_by: null,
+  };
+
+  it("made, sent, opened and answered, newest first, nothing copied", () => {
+    const steps = buildDealTimeline(input({ offers: [offer], today: "2026-12-21" }))
+      .filter((entry) => entry.kind === "offer")
+      .map((entry) => (entry.kind === "offer" ? entry.step : null));
+    expect(steps).toEqual(["accepted", "viewed", "sent", "created"]);
+  });
+
+  it("expires the day after the last valid day while it waits, never when superseded", () => {
+    const waiting = { ...offer, status: "viewed", decided_at: null };
+    const expired = buildDealTimeline(input({ offers: [waiting], today: "2026-12-21" })).find(
+      (entry) => entry.kind === "offer" && entry.step === "expired",
+    );
+    expect(expired).toMatchObject({ day: "2026-11-16" });
+    expect(
+      buildDealTimeline(input({ offers: [{ ...waiting, superseded_by: "o2" }], today: "2026-12-21" })).some(
+        (entry) => entry.kind === "offer" && entry.step === "expired",
+      ),
+    ).toBe(false);
+    expect(
+      buildDealTimeline(input({ offers: [waiting], today: "2026-11-15" })).some(
+        (entry) => entry.kind === "offer" && entry.step === "expired",
+      ),
+    ).toBe(false);
+  });
+});

@@ -41,6 +41,7 @@ import {
   defineWidget,
   Delta,
   Empty,
+  emptyCompact,
   Figure,
   Hero,
   Legend,
@@ -208,10 +209,11 @@ function MonthView({ size, data, tone }: WidgetViewProps<MonthData>) {
   );
   const note = current.converted && current.asOf ? <RateNote at={current.asOf} /> : null;
   const figures = (
-    <div className="grid grid-cols-3 gap-2">
-      <Figure label={t("income")} value={money(current.income)} className={toneText[tone]} />
-      <Figure label={t("expense")} value={money(current.expense)} />
+    <div className="grid grid-cols-1 gap-1.5 @md:grid-cols-3 @md:gap-2">
+      <Figure adaptive label={t("income")} value={money(current.income)} className={toneText[tone]} />
+      <Figure adaptive label={t("expense")} value={money(current.expense)} />
       <Figure
+        adaptive
         label={t("balance")}
         value={money(balance)}
         className={balance < 0 ? "text-pink" : undefined}
@@ -268,8 +270,8 @@ function MonthView({ size, data, tone }: WidgetViewProps<MonthData>) {
     return (
       <Stack between>
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">{hero("md")}</div>
+          <div className="flex min-w-0 flex-col items-start gap-1 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-2">
+            <div className="max-w-full min-w-0 flex-1">{hero("md")}</div>
             {delta}
           </div>
           {figures}
@@ -289,16 +291,16 @@ function MonthView({ size, data, tone }: WidgetViewProps<MonthData>) {
 
   return (
     <Stack>
-      <div className="grid min-h-0 flex-1 gap-4 @3xl:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">{hero("md")}</div>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 @3xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-col items-start gap-1 @sm:flex-row @sm:items-center @sm:justify-between @sm:gap-2">
+            <div className="max-w-full min-w-0 flex-1">{hero("md")}</div>
             {delta}
           </div>
           {figures}
           {note}
         </div>
-        <div className="flex flex-col justify-between gap-2">
+        <div className="flex min-w-0 flex-col justify-between gap-2">
           <PairedColumns
             pairs={weeks.map((week) => ({ a: week.income, b: week.expense }))}
             tone={tone}
@@ -570,7 +572,7 @@ function InvoiceRows({ data, limit }: { data: InvoicesData; limit: number }) {
 }
 
 function InvoicesView({ size, data }: WidgetViewProps<InvoicesData>) {
-  const { t, format, customer, overdue, sums } = useInvoiceWords();
+  const { t, format, sums } = useInvoiceWords();
   if (data.total === 0) {
     return (
       <Empty
@@ -579,13 +581,12 @@ function InvoicesView({ size, data }: WidgetViewProps<InvoicesData>) {
         zero={formatNumber(0, {}, format)}
         title={t("count", { count: 0 })}
         hint={t("emptyHint")}
-        compact={size === "S"}
+        compact={emptyCompact(size)}
       />
     );
   }
   const count = <LiveNumber value={data.total} />;
   const word = t("count", { count: data.total });
-  const oldest = data.rows[0];
   const sumLine = sums(data);
 
   if (size === "S") {
@@ -604,15 +605,6 @@ function InvoicesView({ size, data }: WidgetViewProps<InvoicesData>) {
           {count}
         </Hero>
         {sumLine && <Sub>{sumLine}</Sub>}
-        {oldest && (
-          <Sub className="text-xs text-ink-muted">
-            {t("oldest", {
-              number: oldest.number ?? "",
-              customer: customer(oldest),
-              overdue: overdue(oldest),
-            })}
-          </Sub>
-        )}
       </Stack>
     );
   }

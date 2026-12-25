@@ -32,6 +32,7 @@ export const QUERY_ROOTS = [
   "note-links",
   "contacts",
   "pipeline",
+  "priceLists",
   "crmTasks",
   "calendar",
   "scheduler",

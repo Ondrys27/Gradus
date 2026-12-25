@@ -138,3 +138,20 @@ export type AnyTool = ToolDef<any>;
 export function toolLevel(tool: Pick<ToolDef<never>, "kind" | "level">): ToolLevel {
   return tool.level ?? (tool.kind === "read" ? "read" : "write");
 }
+
+/** More records than this in one change wait for the user's Confirm (CLAUDE.md: bulk > 5). */
+export const BULK_RECORDS = 5;
+
+/**
+ * Whether a call waits for Confirm in the chat: a confirm tool always, an
+ * instant one when it changes more than BULK_RECORDS records at once
+ * (`count`: 500 imported contacts, 40 price-list items).
+ */
+export function waitsForConfirm(
+  tool: Pick<AnyTool, "kind" | "risk" | "count">,
+  input: unknown,
+): boolean {
+  if (tool.kind !== "write") return false;
+  if (tool.risk === "confirm") return true;
+  return (tool.count?.(input) ?? 1) > BULK_RECORDS;
+}

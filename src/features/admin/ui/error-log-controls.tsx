@@ -99,3 +99,65 @@ export function PeerNoticesSwitch({ enabled }: { enabled: boolean }) {
     </div>
   );
 }
+
+/**
+ * The state of one error in its row of the list (36.8): shown and changed
+ * right there, with a native select so it works on a small display too.
+ */
+export function ErrorStatusSelect({
+  fingerprint,
+  status,
+}: {
+  fingerprint: string;
+  status: ErrorGroupStatus;
+}) {
+  const t = useTranslations("admin.errors");
+  const router = useRouter();
+  const [current, setCurrent] = useState(status);
+  const [failed, setFailed] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function choose(next: ErrorGroupStatus) {
+    if (next === current) return;
+    setFailed(false);
+    const before = current;
+    setCurrent(next);
+    startTransition(async () => {
+      const result = await setErrorGroupStatus(fingerprint, next).catch(() => ({ ok: false }) as const);
+      if (!result.ok) {
+        setCurrent(before);
+        setFailed(true);
+        return;
+      }
+      router.refresh();
+    });
+  }
+
+  const tone =
+    current === "new"
+      ? "border-pink/60 text-pink"
+      : current === "in_progress"
+        ? "border-gold/60 text-gold"
+        : current === "resolved"
+          ? "border-green/60 text-green"
+          : "border-line text-ink-soft";
+  return (
+    <span className="flex flex-col gap-1">
+      <select
+        value={current}
+        disabled={pending}
+        aria-label={t("statusLabel")}
+        data-testid="error-status-select"
+        onChange={(event) => choose(event.target.value as ErrorGroupStatus)}
+        className={`h-11 rounded-lg border bg-surface px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-violet/40 mouse:h-8 ${tone}`}
+      >
+        {ERROR_GROUP_STATUSES.map((value) => (
+          <option key={value} value={value}>
+            {t(`status.${value}`)}
+          </option>
+        ))}
+      </select>
+      {failed && <span className="text-xs text-pink">{t("statusFailed")}</span>}
+    </span>
+  );
+}

@@ -13,6 +13,7 @@ import type { Database } from "@/types/database";
 import { parseAccountTarget, parseInviteTarget, type InviteTarget } from "../invite-target";
 import { inviteUrl } from "../logic";
 import { GRANT_ROWS_LIMIT, grantsFromRows, type PermissionGrants } from "../permissions-catalog";
+import { personOnly } from "@/lib/person-name";
 import { workerInviteEmail, workerLeftEmail } from "./invite-emails";
 
 /**
@@ -99,13 +100,13 @@ function run<T>(name: string, work: () => Promise<T>): Promise<InviteResult<T>> 
 /** The owner's company as the invitee sees it: name, owner's name, the owner's language. */
 async function companyOf(admin: Client, ownerId: string) {
   const [profile, invoice, settings] = await Promise.all([
-    admin.from("profiles").select("display_name, company_name").eq("id", ownerId).maybeSingle(),
+    admin.from("profiles").select("display_name, username, company_name").eq("id", ownerId).maybeSingle(),
     admin.from("invoice_profiles").select("name").eq("user_id", ownerId).maybeSingle(),
     admin.from("user_settings").select("locale").eq("user_id", ownerId).maybeSingle(),
   ]);
   return {
     company: profile.data?.company_name ?? invoice.data?.name ?? null,
-    owner: profile.data?.display_name ?? null,
+    owner: personOnly({ displayName: profile.data?.display_name, username: profile.data?.username }),
     locale: settings.data?.locale ?? null,
   };
 }

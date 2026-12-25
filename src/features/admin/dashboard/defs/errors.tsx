@@ -231,14 +231,14 @@ function ErrorsView(props: WidgetViewProps<AdminWidgetData>) {
   // XL: the hero and the days of the period on the left, the most frequent groups on the right.
   return (
     <Stack className="gap-3">
-      <div className="grid min-h-0 flex-1 gap-x-6 gap-y-3 @2xl:grid-cols-2">
-        <div className="flex min-h-0 flex-col gap-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 @2xl:grid-cols-2">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3">
           <div data-testid={testId}>
             <ErrorsHero data={data} size="md" fresh={freshHero} />
           </div>
           {columns}
         </div>
-        <div className="flex min-h-0 flex-col gap-1.5">
+        <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
           <DetailHeading>{t("top")}</DetailHeading>
           {rows.length > 0 ? (
             <TopGroups rows={rows} fresh={fresh} limit={5} />

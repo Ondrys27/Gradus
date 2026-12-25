@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 import type { WorkerStatus } from "../types";
 import type { CompanyGroup } from "./tree";
 
-const STATUS_TONE = { active: "green", invited: "violet", inactive: "neutral" } as const;
+const STATUS_TONE = { active: "neutral", invited: "violet", inactive: "neutral" } as const;
 
-/** Active, invited (waiting to sign up) or ended. */
+/** Membership only (member, waiting to accept, removed); "online" comes from presence alone. */
 export function PersonStatus({ status }: { status: WorkerStatus }) {
   const t = useTranslations("workers.company.status");
   return (
-    <StatusPill tone={STATUS_TONE[status]} dot={status === "active"}>
+    <StatusPill tone={STATUS_TONE[status]} dot={false}>
       {t(status)}
     </StatusPill>
   );

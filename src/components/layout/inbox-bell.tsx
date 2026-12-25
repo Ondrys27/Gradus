@@ -9,6 +9,9 @@ import {
   CircleCheckIcon,
   ContactRoundIcon,
   ClipboardCheckIcon,
+  EyeIcon,
+  FileCheckIcon,
+  FileXIcon,
   ClockAlertIcon,
   LockIcon,
   LockOpenIcon,
@@ -39,6 +42,7 @@ import {
   inboxCount,
   inviterName,
   isCalendarNotification,
+  isOfferNotification,
   contactsNotificationHref,
   noteNotificationHref,
   useInbox,
@@ -46,6 +50,9 @@ import {
   type AccountNotification,
 } from "@/features/account/inbox";
 import { useSession } from "@/features/account/queries";
+import { openInSpaceHref } from "@/features/account/all-spaces/logic";
+import { useSpaceFilter } from "@/features/account/all-spaces/queries";
+import { SpaceChip } from "@/features/account/all-spaces/space-chip";
 import { useCloseOnErrorScreen } from "@/features/errors/error-screen-state";
 import { formatDate, formatNumber, formatSlotMoment } from "@/lib/format";
 import { COMPANY_PATH, INVITES_PATH } from "@/lib/routes";
@@ -71,6 +78,9 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   access_granted: KeyRoundIcon,
   deal_mention: AtSignIcon,
   contacts_assigned: ContactRoundIcon,
+  offer_viewed: EyeIcon,
+  offer_accepted: FileCheckIcon,
+  offer_declined: FileXIcon,
   task_assigned: UserRoundPlusIcon,
   task_comment: MessageSquareTextIcon,
   task_mention: AtSignIcon,
@@ -82,6 +92,28 @@ const NOTE_ICON: Record<AccountNotification["kind"], typeof BellIcon> = {
   task_unblocked: LockOpenIcon,
   task_blocked: LockIcon,
 };
+
+/** Where a notification leads; through its company when that is not `activeSpace`. */
+function hrefFor(note: AccountNotification, activeSpace: string): string {
+  const aboutNotes = note.kind === "note_shared" || note.kind === "notes_transferred";
+  if (note.kind === "contacts_assigned") return contactsNotificationHref(note, activeSpace);
+  if (isTaskNotification(note.kind)) return taskNotificationHref(note, activeSpace);
+  if (note.kind === "deal_mention" || isOfferNotification(note.kind)) {
+    return dealNotificationHref(note, activeSpace);
+  }
+  if (note.kind === "access_requested" || note.kind === "access_granted") {
+    return accessNotificationHref(note, activeSpace);
+  }
+  if (note.kind === "booking_scheduled") return bookingNotificationHref(note, activeSpace);
+  if (isCalendarNotification(note.kind)) return calendarNotificationHref(note, activeSpace);
+  if (aboutNotes) {
+    return noteNotificationHref(
+      note.kind === "notes_transferred" ? { spaceId: note.spaceId } : note,
+      activeSpace,
+    );
+  }
+  return note.workerId ? `${COMPANY_PATH}?worker=${note.workerId}` : COMPANY_PATH;
+}
 
 const itemClass =
   "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-3 py-2 text-sm text-ink-soft outline-none select-none data-highlighted:bg-surface-hover data-highlighted:text-ink";
@@ -96,7 +128,10 @@ export function InboxBell({ className }: { className?: string }) {
   const tLevels = useTranslations("calendar.sharing.levels");
   const settings = useFormatSettings();
   const locale = useLocale();
-  const { spaceId, spaces } = useSession();
+  const { spaceId, spaces, user, allSpaces } = useSession();
+  // "All companies" (36.6): each notification with its company, the filter applied, opened in its company.
+  const all = Boolean(allSpaces);
+  const { isShown } = useSpaceFilter();
   const tNav = useTranslations("nav");
   const tPermissions = useTranslations("workers.permissions");
   const sectionName = (section: string | null | undefined) =>
@@ -110,9 +145,11 @@ export function InboxBell({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   useCloseOnErrorScreen(close);
-  const count = inboxCount(inbox.data);
   const invites = inbox.data?.invites ?? [];
-  const notes = inbox.data?.notifications ?? [];
+  const notes = (inbox.data?.notifications ?? []).filter(
+    (note) => !all || isShown(note.spaceId ?? user.id),
+  );
+  const count = inboxCount(inbox.data && { invites, notifications: notes });
   const unread = notes.some((note) => !note.read);
 
   function change(next: boolean) {
@@ -187,6 +224,7 @@ export function InboxBell({ className }: { className?: string }) {
                   : "";
               const aboutBooking = note.kind === "booking_scheduled";
               const aboutDeal = note.kind === "deal_mention";
+              const aboutOffer = isOfferNotification(note.kind);
               const aboutContacts = note.kind === "contacts_assigned";
               const aboutTask = isTaskNotification(note.kind);
               const aboutAccess =
@@ -195,7 +233,15 @@ export function InboxBell({ className }: { className?: string }) {
                 spaces.find((space) => space.spaceId === note.spaceId)?.companyName ??
                 spaces.find((space) => space.spaceId === note.spaceId)?.ownerName ??
                 t("someone");
-              const text = aboutContacts
+              const text = aboutOffer
+                ? note.title
+                  ? t(`offer.${note.kind}`, {
+                      client: note.actorName ?? t("offer.client"),
+                      number: note.offerNumber ?? "",
+                      title: note.title,
+                    })
+                  : t("offer.gone")
+                : aboutContacts
                 ? t("contacts.contacts_assigned", {
                     company,
                     count: note.itemCount ?? 0,
@@ -256,28 +302,9 @@ export function InboxBell({ className }: { className?: string }) {
                   render={
                     <Link
                       href={
-                        aboutContacts
-                          ? contactsNotificationHref(note, spaceId)
-                          : aboutTask
-                          ? taskNotificationHref(note, spaceId)
-                          : aboutDeal
-                          ? dealNotificationHref(note, spaceId)
-                          : aboutAccess
-                          ? accessNotificationHref(note, spaceId)
-                          : aboutBooking
-                          ? bookingNotificationHref(note, spaceId)
-                          : aboutCalendar
-                            ? calendarNotificationHref(note, spaceId)
-                            : aboutNotes
-                              ? noteNotificationHref(
-                                  note.kind === "notes_transferred"
-                                    ? { spaceId: note.spaceId }
-                                    : note,
-                                  spaceId,
-                                )
-                              : note.workerId
-                                ? `${COMPANY_PATH}?worker=${note.workerId}`
-                                : COMPANY_PATH
+                        all
+                          ? openInSpaceHref(note.spaceId ?? user.id, hrefFor(note, note.spaceId ?? user.id))
+                          : hrefFor(note, spaceId)
                       }
                       prefetch={false}
                     />
@@ -312,8 +339,9 @@ export function InboxBell({ className }: { className?: string }) {
                     <span className={cn(note.read ? "text-ink-soft" : "font-medium text-ink")}>
                       {text}
                     </span>
-                    <span className="text-xs text-ink-muted">
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                       {formatDate(new Date(note.createdAt), settings)}
+                      {all && <SpaceChip spaceId={note.spaceId ?? user.id} />}
                     </span>
                   </span>
                 </Menu.LinkItem>

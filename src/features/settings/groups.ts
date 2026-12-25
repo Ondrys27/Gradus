@@ -130,6 +130,7 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
   { id: "coldCallingStage", group: "work", target: "settings-cold-calling-stage", who: "caller" },
   { id: "coldCallingMeetings", group: "work", target: "settings-cold-calling-host", who: "owner" },
   { id: "invoices", group: "work", target: "settings-invoices", who: "owner" },
+  { id: "offers", group: "work", target: "settings-offers", who: "owner" },
   {
     id: "calendarSubscriptions",
     group: "calendar",
@@ -144,6 +145,7 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
     target: "settings-calendar-owner-busy",
     who: "owner",
   },
+  { id: "mcpStatus", group: "integrations", target: "settings-mcp-status", who: "all" },
   { id: "mcpAddress", group: "integrations", target: "settings-mcp-address", who: "all" },
   { id: "connectedApps", group: "integrations", target: "settings-connected-apps", who: "all" },
   { id: "trash", group: "integrations", target: "settings-trash", who: "all" },

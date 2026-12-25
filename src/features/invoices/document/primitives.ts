@@ -29,4 +29,6 @@ export type Primitives = {
   }) => ReactNode;
   Svg: (props: { width: number; height: number; viewBox: string; children?: ReactNode }) => ReactNode;
   Path: (props: { d: string; fill: string }) => ReactNode;
+  /** A picture (the company's logo on an offer): a data URI or a URL the medium can load. */
+  Image: (props: { src: string; style?: DocStyle }) => ReactNode;
 };

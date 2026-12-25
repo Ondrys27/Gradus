@@ -81,6 +81,9 @@ test("90 · registration → the account has an @username → change it in the w
   await field.fill(chosen);
   await expect(message).toHaveText(t("profile.details.username.available"));
   await wizard.getByRole("button", { name: exact(L, "onboarding.actions.next") }).click();
+  // Connecting Claude (36.9) comes next; "Not now" leads on to the mode.
+  await expect(wizard.getByRole("heading", { name: t("onboarding.claude.title", { appName: "Gradus" }) })).toBeVisible();
+  await wizard.getByRole("button", { name: exact(L, "onboarding.claude.later") }).click();
   await expect(wizard.getByRole("heading", { name: t("onboarding.mode.title") })).toBeVisible();
   await expect
     .poll(async () => (await db.from("profiles").select("username, username_generated").eq("id", user!.id).single()).data)

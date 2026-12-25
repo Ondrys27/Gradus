@@ -15,7 +15,6 @@ import {
   groupPersonSummary,
   leadingOrigin,
   parseErrorLogFilters,
-  type ErrorGroupStatus,
   type ErrorLogFilters,
   type ErrorOrigin,
 } from "@/features/admin/error-log";
@@ -38,7 +37,7 @@ import { AdminPageHeader, Show } from "@/features/admin/ui/admin-page";
 import { AdminViewLink } from "@/features/admin/ui/admin-view";
 import { AdminCard, AdminEmpty, CardSkeleton } from "@/features/admin/ui/blocks";
 import { ErrorAlertsForm } from "@/features/admin/ui/error-alerts-form";
-import { ErrorStatusButtons, PeerNoticesSwitch } from "@/features/admin/ui/error-log-controls";
+import { ErrorStatusButtons, ErrorStatusSelect, PeerNoticesSwitch } from "@/features/admin/ui/error-log-controls";
 import { ServerPager, ServerTable } from "@/features/admin/ui/server-table";
 import { UserDetailLink } from "@/features/admin/ui/user-link";
 import { parseAdminView, viewQuery } from "@/features/admin/view-state";
@@ -68,13 +67,6 @@ const ORIGIN_TONE: Record<ErrorOrigin, Tone> = {
   dev: "neutral",
   anonymous: "gold",
   system: "teal",
-};
-
-const STATUS_TONE: Record<ErrorGroupStatus, Tone> = {
-  new: "pink",
-  in_progress: "gold",
-  resolved: "green",
-  ignored: "neutral",
 };
 
 const selectClass =
@@ -346,7 +338,11 @@ async function GroupList({
                         deploy={row.firstVersion ? (deploys.get(row.firstVersion) ?? null) : null}
                       />,
                       <span key="status" className="flex flex-wrap gap-1">
-                        <StatusPill tone={STATUS_TONE[row.status]}>{t(`status.${row.status}`)}</StatusPill>
+                        <ErrorStatusSelect
+                          key={`${row.fingerprint}-${row.status}`}
+                          fingerprint={row.fingerprint}
+                          status={row.status}
+                        />
                         {cameBack(row.status, row.returnedAt) && (
                           <StatusPill tone="violet">{t("cameBack")}</StatusPill>
                         )}

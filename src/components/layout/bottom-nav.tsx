@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { SpaceList } from "./space-switcher";
 import { useSignOut, useUserSettings } from "@/features/account/queries";
 import { localizedPath } from "@/lib/routes";
 import { useCloseOnErrorScreen } from "@/features/errors/error-screen-state";
@@ -101,7 +100,6 @@ export function BottomNav() {
         closeLabel={t("close")}
         className="md:hidden"
       >
-        <SpaceList />
         {moreGroups.map((group) => {
           const heading = navGroupHeading(group, t);
           return (

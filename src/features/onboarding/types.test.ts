@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { onboardingSteps } from "./types";
 
 describe("onboardingSteps", () => {
-  it("offers the username right after the welcome, then asks for the mode", () => {
+  it("offers the username right after the welcome, then Claude, then asks for the mode", () => {
     for (const mode of [null, "game", "tool"] as const) {
-      expect(onboardingSteps(mode).slice(0, 3)).toEqual(["welcome", "username", "mode"]);
+      expect(onboardingSteps(mode).slice(0, 4)).toEqual(["welcome", "username", "claude", "mode"]);
     }
   });
 
@@ -12,6 +12,7 @@ describe("onboardingSteps", () => {
     expect(onboardingSteps("game")).toEqual([
       "welcome",
       "username",
+      "claude",
       "mode",
       "industry",
       "path",
@@ -25,6 +26,7 @@ describe("onboardingSteps", () => {
     expect(onboardingSteps("tool")).toEqual([
       "welcome",
       "username",
+      "claude",
       "mode",
       "industry",
       "region",

@@ -10,8 +10,9 @@ import { MCP_SCOPES } from "./levels";
  * token lifetimes. The routes and the store do the I/O.
  */
 
-/** The MCP endpoint, the resource every token is for. */
-export const MCP_PATH = "/api/mcp";
+import { canonicalResource, MCP_PATH } from "./address";
+
+export { canonicalResource, MCP_PATH };
 export const AUTHORIZE_PATH = "/oauth/authorize";
 export const TOKEN_PATH = "/api/oauth/token";
 export const REGISTER_PATH = "/api/oauth/register";
@@ -54,10 +55,6 @@ export function newClientId(): string {
 // Addresses
 // ---------------------------------------------------------------------------
 
-/** The resource of this server: its origin + /api/mcp, no trailing slash. */
-export function canonicalResource(origin: string): string {
-  return `${origin.replace(/\/+$/, "")}${MCP_PATH}`;
-}
 
 /** The `resource` a client sent is this server (missing = this server). */
 export function resourceMatches(given: string | null | undefined, origin: string): boolean {

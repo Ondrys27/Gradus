@@ -94,6 +94,15 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Přidat kontakt k obchodu | `add_deal_contact` | pipeline.update | write | ano | ano | ne |
 | Smazat obchod (do koše) | `delete_deal` | pipeline.delete | delete | ano | ano | ne |
 | Zápis do historie obchodu (poznámka, hovor, schůzka, e-mail, jiné) | `add_deal_history_entry` | pipeline.update | write | ano | ano | ne |
+| Ceníky: přehled (název, měna, počet položek) | `list_price_lists` | price_lists.view | read | ne | ano | ano |
+| Ceník s položkami (kód, název, jednotka, cena bez DPH, sazba DPH) | `get_price_list` | price_lists.view | read | ne | ano | ano |
+| Nový ceník, změna názvu, měny, poznámky, archivace | `save_price_list` | price_lists.update | write | ano | ano | ne |
+| Přidat nebo změnit až 500 položek ceníku najednou (nad 5 s Potvrdit) | `save_price_list_items` | price_lists.update | write | ano | ano | ne |
+| Archivovat položku ceníku nebo ji vrátit | `archive_price_list_item` | price_lists.update | write | ano | ano | ne |
+| Nabídky: seznam (stav, obchod, klient, částka) | `list_offers` | pipeline.view | read | ne | ano | ne |
+| Nabídka s položkami, součty a odpovědí klienta | `get_offer` | pipeline.view | read | ne | ano | ne |
+| Nová nabídka k obchodu (položky z ceníku nebo vlastní, počty, slevy, volitelné, skupiny) | `create_offer` | pipeline.update | write | ano | ano | ne |
+| Upravit nabídku (u odeslané nová verze) | `update_offer` | pipeline.update | write | ano | ano | ne |
 | Přepis schůzky jako příloha obchodu | `save_deal_attachment` | pipeline.update | write | ano | ano | ne |
 | Nový obchodní úkol | `create_crm_task` | tasks.create | write | ano | ano | ano |
 | Upravit obchodní úkol | `update_crm_task` | tasks.update | write | ano | ano | ano |
@@ -126,6 +135,8 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Koncept faktury (i z obchodu) | `save_invoice_draft` | invoices.issue | write | ano | ano | ne |
 | Vystavit fakturu | `issue_invoice` | invoices.issue | delete | ne | ano | ne |
 | Poslat fakturu e-mailem | `send_invoice` | invoices.issue | delete | ne | ano | ne |
+| Poslat nabídku e-mailem (text ze šablony, PDF, odkaz na stránku nabídky) | `send_offer` | invoices.issue | delete | ne | ano | ne |
+| Koncept faktury z nabídky | `offer_to_invoice` | invoices.issue | write | ano | ano | ne |
 | Zaplaceno (zaúčtuje příjem) | `mark_invoice_paid` | invoices.issue | delete | ne | ano | ne |
 | Stornovat fakturu (dobropis) | `cancel_invoice` | invoices.issue | delete | ne | ano | ne |
 | Zprávy: konverzace a lidé | `list_conversations` | chat | read | ne | ano | ano |

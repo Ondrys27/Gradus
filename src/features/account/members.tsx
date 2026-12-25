@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { useSession } from "./queries";
 import { useWorkspace } from "./workspace-queries";
+import { personOnly } from "@/lib/person-name";
 
 /** An account that works in the owner's space, as the owner sees it. */
 export type WorkspaceMember = {
@@ -50,7 +51,7 @@ export function useWorkspaceMembers() {
       if (ids.length === 0) return new Map();
       const { data: profiles, error: profileError } = await supabase
         .from("profiles")
-        .select("id, avatar_url, display_name")
+        .select("id, avatar_url, display_name, username")
         .in("id", ids);
       if (profileError) throw profileError;
       const byId = new Map(profiles.map((profile) => [profile.id, profile]));
@@ -64,7 +65,7 @@ export function useWorkspaceMembers() {
               {
                 userId: worker.user_id,
                 workerId: worker.id,
-                name: worker.name || profile?.display_name || "",
+                name: worker.name || personOnly({ displayName: profile?.display_name, username: profile?.username }) || "",
                 avatarUrl: profile?.avatar_url ?? null,
               },
             ] as const,

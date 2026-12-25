@@ -22,6 +22,25 @@ type Base = { key: string; at: number };
 
 export type InvoiceStep = "issued" | "sent" | "paid" | "cancelled";
 
+/** The steps of an offer in the deal's history (36.4); "expired" is worked out from its validity. */
+export type OfferStep = "created" | "sent" | "viewed" | "accepted" | "declined" | "expired";
+
+/** What the history needs of an offer (a row of the deal's offers). */
+export type DealOfferStep = {
+  id: string;
+  number: string | null;
+  version: number;
+  status: string;
+  created_at: string;
+  sent_at: string | null;
+  viewed_at: string | null;
+  decided_at: string | null;
+  decision_name: string | null;
+  decision_message: string | null;
+  valid_until: string | null;
+  superseded_by: string | null;
+};
+
 export type TimelineEntry = Base &
   (
     | { kind: "created"; actorId: string | null }
@@ -45,6 +64,8 @@ export type TimelineEntry = Base &
     | { kind: "activity"; activity: DealActivity }
     /** `day` for steps the invoice keeps as a date (issued, paid). */
     | { kind: "invoice"; invoice: DealInvoice; step: InvoiceStep; day: IsoDate | null }
+    /** `day` for an offer that expired (its last valid day passed). */
+    | { kind: "offer"; offer: DealOfferStep; step: OfferStep; day: IsoDate | null }
   );
 
 export type TimelineKind = TimelineEntry["kind"];
@@ -60,6 +81,10 @@ export type TimelineInput = {
   meetings: DealMeeting[];
   activities: DealActivity[];
   invoices: DealInvoice[];
+  /** The deal's offers (36.4); absent = none read. */
+  offers?: DealOfferStep[];
+  /** Today in the user's zone, for offers that expired. */
+  today?: IsoDate;
   timeZone: string;
 };
 
@@ -204,6 +229,33 @@ export function buildDealTimeline(input: TimelineInput): TimelineEntry[] {
     for (const [step, at, day] of steps) {
       if (at === null) continue;
       out.push({ key: `invoice:${invoice.id}:${step}`, at, kind: "invoice", invoice, step, day });
+    }
+  }
+
+  for (const offer of input.offers ?? []) {
+    const steps: [OfferStep, number | null, IsoDate | null][] = [
+      ["created", Date.parse(offer.created_at), null],
+      ["sent", offer.sent_at ? Date.parse(offer.sent_at) : null, null],
+      ["viewed", offer.viewed_at ? Date.parse(offer.viewed_at) : null, null],
+    ];
+    if (offer.decided_at && (offer.status === "accepted" || offer.status === "declined")) {
+      steps.push([offer.status, Date.parse(offer.decided_at), null]);
+    } else if (
+      (offer.status === "sent" || offer.status === "viewed") &&
+      !offer.superseded_by &&
+      offer.valid_until &&
+      input.today &&
+      offer.valid_until < input.today
+    ) {
+      // The day after the last valid one, at its start.
+      const next = new Date(`${offer.valid_until}T12:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      const day = next.toISOString().slice(0, 10);
+      steps.push(["expired", dayStart(day), day]);
+    }
+    for (const [step, at, day] of steps) {
+      if (at === null) continue;
+      out.push({ key: `offer:${offer.id}:${step}`, at, kind: "offer", offer, step, day });
     }
   }
 

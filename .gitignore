@@ -27,3 +27,4 @@ deploy-manifest.json
 
 # Marketing videos from bun run demo:record
 marketing/videa/
+marketing/20*/

@@ -84,7 +84,7 @@ export function ProactiveGrady({
   /** Opens the panel and sends the question to Grady. */
   onAsk: (prompt: string) => void;
 }) {
-  const { user, worker } = useSession();
+  const { user, worker, allSpaces } = useSession();
   const profile = useProfile();
   const settings = useUserSettings();
   const queryClient = useQueryClient();
@@ -109,8 +109,10 @@ export function ProactiveGrady({
   }, [pathname]);
 
   // With a summary-only frequency nothing comes between the summaries (DaySummary).
+  // One company's summary would mix into "All companies" (36.6): it waits for a company.
   const enabled =
     !worker &&
+    !allSpaces &&
     settings.jarvis_proactive &&
     speaksBetweenSummaries(toGradyFrequency(settings.jarvis_frequency)) &&
     !!profile.onboarding_completed_at &&

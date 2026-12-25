@@ -1,0 +1,1812 @@
+{
+  "generatedAt": "2026-12-22T04:33:50.386Z",
+  "widgets": {
+    "health": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "deploy": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "reports": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "emails": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "latency": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "newUsers": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "retention": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "atRisk": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "trialsEnding": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "waitlist": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "payingByPlan": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "subscriptions": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "failedPayments": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "promo": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiSpend": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiPerUser": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiModels": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiEconomy": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "tutorial": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "scheduler": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "mcp": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "satisfaction": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "waiting": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "quickActions": {
+      "S": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "errors": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "XL": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "activeUsers": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "XL": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "funnel": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "countries": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "recentSignups": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "signupSources": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "revenue": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "XL": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "margin": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiTopUsers": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiByFeature": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "aiSavings": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "topFeatures": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "game": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "guideQuestions": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    },
+    "audit": {
+      "M": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ],
+      "L": [
+        {
+          "combo": "data-dark-1440",
+          "issues": []
+        },
+        {
+          "combo": "data-light-390",
+          "issues": []
+        },
+        {
+          "combo": "error-dark-390",
+          "issues": []
+        },
+        {
+          "combo": "error-light-1440",
+          "issues": []
+        }
+      ]
+    }
+  },
+  "pages": []
+}

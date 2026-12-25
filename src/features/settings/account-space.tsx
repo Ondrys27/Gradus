@@ -8,15 +8,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { InboxActionError, useLeaveCompany } from "@/features/account/inbox";
 import { useProfile, useSession, useUpdateProfile } from "@/features/account/queries";
-import { spaceName, type SpaceMembership } from "@/features/account/spaces";
+import { COMPANY_NAME_MAX, spaceName, type SpaceMembership } from "@/features/account/spaces";
 import { APP_HOME_PATH } from "@/lib/routes";
 import { qrPath } from "@/features/invoices/document/qr";
 import { AvatarEditor } from "@/features/profile/avatar-editor";
 import { useSaveMarks } from "./save-state";
 import { ActionRow, SettingRow, SettingsSection } from "./ui";
-
-/** The longest company name (profiles_company_name_length). */
-export const COMPANY_NAME_MAX = 80;
 
 /**
  * Settings → Account: the account's short id (profiles.public_id), to read
