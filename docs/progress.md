@@ -214,7 +214,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] K36 | reviewer | 2026-12-23 Kontrola fáze 36: rozsah „jen své kontakty“ platí i pro přesuny, vazby obchodů a dohledání podle e-mailu, čísla nabídek jdou bez mezer a hromadné kroky Gradyho čekají na Potvrdit.
 - [x] STOP | Konec fáze 36. Kontakty: dej jednomu pracovníkovi rozsah „Jen své", přiděl mu 15 kontaktů a přes „Zobrazit jako…" ověř, že vidí jen je; vyfiltruj tabulku podle města a seřaď podle posledního kontaktu. Zkus z Clauda: „nahraj tyhle kontakty a vlastníkem bude Honzík". Ceníky: v Pipeline vytvoř ceník, vlož do něj řádky z Excelu. Nabídky: z obchodu vytvoř nabídku z ceníku se slevou, pošli si ji e-mailem, otevři odkaz v anonymním okně, přijmi ji a vystav z ní fakturu. Firmy: založ druhou vlastní firmu, přepni se, zkus „Všechny firmy" v úkolech. Přečti docs/vic-firem.md a docs/ucesani.md a rozhodni, co z učesání udělat. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · přeskočeno 2026-12-24 na pokyn Ondřeje, kontrola v .noc/zkontroluj.md (založení druhé firmy zatím nejde, viz fáze 37)
 - [x] 37.1 | architect | 2026-12-24 Pomocníci owned_spaces() a is_space_owner() (dnes jen vlastní účet), test ekvivalence pravidel a funkcí v PGlite pro matici účtů a hlaviček prostoru a seznam pravidel a funkcí k přepsání v docs/vic-firem-seznam.md.
-- [ ] 37.2 | architect |
+- [x] 37.2 | architect | 2026-12-25 Kontrola majitele ve všech 216 pravidlech RLS (68 tabulek) jde přes owned_spaces() místo auth.uid(), osobní tabulky zůstaly na auth.uid() a test ekvivalence to hlídá pro celou matici účtů a prostorů.
 - [ ] 37.3 | architect |
 - [ ] 37.4 | builder |
 - [ ] 37.5 | builder |
