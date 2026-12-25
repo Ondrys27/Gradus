@@ -1,8 +1,13 @@
 # Víc firem: co přepsat (37.1)
 
 Vygenerováno `bun scripts/owner-rewrite.ts` ze všech migrací v PGlite
-(poslední 20270111090000_owner_helpers.sql). Needitovat ručně, po změně migrací spustit znovu.
+(poslední 20270112090300_owner_policies_4.sql). Needitovat ručně, po změně migrací spustit znovu.
 Plán je v [vic-firem.md](vic-firem.md), cesta B, kroky 2 a 3.
+
+Pravidla přepsala 37.2 (`bun scripts/owner-rewrite-policies.ts`, migrace
+`*_owner_policies_*.sql`). Co zůstalo s `auth.uid()` u sloupce prostoru, je osobní
+(člověk, ne firma); výjimky s důvodem jsou v `OWNER_CHECK_EXCEPTIONS`
+v `src/lib/supabase/owner-equivalence.test.ts`.
 
 Každý výskyt `auth.uid()` (i proměnné, kterou funkce z `auth.uid()` naplní) je
 zařazený podle okolí (pravidla v `scripts/owner-rewrite/classify.ts`):
@@ -24,282 +29,71 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 
 ## Souhrn
 
-- Pravidla: 384 na 187 tabulkách s RLS, z toho 305 s `auth.uid()`:
-  234 přepsat, 3 projít ručně, 68 nechat (jen aktér).
-- Funkce s `auth.uid()`: 267: 97 přepsat,
-  21 projít ručně, 149 nechat (jen aktér nebo přihlášený).
+- Pravidla: 384 na 187 tabulkách s RLS, z toho 119 s `auth.uid()`:
+  0 přepsat, 0 projít ručně, 119 nechat (jen aktér).
+- Funkce s `auth.uid()`: 267: 96 přepsat,
+  21 projít ručně, 150 nechat (jen aktér nebo přihlášený).
 
 ## Pravidla k přepsání (37.2)
 
 | Tabulka | Pravidlo | Příkaz | auth.uid() jako |
 |---|---|---|---|
-| attachments | attachments_delete_own | DELETE | attachments.user_id (prostor) |
-| attachments | attachments_select_own | SELECT | attachments.user_id (prostor) |
-| availability_overrides | availability_overrides_select | SELECT | availability_overrides.user_id (aktér); availability_overrides.space_id (prostor) |
-| availability_rules | availability_rules_select | SELECT | availability_rules.user_id (aktér); availability_rules.space_id (prostor) |
-| billing_profiles | billing_profiles_insert_own | INSERT | billing_profiles.user_id (prostor) |
-| billing_profiles | billing_profiles_select_own | SELECT | billing_profiles.user_id (prostor) |
-| billing_profiles | billing_profiles_update_own | UPDATE | billing_profiles.user_id (prostor) ×2 |
-| bookings | bookings_select | SELECT | bookings.host_user_id (aktér); bookings.space_id (prostor) |
-| calendar_connection_calendars | calendar_connection_calendars_select | SELECT | calendar_connection_calendars.user_id (prostor) |
-| calendar_connections | calendar_connections_select | SELECT | calendar_connections.user_id (prostor) |
-| calendar_events | calendar_events_create_permission (restriktivní) | INSERT | calendar_events.user_id (prostor) |
-| calendar_events | calendar_events_delete_permission (restriktivní) | DELETE | calendar_events.user_id (prostor); calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér) |
-| calendar_events | calendar_events_delete_workspace | DELETE | calendar_events.user_id (prostor) |
-| calendar_events | calendar_events_insert_workspace | INSERT | calendar_events.user_id (prostor) |
-| calendar_events | calendar_events_private_delete (restriktivní) | DELETE | calendar_events.user_id (prostor); calendar_events.actor_id (aktér) |
-| calendar_events | calendar_events_private_select (restriktivní) | SELECT | calendar_events.user_id (prostor); calendar_events.actor_id (aktér) |
-| calendar_events | calendar_events_private_update (restriktivní) | UPDATE | calendar_events.user_id (prostor); calendar_events.actor_id (aktér) |
-| calendar_events | calendar_events_scope_select (restriktivní) | SELECT | calendar_events.user_id (prostor); calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér) |
-| calendar_events | calendar_events_select_workspace | SELECT | calendar_events.user_id (prostor) |
-| calendar_events | calendar_events_update_permission (restriktivní) | UPDATE | calendar_events.user_id (prostor); calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér) |
-| calendar_events | calendar_events_update_workspace | UPDATE | calendar_events.user_id (prostor) ×2 |
-| calendar_external_links | calendar_external_links_select | SELECT | calendar_external_links.user_id (prostor) |
-| calendar_subscriptions | calendar_subscriptions_delete | DELETE | calendar_subscriptions.user_id (prostor) |
-| calendar_subscriptions | calendar_subscriptions_select | SELECT | calendar_subscriptions.user_id (prostor) |
-| calendar_subscriptions | calendar_subscriptions_update | UPDATE | calendar_subscriptions.user_id (prostor) ×2 |
-| cold_calling_meeting_settings | cold_calling_meeting_settings_delete | DELETE | cold_calling_meeting_settings.space_id (prostor) |
-| cold_calling_meeting_settings | cold_calling_meeting_settings_insert | INSERT | cold_calling_meeting_settings.space_id (prostor) |
-| cold_calling_meeting_settings | cold_calling_meeting_settings_update | UPDATE | cold_calling_meeting_settings.space_id (prostor) ×2 |
-| contact_activities | contact_activities_deal_author_delete (restriktivní) | DELETE | contact_activities.actor_id (aktér); contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_deal_author_update (restriktivní) | UPDATE | contact_activities.actor_id (aktér); contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_delete_workspace | DELETE | contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_insert_workspace | INSERT | contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_scope_own_select (restriktivní) | SELECT | contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_scope_select (restriktivní) | SELECT | contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_select_workspace | SELECT | contact_activities.user_id (prostor) |
-| contact_activities | contact_activities_update_workspace | UPDATE | contact_activities.user_id (prostor) ×2 |
-| contact_assignees | contact_assignees_select | SELECT | contact_assignees.user_id (prostor) |
-| contact_email_lookups | contact_email_lookups_scope_own_select (restriktivní) | SELECT | contact_email_lookups.user_id (prostor) |
-| contact_email_lookups | contact_email_lookups_select | SELECT | contact_email_lookups.user_id (prostor) |
-| contact_table_entries | contact_table_entries_scope_own_select (restriktivní) | SELECT | contact_table_entries.user_id (prostor) |
-| contact_table_entries | contact_table_entries_scope_select (restriktivní) | SELECT | contact_table_entries.user_id (prostor) |
-| contact_table_entries | contact_table_entries_select_workspace | SELECT | contact_table_entries.user_id (prostor) |
-| contact_table_fields | contact_table_fields_delete_workspace | DELETE | contact_table_fields.user_id (prostor) |
-| contact_table_fields | contact_table_fields_insert_workspace | INSERT | contact_table_fields.user_id (prostor) |
-| contact_table_fields | contact_table_fields_scope_select (restriktivní) | SELECT | contact_table_fields.user_id (prostor) |
-| contact_table_fields | contact_table_fields_select_workspace | SELECT | contact_table_fields.user_id (prostor) |
-| contact_table_fields | contact_table_fields_update_workspace | UPDATE | contact_table_fields.user_id (prostor) ×2 |
-| contact_table_moves | contact_table_moves_scope_own_select (restriktivní) | SELECT | contact_table_moves.user_id (prostor) |
-| contact_table_moves | contact_table_moves_scope_select (restriktivní) | SELECT | contact_table_moves.user_id (prostor) |
-| contact_table_moves | contact_table_moves_select_workspace | SELECT | contact_table_moves.user_id (prostor) |
-| contact_tables | contact_tables_delete_workspace | DELETE | contact_tables.user_id (prostor) |
-| contact_tables | contact_tables_insert_workspace | INSERT | contact_tables.user_id (prostor) |
-| contact_tables | contact_tables_scope_select (restriktivní) | SELECT | contact_tables.user_id (prostor) |
-| contact_tables | contact_tables_select_workspace | SELECT | contact_tables.user_id (prostor) |
-| contact_tables | contact_tables_update_workspace | UPDATE | contact_tables.user_id (prostor) ×2 |
-| contacts | contacts_create_permission (restriktivní) | INSERT | contacts.user_id (prostor) |
-| contacts | contacts_delete_permission (restriktivní) | DELETE | contacts.user_id (prostor) |
-| contacts | contacts_delete_workspace | DELETE | contacts.user_id (prostor) |
-| contacts | contacts_insert_workspace | INSERT | contacts.user_id (prostor) |
-| contacts | contacts_scope_own_delete (restriktivní) | DELETE | contacts.user_id (prostor) |
-| contacts | contacts_scope_own_select (restriktivní) | SELECT | contacts.user_id (prostor) |
-| contacts | contacts_scope_own_update (restriktivní) | UPDATE | contacts.user_id (prostor) |
-| contacts | contacts_scope_tables_delete (restriktivní) | DELETE | contacts.user_id (prostor) |
-| contacts | contacts_scope_tables_select (restriktivní) | SELECT | contacts.user_id (prostor) |
-| contacts | contacts_scope_tables_update (restriktivní) | UPDATE | contacts.user_id (prostor) |
-| contacts | contacts_select_workspace | SELECT | contacts.user_id (prostor) |
-| contacts | contacts_update_permission (restriktivní) | UPDATE | contacts.user_id (prostor) |
-| contacts | contacts_update_workspace | UPDATE | contacts.user_id (prostor) ×2 |
-| crm_tasks | crm_tasks_delete_workspace | DELETE | crm_tasks.user_id (prostor); crm_tasks.assignee_id (aktér) |
-| crm_tasks | crm_tasks_insert_workspace | INSERT | crm_tasks.user_id (prostor) |
-| crm_tasks | crm_tasks_select_workspace | SELECT | crm_tasks.user_id (prostor); crm_tasks.assignee_id (aktér) |
-| crm_tasks | crm_tasks_update_workspace | UPDATE | crm_tasks.user_id (prostor) ×2; crm_tasks.assignee_id (aktér) ×2 |
-| dashboard_defaults | dashboard_defaults_owner_all | ALL | dashboard_defaults.space_id (prostor) ×2 |
-| deal_assignees | deal_assignees_delete | DELETE | deal_assignees.user_id (prostor) |
-| deal_assignees | deal_assignees_insert | INSERT | deal_assignees.user_id (prostor) |
-| deal_contacts | deal_contacts_delete_permission (restriktivní) | DELETE | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_delete_workspace | DELETE | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_insert_permission (restriktivní) | INSERT | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_insert_workspace | INSERT | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_scope_own_insert (restriktivní) | INSERT | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_scope_own_select (restriktivní) | SELECT | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_scope_own_update (restriktivní) | UPDATE | deal_contacts.user_id (prostor) ×2 |
-| deal_contacts | deal_contacts_select_workspace | SELECT | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_update_permission (restriktivní) | UPDATE | deal_contacts.user_id (prostor) |
-| deal_contacts | deal_contacts_update_workspace | UPDATE | deal_contacts.user_id (prostor) ×2 |
-| deal_events | deal_events_select_workspace | SELECT | deal_events.user_id (prostor) |
-| deals | deals_create_permission (restriktivní) | INSERT | deals.user_id (prostor) |
-| deals | deals_delete_permission (restriktivní) | DELETE | deals.user_id (prostor); deals.assignee_id (aktér) |
-| deals | deals_delete_workspace | DELETE | deals.user_id (prostor) |
-| deals | deals_insert_workspace | INSERT | deals.user_id (prostor) |
-| deals | deals_scope_own_contacts_delete (restriktivní) | DELETE | deals.user_id (prostor) |
-| deals | deals_scope_own_contacts_insert (restriktivní) | INSERT | deals.user_id (prostor) |
-| deals | deals_scope_own_contacts_select (restriktivní) | SELECT | deals.user_id (prostor) |
-| deals | deals_scope_own_contacts_update (restriktivní) | UPDATE | deals.user_id (prostor) |
-| deals | deals_scope_own_contacts_write (restriktivní) | UPDATE | deals.user_id (prostor) |
-| deals | deals_scope_select (restriktivní) | SELECT | deals.user_id (prostor); deals.assignee_id (aktér) |
-| deals | deals_scope_stages_delete (restriktivní) | DELETE | deals.user_id (prostor) |
-| deals | deals_scope_stages_select (restriktivní) | SELECT | deals.user_id (prostor) |
-| deals | deals_scope_stages_update (restriktivní) | UPDATE | deals.user_id (prostor) ×2 |
-| deals | deals_scope_update (restriktivní) | UPDATE | deals.user_id (prostor); deals.assignee_id (aktér) |
-| deals | deals_select_workspace | SELECT | deals.user_id (prostor) |
-| deals | deals_update_workspace | UPDATE | deals.user_id (prostor) ×2 |
-| event_types | event_types_owner_deactivate | UPDATE | event_types.space_id (prostor) ×2 |
-| event_types | event_types_select | SELECT | event_types.user_id (aktér); event_types.space_id (prostor) |
-| finance_plan_cells | finance_plan_cells_delete_workspace | DELETE | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_finance_delete (restriktivní) | DELETE | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_finance_insert (restriktivní) | INSERT | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_finance_update (restriktivní) | UPDATE | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_finance_view (restriktivní) | SELECT | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_insert_workspace | INSERT | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_select_workspace | SELECT | finance_plan_cells.user_id (prostor) |
-| finance_plan_cells | finance_plan_cells_update_workspace | UPDATE | finance_plan_cells.user_id (prostor) ×2 |
-| finance_plan_months | finance_plan_months_delete_workspace | DELETE | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_finance_delete (restriktivní) | DELETE | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_finance_insert (restriktivní) | INSERT | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_finance_update (restriktivní) | UPDATE | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_finance_view (restriktivní) | SELECT | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_insert_workspace | INSERT | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_select_workspace | SELECT | finance_plan_months.user_id (prostor) |
-| finance_plan_months | finance_plan_months_update_workspace | UPDATE | finance_plan_months.user_id (prostor) ×2 |
-| finance_plan_rows | finance_plan_rows_delete_workspace | DELETE | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_finance_delete (restriktivní) | DELETE | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_finance_insert (restriktivní) | INSERT | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_finance_update (restriktivní) | UPDATE | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_finance_view (restriktivní) | SELECT | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_insert_workspace | INSERT | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_select_workspace | SELECT | finance_plan_rows.user_id (prostor) |
-| finance_plan_rows | finance_plan_rows_update_workspace | UPDATE | finance_plan_rows.user_id (prostor) ×2 |
-| invoice_profiles | invoice_profiles_insert_owner | INSERT | invoice_profiles.user_id (prostor) |
-| invoice_profiles | invoice_profiles_select_workspace | SELECT | invoice_profiles.user_id (prostor) |
-| invoice_profiles | invoice_profiles_update_owner | UPDATE | invoice_profiles.user_id (prostor) ×2 |
-| invoices | invoices_delete_permission (restriktivní) | DELETE | invoices.user_id (prostor) |
-| invoices | invoices_delete_workspace | DELETE | invoices.user_id (prostor) |
-| invoices | invoices_insert_permission (restriktivní) | INSERT | invoices.user_id (prostor) |
-| invoices | invoices_insert_workspace | INSERT | invoices.user_id (prostor) |
-| invoices | invoices_select_workspace | SELECT | invoices.user_id (prostor) |
-| invoices | invoices_update_permission (restriktivní) | UPDATE | invoices.user_id (prostor) |
-| invoices | invoices_update_workspace | UPDATE | invoices.user_id (prostor) ×2 |
-| invoices | invoices_view_permission (restriktivní) | SELECT | invoices.user_id (prostor) |
-| jarvis_suggestions | jarvis_suggestions_select_own | SELECT | jarvis_suggestions.user_id (prostor) |
-| jarvis_suggestions | jarvis_suggestions_update_own | UPDATE | jarvis_suggestions.user_id (prostor) ×2 |
-| mcp_space_settings | mcp_space_settings_insert | INSERT | mcp_space_settings.space_id (prostor) |
-| mcp_space_settings | mcp_space_settings_select | SELECT | mcp_space_settings.space_id (prostor) |
-| mcp_space_settings | mcp_space_settings_update | UPDATE | mcp_space_settings.space_id (prostor) ×2 |
-| meeting_surveys | meeting_surveys_delete_workspace | DELETE | meeting_surveys.user_id (prostor) |
-| meeting_surveys | meeting_surveys_insert_workspace | INSERT | meeting_surveys.user_id (prostor) |
-| meeting_surveys | meeting_surveys_select_workspace | SELECT | meeting_surveys.user_id (prostor) |
-| meeting_surveys | meeting_surveys_update_workspace | UPDATE | meeting_surveys.user_id (prostor) ×2 |
-| memberships | memberships_select_own | SELECT | memberships.user_id (aktér); memberships.space_id (prostor) |
-| milestone_shares | milestone_shares_select | SELECT | milestone_shares.space_id (prostor) |
-| milestones | milestones_delete_workspace | DELETE | milestones.user_id (prostor) |
-| milestones | milestones_insert_workspace | INSERT | milestones.user_id (prostor) |
-| milestones | milestones_select_workspace | SELECT | milestones.user_id (prostor); milestones.created_by (aktér) |
-| milestones | milestones_update_workspace | UPDATE | milestones.user_id (prostor) ×2 |
-| note_links | note_links_delete_own | DELETE | note_links.user_id (prostor) |
-| note_links | note_links_insert_own | INSERT | note_links.user_id (prostor); tasks.user_id (prostor); milestones.user_id (prostor); deals.user_id (prostor) |
-| note_links | note_links_select_own | SELECT | note_links.user_id (prostor) |
-| note_mentions | note_mentions_select | SELECT | note_mentions.user_id (prostor) |
-| offer_profiles | offer_profiles_insert_owner | INSERT | offer_profiles.user_id (prostor) |
-| offer_profiles | offer_profiles_select | SELECT | offer_profiles.user_id (prostor) |
-| offer_profiles | offer_profiles_update_owner | UPDATE | offer_profiles.user_id (prostor) ×2 |
-| payments | payments_select_own | SELECT | payments.user_id (prostor) |
-| pipeline_stages | pipeline_stages_delete_workspace | DELETE | pipeline_stages.user_id (prostor) |
-| pipeline_stages | pipeline_stages_insert_workspace | INSERT | pipeline_stages.user_id (prostor) |
-| pipeline_stages | pipeline_stages_select_workspace | SELECT | pipeline_stages.user_id (prostor) |
-| pipeline_stages | pipeline_stages_update_workspace | UPDATE | pipeline_stages.user_id (prostor) ×2 |
-| price_list_items | price_list_items_delete | DELETE | price_list_items.user_id (prostor) |
-| price_list_items | price_list_items_insert | INSERT | price_list_items.user_id (prostor) |
-| price_list_items | price_list_items_select | SELECT | price_list_items.user_id (prostor) |
-| price_list_items | price_list_items_update | UPDATE | price_list_items.user_id (prostor) ×2 |
-| price_lists | price_lists_delete | DELETE | price_lists.user_id (prostor) |
-| price_lists | price_lists_insert | INSERT | price_lists.user_id (prostor) |
-| price_lists | price_lists_select | SELECT | price_lists.user_id (prostor) |
-| price_lists | price_lists_update | UPDATE | price_lists.user_id (prostor) ×2 |
-| profiles | profiles_select_my_workers | SELECT | workers.owner_id (prostor) |
-| prospecting_segments | prospecting_segments_select_workspace | SELECT | prospecting_segments.user_id (prostor); prospecting_segments.actor_id (aktér) |
-| recurring_payments | recurring_payments_delete_workspace | DELETE | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_finance_delete (restriktivní) | DELETE | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_finance_insert (restriktivní) | INSERT | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_finance_update (restriktivní) | UPDATE | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_finance_view (restriktivní) | SELECT | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_insert_workspace | INSERT | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_select_workspace | SELECT | recurring_payments.user_id (prostor) |
-| recurring_payments | recurring_payments_update_workspace | UPDATE | recurring_payments.user_id (prostor) ×2 |
-| reward_drafts | reward_drafts_owner_all | ALL | reward_drafts.owner_id (prostor) ×2 |
-| reward_rules | reward_rules_owner_all | ALL | reward_rules.owner_id (prostor) ×2 |
-| sales_analyses | sales_analyses_delete_own | DELETE | sales_analyses.user_id (prostor) |
-| sales_analyses | sales_analyses_select_own | SELECT | sales_analyses.user_id (prostor) |
-| scheduler_profiles | scheduler_profiles_select | SELECT | scheduler_profiles.user_id (aktér); scheduler_profiles.space_id (prostor) |
-| space_tutorials | space_tutorials_insert | INSERT | space_tutorials.user_id (aktér); space_tutorials.space_id (prostor) |
-| space_tutorials | space_tutorials_update | UPDATE | space_tutorials.user_id (aktér) ×2; space_tutorials.space_id (prostor) |
-| subscriptions | subscriptions_select_own | SELECT | subscriptions.user_id (prostor) |
-| task_attachments | task_attachments_delete | DELETE | task_attachments.space_id (prostor); task_attachments.created_by (aktér) |
-| task_attachments | task_attachments_insert | INSERT | task_attachments.created_by (aktér); task_attachments.space_id (prostor) |
-| task_attachments | task_attachments_select | SELECT | task_attachments.space_id (prostor) |
-| task_comments | task_comments_insert | INSERT | task_comments.author_id (aktér); task_comments.space_id (prostor) |
-| task_comments | task_comments_select | SELECT | task_comments.space_id (prostor) |
-| task_comments | task_comments_update | UPDATE | task_comments.author_id (aktér) ×2; task_comments.space_id (prostor) |
-| task_dependencies | task_dependencies_select | SELECT | task_dependencies.space_id (prostor) |
-| task_links | task_links_delete | DELETE | task_links.space_id (prostor); task_links.created_by (aktér) |
-| task_links | task_links_insert | INSERT | task_links.created_by (aktér); task_links.space_id (prostor) |
-| task_links | task_links_select | SELECT | task_links.space_id (prostor) |
-| tasks | tasks_delete_workspace | DELETE | tasks.user_id (prostor) |
-| tasks | tasks_insert_workspace | INSERT | tasks.user_id (prostor) |
-| tasks | tasks_select_workspace | SELECT | tasks.user_id (prostor) |
-| tasks | tasks_update_workspace | UPDATE | tasks.user_id (prostor) ×2 |
-| transactions | transactions_delete_workspace | DELETE | transactions.user_id (prostor) |
-| transactions | transactions_finance_delete (restriktivní) | DELETE | transactions.user_id (prostor) |
-| transactions | transactions_finance_insert (restriktivní) | INSERT | transactions.user_id (prostor) |
-| transactions | transactions_finance_update (restriktivní) | UPDATE | transactions.user_id (prostor) |
-| transactions | transactions_finance_view (restriktivní) | SELECT | transactions.user_id (prostor) |
-| transactions | transactions_insert_workspace | INSERT | transactions.user_id (prostor) |
-| transactions | transactions_select_workspace | SELECT | transactions.user_id (prostor) |
-| transactions | transactions_update_workspace | UPDATE | transactions.user_id (prostor) ×2 |
-| trash_items | trash_items_select_own | SELECT | trash_items.user_id (aktér); trash_items.space_id (prostor) |
-| user_settings | user_settings_delete_own | DELETE | user_settings.user_id (prostor) |
-| user_settings | user_settings_insert_own | INSERT | user_settings.user_id (prostor) |
-| user_settings | user_settings_select_own | SELECT | user_settings.user_id (prostor) |
-| user_settings | user_settings_update_own | UPDATE | user_settings.user_id (prostor) ×2 |
-| work_sessions | work_sessions_owner_select | SELECT | work_sessions.owner_id (prostor) |
-| worker_dashboard_widgets | worker_dashboard_widgets_owner_all | ALL | worker_dashboard_widgets.owner_id (prostor) ×2 |
-| worker_data_scopes | worker_data_scopes_owner_all | ALL | worker_data_scopes.owner_id (prostor) ×2 |
-| worker_documents | worker_documents_select | SELECT | worker_documents.owner_id (prostor) |
-| worker_earnings | worker_earnings_owner_all | ALL | worker_earnings.owner_id (prostor) ×2 |
-| worker_group_members | worker_group_members_owner_all | ALL | worker_group_members.owner_id (prostor) ×2 |
-| worker_groups | worker_groups_owner_all | ALL | worker_groups.owner_id (prostor) ×2 |
-| worker_invites | worker_invites_owner_all | ALL | worker_invites.owner_id (prostor) ×2 |
-| worker_nav_defaults | worker_nav_defaults_owner_all | ALL | worker_nav_defaults.owner_id (prostor) ×2 |
-| worker_payments | worker_payments_owner_all | ALL | worker_payments.owner_id (prostor) ×2 |
-| worker_permission_grants | worker_permission_grants_owner_all | ALL | worker_permission_grants.owner_id (prostor) ×2 |
-| worker_permissions | worker_permissions_owner_all | ALL | worker_permissions.owner_id (prostor) ×2 |
-| worker_tasks | worker_tasks_owner_all | ALL | worker_tasks.owner_id (prostor) ×2 |
-| workers | workers_owner_all | ALL | workers.owner_id (prostor) ×2 |
-| storage.objects | task_files_delete | DELETE | task-files/<space>/… (prostor); objects.owner (aktér) |
 
 ## Pravidla projít ručně
 
 | Tabulka | Pravidlo | Příkaz | auth.uid() jako |
 |---|---|---|---|
-| storage.objects | attachments_delete_own | DELETE | attachments: first folder (nejasné) |
-| storage.objects | attachments_insert_own | INSERT | attachments: first folder (nejasné) |
-| storage.objects | attachments_select_own | SELECT | attachments: first folder (nejasné) |
 
 ## Pravidla jen s aktérem (nechat)
 
 | Tabulka | Pravidlo | Příkaz | auth.uid() jako |
 |---|---|---|---|
 | account_notifications | account_notifications_select_own | SELECT | account_notifications.user_id (aktér) |
+| attachments | attachments_delete_own | DELETE | attachments.user_id (aktér) |
+| attachments | attachments_select_own | SELECT | attachments.user_id (aktér) |
 | availability_overrides | availability_overrides_delete | DELETE | availability_overrides.user_id (aktér) |
 | availability_overrides | availability_overrides_insert | INSERT | availability_overrides.user_id (aktér) |
+| availability_overrides | availability_overrides_select | SELECT | availability_overrides.user_id (aktér) |
 | availability_overrides | availability_overrides_update | UPDATE | availability_overrides.user_id (aktér) ×2 |
 | availability_rules | availability_rules_delete | DELETE | availability_rules.user_id (aktér) |
 | availability_rules | availability_rules_insert | INSERT | availability_rules.user_id (aktér) |
+| availability_rules | availability_rules_select | SELECT | availability_rules.user_id (aktér) |
 | availability_rules | availability_rules_update | UPDATE | availability_rules.user_id (aktér) ×2 |
+| bookings | bookings_select | SELECT | bookings.host_user_id (aktér) |
 | bug_reports | bug_reports_select_own | SELECT | bug_reports.user_id (aktér) |
+| calendar_connection_calendars | calendar_connection_calendars_select | SELECT | calendar_connection_calendars.user_id (aktér) |
+| calendar_connections | calendar_connections_select | SELECT | calendar_connections.user_id (aktér) |
 | calendar_event_attendees | calendar_event_attendees_select | SELECT | calendar_event_attendees.user_id (aktér) |
+| calendar_events | calendar_events_delete_permission (restriktivní) | DELETE | calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér) |
+| calendar_events | calendar_events_private_delete (restriktivní) | DELETE | coalesce(calendar_events.calendar_owner_id, …) (aktér); calendar_events.actor_id (aktér) |
+| calendar_events | calendar_events_private_select (restriktivní) | SELECT | coalesce(calendar_events.calendar_owner_id, …) (aktér); calendar_events.actor_id (aktér) |
+| calendar_events | calendar_events_private_update (restriktivní) | UPDATE | coalesce(calendar_events.calendar_owner_id, …) (aktér); calendar_events.actor_id (aktér) |
+| calendar_events | calendar_events_scope_select (restriktivní) | SELECT | calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér) |
+| calendar_events | calendar_events_update_permission (restriktivní) | UPDATE | calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér) |
+| calendar_external_links | calendar_external_links_select | SELECT | calendar_external_links.user_id (aktér) |
 | calendar_share_requests | calendar_share_requests_select | SELECT | calendar_share_requests.user_id (aktér); calendar_share_requests.to_user_id (aktér) |
 | calendar_shares | calendar_shares_select | SELECT | calendar_shares.user_id (aktér) |
+| calendar_subscriptions | calendar_subscriptions_delete | DELETE | calendar_subscriptions.user_id (aktér) |
+| calendar_subscriptions | calendar_subscriptions_select | SELECT | calendar_subscriptions.user_id (aktér) |
+| calendar_subscriptions | calendar_subscriptions_update | UPDATE | calendar_subscriptions.user_id (aktér) ×2 |
 | calendar_view_people | calendar_view_people_delete | DELETE | calendar_view_people.user_id (aktér) |
 | calendar_view_people | calendar_view_people_insert | INSERT | calendar_view_people.user_id (aktér) |
 | calendar_view_people | calendar_view_people_select | SELECT | calendar_view_people.user_id (aktér) |
 | calendar_view_people | calendar_view_people_update | UPDATE | calendar_view_people.user_id (aktér) ×2 |
+| contact_activities | contact_activities_deal_author_delete (restriktivní) | DELETE | contact_activities.actor_id (aktér) |
+| contact_activities | contact_activities_deal_author_update (restriktivní) | UPDATE | contact_activities.actor_id (aktér) |
+| crm_tasks | crm_tasks_delete_workspace | DELETE | crm_tasks.assignee_id (aktér) |
+| crm_tasks | crm_tasks_select_workspace | SELECT | crm_tasks.assignee_id (aktér) |
+| crm_tasks | crm_tasks_update_workspace | UPDATE | crm_tasks.assignee_id (aktér) ×2 |
 | custom_themes | custom_themes_own | ALL | custom_themes.user_id (aktér) ×2 |
 | dashboard_layouts | dashboard_layouts_own | ALL | dashboard_layouts.user_id (aktér) ×2 |
 | deal_attachments | deal_attachments_insert | INSERT | deal_attachments.created_by (aktér) |
+| deals | deals_delete_permission (restriktivní) | DELETE | deals.assignee_id (aktér) |
+| deals | deals_scope_select (restriktivní) | SELECT | deals.assignee_id (aktér) |
+| deals | deals_scope_update (restriktivní) | UPDATE | deals.assignee_id (aktér) |
 | event_types | event_types_delete | DELETE | event_types.user_id (aktér) |
 | event_types | event_types_insert | INSERT | event_types.user_id (aktér) |
+| event_types | event_types_select | SELECT | event_types.user_id (aktér) |
 | event_types | event_types_update | UPDATE | event_types.user_id (aktér) ×2 |
 | feature_requests | feature_requests_delete_own | DELETE | feature_requests.user_id (aktér) |
 | feature_requests | feature_requests_insert_own | INSERT | feature_requests.user_id (aktér) |
@@ -312,8 +106,12 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 | jarvis_conversations | jarvis_conversations_update_own | UPDATE | jarvis_conversations.user_id (aktér) ×2 |
 | jarvis_messages | jarvis_messages_delete_own | DELETE | jarvis_messages.user_id (aktér) |
 | jarvis_messages | jarvis_messages_select_own | SELECT | jarvis_messages.user_id (aktér) |
+| jarvis_suggestions | jarvis_suggestions_select_own | SELECT | jarvis_suggestions.user_id (aktér) |
+| jarvis_suggestions | jarvis_suggestions_update_own | UPDATE | jarvis_suggestions.user_id (aktér) ×2 |
 | mcp_calls | mcp_calls_select_own | SELECT | mcp_calls.user_id (aktér) |
 | mcp_grants | mcp_grants_select_own | SELECT | mcp_grants.user_id (aktér) |
+| memberships | memberships_select_own | SELECT | memberships.user_id (aktér) |
+| milestones | milestones_select_workspace | SELECT | milestones.created_by (aktér) |
 | note_dismissals | note_dismissals_delete | DELETE | note_dismissals.user_id (aktér) |
 | note_dismissals | note_dismissals_insert | INSERT | note_dismissals.user_id (aktér); notes.user_id (aktér) |
 | note_dismissals | note_dismissals_select | SELECT | note_dismissals.user_id (aktér) |
@@ -321,6 +119,10 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 | note_folders | note_folders_insert | INSERT | note_folders.user_id (aktér) |
 | note_folders | note_folders_select | SELECT | note_folders.user_id (aktér) |
 | note_folders | note_folders_update | UPDATE | note_folders.user_id (aktér) ×2 |
+| note_links | note_links_delete_own | DELETE | note_links.user_id (aktér) |
+| note_links | note_links_insert_own | INSERT | note_links.user_id (aktér) |
+| note_links | note_links_select_own | SELECT | note_links.user_id (aktér) |
+| note_mentions | note_mentions_select | SELECT | note_mentions.user_id (aktér) |
 | notes | notes_delete | DELETE | notes.user_id (aktér) |
 | notes | notes_insert | INSERT | notes.user_id (aktér) |
 | notes | notes_select | SELECT | notes.user_id (aktér) |
@@ -329,25 +131,42 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 | nps_responses | nps_responses_select_own | SELECT | nps_responses.user_id (aktér) |
 | profiles | profiles_select_own | SELECT | profiles.id (aktér) |
 | profiles | profiles_update_own | UPDATE | profiles.id (aktér) ×2 |
+| prospecting_segments | prospecting_segments_select_workspace | SELECT | prospecting_segments.actor_id (aktér) |
+| sales_analyses | sales_analyses_delete_own | DELETE | sales_analyses.user_id (aktér) |
+| sales_analyses | sales_analyses_select_own | SELECT | sales_analyses.user_id (aktér) |
 | satisfaction_responses | satisfaction_responses_insert_own | INSERT | satisfaction_responses.user_id (aktér) |
 | satisfaction_responses | satisfaction_responses_select_own | SELECT | satisfaction_responses.user_id (aktér) |
 | scheduler_profiles | scheduler_profiles_delete | DELETE | scheduler_profiles.user_id (aktér) |
 | scheduler_profiles | scheduler_profiles_insert | INSERT | scheduler_profiles.user_id (aktér) |
+| scheduler_profiles | scheduler_profiles_select | SELECT | scheduler_profiles.user_id (aktér) |
 | scheduler_profiles | scheduler_profiles_update | UPDATE | scheduler_profiles.user_id (aktér) ×2 |
+| space_tutorials | space_tutorials_insert | INSERT | space_tutorials.user_id (aktér) |
 | space_tutorials | space_tutorials_select | SELECT | space_tutorials.user_id (aktér) |
+| space_tutorials | space_tutorials_update | UPDATE | space_tutorials.user_id (aktér) ×2 |
+| task_attachments | task_attachments_delete | DELETE | task_attachments.created_by (aktér) |
+| task_attachments | task_attachments_insert | INSERT | task_attachments.created_by (aktér) |
+| task_comments | task_comments_insert | INSERT | task_comments.author_id (aktér) |
+| task_comments | task_comments_update | UPDATE | task_comments.author_id (aktér) ×2 |
+| task_links | task_links_delete | DELETE | task_links.created_by (aktér) |
+| task_links | task_links_insert | INSERT | task_links.created_by (aktér) |
 | task_reads | task_reads_own | ALL | task_reads.user_id (aktér) ×2 |
+| trash_items | trash_items_select_own | SELECT | trash_items.user_id (aktér) |
 | unlocks | unlocks_select_own | SELECT | unlocks.user_id (aktér) |
 | unlocks | unlocks_update_own | UPDATE | unlocks.user_id (aktér) ×2 |
 | user_achievements | user_achievements_select_own | SELECT | user_achievements.user_id (aktér) |
 | user_roles | user_roles_select_own | SELECT | user_roles.user_id (aktér) |
 | workers | workers_self_select | SELECT | workers.user_id (aktér) |
 | xp_events | xp_events_select_own | SELECT | xp_events.user_id (aktér) |
+| storage.objects | attachments_delete_own | DELETE | attachments/<person>/… (aktér) |
+| storage.objects | attachments_insert_own | INSERT | attachments/<person>/… (aktér) |
+| storage.objects | attachments_select_own | SELECT | attachments/<person>/… (aktér) |
 | storage.objects | avatars_delete_own | DELETE | avatars/<person>/… (aktér) |
 | storage.objects | avatars_insert_own | INSERT | avatars/<person>/… (aktér) |
 | storage.objects | avatars_select_own | SELECT | avatars/<person>/… (aktér) |
 | storage.objects | avatars_update_own | UPDATE | avatars/<person>/… (aktér) ×2 |
 | storage.objects | bug_screenshots_select_author_or_owner | SELECT | bug-screenshots/<person>/… (aktér); has_role(…) (aktér) |
 | storage.objects | deal_entry_files_delete | DELETE | objects.owner (aktér) |
+| storage.objects | task_files_delete | DELETE | objects.owner (aktér) |
 
 ## Funkce k přepsání (37.3)
 
@@ -356,11 +175,10 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 | `activity_masked(_space uuid, _kind text, _summary jsonb)` | ano | _space (prostor) |
 | `activity_masked_scope(_space uuid, _kind text, _object uuid, _summary jsonb)` | ano | is (not) null (přihlášený); _space (prostor) |
 | `activity_visible_actors(_space uuid)` | ano | is (not) null (přihlášený); _space (prostor); = any (…) (nejasné); other (nejasné) |
-| `award_xp(_reason text, _ref_id text)` | ano | is (not) null (přihlášený); hashtext(… #1) (nejasné); ?.id (nejasné) ×2; game_timezone(_uid) (aktér); ?.user_id (nejasné) ×5; current_workspace_id() (prostor); tasks.user_id (prostor) ×2; tasks.completed_by (aktér); game_grant(_uid) (aktér) ×11; deals.user_id (prostor); other (nejasné) ×4; xp_events.user_id (aktér) ×4; contacts.user_id (prostor); game_streak(_uid) (aktér) ×2; unlocks.user_id (aktér); game_evaluate_achievements(_uid) (aktér) |
-| `calendar_event_people(_event uuid)` | ano | calendar_event_attendees.user_id (aktér); calendar_events.user_id (prostor) ×2; calendar_events.actor_id (aktér) |
+| `award_xp(_reason text, _ref_id text)` | ano | is (not) null (přihlášený); hashtext(… #1) (nejasné); ?.id (nejasné) ×2; game_timezone(_uid) (aktér); ?.user_id (nejasné) ×5; current_workspace_id() (prostor); tasks.user_id (prostor) ×2; tasks.completed_by (aktér); game_grant(_uid) (aktér) ×11; deals.user_id (prostor); other (nejasné) ×2; coalesce(?.actor_id, …) (aktér) ×2; xp_events.user_id (aktér) ×4; contacts.user_id (prostor); game_streak(_uid) (aktér) ×2; unlocks.user_id (aktér); game_evaluate_achievements(_uid) (aktér) |
+| `calendar_event_people(_event uuid)` | ano | calendar_event_attendees.user_id (aktér); coalesce(calendar_events.calendar_owner_id, …) (aktér); calendar_events.actor_id (aktér); calendar_events.user_id (prostor) |
 | `calendar_meeting_create(_space uuid, _title text, _starts timestamp with time zone, _ends timestamp with time zone, _attendees uuid[], _description text)` | ano | is (not) null (přihlášený); _space (prostor); unnest.p (nejasné); hashtext(… #1) (nejasné); calendar_event_attendees.invited_by (aktér) ×2; calendar_events.actor_id (aktér); calendar_events.calendar_owner_id (aktér); account_notifications.actor_id (aktér) |
 | `calendar_my_shares(_space uuid)` | ano | calendar_person_sources(_person) (aktér); is (not) null (přihlášený); _space (prostor); calendar_shares.user_id (aktér) |
-| `calendar_set_private_default(_calendar uuid, _private boolean)` | ano | is (not) null (přihlášený); calendar_connection_calendars.user_id (prostor) |
 | `calendar_share_request_respond(_request uuid, _approve boolean, _level text)` | ano | is (not) null (přihlášený); ?.to_user_id (aktér); ?.user_id (nejasné); calendar_share_upsert(_owner) (prostor); calendar_person_sources(_person) (aktér); account_notifications.actor_id (aktér) ×2; account_notifications.user_id (aktér) ×2 |
 | `calendar_share_set(_space uuid, _target_kind text, _target uuid, _level text, _calendars text[])` | ano | is (not) null (přihlášený); _target (nejasné); calendar_person_sources(_person) (aktér); calendar_share_upsert(_owner) (prostor) |
 | `calendar_shared_event_delete(_event uuid)` | ano | is (not) null (přihlášený); _owner (prostor); _row.actor_id (aktér); calendar_share_levels_of(_viewer) (aktér) |
@@ -405,7 +223,7 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 | `is_space_member(_space uuid)` | ano | is (not) null (přihlášený); _space (prostor); memberships.user_id (aktér) |
 | `is_space_owner(_space uuid)` | ano | _space (prostor) |
 | `is_workspace_member(_owner uuid, _user uuid)` | ano | is (not) null (přihlášený); _owner (prostor) |
-| `jarvis_notes(_query text, _body_chars integer, _space uuid)` | ano | is (not) null (přihlášený); note_roles_of(_user) (aktér); notes.user_id (aktér) ×3; note_dismissals.user_id (aktér); note_links.user_id (prostor); milestones.user_id (prostor); live.user_id (nejasné) |
+| `jarvis_notes(_query text, _body_chars integer, _space uuid)` | ano | is (not) null (přihlášený); note_roles_of(_user) (aktér); notes.user_id (aktér) ×3; note_dismissals.user_id (aktér); note_links.user_id (aktér); milestones.user_id (prostor); live.user_id (nejasné) |
 | `mcp_space_open(_space uuid)` | ano | is (not) null (přihlášený); _space (prostor); workers.user_id (aktér) |
 | `meetings_daily(_from date, _to date, _timezone text, _actor uuid)` | ne | current_workspace_id() (prostor); other (nejasné) |
 | `member_spaces()` | ano | is (not) null (přihlášený); own space in a list (prostor); memberships.user_id (aktér) |
@@ -514,6 +332,7 @@ Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují 
 | `calendar_my_sources()` | ano | calendar_person_sources(_person) (aktér); is (not) null (přihlášený) |
 | `calendar_notification_labels(_ids uuid[])` | ano | calendar_event_attendees.user_id (aktér) ×2; account_notifications.user_id (aktér) |
 | `calendar_requests_waiting(_user uuid)` | ano | _user (aktér) |
+| `calendar_set_private_default(_calendar uuid, _private boolean)` | ano | is (not) null (přihlášený); calendar_connection_calendars.user_id (aktér) |
 | `calendar_share_remove(_share uuid)` | ano | is (not) null (přihlášený); calendar_shares.user_id (aktér) |
 | `calendar_share_requests_list(_space uuid)` | ano | calendar_share_requests.to_user_id (aktér) ×5; calendar_share_requests.user_id (aktér) ×2; is (not) null (přihlášený) |
 | `calendar_shared_events(_space uuid, _from timestamp with time zone, _to timestamp with time zone)` | ano | is (not) null (přihlášený); calendar_event_attendees.user_id (aktér) ×2; calendar_share_levels_of(_viewer) (aktér); best.actor_id (aktér) |

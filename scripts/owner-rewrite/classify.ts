@@ -96,6 +96,20 @@ export const PERSON_TABLES = new Set([
   "chat_email_log",
   "calendar_view_people",
   "custom_themes",
+  // 37.2: keyed by the person although they have no second owner column.
+  // Grady's files, suggestions and sales analyses go with the person, like
+  // the conversations; calendar connections, subscriptions and their event
+  // links are the person's own calendars in whatever space is active; note
+  // links and mentions belong to the note, which is always the person's.
+  "attachments",
+  "jarvis_suggestions",
+  "sales_analyses",
+  "calendar_connections",
+  "calendar_connection_calendars",
+  "calendar_external_links",
+  "calendar_subscriptions",
+  "note_links",
+  "note_mentions",
 ]);
 
 /** Buckets whose first folder is the space, and those whose first folder is the person. */
@@ -107,7 +121,13 @@ export const SPACE_BUCKETS = new Set([
   "worker-documents",
   "deal-entry-files",
 ]);
-export const PERSON_BUCKETS = new Set(["avatars", "bug-screenshots", "bug-attachments"]);
+// attachments: Grady's chat files under <person>/… (37.2).
+export const PERSON_BUCKETS = new Set([
+  "avatars",
+  "bug-screenshots",
+  "bug-attachments",
+  "attachments",
+]);
 
 /** What a column means when it holds auth.uid(). `table` null = unknown. */
 export function columnRole(
@@ -350,6 +370,18 @@ function classifyOne(
     left = left.slice(0, second.index);
     right = right.replace(/^\s*\)/, "");
     start = at - (rawLeft.length - second.index);
+  }
+  // coalesce(calendar_owner_id, actor_id, user_id) = auth.uid(): whose calendar
+  // an event is. The first column decides: a person there = the person.
+  const coalesced =
+    /coalesce\(\s*([\w.]+)\s*,[^()]*\)\s*(?:=|<>)\s*\(*\s*$/i.exec(left) ??
+    /^\s*\)?\s*(?:=|<>)\s*coalesce\(\s*([\w.]+)\s*,/i.exec(right);
+  if (coalesced) {
+    const first = operandRole(coalesced[1]!, text, at, context, aliases);
+    return {
+      role: first.role === "actor" ? "actor" : "review",
+      what: `coalesce(${first.what}, …)`,
+    };
   }
   // The own space in a list of spaces.
   if (

@@ -8,14 +8,25 @@
 // account sees and may write under the old and the new definitions, with
 // every x-gradus-space header the app could send (none, own, foreign,
 // forged). 37.1 only adds owned_spaces() and is_space_owner(), compared with
-// their hand-written equivalents; 37.2 (policies) and 37.3 (functions) extend
-// the comparisons below.
+// their hand-written equivalents; 37.2 rewrites the owner check of the
+// policies (scripts/owner-rewrite-policies.ts) and proves below that every
+// rewritten policy lets the same rows through and that no policy compares
+// the owner with auth.uid() any more; 37.3 (functions) extends it.
 
 import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  columnRole,
+  SPACE_BUCKETS,
+  type SchemaFacts,
+} from "../../../scripts/owner-rewrite/classify";
+import { GENERATED, rewriteExpression } from "../../../scripts/owner-rewrite/policies";
 import {
   applyMigrations,
   dropCheckConstraints,
+  MIGRATIONS_DIR,
   migrationFiles,
   ONE_PER_ACCOUNT,
   openStubbedDb,
@@ -29,6 +40,7 @@ import {
   evaluatePolicy,
   HARNESS_ERRORS,
   installSnapshotFunction,
+  policyKey,
   snapshotFunctions,
   snapshotPolicies,
   type FunctionSnapshot,
@@ -310,17 +322,189 @@ describe("the harness", () => {
   });
 });
 
+/** `schema.table.policy` of every policy the 37.2 migrations drop and create again. */
+function rewrittenPolicies(): string[] {
+  const keys: string[] = [];
+  for (const file of migrationFiles().filter((f) => GENERATED.test(f))) {
+    const sql = readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
+    for (const m of sql.matchAll(/^create policy "([^"]+)" on "([^"]+)"\."([^"]+)"/gm)) {
+      keys.push(`${m[2]}.${m[3]}.${m[1]}`);
+    }
+  }
+  return keys;
+}
+
 describe("policies since the snapshot", () => {
-  it("every changed policy lets the same rows through for every account", async () => {
-    const { differences } = await comparePolicies(
+  let compared: string[] = [];
+  let differences: string[] = [];
+  /** Per policy: did some account pass some row (old definition = new one)? */
+  const passing = new Set<string>();
+
+  beforeAll(async () => {
+    // Every header, not just two: the rewrite touches each policy of a space.
+    ({ compared, differences } = await comparePolicies(
       session,
       policiesBefore,
       policiesAfter,
       personas,
-      POLICY_HEADERS,
-    );
-    expect(differences).toEqual([]);
+      HEADERS,
+    ));
+    for (const key of rewrittenPolicies()) {
+      const policy = policiesAfter.get(key);
+      if (!policy) continue;
+      for (const persona of signedIn) {
+        const { using, check } = await evaluatePolicy(session, policy, persona, undefined);
+        if ([using, check].some((v) => v.startsWith("[") && v !== "[]")) passing.add(key);
+      }
+    }
   }, 300_000);
+
+  it("every changed policy lets the same rows through for every account", () => {
+    expect(differences).toEqual([]);
+  });
+
+  it("37.2: every rewritten policy was compared (same rows seen and written)", () => {
+    const rewritten = rewrittenPolicies();
+    expect(rewritten.length).toBeGreaterThan(200);
+    expect(new Set(rewritten).size).toBe(rewritten.length);
+    expect(rewritten.filter((key) => !compared.includes(key))).toEqual([]);
+    // Same name, kind, command and roles; USING and WITH CHECK where they were.
+    const frame = (p: PolicySnapshot | undefined) =>
+      p && [p.permissive, p.cmd, [...p.roles].sort(), p.qual === null, p.with_check === null];
+    const changed = rewritten.filter(
+      (key) =>
+        JSON.stringify(frame(policiesBefore.get(key))) !==
+        JSON.stringify(frame(policiesAfter.get(key))),
+    );
+    expect(changed).toEqual([]);
+    // Nothing else is gone or new.
+    expect([...policiesAfter.keys()].sort()).toEqual([...policiesBefore.keys()].sort());
+  });
+
+  it("37.2: the comparison is not empty, the seed lets rows through the rewritten policies", () => {
+    // Policies the generic seed of one row per account cannot open for
+    // anyone: they also need a matching row in another table (the task or
+    // deal the row hangs on, a deal the person is on). Their comparison still
+    // proves that nobody gains a row; the rewritten part is the same
+    // mechanical replacement as everywhere else.
+    const known = new Set([
+      "public.deal_assignees.deal_assignees_delete",
+      "public.deal_assignees.deal_assignees_insert",
+      "public.note_links.note_links_insert_own",
+      "public.task_attachments.task_attachments_insert",
+      "public.task_comments.task_comments_insert",
+      "public.task_links.task_links_insert",
+    ]);
+    const silent = rewrittenPolicies().filter((key) => !passing.has(key));
+    expect(silent.filter((key) => !known.has(key))).toEqual([]);
+  });
+});
+
+/**
+ * Policies that still compare a space-like column with auth.uid(), and why:
+ * the column is the person there, not the space (37.2 leaves them alone).
+ */
+const OWNER_CHECK_EXCEPTIONS: Record<string, string> = {
+  "public.attachments": "Grady's chat files belong to the person, like the conversations",
+  "public.jarvis_suggestions": "Grady's proactive suggestions are the person's",
+  "public.sales_analyses": "Grady's sales analysis is saved for the person who ran it",
+  "public.calendar_connections": "the person's own calendar connection, in whatever space",
+  "public.calendar_connection_calendars": "the calendars of the person's own connection",
+  "public.calendar_external_links": "events linked through the person's own connection",
+  "public.calendar_subscriptions": "the person's subscribed calendars, in whatever space",
+  "public.note_links": "the link belongs to the note, notes are always the person's",
+  "public.note_mentions": "the mention belongs to the note, notes are always the person's",
+  "public.calendar_events:COALESCE(calendar_owner_id, actor_id, user_id)":
+    "whose calendar the event is: a person (calendar owner, else author)",
+  "storage.objects:attachments": "Grady's chat files live under the person's folder",
+};
+
+describe("no policy compares the owner with auth.uid() (37.2)", () => {
+  let facts: SchemaFacts;
+  beforeAll(async () => {
+    await asServer();
+    const list = await rows<{ table: string; columns: string[] }>(
+      `select c.relname::text as table, array_agg(a.attname::text) as columns
+       from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+       join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+       where n.nspname = 'public' and c.relkind in ('r', 'v')
+       group by c.relname`,
+    );
+    const columns = new Map(list.map((r) => [r.table, r.columns]));
+    facts = { columns: (t) => columns.get(t), paramName: () => undefined };
+  });
+
+  /** Every comparison with auth.uid() in the policies as they are now. */
+  const comparisons = () =>
+    [...policiesAfter.values()].flatMap((policy) =>
+      [policy.qual, policy.with_check]
+        .filter((e): e is string => !!e && e.includes("auth.uid()"))
+        .flatMap((e) => {
+          const { found, stray } = rewriteExpression(e, policy.tablename, facts);
+          return [
+            ...found.map((c) => ({ policy, comparison: c })),
+            ...(stray ? [{ policy, comparison: null }] : []),
+          ];
+        }),
+    );
+
+  it("the rewrite finds nothing left to rewrite", () => {
+    const left = comparisons()
+      .filter(({ comparison }) => comparison?.role === "space")
+      .map(({ policy, comparison }) => `${policyKey(policy)}: ${comparison!.operand}`);
+    expect(left).toEqual([]);
+  });
+
+  it("a space-like column next to auth.uid() is only in the listed exceptions", () => {
+    // Independent of the person tables of classify.ts: owner_id, space_id,
+    // workspace_id, user_id of a table without a second owner column, the
+    // first folder of a storage path, a coalesce ending in one of those.
+    const spaceLike = (table: string, column: string) =>
+      ["owner_id", "space_id", "workspace_id"].includes(column)
+        ? !(table === "contacts" && column === "owner_id")
+        : column === "user_id" &&
+          !["owner_id", "space_id"].some((c) => facts.columns(table)?.includes(c));
+    const found = new Map<string, string>();
+    for (const { policy, comparison } of comparisons()) {
+      if (!comparison) continue;
+      const where = `${policy.schemaname}.${policy.tablename}`;
+      let key: string | null = null;
+      if (comparison.column === "<first folder>") {
+        // Avatars and bug reports: the first folder is the person (37.1).
+        if (["avatars", "bug-screenshots", "bug-attachments"].includes(comparison.table ?? "")) {
+          continue;
+        }
+        key = `${where}:${comparison.table}`;
+      } else if (comparison.column.startsWith("COALESCE")) {
+        if (/, user_id\)$/.test(comparison.column)) key = `${where}:${comparison.column}`;
+      } else if (comparison.table && spaceLike(comparison.table, comparison.column)) {
+        // The person tables of 37.1 (roles, XP, feedback…) say so in classify.ts.
+        if (columnRole(comparison.table, comparison.column, facts).role === "actor") {
+          const listed = `public.${comparison.table}`;
+          key = listed in OWNER_CHECK_EXCEPTIONS ? listed : null;
+          if (!key) continue;
+        } else key = `public.${comparison.table}`;
+      }
+      if (key) found.set(key, `${policyKey(policy)}: ${comparison.operand}`);
+    }
+    const unexplained = [...found]
+      .filter(([key]) => !(key in OWNER_CHECK_EXCEPTIONS))
+      .map(([key, where]) => `${key} (${where})`);
+    expect(unexplained).toEqual([]);
+    // Every exception is still needed.
+    expect(Object.keys(OWNER_CHECK_EXCEPTIONS).filter((key) => !found.has(key))).toEqual([]);
+    // The space buckets go through owned_spaces() like the tables.
+    expect([...found.keys()].filter((k) => SPACE_BUCKETS.has(k.split(":")[1] ?? ""))).toEqual([]);
+  });
+
+  it("auth.uid() outside a comparison only where it is the person", () => {
+    const stray = comparisons()
+      .filter(({ comparison }) => comparison === null)
+      .map(({ policy }) => policyKey(policy));
+    // has_role(auth.uid(), …): the owner of the application reads every screenshot.
+    expect([...new Set(stray)]).toEqual(["storage.objects.bug_screenshots_select_author_or_owner"]);
+  });
 });
 
 describe("owned_spaces() and is_space_owner()", () => {

@@ -113,7 +113,8 @@ describe("classifyPolicy", () => {
       )[0]!.role;
     expect(path("avatars")).toBe("actor");
     expect(path("task-files")).toBe("space");
-    expect(path("attachments")).toBe("review");
+    expect(path("attachments")).toBe("actor");
+    expect(path("no-such-bucket")).toBe("review");
     const split = classifyPolicy(
       {
         tablename: "objects",
