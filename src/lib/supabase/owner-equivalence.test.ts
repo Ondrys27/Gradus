@@ -833,12 +833,19 @@ describe("functions since the snapshot (37.3)", () => {
     }
     expect(problems).toEqual([]);
     expect(FUNCTION_PROBES.map((p) => p.name).sort()).toEqual([...rewritten].sort());
-    // Nothing else changed since the snapshot (37.1 only added the helpers).
+    // Nothing else changed since the snapshot (37.1 only added the helpers;
+    // 37.4 gave three name functions a @username fallback, nothing about owners).
     const changed = [...functionsAfter.values()]
       .filter((f) => functionsBefore.get(f.signature)?.definition !== f.definition)
       .map((f) => f.signature.split("(")[0]!)
       .filter((name) => !rewritten.includes(name));
-    expect(changed.sort()).toEqual(["is_space_owner", "owned_spaces"]);
+    expect(changed.sort()).toEqual([
+      "chat_member_names",
+      "is_space_owner",
+      "my_worker_invites",
+      "owned_spaces",
+      "space_person_name",
+    ]);
   });
 
   it("finds a function that lets the wrong account through", async () => {

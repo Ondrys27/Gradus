@@ -6734,6 +6734,7 @@
         "extraNoPrice": "beyond the plan",
         "declined": "declined the invite",
         "waiting": "waiting for an answer",
+        "waitingUntil": "waiting for an answer, valid until {date}",
         "replaced": "replaced by a newer one",
         "extraBeforeSales": "extra {price} once payments start",
         "extraBeforeSalesHint": "Payments run in test mode only for now, so you pay nothing for this worker yet.",

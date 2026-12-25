@@ -92,7 +92,11 @@ Navrhuji rozdělit B do samostatných promptů podle kroků 1–6 výše. Kroky 
 - **Firmy bez názvu.** Po přepnutí do vlastní firmy bez názvu (ani v profilu, ani v údajích na faktury) se nabídne pojmenování „Jak se tvoje firma jmenuje?“. Totéž je v přepínači jako „Pojmenovat firmu“. Název se uloží do `profiles.company_name`, stejného pole jako v Nastavení → Účet. Nabídka se neukáže před dokončeným onboardingem. Událost `settings_changed` se `setting = company_name` a `value` offer | menu (bez názvu).
 - **Bez migrace.** Pozice pracovníka čte `loadAccount` souběžně s ostatním z vlastních řádků `workers` (RLS).
 
-## Body 4 a 5 (nezačaté)
+## Bod 4 (37.4, hotovo)
+
+- **Pořadí jména** `personName` / `personOnly` v `src/lib/person-name.ts`: zobrazované jméno, jinak @uživatelské jméno, jinak název firmy, až pak „Někdo“. `my_worker_invites()` (`owner_name`), `space_person_name()` a `chat_member_names()` mají totéž (migrace `20270114090000`), takže štítky oznámení, e-maily o úkolech a zprávách i pozvánka jméno znají. Majitel vidí u čekající pozvánky „platí do“ (`SeatChip`). Zbývá: jména z `calendar_share_*` a `chat_people()` mají vlastní výrazy v DB.
+
+## Bod 5 (nezačatý)
 
 - **„Někdo“.** Zástupné jméno je v překladech zhruba na 18 místech (`invites.someone`, `inbox.someone`, „Někdo z firmy“, „Někdo tě zmínil“ a další). Část míst jméno zná, jen ho nečte: například `my_worker_invites()` vrací jen `display_name` majitele, a když ho majitel nevyplnil, ukáže se „Někdo“, i když uživatelské jméno (34.4) má každý účet. Oprava je nezávislá na víc firmách a jde udělat samostatně.
 - **Konektor.** `switch_space` existuje a bez `spaceId` vypíše firmy (ověřeno v `src/features/mcp/tools.ts`). `list_spaces` by byl jen jeho alias. `create_space` čeká na krok 4. Grady nástroje pro firmy nemá.
