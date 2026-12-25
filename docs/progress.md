@@ -216,7 +216,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 37.1 | architect | 2026-12-24 Pomocníci owned_spaces() a is_space_owner() (dnes jen vlastní účet), test ekvivalence pravidel a funkcí v PGlite pro matici účtů a hlaviček prostoru a seznam pravidel a funkcí k přepsání v docs/vic-firem-seznam.md.
 - [x] 37.2 | architect | 2026-12-25 Kontrola majitele ve všech 216 pravidlech RLS (68 tabulek) jde přes owned_spaces() místo auth.uid(), osobní tabulky zůstaly na auth.uid() a test ekvivalence to hlídá pro celou matici účtů a prostorů.
 - [x] 37.3 | architect | 2026-12-25 Kontrola majitele v 85 funkcích DB jde přes is_space_owner() / owned_spaces() se stejnými podpisy a právy (11 funkcí, kde „majitel“ je člověk, zůstalo na auth.uid()), test ekvivalence porovná každou funkci s původní definicí pro celou matici účtů a prostorů.
-- [ ] 37.4 | builder |
+- [x] 37.4 | builder | 2026-12-25 Místo „Někdo“ se všude ukazuje zobrazované jméno, jinak @uživatelské jméno, jinak název firmy; pozvánka (i e-mail) jmenuje firmu a toho, kdo zve, a majitel u čekající pozvánky vidí, do kdy platí.
 - [ ] 37.5 | builder |
 - [ ] K37 | reviewer |
 - [ ] STOP | Konec fáze 37. Přečti v docs/vic-firem.md rozhodnutí pro krok 4 a odpověz: platí každá firma svůj tarif, nebo jede pod tarifem člověka (kolik firem na který tarif)? Zkušebka pro novou firmu ne (doporučeno)? Strop AI na člověka napříč firmami (doporučeno)? XP, odznaky, poznámky a Grady zůstávají člověku (doporučeno)? Vyzkoušej animace (start, přechody, obchod) na počítači i telefonu a pozvánku se jménem. Co nesedí, napiš Claude Code rovnou, pak /pokracuj.
