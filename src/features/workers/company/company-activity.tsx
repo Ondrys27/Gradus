@@ -43,6 +43,7 @@ import {
 } from "./activity";
 import { useActivityDaily, useActivityFeed } from "./activity-queries";
 import type { CompanyGroup, CompanyPerson } from "./tree";
+import { personOnly } from "@/lib/person-name";
 
 const ALL = "all";
 
@@ -182,12 +183,12 @@ function useNames(people: CompanyPerson[] | undefined): Names {
     }
     if (workspace.role === "owner") {
       map.set(user.id, {
-        name: profile.display_name ?? t("ownerRole"),
+        name: personOnly({ displayName: profile.display_name, username: profile.username }) ?? t("ownerRole"),
         avatarUrl: profile.avatar_url,
       });
     }
     return map;
-  }, [members.data, people, workspace.role, user.id, profile.display_name, profile.avatar_url, t]);
+  }, [members.data, people, workspace.role, user.id, profile.display_name, profile.username, profile.avatar_url, t]);
 }
 
 function Filters({

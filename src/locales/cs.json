@@ -6734,6 +6734,7 @@
         "extraNoPrice": "nad rámec tarifu",
         "declined": "pozvánka odmítnuta",
         "waiting": "čeká na přijetí",
+        "waitingUntil": "čeká na přijetí, platí do {date}",
         "replaced": "nahrazena novější",
         "extraBeforeSales": "navíc {price} po spuštění plateb",
         "extraBeforeSalesHint": "Platby zatím běží jen v testovacím režimu, za pracovníka teď nic neplatíš.",

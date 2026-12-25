@@ -1,5 +1,6 @@
 "use client";
 
+import { inviterName } from "@/lib/person-name";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RuleDefinition } from "@/features/workers/rewards/definition";
 import { parseRule } from "@/features/workers/rewards/rules";
@@ -41,6 +42,8 @@ import { useSession } from "./queries";
 const NOTIFICATIONS_LIMIT = 20;
 /** The bell checks again this often while the app is open (and on focus). */
 const INBOX_REFRESH_MS = 60_000;
+
+export { inviterName };
 
 export type PendingInvite = {
   id: string;
@@ -495,16 +498,6 @@ export function useInbox() {
       };
     },
   });
-}
-
-/** "Novák s.r.o. · Václav Novák", or whichever of the two is known; null for neither. */
-export function inviterName(
-  invite: Pick<PendingInvite, "companyName" | "ownerName">,
-): string | null {
-  const parts = [invite.companyName, invite.ownerName].filter((part): part is string =>
-    Boolean(part),
-  );
-  return [...new Set(parts)].join(" · ") || null;
 }
 
 /** How many things the bell counts: open invites and unread notifications. */

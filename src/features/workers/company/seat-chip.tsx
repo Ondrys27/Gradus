@@ -13,6 +13,7 @@ import { money } from "@/features/subscription/plan-price";
 import { useWorkerBilling } from "@/features/subscription/queries";
 import { BASE_CURRENCY } from "@/lib/currency";
 import { createClient } from "@/lib/supabase/client";
+import { formatDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import type { WorkerStatus } from "../types";
 
@@ -23,6 +24,8 @@ type SeatInfo = {
   pendingAccount: boolean;
   /** Invited, but the invite can no longer be accepted: no seat until a new one. */
   expired: boolean;
+  /** When the open invite stops being valid (37.4), for the owner's "until" line. */
+  expiresAt: string | null;
 };
 
 /** Most records an owner's replaced invites are read for. */
@@ -48,6 +51,31 @@ function useReplacedWorkers(enabled: boolean) {
   });
 }
 
+/** The owner's open invites: when each stops being valid (37.4). */
+function useOpenInviteExpiry(enabled: boolean) {
+  const { user } = useSession();
+  return useQuery({
+    queryKey: ["workers", user.id, "open-invite-expiry"],
+    enabled,
+    queryFn: async (): Promise<Map<string, string>> => {
+      const { data, error } = await createClient()
+        .from("worker_invites")
+        .select("worker_id, expires_at")
+        .eq("owner_id", user.id)
+        .is("accepted_at", null)
+        .is("declined_at", null)
+        .is("replaced_at", null)
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: false })
+        .limit(REPLACED_LIMIT);
+      if (error) throw error;
+      const out = new Map<string, string>();
+      for (const row of data) if (!out.has(row.worker_id)) out.set(row.worker_id, row.expires_at);
+      return out;
+    },
+  });
+}
+
 /**
  * Who pays for each of the owner's workers (step 22.5), from the same rows as
  * Settings → Subscription: one query for the whole company. Only the owner
@@ -60,6 +88,7 @@ export function useCompanySeats(): { seats: ReadonlyMap<string, SeatInfo>; price
   const isOwner = !worker && spaceId === user.id;
   const query = useWorkerBilling(isOwner);
   const replacedQuery = useReplacedWorkers(isOwner);
+  const expiryQuery = useOpenInviteExpiry(isOwner);
   const rates = useExchangeRates();
   return useMemo(() => {
     const out = new Map<string, SeatInfo>();
@@ -77,6 +106,7 @@ export function useCompanySeats(): { seats: ReadonlyMap<string, SeatInfo>; price
         replaced: row.status === "inactive" && Boolean(replacedQuery.data?.has(row.workerId)),
         pendingAccount: row.pendingAccount,
         expired: row.status === "invited" && !row.openInvite,
+        expiresAt: row.status === "invited" ? (expiryQuery.data?.get(row.workerId) ?? null) : null,
       });
     }
     // The user's currency (manual or at the day's rate), else EUR.
@@ -87,7 +117,7 @@ export function useCompanySeats(): { seats: ReadonlyMap<string, SeatInfo>; price
         : money(terms.perWorker.EUR, BASE_CURRENCY, format)
       : null;
     return { seats: out, price };
-  }, [query.data, replacedQuery.data, settings.currency, format, rates]);
+  }, [query.data, replacedQuery.data, expiryQuery.data, settings.currency, format, rates]);
 }
 
 /**
@@ -106,6 +136,7 @@ export function SeatChip({
 }) {
   const t = useTranslations("workers.company.seat");
   const { workerBilling } = useSession();
+  const format = useFormatSettings();
   const info = seats.seats.get(workerId);
   if (!info) return null;
   if (info.declined) {
@@ -132,9 +163,11 @@ export function SeatChip({
   if (status === "inactive" || !info.seat) return null;
   return (
     <>
-      {info.pendingAccount && (
+      {(info.pendingAccount || info.expiresAt) && (
         <StatusPill tone="violet" data-testid="invite-waiting">
-          {t("waiting")}
+          {info.expiresAt
+            ? t("waitingUntil", { date: formatDate(new Date(info.expiresAt), format) })
+            : t("waiting")}
         </StatusPill>
       )}
       {/* WORKER_BILLING_VISIBLE (28.1): who pays for the seat only once it is on. */}
