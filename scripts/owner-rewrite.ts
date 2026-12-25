@@ -3,7 +3,9 @@
  * auth.uid() (37.1, path B of docs/vic-firem.md) into docs/vic-firem-seznam.md,
  * so 37.2 (policies) and 37.3 (functions) know what to rewrite. Every
  * migration runs in PGlite; the classification rules (space vs. actor) are in
- * scripts/owner-rewrite/classify.ts.
+ * scripts/owner-rewrite/classify.ts. The functions are classified as they
+ * were before the 37.3 migrations (*_owner_functions_*.sql), with what 37.3
+ * did to each from scripts/owner-rewrite/functions.ts.
  *
  *   bun scripts/owner-rewrite.ts
  */
@@ -22,12 +24,16 @@ import {
   type Occurrence,
   type SchemaFacts,
 } from "./owner-rewrite/classify";
+import { FUNCTION_NOTES } from "./owner-rewrite/functions";
 
 const OUT = path.join(process.cwd(), "docs/vic-firem-seznam.md");
 
 const db = await openStubbedDb();
 const files = migrationFiles();
-await applyMigrations(db, files);
+// Classified as before the function rewrite of 37.3, so the list keeps every function it went through.
+const functionsCut = files.findIndex((f) => /_owner_functions_\d+\.sql$/.test(f));
+const beforeFunctions = functionsCut < 0 ? files : files.slice(0, functionsCut);
+await applyMigrations(db, beforeFunctions);
 const { rows } = pgSession(() => db);
 
 const columnRows = await rows<{ table: string; columns: string[] }>(
@@ -89,6 +95,46 @@ const functions = await rows<Fn>(
    order by 1`,
 );
 
+const definitionsBefore = new Map(
+  (
+    await rows<{ signature: string; source: string }>(
+      `select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as signature,
+              p.prosrc as source
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'`,
+    )
+  ).map((r) => [r.signature, r.source]),
+);
+await applyMigrations(db, files.slice(beforeFunctions.length));
+const changedIn373 = new Set(
+  (
+    await rows<{ signature: string; source: string }>(
+      `select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as signature,
+              p.prosrc as source
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'`,
+    )
+  )
+    .filter(
+      (r) => definitionsBefore.has(r.signature) && definitionsBefore.get(r.signature) !== r.source,
+    )
+    .map((r) => r.signature),
+);
+
+/** What 37.3 did with the function (scripts/owner-rewrite/functions.ts). */
+const note373 = (f: { name: string; signature: string }) => {
+  const known = FUNCTION_NOTES[f.name];
+  if (changedIn373.has(f.signature)) return known && !known.kept ? known.note : "přepsáno";
+  return known?.note ?? "aktér, beze změny";
+};
+// A note that describes a rewrite must belong to a rewritten function, and back.
+const UNCHANGED_NOTES = ["current_workspace_id", "owned_spaces", "is_space_owner"];
+for (const [name, known] of Object.entries(FUNCTION_NOTES)) {
+  const changed = [...changedIn373].some((sig) => sig.startsWith(`${name}(`));
+  const unchanged =
+    known.kept || known.note.includes("beze změny") || UNCHANGED_NOTES.includes(name);
+  if (changed === unchanged)
+    throw new Error(`functions.ts: ${name} says ${unchanged ? "unchanged" : "rewritten"}`);
+}
+
 const LABEL: Record<Occurrence["role"], string> = {
   space: "prostor",
   actor: "aktér",
@@ -135,11 +181,11 @@ function policyTable(list: typeof policyRows): string[] {
   return out;
 }
 function functionTable(list: typeof functionRows): string[] {
-  const out = ["| Funkce | Definer | auth.uid() jako |", "|---|---|---|"];
+  const out = ["| Funkce | Definer | auth.uid() jako (před 37.3) | 37.3 |", "|---|---|---|---|"];
   for (const f of list) {
     const trigger = f.triggerTables.length ? ` · trigger na ${f.triggerTables.join(", ")}` : "";
     out.push(
-      `| \`${f.signature}\`${trigger} | ${f.definer ? "ano" : "ne"} | ${describe(f.occurrences)} |`,
+      `| \`${f.signature}\`${trigger} | ${f.definer ? "ano" : "ne"} | ${describe(f.occurrences)} | ${note373(f).replace(/\|/g, "\\|")} |`,
     );
   }
   return out;
@@ -170,7 +216,14 @@ const lines = [
   "- **nejasné**: okolí nic neříká, rozhodne člověk při přepisu.",
   "",
   "`current_workspace_id()` samo `auth.uid()` neporovnává (jen přes `default_space_id()`",
-  "a `is_space_member()`), přepisuje se spolu s nimi v 37.3.",
+  "a `is_space_member()`), proto zůstalo beze změny.",
+  "",
+  "Funkce přepsala 37.3 (migrace `*_owner_functions_*.sql`, ruční úpravy po funkcích):",
+  "porovnání majitele jde přes `is_space_owner(x)`, seznamy vlastních prostorů přes",
+  "`owned_spaces()`, funkce, které pracují ve vlastní aktivní firmě, zapisují do ní.",
+  "Sloupec 37.3 říká u každé funkce, co se změnilo, nebo proč zůstala; zařazení vlevo",
+  "je stav před 37.3. Každou přepsanou funkci porovnává `owner-equivalence.test.ts` se",
+  "starou definicí na matici účtů a hlaviček (volání v `owner-function-probes.ts`).",
   "",
   "Zařazení je strojové. Pravidla a funkce se smíšeným výskytem přepisují jen část",
   "„prostor“; výsledek vždy hlídá `src/lib/supabase/owner-equivalence.test.ts`.",
@@ -181,6 +234,8 @@ const lines = [
   `  ${count(policyRows, "rewrite")} přepsat, ${count(policyRows, "review")} projít ručně, ${count(policyRows, "keep")} nechat (jen aktér).`,
   `- Funkce s \`auth.uid()\`: ${functions.length}: ${count(functionRows, "rewrite")} přepsat,`,
   `  ${count(functionRows, "review")} projít ručně, ${count(functionRows, "keep")} nechat (jen aktér nebo přihlášený).`,
+  `- 37.3 přepsala ${changedIn373.size} funkcí (migrace \`*_owner_functions_*.sql\`), u ostatních je ve sloupci`,
+  "  37.3 důvod; co se nezměnilo a nemá poznámku, je aktér nebo přihlášený.",
   "",
   "## Pravidla k přepsání (37.2)",
   "",

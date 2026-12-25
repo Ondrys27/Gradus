@@ -257,3 +257,144 @@ export async function compareExpressions(
   }
   return differences;
 }
+
+/** The part of pg_get_functiondef before the body: name, arguments, result, language, volatility, security, settings. */
+export const functionHeader = (definition: string) =>
+  definition.slice(0, definition.indexOf("AS $function$")).trim();
+
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+
+/** Every uuid the seed made (ids of all public tables and accounts): anything else in an answer is new. */
+export async function knownIds(session: PgSession): Promise<Set<string>> {
+  await session.asServer();
+  const tables = await session.rows<{ table: string }>(
+    `select c.relname::text as table from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace
+     join pg_attribute a on a.attrelid = c.oid and a.attname = 'id' and a.atttypid = 'uuid'::regtype
+     where n.nspname = 'public' and c.relkind = 'r'`,
+  );
+  const ids = new Set<string>();
+  for (const { table } of tables) {
+    for (const { id } of await session.rows<{ id: string }>(
+      `select id::text from public."${table}"`,
+    )) {
+      ids.add(id);
+    }
+  }
+  for (const { id } of await session.rows<{ id: string }>(`select id::text from auth.users`))
+    ids.add(id);
+  return ids;
+}
+
+export type FunctionCall = { sql: string; params?: unknown[]; after?: string };
+
+/**
+ * How a persona calls a function: as its API role (anon / authenticated),
+ * only with its session claims while the role stays the owner (a function
+ * the API roles may not execute runs only inside other security definer
+ * functions), or not at all.
+ */
+export type CallMode = "role" | "claims" | "skip";
+
+/** Answers and the errors among them (each error costs PGlite stack, see compareFunction). */
+export type Answer = { value: string; error: boolean };
+
+/**
+ * What a call answers for the persona and header, inside a savepoint that is
+ * rolled back: the rows (or the error code and message) and what `after`
+ * reads as the server once the call went through. Ids the seed did not make
+ * become "<new>", so two runs that each insert a row compare equal.
+ */
+async function answer(
+  db: PGlite,
+  session: PgSession,
+  persona: Persona,
+  header: string | undefined,
+  mode: CallMode,
+  probe: FunctionCall,
+  known: Set<string>,
+): Promise<Answer> {
+  await db.exec(`savepoint eq_probe`);
+  let value: string;
+  let error = false;
+  try {
+    if (mode === "role") {
+      await signIn(session, persona, header);
+    } else {
+      await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [persona.uid ?? ""]);
+      await db.query(`select set_config('request.headers', $1, false)`, [
+        JSON.stringify(header === undefined ? {} : { "x-gradus-space": header }),
+      ]);
+    }
+    try {
+      const { rows } = await db.query(probe.sql, (probe.params ?? []) as never);
+      value = JSON.stringify(rows);
+      if (probe.after) {
+        await session.asServer();
+        value += ` after ${JSON.stringify((await db.query(probe.after)).rows)}`;
+      }
+    } catch (e) {
+      const { code, message } = e as { code?: string; message?: string };
+      value = `error:${code ?? "unknown"}:${message ?? ""}`;
+      error = true;
+    }
+  } finally {
+    await db.exec(`rollback to savepoint eq_probe; release savepoint eq_probe`);
+  }
+  return { value: value.replace(UUID, (id) => (known.has(id) ? id : "<new>")), error };
+}
+
+/**
+ * Runs the calls for every persona and header with the current definition of
+ * a function and, in the same transaction (same now()), with its definition
+ * from the snapshot; everything is rolled back. Returns the differences,
+ * every answer of the current definition (to see that the calls tell the
+ * accounts apart) and how many calls failed: PGlite loses a little stack on
+ * every error, about 3 000 of them end the instance, so the caller opens a
+ * fresh one in time.
+ */
+export async function compareFunction(
+  db: PGlite,
+  session: PgSession,
+  old: FunctionSnapshot,
+  calls: (persona: Persona) => FunctionCall[],
+  personas: Persona[],
+  headers: HeaderCase[],
+  mode: (persona: Persona) => CallMode,
+  known: Set<string>,
+): Promise<{ differences: string[]; answers: string[]; errors: number }> {
+  await session.asServer();
+  let errors = 0;
+  const runAll = async () => {
+    const out: Array<{ key: string; value: string }> = [];
+    for (const persona of personas) {
+      const how = mode(persona);
+      if (how === "skip") continue;
+      for (const header of headers) {
+        for (const [i, probe] of calls(persona).entries()) {
+          const a = await answer(db, session, persona, header.value(persona), how, probe, known);
+          if (a.error) errors += 1;
+          out.push({ key: `${persona.name}/${header.name} #${i}`, value: a.value });
+        }
+      }
+    }
+    return out;
+  };
+  await db.exec(`begin`);
+  try {
+    const now = await runAll();
+    await db.exec(old.definition);
+    const was = await runAll();
+    const differences = now
+      .map((n, i) => ({ n, w: was[i]! }))
+      .filter(({ n, w }) => n.value !== w.value)
+      .map(
+        ({ n, w }) =>
+          `${old.signature} ${n.key}: ${w.value.slice(0, 300)} → ${n.value.slice(0, 300)}`,
+      );
+    return { differences, answers: now.map((n) => n.value), errors };
+  } finally {
+    await db.exec(`rollback`);
+    await session.asServer();
+  }
+}
