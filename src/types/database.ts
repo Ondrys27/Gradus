@@ -12054,6 +12054,15 @@ export type Database = {
         Args: { _parent_id: string; _position: number; _task_id: string }
         Returns: undefined
       }
+      my_archived_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          archived_at: string
+          company_name: string
+          restorable: boolean
+          space_id: string
+        }[]
+      }
       my_spaces: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -12063,15 +12072,6 @@ export type Database = {
           role: string
           space_id: string
           worker_id: string
-        }[]
-      }
-      my_archived_spaces: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          archived_at: string
-          company_name: string
-          restorable: boolean
-          space_id: string
         }[]
       }
       my_worker_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
@@ -12490,8 +12490,8 @@ export type Database = {
         }
         Returns: Json
       }
-      owned_spaces_cap: { Args: Record<PropertyKey, never>; Returns: number }
       owned_spaces: { Args: Record<PropertyKey, never>; Returns: string[] }
+      owned_spaces_cap: { Args: Record<PropertyKey, never>; Returns: number }
       pause_prospecting: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -12531,6 +12531,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      payer_spaces: { Args: { _payer: string }; Returns: string[] }
       permission_action_valid: {
         Args: { _action: string; _section: string }
         Returns: boolean
@@ -12580,7 +12581,6 @@ export type Database = {
       }
       plan_catalog_money_ok: { Args: { _value: Json }; Returns: boolean }
       plan_catalog_number: { Args: { _value: Json }; Returns: number }
-      payer_spaces: { Args: { _payer: string }; Returns: string[] }
       plan_catalog_plan_ok: { Args: { _p: Json }; Returns: boolean }
       plan_catalog_same_currencies: {
         Args: { _a: Json; _b: Json }
