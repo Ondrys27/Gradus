@@ -220,7 +220,7 @@ Formát: `- [ ] ID | agent | požadavek`
 - [x] 37.5 | builder | 2026-12-25 Animace jedou jen přes průhlednost a posun (kratší skládání, start s prolnutím desky místo kruhu, bez View Transitions a nadpisu po slovech), větev motion-smooth sloučená s main.
 - [x] K37 | reviewer | 2026-12-25 Kontrola fáze 37 bez skutečných chyb: test ekvivalence pokrývá 215 pravidel a 85 funkcí, owned_spaces() je zabezpečená, jména neprozradí nic navíc, animace jen přes průhlednost a posun; lint, test, build a e2e prošly.
 - [x] STOP | Konec fáze 37. Přečti v docs/vic-firem.md rozhodnutí pro krok 4 a odpověz: platí každá firma svůj tarif, nebo jede pod tarifem člověka (kolik firem na který tarif)? Zkušebka pro novou firmu ne (doporučeno)? Strop AI na člověka napříč firmami (doporučeno)? XP, odznaky, poznámky a Grady zůstávají člověku (doporučeno)? Vyzkoušej animace (start, přechody, obchod) na počítači i telefonu a pozvánku se jménem. Co nesedí, napiš Claude Code rovnou, pak /pokracuj. · 2027-01-01 Ondřej rozhodl: další firma zatím zdarma pod tarifem člověka (viz 38.1).
-- [ ] 38.0 | designer |
+- [x] 38.0 | designer | 2027-01-01 Materiály týdne 53 v marketing/2026-53/ (mimo git): tři videa 9:16 (Nový rok, nová firma 28 s; Rozjezd firmy jako hra 25 s; Zakázky nemusíš nosit v hlavě 25 s), tři titulní obrázky, karusel 10 (5 snímků) a story s anketou; zdroje v zdroj/ (seed-t53, rec-v3/4/5, slides.html, kopie Remotion). Tvrzení ověřena v kódu: „stojí přes 20 dní“ → 14 dní (web to má špatně), odměna milníku „připomene, až ho dokončíš“, úroveň 7 téma / 10 Správa firmy. Návrh ke schválení (Václav neodškrtl), nic nezveřejněno; souhrn a text komentáře v PREHLED.md.
 - [ ] 38.1 | architect |
 - [ ] 38.2 | designer |
 - [ ] 38.3 | builder |
