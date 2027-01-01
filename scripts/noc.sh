@@ -125,39 +125,14 @@ $(tail -c 8000 "$SUMMARIES" 2>/dev/null | sed '1{/^===/!d;}')"
     "$kontext" >>"$LOG" 2>&1 || log "Volání se nepovedlo (log v ~/.claude/eleven/log.txt)."
 }
 
-# Hlídač paměti. Dev server (next dev s Turbopackem) za hodinu e2e narostl
-# 22. 12. na 14,5 GB z 16 GB a Mac zamrzl. Když některý proces běhu přeroste
-# MEM_MAX_PROC_GB nebo volná paměť klesne pod MEM_MIN_FREE %, hlídač ukončí
-# celý běh i s jeho potomky (dev server, Playwright, prohlížeče). Položka se
-# pak pustí znovu s čerstvým dev serverem; podruhé se noc zastaví a zavolá.
-# Zabíjí jen procesy, které běh sám spustil.
-MEM_MAX_PROC_GB=9
-MEM_MIN_FREE=8
+# Hlídač paměti (scripts/noc-pamet.py). Dev server (next dev s Turbopackem) při
+# e2e narostl 22. 12. na 14,5 GB a 1. 1. na 13,9 GB z 16 GB a Mac zamrzl. Když
+# proces běhu, celý běh nebo celý Mac překročí mez, hlídač ukončí běh i s jeho
+# potomky. Položka se pak pustí znovu; podruhé se noc zastaví a zavolá.
+# Ukončuje jen procesy, které běh sám spustil.
 MEM_FLAG=".noc/pamet.txt"
 MAX_MEM_KILLS=2
 mem_kills=0
-descendants() { local p; for p in $(pgrep -P "$1"); do echo "$p"; descendants "$p"; done; }
-mem_watch() {   # $1 = pid běhu claude
-  local tree top kb free
-  while kill -0 "$1" 2>/dev/null; do
-    sleep 15
-    tree="$(descendants "$1" | tr '\n' ',' | sed 's/,$//')"
-    [ -n "$tree" ] || continue
-    top="$(ps -o rss=,pid=,command= -p "$tree" 2>/dev/null | sort -rn | head -1)"
-    kb="$(printf '%s' "$top" | awk '{print $1+0}')"
-    free="$(sysctl -n kern.memorystatus_level 2>/dev/null || echo 100)"
-    if [ "${kb:-0}" -gt $((MEM_MAX_PROC_GB * 1024 * 1024)) ] || [ "$free" -lt "$MEM_MIN_FREE" ]; then
-      printf '%s volná paměť %s %%, největší proces %s GB: %s\n' "$(date '+%F %T')" "$free" \
-        "$(awk -v k="$kb" 'BEGIN{printf "%.1f", k/1048576}')" \
-        "$(printf '%s' "$top" | awk '{$1=$2=""; print substr($0,3,160)}')" >"$MEM_FLAG"
-      tree="$(descendants "$1")"
-      kill -TERM "$1" $tree 2>/dev/null
-      sleep 10
-      kill -KILL "$1" $tree 2>/dev/null
-      return
-    fi
-  done
-}
 
 log "Začátek nočního běhu."
 rm -f "$MEM_FLAG"
@@ -200,11 +175,11 @@ PYEOF
   started=$(date +%s)
   claude -p "$PROMPT" --permission-mode auto --permission-prompts none </dev/null >"$RUN_OUT" 2>&1 &
   run_pid=$!
-  mem_watch "$run_pid" &
+  python3 scripts/noc-pamet.py "$run_pid" "$MEM_FLAG" 2>>"$LOG" &
   watch_pid=$!
   wait "$run_pid"
   code=$?
-  kill "$watch_pid" 2>/dev/null; wait "$watch_pid" 2>/dev/null
+  wait "$watch_pid" 2>/dev/null   # uklidí zbylé dev servery a prohlížeče běhu a skončí
   ran=$(( $(date +%s) - started ))
   cat "$RUN_OUT" >>"$LOG"
   { printf '=== %s, položka %s\n' "$(date '+%-d. %-m. %H:%M')" "$(printf '%s' "$next" | sed -E 's/^- \[ \] //; s/ \|.*//')"

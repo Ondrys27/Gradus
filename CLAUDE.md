@@ -28,6 +28,8 @@ bun run build
 bun run lint
 bun run test
 bun run e2e           # Playwright proti běžícímu dev serveru, interní účty e2e-…@gradus.local; před každým nasazením musí projít
+                      # bez parametrů po dávkách (scripts/e2e.ts), každá s novým dev serverem: jeden server na celou sadu naroste na 14 GB a Mac zamrzne.
+                      # Nepouštět celou sadu přes `playwright test` ani s už běžícím dev serverem; jednotlivé soubory a --last-failed jdou rovnou
 bun run db:migrate    # supabase db push
 bun run db:types      # generuje src/types/database.ts
 bun run docs:funkce   # porovná docs/funkce.md s kódem a vypíše, co v něm chybí
