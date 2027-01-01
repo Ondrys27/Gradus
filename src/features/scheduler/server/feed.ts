@@ -56,22 +56,39 @@ export async function buildAccountFeed(
 ) {
   const { data: memberships, error: membershipError } = await admin
     .from("memberships")
-    .select("space_id")
+    .select("space_id, role")
     .eq("user_id", userId)
-    .eq("role", "worker")
     .eq("status", "active")
     .limit(100);
   if (membershipError) throw membershipError;
   const companies = (memberships ?? [])
+    .filter((row) => row.role === "worker")
     .map((row) => row.space_id)
     .filter((space) => space !== userId);
+  // The account's own space and the companies it added (38.1; archived ones left out).
+  const archived = new Set(
+    (
+      await admin
+        .from("spaces")
+        .select("id")
+        .eq("created_by", userId)
+        .not("archived_at", "is", null)
+        .limit(100)
+    ).data?.map((row) => row.id) ?? [],
+  );
+  const ownSpaces = [
+    userId,
+    ...(memberships ?? [])
+      .filter((row) => row.role === "owner" && row.space_id !== userId && !archived.has(row.space_id))
+      .map((row) => row.space_id),
+  ];
   const from = new Date(now - PAST_DAYS * DAY).toISOString();
   const to = new Date(now + AHEAD_DAYS * DAY).toISOString();
   const columns = "id, title, description, location, starts_at, ends_at, all_day, updated_at";
   const own = admin
     .from("calendar_events")
     .select(columns)
-    .eq("user_id", userId)
+    .in("user_id", ownSpaces)
     .eq("is_demo", false)
     // What came from a connected Google or Apple calendar is there already (28.10).
     .neq("source", "external")

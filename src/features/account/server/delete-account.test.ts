@@ -13,6 +13,8 @@ function fakeAdmin(
     prepare?: { error: unknown };
     remove?: { error: unknown };
     deleteUser?: { error: unknown };
+    /** Companies the account added (38.1). */
+    spaces?: string[];
   } = {},
 ) {
   const rpc = vi.fn(async (name: string) => {
@@ -25,7 +27,17 @@ function fakeAdmin(
   const remove = vi.fn(async () => overrides.remove ?? { error: null });
   const from = vi.fn(() => ({ remove }));
   const deleteUser = vi.fn(async () => overrides.deleteUser ?? { error: null });
-  const admin = { rpc, storage: { from }, auth: { admin: { deleteUser } } };
+  const table = vi.fn((name: string) => {
+    if (name !== "spaces") throw new Error(`unexpected table ${name}`);
+    return {
+      select: () => ({
+        eq: () => ({
+          limit: async () => ({ data: (overrides.spaces ?? []).map((id) => ({ id })), error: null }),
+        }),
+      }),
+    };
+  });
+  const admin = { rpc, from: table, storage: { from }, auth: { admin: { deleteUser } } };
   return { admin: admin as never, rpc, from, remove, deleteUser };
 }
 
@@ -108,5 +120,30 @@ describe("deleteAccount", () => {
     const fake = fakeAdmin({ deleteUser: { error: { message: "auth down" } } });
     const result = await deleteAccount({ admin: fake.admin, user: USER, typedEmail: USER.email });
     expect(result).toEqual({ ok: false, error: "generic" });
+  });
+
+  it("deletes the companies the account added first, each with its files (38.1)", async () => {
+    const company = "33333333-3333-3333-3333-333333333333";
+    const fake = fakeAdmin({ spaces: [company] });
+    const result = await deleteAccount({ admin: fake.admin, user: USER, typedEmail: USER.email });
+    expect(result).toEqual({ ok: true, files: 0 });
+    expect(fake.rpc).toHaveBeenCalledWith("account_deletion_blockers", { _user: company });
+    expect(fake.rpc).toHaveBeenCalledWith("account_storage_objects", { _user: company });
+    expect(fake.deleteUser.mock.calls.map((call) => (call as unknown[])[0])).toEqual([company, USER.id]);
+  });
+
+  it("stops when an added company still has active workers", async () => {
+    const company = "33333333-3333-3333-3333-333333333333";
+    const fake = fakeAdmin({ spaces: [company] });
+    fake.rpc.mockImplementation(async (name: string, args?: unknown) => {
+      if (name === "account_deletion_blockers") {
+        const id = (args as { _user: string })._user;
+        return { data: id === company ? ["active_workers"] : [], error: null };
+      }
+      return { data: [], error: null };
+    });
+    const result = await deleteAccount({ admin: fake.admin, user: USER, typedEmail: USER.email });
+    expect(result).toEqual({ ok: false, error: "active_workers" });
+    expect(fake.deleteUser).not.toHaveBeenCalled();
   });
 });

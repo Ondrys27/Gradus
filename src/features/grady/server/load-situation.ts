@@ -1,4 +1,5 @@
 import "server-only";
+import { ownsSpace } from "@/features/account/space-owner";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { dayRangeToInstants } from "@/features/calendar/calendar-logic";
 import { contactName } from "@/features/contacts/types";
@@ -61,7 +62,11 @@ export async function loadSituation(
   const ws = workspaceId ?? "";
   // A worker sees amounts and finance summaries only with those rights; RLS
   // cannot hide a column, so the summary leaves them out (the owner always may).
-  const owner = Boolean(ws) && assigneeId === ws;
+  // The owner: of the own space, or of a company the account added (38.1).
+  const owner =
+    Boolean(ws) &&
+    Boolean(assigneeId) &&
+    (assigneeId === ws || (await ownsSpace(supabase, assigneeId!, ws).catch(() => false)));
   const rights = owner
     ? Promise.resolve([true, true] as const)
     : ws
@@ -74,7 +79,7 @@ export async function loadSituation(
   const timeWindow = loadTimeWindow(supabase, { timeZone, country, now });
 
   // The pipeline tiles: a worker counts only their own deals and tasks. They never fail the rest.
-  const healthScope = assigneeId && assigneeId !== ws ? assigneeId : null;
+  const healthScope = assigneeId && !owner ? assigneeId : null;
   const pipelineHealth = loadHealthDigest(supabase, ws, healthScope, settings, now).catch(
     (error) => {
       console.error("grady pipeline health failed", error);

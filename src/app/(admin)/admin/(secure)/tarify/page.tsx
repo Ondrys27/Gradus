@@ -15,6 +15,9 @@ import { AdminPageBar } from "@/features/admin/ui/page-bar";
 import { PlansEditor } from "@/features/admin/ui/plans-editor";
 import { PlansHistory, type HistoryVersion } from "@/features/admin/ui/plans-history";
 import { PlansPreview, type PreviewMessages } from "@/features/admin/ui/plans-preview";
+import { SpacesCapForm } from "@/features/admin/ui/spaces-cap-form";
+import { OWNED_SPACES_CAP_DEFAULT } from "@/features/admin/spaces-cap";
+import { createAdminClient } from "@/lib/supabase/admin";
 import cs from "@/locales/cs.json";
 import en from "@/locales/en.json";
 
@@ -41,12 +44,16 @@ export default async function AdminPlansPage() {
   const canEdit = adminCanNow(context, "editPlans");
   const needsCode = adminCan(context, "editPlans") && !canEdit;
 
-  const [versions, counts, rates, t, tControls] = await Promise.all([
+  const [versions, counts, rates, t, tControls, spacesCap] = await Promise.all([
     loadCatalogVersions(),
     loadPlanUserCounts(),
     getExchangeRates(),
     getTranslations("admin.plans"),
     getTranslations("admin.controls"),
+    // Own companies per account (38.1); the default when it can not be read.
+    createAdminClient()
+      .rpc("owned_spaces_cap")
+      .then(({ data }) => data ?? OWNED_SPACES_CAP_DEFAULT, () => OWNED_SPACES_CAP_DEFAULT),
   ]);
   const tSecurity = await getTranslations("admin.security.stepUp");
   const nameOf = await peopleNamer(
@@ -110,6 +117,13 @@ export default async function AdminPlansPage() {
                 : key
             }
           />
+        </AdminCard>
+        <AdminCard
+          title={t("spacesCap.title")}
+          description={t("spacesCap.description")}
+          id="vlastni-firmy-nastaveni"
+        >
+          <SpacesCapForm max={spacesCap} readOnly={!canEdit} />
         </AdminCard>
         <div data-tutorial="admin-plans-history">
           <AdminCard

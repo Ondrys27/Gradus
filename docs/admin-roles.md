@@ -89,6 +89,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | Detail uživatele — výjimka AI | ✓ | ✓ | čte | |
 | Detail uživatele — Předplatné | ✓ | ✓ | čte | odkazy do Stripe a poslední platby vidí všichni, „Srovnat se Stripe“ jen M a P |
 | Tarify — Účty na tarifech | ✓ | ✓ | ✓ | |
+| Tarify — Vlastní firmy na účet (38.1, `saveOwnedSpacesCap`, `admin_set_app_setting('owned_spaces_cap')`) | ✓ | ✓ | čte | pojistka proti zneužití: nejvýš vlastních firem na účet včetně původní (1–100, výchozí 10), mocnost `editPlans`, s kódem; audit `settings.owned_spaces_cap` |
 | Tarify (`/admin/tarify`) | ✓ | ✓ | čte | upravuje a zveřejňuje M a P, omezený čte zveřejněnou verzi a historii |
 | Promo kódy (`/admin/promo-kody`, detail) | ✓ | ✓ | ✓ / čte | kódy zakládají, upravují a deaktivují všichni; výplaty schvaluje, označuje a exportuje jen M a P |
 | Lidé → Marketing (`/admin/marketing`, záložky Zdroje · Odkazy · Čekací listina, 34.3) | ✓ | ✓ | ✓ / čte | zdroje a odkazy všichni (jen počty, období a interní z horní lišty); pozvánku z listiny posílá jen M a P (`inviteWaitlist`); widgety Čekací listina a Zdroje registrací všichni |

@@ -126,6 +126,7 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "plansCurrencies", href: PLANS, anchor: "plans-editor", power: "editPlans" },
     { key: "plansHistory", href: PLANS, anchor: "plans-history" },
     { key: "plansAccounts", href: PLANS, anchor: "plans-accounts" },
+    { key: "plansSpacesCap", href: PLANS, anchor: "vlastni-firmy-nastaveni" },
   ],
   marketing: [
     { key: "marketingSources", href: `${P}/marketing`, anchor: "marketing-sources" },

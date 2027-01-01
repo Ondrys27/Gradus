@@ -342,6 +342,9 @@ describe("the harness", () => {
   });
 });
 
+/** Policies of tables that are new since the snapshot (38.1: the companies added with "Add a company"). */
+const ADDED_POLICIES = ["public.spaces.spaces_select_own"];
+
 /** `schema.table.policy` of every policy the 37.2 migrations drop and create again. */
 function rewrittenPolicies(): string[] {
   const keys: string[] = [];
@@ -380,7 +383,9 @@ describe("policies since the snapshot", () => {
   }, 300_000);
 
   it("every changed policy lets the same rows through for every account", () => {
-    expect(differences).toEqual([]);
+    // A policy of a new table has nothing to compare with.
+    const added = ADDED_POLICIES.map((key) => `${key}: added`);
+    expect(differences.filter((d) => !added.includes(d))).toEqual([]);
   });
 
   it("37.2: every rewritten policy was compared (same rows seen and written)", () => {
@@ -397,8 +402,10 @@ describe("policies since the snapshot", () => {
         JSON.stringify(frame(policiesAfter.get(key))),
     );
     expect(changed).toEqual([]);
-    // Nothing else is gone or new.
-    expect([...policiesAfter.keys()].sort()).toEqual([...policiesBefore.keys()].sort());
+    // Nothing else is gone or new (38.1 adds the policy of its new table).
+    expect([...policiesAfter.keys()].sort()).toEqual(
+      [...policiesBefore.keys(), ...ADDED_POLICIES].sort(),
+    );
   });
 
   it("37.2: the comparison is not empty, the seed lets rows through the rewritten policies", () => {
@@ -624,6 +631,37 @@ function byName(snapshot: Map<string, FunctionSnapshot>, name: string): Function
   return [...snapshot.values()].filter((f) => f.signature.startsWith(`${name}(`));
 }
 
+/** Functions 38.1 added (20270115090000_company_spaces.sql). */
+const ADDED_FUNCTIONS = [
+  "memberships_owner_guard",
+  "my_archived_spaces",
+  "owned_spaces_cap",
+  "payer_spaces",
+  "space_archive",
+  "space_archived",
+  "space_can_create",
+  "space_create_finish",
+  "space_payer",
+  "space_rename",
+  "space_restore",
+  "valid_owned_spaces_cap",
+];
+
+/** Existing functions 38.1 changed outside the 37.3 list; compared with their snapshot below. */
+const CHANGED_38_1 = [
+  "account_has_add_on",
+  "admin_set_app_setting",
+  "contact_email_lookups_limit_of",
+  "current_workspace_id",
+  "jarvis_space_calls",
+  "jarvis_space_month_spend",
+  "metric_users",
+  "plan_allows_mcp",
+  "plan_catalog_plan_ok",
+  "scheduler_types_limit_of",
+  "workspace_read_only",
+];
+
 /** Errors one PGlite instance takes before the next function gets a fresh one (it dies near 3 000). */
 const ERROR_BUDGET = 1_500;
 
@@ -834,11 +872,14 @@ describe("functions since the snapshot (37.3)", () => {
     expect(problems).toEqual([]);
     expect(FUNCTION_PROBES.map((p) => p.name).sort()).toEqual([...rewritten].sort());
     // Nothing else changed since the snapshot (37.1 only added the helpers;
-    // 37.4 gave three name functions a @username fallback, nothing about owners).
+    // 37.4 gave three name functions a @username fallback, nothing about owners;
+    // 38.1 added the companies: new functions, and the existing ones below
+    // are compared with their snapshot in "38.1" further down).
     const changed = [...functionsAfter.values()]
       .filter((f) => functionsBefore.get(f.signature)?.definition !== f.definition)
       .map((f) => f.signature.split("(")[0]!)
-      .filter((name) => !rewritten.includes(name));
+      .filter((name) => !rewritten.includes(name))
+      .filter((name) => !ADDED_FUNCTIONS.includes(name) && !CHANGED_38_1.includes(name));
     expect(changed.sort()).toEqual([
       "chat_member_names",
       "is_space_owner",
@@ -846,6 +887,12 @@ describe("functions since the snapshot (37.3)", () => {
       "owned_spaces",
       "space_person_name",
     ]);
+    // The new ones are new, the changed ones existed.
+    for (const name of ADDED_FUNCTIONS) {
+      expect(byName(functionsBefore, name), name).toEqual([]);
+      expect(byName(functionsAfter, name).length, name).toBe(1);
+    }
+    for (const name of CHANGED_38_1) expect(byName(functionsBefore, name).length, name).toBe(1);
   });
 
   it("finds a function that lets the wrong account through", async () => {
@@ -956,4 +1003,98 @@ describe("functions since the snapshot (37.3)", () => {
     );
     expect(left.filter((name) => !explained.includes(name))).toEqual([]);
   });
+});
+
+// -----------------------------------------------------------------------------
+// 38.1: added companies. owned_spaces() / is_space_owner() now read the owner
+// membership (compared above with their hand-written form); the existing
+// functions 38.1 changed outside the 37.3 list answer as before for every
+// account of the matrix, which has no added company.
+// -----------------------------------------------------------------------------
+
+describe("38.1: the functions it changed answer as before for every account", () => {
+  const SINCE = "now() - interval '400 days'";
+  const probes: Record<string, (p: Persona) => Array<{ sql: string; params?: unknown[] }>> = {
+    current_workspace_id: () => [{ sql: `select public.current_workspace_id() as v` }],
+    account_has_add_on: () =>
+      [ids.ownerA, ids.ownerB, FORGED].map((space) => ({
+        sql: `select public.account_has_add_on($1, 'no_branding') as v`,
+        params: [space],
+      })),
+    contact_email_lookups_limit_of: () =>
+      [ids.ownerA, ids.ownerB, FORGED].map((space) => ({
+        sql: `select public.contact_email_lookups_limit_of($1) as v`,
+        params: [space],
+      })),
+    plan_allows_mcp: () =>
+      [ids.ownerA, ids.ownerB, FORGED].map((space) => ({
+        sql: `select public.plan_allows_mcp($1) as v`,
+        params: [space],
+      })),
+    scheduler_types_limit_of: () =>
+      [ids.ownerA, ids.ownerB, FORGED].map((space) => ({
+        sql: `select public.scheduler_types_limit_of($1) as v`,
+        params: [space],
+      })),
+    workspace_read_only: () =>
+      [ids.ownerA, ids.ownerB, ids.workerOwn, FORGED].map((space) => ({
+        sql: `select public.workspace_read_only($1) as v`,
+        params: [space],
+      })),
+    jarvis_space_month_spend: () =>
+      [ids.ownerA, ids.ownerB, ids.workerOwn].map((space) => ({
+        sql: `select public.jarvis_space_month_spend($1, ${SINCE}) as v`,
+        params: [space],
+      })),
+    jarvis_space_calls: (p) =>
+      [ids.ownerA, ids.ownerB].map((space) => ({
+        sql: `select public.jarvis_space_calls($1, $2, ${SINCE}) as v`,
+        params: [p.uid ?? ids.ownerA, space],
+      })),
+    metric_users: () => [
+      { sql: `select cardinality(public.metric_users('Europe/Prague', true, '{}')) as v` },
+      { sql: `select cardinality(public.metric_users('Europe/Prague', false, '{}')) as v` },
+    ],
+    admin_set_app_setting: () => [
+      { sql: `select public.admin_set_app_setting('ai_caps', '{}'::jsonb) as v` },
+    ],
+    plan_catalog_plan_ok: () => [
+      {
+        sql: `select public.plan_catalog_plan_ok(p) as v
+              from public.plan_catalog_versions v cross join lateral jsonb_array_elements(v.payload) p
+              where v.status = 'published' order by p ->> 'key'`,
+      },
+    ],
+  };
+
+  it("has a probe for each one", () => {
+    expect(Object.keys(probes).sort()).toEqual([...CHANGED_38_1].sort());
+  });
+
+  it("every one answers the same as its snapshot", async () => {
+    const known = await knownIds(session);
+    const differences: string[] = [];
+    for (const name of CHANGED_38_1) {
+      const [old] = byName(functionsBefore, name);
+      expect(old, name).toBeDefined();
+      const mode = (persona: Persona): CallMode => {
+        const role = persona.uid === null ? "anon" : "authenticated";
+        if (old!.executors.includes(role)) return "role";
+        if (!old!.executors.includes("authenticated")) return "claims";
+        return "skip";
+      };
+      const result = await compareFunction(
+        db,
+        session,
+        old!,
+        (persona) => probes[name]!(persona),
+        personas,
+        HEADERS,
+        mode,
+        known,
+      );
+      differences.push(...result.differences);
+    }
+    expect(differences).toEqual([]);
+  }, 300_000);
 });

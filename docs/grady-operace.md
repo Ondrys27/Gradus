@@ -155,6 +155,8 @@ s katalogem (každá operace právě jednou, právo, úroveň, vratnost) a s tí
 | Přehled: přidat widget | `place_widget` | dashboard | write | ano | ano | ano |
 | Přehled: odebrat widget | `hide_widget` | dashboard | write | ano | ano | ano |
 | Nastavení (vzhled, formáty, Grady) | `update_settings` | settings | write | ano | ano | ne |
+| Přidat vlastní firmu (38.1, po Potvrdit; zdarma pod tarifem člověka, nejvýš pojistka administrace) | `create_space` | settings | write | ne | ano | ne |
+| Přejmenovat vlastní firmu (aktivní nebo podle `spaceId`) | `rename_space` | settings | write | ne | ano | ne |
 | Koš: co smazal Grady nebo připojená aplikace | `list_trash` | dashboard | read | ne | ano | ano |
 | Koš: obnovit | `restore_from_trash` | dashboard | write | ne | ano | ano |
 

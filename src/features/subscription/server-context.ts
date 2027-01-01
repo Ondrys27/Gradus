@@ -1,4 +1,5 @@
 import "server-only";
+import { ownsSpace } from "@/features/account/space-owner";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { measure } from "@/lib/analytics/instrument";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -45,7 +46,10 @@ async function ownerContext(): Promise<SubscriptionContext> {
   if (typeof userId !== "string" || !userId) throw new SubscriptionError("ownerOnly");
   const { data: workspaceId, error } = await supabase.rpc("current_workspace_id");
   if (error) throw error;
-  if (workspaceId !== userId) throw new SubscriptionError("ownerOnly");
+  // The person's plan: from their own space or a company they added (38.1), which rides on it.
+  if (typeof workspaceId !== "string" || !(await ownsSpace(supabase, userId, workspaceId))) {
+    throw new SubscriptionError("ownerOnly");
+  }
   const email = typeof data?.claims?.email === "string" ? data.claims.email : null;
   return { supabase, admin: createAdminClient(), userId, email };
 }

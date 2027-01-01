@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/features/account/queries";
-import { useWorkspaceId } from "@/features/account/workspace-queries";
+import { useWorkspace, useWorkspaceId } from "@/features/account/workspace-queries";
 import { dayRangeToInstants } from "@/features/calendar/calendar-logic";
 import { useContactTables } from "@/features/contacts/queries";
 import { contactName } from "@/features/contacts/types";
@@ -115,9 +115,10 @@ export type TodayTasks = {
  */
 export function useTodayTasks() {
   const { user } = useSession();
-  const workspaceId = useWorkspaceId();
+  const { id: workspaceId, role: workspaceRole } = useWorkspace();
   const { today, timeZone, from, to } = useToday();
-  const own = workspaceId === user.id;
+  // The owner's day: their own space or a company they added (38.1).
+  const own = workspaceRole === "owner";
   const mine = own ? `assignee_id.is.null,assignee_id.eq.${user.id}` : `assignee_id.eq.${user.id}`;
   return useQuery({
     ...FRESH,

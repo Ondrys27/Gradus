@@ -878,7 +878,9 @@
         "create_offer": "Připravuji nabídku…",
         "update_offer": "Upravuji nabídku…",
         "send_offer": "Připravuji e-mail s nabídkou…",
-        "offer_to_invoice": "Připravuji fakturu z nabídky…"
+        "offer_to_invoice": "Připravuji fakturu z nabídky…",
+        "create_space": "Zakládám firmu…",
+        "rename_space": "Přejmenovávám firmu…"
       },
       "list_trash": "Dívám se do koše",
       "restore_from_trash": "Obnovil jsem z koše „{title}“",
@@ -935,7 +937,9 @@
       "send_offer": "Poslat nabídku {number} e-mailem na {to}",
       "sent_offer": "Poslal jsem nabídku {number} na {to}",
       "offer_to_invoice": "Připravit fakturu z nabídky {number}",
-      "offer_invoiced": "Připravil jsem koncept faktury z nabídky {number}"
+      "offer_invoiced": "Připravil jsem koncept faktury z nabídky {number}",
+      "create_space": "Založil jsem firmu {name}",
+      "rename_space": "Přejmenoval jsem firmu na {name}"
     },
     "actions": {
       "status": {
@@ -1743,6 +1747,10 @@
       "notifications": {
         "title": "Oznámení",
         "description": "E-maily o úkolech: zmínky, komentáře, termíny a navazující úkoly. Ve zvonku jsou vždy."
+      },
+      "company": {
+        "title": "Firma",
+        "description": "Tvoje firmy: přejmenovat, přidat, archivovat a vrátit."
       }
     },
     "items": {
@@ -1965,6 +1973,14 @@
       "offers": {
         "label": "Nabídky: texty, platnost, číslování, podpis",
         "keywords": "nabídka cenová nabídka šablona platnost číselná řada podpis logo patička barva"
+      },
+      "companies": {
+        "label": "Tvoje firmy",
+        "keywords": "firma přejmenovat přidat archivovat název"
+      },
+      "archivedCompanies": {
+        "label": "Archivované firmy",
+        "keywords": "firma archiv vrátit obnovit"
       }
     },
     "work": {
@@ -2263,6 +2279,37 @@
       "title": "Nabídky",
       "description": "Jak vypadají cenové nabídky: texty, platnost, číslování, barva a podpis.",
       "open": "Upravit nabídky"
+    },
+    "company": {
+      "title": "Firma",
+      "description": "Vlastní firmy pod tímhle účtem. Každá má svá data, všechny jedou pod tvým tarifem.",
+      "unnamed": "Bez názvu",
+      "own": {
+        "title": "Tvoje firmy",
+        "description": "Původní firmu účtu archivovat nejde, nese tvůj tarif, poznámky a Gradyho.",
+        "original": "Původní firma účtu",
+        "here": "Tady právě jsi",
+        "added": "Přidaná firma"
+      },
+      "rename": "Přejmenovat",
+      "renameTitle": "Přejmenovat firmu",
+      "name": "Název firmy",
+      "required": "Napiš název firmy.",
+      "save": "Uložit",
+      "archive": "Archivovat",
+      "archiveTitle": "Archivovat firmu {name}?",
+      "archiveText": "Firma zmizí z přepínače a lidé v ní ji uvidí jen pro čtení. Nic se nemaže a {days} dní ji můžeš vrátit.",
+      "add": "Přidat firmu",
+      "restore": "Vrátit",
+      "cancel": "Zrušit",
+      "failed": "Nepodařilo se to. Zkus to prosím znovu.",
+      "archived": {
+        "title": "Archivované firmy",
+        "description": "Archivovanou firmu vrátíš do {days} dní, data zůstávají.",
+        "empty": "Žádná firma není archivovaná.",
+        "since": "Archivovaná {date}",
+        "expired": "Po 30 dnech už ji vrátit nejde."
+      }
     }
   },
   "milestones": {
@@ -11067,6 +11114,18 @@
         "description": "Něco navíc k libovolnému tarifu. Cena je měsíční, ročně se platí 12×.",
         "name": "Název ({locale})",
         "descriptionLabel": "Popis ({locale})"
+      },
+      "spacesCap": {
+        "title": "Vlastní firmy na účet",
+        "description": "Kolik vlastních firem smí mít jeden účet, včetně původní. Pojistka proti zneužití: další firma je zatím zdarma a jede pod tarifem člověka.",
+        "label": "Nejvýš firem na účet",
+        "save": "Uložit",
+        "saved": "Uloženo",
+        "confirm": "Nastavit nejvýš {max} vlastních firem na účet? Kdo jich má víc, nic neztratí, jen další nezaloží.",
+        "invalid": "Zadej celé číslo od {min} do {max}.",
+        "forbidden": "Na tohle nemáš oprávnění.",
+        "failed": "Uložení se nepovedlo. Zkus to znovu.",
+        "readOnly": "Číslo mění majitel nebo plný administrátor."
       }
     },
     "errorAlerts": {
@@ -11493,6 +11552,10 @@
         "plansAccounts": {
           "title": "Účty na tarifech",
           "keywords": "počet účtů tarif"
+        },
+        "plansSpacesCap": {
+          "title": "Vlastní firmy na účet",
+          "keywords": "firmy limit počet přidat firmu pojistka"
         },
         "promoCreate": {
           "title": "Promo kód",
@@ -16346,11 +16409,13 @@
       "roleWorker": "Pracovník",
       "roleWith": "{role} · {owner}",
       "nameIt": "Bez názvu · pojmenuj ji",
-      "rename": "Pojmenovat firmu"
+      "rename": "Pojmenovat firmu",
+      "add": "Přidat firmu",
+      "addHint": "Další vlastní firma pod tímhle účtem"
     },
     "name": {
       "title": "Jak se tvoje firma jmenuje?",
-      "text": "Název uvidíš v přepínači firem a uvidí ho i lidé, které do firmy pozveš. Změnit ho jde kdykoli v Nastavení → Účet.",
+      "text": "Název uvidíš v přepínači firem a uvidí ho i lidé, které do firmy pozveš. Změnit ho jde kdykoli v Nastavení → Firma.",
       "label": "Název firmy",
       "placeholder": "Například Novák Design",
       "save": "Uložit název",
@@ -16405,6 +16470,57 @@
         "worker": "Pracovník",
         "hint": "Přehled, Úkoly, Kalendář a upozornění ukazují všechny firmy najednou."
       }
+    },
+    "create": {
+      "title": "Přidat firmu",
+      "close": "Zavřít",
+      "text": "Nová firma má vlastní obchody, kontakty, úkoly, finance i lidi. Ty v ní budeš majitel a přepínat se mezi firmami půjde v horní liště.",
+      "name": "Název firmy",
+      "namePlaceholder": "Například SwiftStudio",
+      "required": "Napiš název firmy.",
+      "industry": "Obor",
+      "industryPlaceholder": "Vyber obor",
+      "currency": "Měna",
+      "language": "Jazyk firmy",
+      "languages": {
+        "cs": "Čeština",
+        "en": "Angličtina"
+      },
+      "free": "Firma jede pod tvým tarifem, nic navíc neplatíš. Jazyk firmy určuje názvy fází obchodu a tabulek kontaktů.",
+      "cancel": "Zrušit",
+      "submit": "Přidat firmu",
+      "errors": {
+        "cap": "Máš už nejvíc vlastních firem, kolik jde ({cap}). Nepotřebnou firmu archivuj v Nastavení → Firma.",
+        "readOnly": "Tvůj účet je teď jen pro čtení, novou firmu založíš po zaplacení tarifu.",
+        "plan": "Tvůj tarif další firmu nezahrnuje.",
+        "invalid": "Zkontroluj název, měnu a jazyk.",
+        "failed": "Firmu se nepodařilo založit. Zkus to prosím znovu."
+      }
+    },
+    "intro": {
+      "title": "Firma {name} je připravená",
+      "close": "Zavřít",
+      "text": "Jsi tu majitel. Všechno v téhle firmě je oddělené od tvých ostatních firem.",
+      "ready": {
+        "stages": {
+          "title": "Fáze obchodu",
+          "text": "Nový lead, Schůzka, Nabídka, Vyhráno a Ztraceno, upravíš je v Pipeline."
+        },
+        "tables": {
+          "title": "Tabulky kontaktů",
+          "text": "Neoslovení, Ozvat se, Klienti a další pro Cold Calling."
+        },
+        "numbers": {
+          "title": "Vlastní číselné řady",
+          "text": "Faktury a nabídky začnou od jedničky, až vyplníš údaje firmy."
+        }
+      },
+      "milestone": "Přidat první milník",
+      "invite": "Pozvat lidi",
+      "next": "Pokračovat",
+      "aiTitle": "Propoj firmu se svou AI",
+      "aiText": "Když firmu {name} připojíš ke Claudovi, zapíše za tebe obchody, úkoly i poznámky a odpoví z dat firmy.",
+      "later": "Teď ne"
     }
   },
   "invites": {

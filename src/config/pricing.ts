@@ -112,6 +112,18 @@ export type CatalogPlan = {
    * is extra). Versions published before step 22.5 lack it and read as 0.
    */
   included_workers: number;
+  /**
+   * Own companies (38.1) the price covers, the account's own included.
+   * Missing or null = any number: today an added company is free, only the
+   * abuse cap of the administration (owned_spaces_cap) holds. Prepared for a
+   * later price, not shown anywhere yet; canCreateSpace() asks it.
+   */
+  included_spaces?: number | null;
+  /**
+   * The monthly price of each own company beyond `included_spaces`. Missing
+   * or null = none (not sold). Prepared, not shown or charged yet.
+   */
+  per_space?: Money | null;
   limits: PlanLimits;
   features: CatalogFeature[];
   /** The "recommended" badge; at most one plan has it. */

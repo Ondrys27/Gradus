@@ -276,8 +276,29 @@ export const EVENTS = {
     from: oneOf(["own", "foreign", "all"]),
     to: oneOf(["own", "foreign", "all"]),
     spaces: count(50),
-    via: oneOf(["switcher", "link", "all_spaces"]),
+    via: oneOf(["switcher", "link", "all_spaces", "created"]),
   }),
+  /**
+   * An own company added (38.1) from the switcher, by Grady or a connected
+   * app: its industry and language, whether its currency differs from the
+   * person's, and how many own companies the account has now. Never the name.
+   */
+  space_created: event("account", "server", false, {
+    via: oneOf(["switcher", "grady", "mcp"]),
+    industry: oneOf([...INDUSTRY_KEYS, "none"]),
+    locale: oneOf(["cs", "en"]),
+    other_currency: bool(),
+    owned: count(100),
+  }),
+  /** An own company renamed (38.1); never the name. */
+  space_renamed: event("account", "server", false, {
+    via: oneOf(["settings", "offer", "menu", "grady", "mcp"]),
+    added: bool(),
+  }),
+  /** An added company archived (38.1): out of the switcher, read only, 30 days to bring back. */
+  space_archived: event("account", "server", false, {}),
+  /** An archived company brought back (38.1). */
+  space_restored: event("account", "server", false, {}),
   /** A worker left a company on their own (22.5); the owner removing somebody is worker_removed. */
   space_left: event("account", "server", false, {}),
   waitlist_joined: event("account", "server", false, { locale: oneOf(["cs", "en"]) }),
@@ -352,9 +373,10 @@ export const EVENTS = {
    * the one-time card on the dashboard and the status in Settings. `opened`
    * = Claude's connectors page opened from there, `later` = the step passed
    * without connecting, `connected` = a connection appeared while it was open.
+   * `company` = the introduction of a company just added (38.1).
    */
   claude_connect_nudge: event("onboarding", "client", false, {
-    where: oneOf(["onboarding", "dashboard", "settings"]),
+    where: oneOf(["onboarding", "dashboard", "settings", "company"]),
     action: oneOf(["shown", "opened", "later", "dismissed", "connected"]),
   }),
   tour_step_viewed: event("onboarding", "client", false, {

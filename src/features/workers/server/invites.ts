@@ -1,6 +1,7 @@
 "use server";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ownsSpace } from "@/features/account/space-owner";
 import { loadWorkerBillingVisible } from "@/features/plan/worker-billing-server";
 import { measure } from "@/lib/analytics/instrument";
 import { track } from "@/lib/analytics/track";
@@ -63,13 +64,19 @@ async function signedIn(): Promise<{ supabase: Client; userId: string }> {
   return { supabase, userId };
 }
 
-/** The owner working in their own space: only they take people on. */
-async function owner(): Promise<{ supabase: Client; userId: string }> {
+/**
+ * The owner working in a space they own: only they take people on. `userId`
+ * is the space (the owner id of its workers and invites): the account's own,
+ * or a company it added (38.1); `actorId` is the signed-in person.
+ */
+async function owner(): Promise<{ supabase: Client; userId: string; actorId: string }> {
   const ctx = await signedIn();
   const { data: space, error } = await ctx.supabase.rpc("current_workspace_id");
   if (error) throw error;
-  if (space !== ctx.userId) throw new InviteError("ownerOnly");
-  return ctx;
+  if (typeof space !== "string" || !(await ownsSpace(ctx.supabase, ctx.userId, space))) {
+    throw new InviteError("ownerOnly");
+  }
+  return { supabase: ctx.supabase, userId: space, actorId: ctx.userId };
 }
 
 function fromDatabase(error: { code?: string; message?: string }): InviteErrorCode | null {
@@ -209,12 +216,12 @@ async function mailInvite(
  */
 export async function checkInviteAccount(value: string): Promise<InviteResult<true>> {
   return run("check", async () => {
-    const { supabase, userId } = await owner();
+    const { supabase, userId, actorId } = await owner();
     const parsed = parseAccountTarget(typeof value === "string" ? value : "");
     if (!parsed.ok) throw new InviteError("invalid");
     const account = await accountOf(createAdminClient(), parsed.target);
     if (!account) throw new InviteError("notFound");
-    if (account === userId) throw new InviteError("self");
+    if (account === userId || account === actorId) throw new InviteError("self");
     if (await alreadyInCompany(supabase, userId, account)) throw new InviteError("alreadyMember");
     return true as const;
   });
@@ -235,12 +242,12 @@ export type FoundAccount = {
  */
 export async function lookupInviteAccount(value: string): Promise<InviteResult<FoundAccount>> {
   return run("lookup", async () => {
-    const { supabase, userId } = await owner();
+    const { supabase, userId, actorId } = await owner();
     const parsed = parseAccountTarget(typeof value === "string" ? value.slice(0, 64) : "");
     if (!parsed.ok) throw new InviteError("invalid");
     const admin = createAdminClient();
     const { data, error } = await admin.rpc("invite_account_lookup", {
-      _actor: userId,
+      _actor: actorId,
       _value: value.trim(),
     });
     if (error) throw error;
@@ -255,11 +262,11 @@ export async function lookupInviteAccount(value: string): Promise<InviteResult<F
       result.outcome === "found" || result.outcome === "not_found" || result.outcome === "limited"
         ? result.outcome
         : "invalid";
-    await track("worker_invite_lookup", { outcome, kind: parsed.target.kind }, { userId, admin });
+    await track("worker_invite_lookup", { outcome, kind: parsed.target.kind }, { userId: actorId, admin });
     if (outcome === "limited") throw new InviteError("limited");
     if (outcome === "invalid") throw new InviteError("invalid");
     if (outcome === "not_found" || !result.id) throw new InviteError("notFound");
-    if (result.id === userId) throw new InviteError("self");
+    if (result.id === userId || result.id === actorId) throw new InviteError("self");
     if (await alreadyInCompany(supabase, userId, result.id)) throw new InviteError("alreadyMember");
     return {
       name: result.name ?? null,
@@ -288,7 +295,7 @@ export async function bindWorkerInvite(input: {
   locale?: string;
 }): Promise<InviteResult<BindOutcome>> {
   return run("bind", async () => {
-    const { supabase, userId } = await owner();
+    const { supabase, userId, actorId } = await owner();
     const parsed = parseInviteTarget(input.target ?? "");
     if (!parsed.ok || typeof input.inviteId !== "string") throw new InviteError("invalid");
     // The invite must be this owner's own, read with their client.
@@ -311,6 +318,8 @@ export async function bindWorkerInvite(input: {
     const account = await findAccount(admin, input.target);
     if (!account && parsed.target.kind !== "email") throw new InviteError("notFound");
 
+    // The owner of an added company (38.1) is never its worker.
+    if (account === actorId) throw new InviteError("self");
     let bound = false;
     if (account) {
       const { data: result, error: bindError } = await admin.rpc("worker_invite_bind", {

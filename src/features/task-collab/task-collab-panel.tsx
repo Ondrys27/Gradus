@@ -608,11 +608,12 @@ export function ItemsList({
 }) {
   const t = useTranslations("taskCollab.files");
   const settings = useFormatSettings();
-  const { user, spaceId } = useSession();
+  const { user } = useSession();
+  // The owner of the company: its own space or a company the account added (38.1).
+  const owner = useWorkspace().role === "owner";
   const removeFile = useRemoveFile(task);
   const removeLink = useRemoveLink(task);
-  const canRemove = (createdBy: string | null) =>
-    writable && (createdBy === user.id || spaceId === user.id);
+  const canRemove = (createdBy: string | null) => writable && (createdBy === user.id || owner);
   return (
     <ul className="flex flex-col gap-1.5">
       {links.map((link) => {
@@ -761,7 +762,8 @@ function ThreadSection({
   onCommentFiles: (files: File[], commentId: string) => Promise<void>;
 }) {
   const t = useTranslations("taskCollab.thread");
-  const { user, spaceId } = useSession();
+  const { user } = useSession();
+  const ownerOfSpace = useWorkspace().role === "owner";
   const add = useAddComment(task);
   const edit = useEditComment(task);
   const remove = useDeleteComment(task);
@@ -804,7 +806,7 @@ function ThreadSection({
                 writable &&
                 (comment.author_id === user.id ||
                   assigneeId === user.id ||
-                  spaceId === user.id ||
+                  ownerOfSpace ||
                   canEdit)
               }
               attachments={extras(comment.id)}

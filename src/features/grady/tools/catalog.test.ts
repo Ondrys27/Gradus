@@ -97,10 +97,11 @@ describe("Grady's tool catalog", () => {
 
   it("keeps subscription, payments, promo codes, the account, administration and roles out", () => {
     for (const tool of GRADY_TOOLS) expect(tool.name, tool.name).not.toMatch(OUT_OF_CATALOG);
-    // The only settings tool changes the user's own display and Grady preferences.
+    // The settings tools change the user's own display and Grady preferences, and
+    // add or rename an own company (38.1); never the plan, the e-mail or the account.
     expect(
       GRADY_TOOLS.filter((tool) => tool.section === "settings").map((tool) => tool.name),
-    ).toEqual(["update_settings"]);
+    ).toEqual(["update_settings", "create_space", "rename_space"]);
     const settings = modelToolOf(toolByName("update_settings")!).input_schema as unknown as {
       properties: Record<string, unknown>;
     };

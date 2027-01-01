@@ -44,7 +44,8 @@ export function isReservedAddress(address: string): boolean {
  * counts against the Resend limit, so sendEmail never sends one.
  */
 export function isInternalAddress(address: string): boolean {
-  return /@gradus\.local$/i.test(address.trim());
+  // Also the technical accounts of added companies (38.1, @spaces.gradus.local).
+  return /@(?:[a-z0-9-]+\.)*gradus\.local$/i.test(address.trim());
 }
 
 export type EmailResult = { ok: true; id: string | null } | { ok: false; error: string };

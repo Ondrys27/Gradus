@@ -80,7 +80,8 @@ export function DealEntryItem({
   const edited = entry.edited_at ? dayMoment(new Date(entry.edited_at), now, settings) : null;
   const manage = canManageEntry(entry, {
     userId: user.id,
-    isOwner: workspace.role === "owner" && workspace.id === user.id,
+    // The owner of the company (its own or one the account added, 38.1); not while looking "as" a worker.
+    isOwner: workspace.role === "owner" && !workspace.preview,
     canWrite,
   });
   const long = useMemo(

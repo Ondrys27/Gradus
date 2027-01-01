@@ -28,7 +28,7 @@ import {
 } from "./connect-nudge";
 
 /** Where the guide is shown; the analytics tell them apart. */
-export type ConnectWhere = "onboarding" | "dashboard" | "settings";
+export type ConnectWhere = "onboarding" | "dashboard" | "settings" | "company";
 
 /**
  * "How to connect to Claude" (28.8, platforms 36.9): the steps for Claude on

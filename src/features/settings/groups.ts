@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  Building2Icon,
   CalendarDaysIcon,
   CreditCardIcon,
   PaletteIcon,
@@ -18,6 +19,7 @@ export const SETTINGS_PATH = "/app/nastaveni";
 
 export const SETTINGS_GROUPS = [
   "account",
+  "company",
   "subscription",
   "grady",
   "notifications",
@@ -46,6 +48,8 @@ export type SettingsGroupDef = {
 
 export const SETTINGS_GROUP_DEFS: readonly SettingsGroupDef[] = [
   { key: "account", href: `${SETTINGS_PATH}/ucet`, icon: UserRoundIcon, who: "all" },
+  // Own companies (38.1): rename, archive, bring back, add one.
+  { key: "company", href: `${SETTINGS_PATH}/firma`, icon: Building2Icon, who: "owner" },
   { key: "subscription", href: PLAN_PATH, icon: CreditCardIcon, who: "owner" },
   { key: "grady", href: `${SETTINGS_PATH}/grady`, icon: SparklesIcon, who: "all" },
   // E-mails about tasks: mentions and the rest, at once, in a morning digest or never (34.2).
@@ -97,6 +101,8 @@ export const SETTINGS_ITEMS: readonly SettingsItemDef[] = [
   { id: "companyName", group: "account", target: "settings-company-name", who: "owner" },
   { id: "companyLogo", group: "account", target: "settings-company-logo", who: "owner" },
   { id: "email", group: "account", target: "settings-email", who: "all" },
+  { id: "companies", group: "company", target: "settings-companies", who: "owner" },
+  { id: "archivedCompanies", group: "company", target: "settings-archived-companies", who: "owner" },
   { id: "language", group: "account", target: "settings-language", who: "all" },
   { id: "password", group: "account", target: "settings-password", who: "all" },
   { id: "signOut", group: "account", target: "settings-sign-out", who: "all" },

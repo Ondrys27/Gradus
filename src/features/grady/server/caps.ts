@@ -86,7 +86,21 @@ export async function loadUserSpend(admin: Client, userId: string, since: Date):
   return Number(data ?? 0);
 }
 
-/** One space's AI spend since an instant: every call made in it, by its owner or the people working there. */
+/**
+ * Who pays for a space's AI (38.1): the person who added the company, else
+ * the space itself. Its cap holds across all of the person's companies.
+ */
+export async function loadSpacePayer(admin: Client, spaceId: string): Promise<string> {
+  const { data, error } = await admin.from("spaces").select("created_by").eq("id", spaceId).maybeSingle();
+  if (error) throw error;
+  return data?.created_by ?? spaceId;
+}
+
+/**
+ * One space's AI spend since an instant: every call made in it, by its owner
+ * or the people working there, and (38.1) in every other company of the same
+ * payer, so the cap counts per person across their companies.
+ */
 export async function loadSpaceSpend(admin: Client, spaceId: string, since: Date): Promise<number> {
   const { data, error } = await admin.rpc("jarvis_space_month_spend", {
     _space_id: spaceId,

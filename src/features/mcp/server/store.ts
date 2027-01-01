@@ -378,6 +378,22 @@ export async function switchGrantSpace(
   return true;
 }
 
+/**
+ * A company the connection itself added (38.1, create_space): the user asked
+ * their AI to make it, so the connection may work there too (switch_space).
+ * Nothing else ever widens a grant here.
+ */
+export async function addGrantSpace(admin: Admin, grant: GrantRow, spaceId: string): Promise<void> {
+  if (grant.space_ids.includes(spaceId)) return;
+  const { error } = await admin
+    .from("mcp_grants")
+    .update({ space_ids: [...grant.space_ids, spaceId] })
+    .eq("id", grant.id)
+    .eq("user_id", grant.user_id);
+  if (error) throw error;
+  grant.space_ids = [...grant.space_ids, spaceId];
+}
+
 /** One call of a tool, for the history, the count and the "last used". */
 export async function recordCall(
   admin: Admin,

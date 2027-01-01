@@ -99,7 +99,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | Nástroj | Co dělá |
 |---|---|
 | `whoami` | Uživatel, firma, role, práva, úroveň připojení, jen pro čtení. |
-| `switch_space` | Bez argumentu vypíše povolené firmy, se `spaceId` přepne aktivní firmu připojení. |
+| `switch_space` | Bez argumentu vypíše povolené firmy, se `spaceId` přepne aktivní firmu připojení. Slouží i jako seznam firem (`list_spaces` není potřeba, ověřeno v 38.1). |
 
 ### Jen čtení (`read`)
 
@@ -203,6 +203,8 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 | `place_widget` | Přehled: přidat widget | dashboard |
 | `hide_widget` | Přehled: odebrat widget | dashboard |
 | `update_settings` | Nastavení (vzhled, formáty, Grady) | settings |
+| `create_space` | Přidat vlastní firmu (38.1); připojení ji smí hned používat (`switch_space`) | settings, jen majitel |
+| `rename_space` | Přejmenovat vlastní firmu | settings, jen majitel |
 | `restore_from_trash` | Koš: obnovit | dashboard |
 
 ### Plný přístup (`delete`)

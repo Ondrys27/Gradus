@@ -7245,6 +7245,28 @@ export type Database = {
         }
         Relationships: []
       }
+      spaces: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by: string
+          id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+        }
+        Relationships: []
+      }
       stripe_events: {
         Row: {
           attempts: number
@@ -12043,6 +12065,15 @@ export type Database = {
           worker_id: string
         }[]
       }
+      my_archived_spaces: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          archived_at: string
+          company_name: string
+          restorable: boolean
+          space_id: string
+        }[]
+      }
       my_worker_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_worker_invites: {
         Args: { _user?: string }
@@ -12459,6 +12490,7 @@ export type Database = {
         }
         Returns: Json
       }
+      owned_spaces_cap: { Args: Record<PropertyKey, never>; Returns: number }
       owned_spaces: { Args: Record<PropertyKey, never>; Returns: string[] }
       pause_prospecting: {
         Args: Record<PropertyKey, never>
@@ -12548,6 +12580,7 @@ export type Database = {
       }
       plan_catalog_money_ok: { Args: { _value: Json }; Returns: boolean }
       plan_catalog_number: { Args: { _value: Json }; Returns: number }
+      payer_spaces: { Args: { _payer: string }; Returns: string[] }
       plan_catalog_plan_ok: { Args: { _p: Json }; Returns: boolean }
       plan_catalog_same_currencies: {
         Args: { _a: Json; _b: Json }
@@ -13282,6 +13315,26 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      space_archive: { Args: { _space: string }; Returns: string }
+      space_archived: { Args: { _space: string }; Returns: boolean }
+      space_can_create: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cap: number
+          owned: number
+        }[]
+      }
+      space_create_finish: {
+        Args: {
+          _currency: string
+          _industry: string
+          _locale: string
+          _name: string
+          _person: string
+          _space: string
+        }
+        Returns: undefined
+      }
       space_leave: { Args: { _space: string }; Returns: string }
       space_member_by_email: {
         Args: { _email: string; _space: string }
@@ -13291,10 +13344,13 @@ export type Database = {
         Args: { _space: string; _user: string }
         Returns: boolean
       }
+      space_payer: { Args: { _space: string }; Returns: string }
       space_person_name: {
         Args: { _space: string; _user: string }
         Returns: string
       }
+      space_rename: { Args: { _name: string; _space: string }; Returns: string }
+      space_restore: { Args: { _space: string }; Returns: undefined }
       start_prospecting: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -13598,6 +13654,7 @@ export type Database = {
       valid_guide_seen: { Args: { _sections: string[] }; Returns: boolean }
       valid_jarvis_rules: { Args: { _value: Json }; Returns: boolean }
       valid_nav_prefs: { Args: { _p: Json }; Returns: boolean }
+      valid_owned_spaces_cap: { Args: { _value: Json }; Returns: boolean }
       valid_plan_add_ons: { Args: { _value: Json }; Returns: boolean }
       valid_plan_catalog: { Args: { _payload: Json }; Returns: boolean }
       valid_showcase_mode: { Args: { _value: Json }; Returns: boolean }

@@ -12,7 +12,7 @@ import { budgetSnapshot, NEAR_LIMIT_SHARE, utcMonthStart, type BudgetSnapshot } 
 import { userAllowed, userInEconomy, userLimit, type AiCaps } from "../caps";
 import type { EconomyReason } from "../model-settings";
 import type { GradyFeature } from "../models";
-import { loadAiCaps, loadSpaceSpend, loadUserOverride, loadUserSpend } from "./caps";
+import { loadAiCaps, loadSpacePayer, loadSpaceSpend, loadUserOverride, loadUserSpend } from "./caps";
 import { ownerContact } from "./owner";
 
 type Client = SupabaseClient<Database>;
@@ -238,6 +238,18 @@ export function createBudgetGuard(
   let cached: { at: number; snapshot: BudgetSnapshot } | null = null;
   const userSpend = new Map<string, { at: number; spentUsd: number }>();
   const spaceSpend = new Map<string, { at: number; spentUsd: number }>();
+  /** Who pays for a space (38.1); the space itself unless it is an added company. */
+  const payers = new Map<string, string>();
+  const payerOf = async (spaceId: string): Promise<string> => {
+    const known = payers.get(spaceId);
+    if (known) return known;
+    const payer = await loadSpacePayer(admin, spaceId).catch((error) => {
+      console.error("grady space payer read failed", error);
+      return spaceId;
+    });
+    payers.set(spaceId, payer);
+    return payer;
+  };
   let creditsOut = false;
   const alerted = new Set<AlertKind>();
 
@@ -356,7 +368,9 @@ export function createBudgetGuard(
     caps: AiCaps,
     at: Date,
   ): Promise<"ok" | "economy" | "stop"> => {
-    const override = await loadUserOverride(admin, spaceId, { now: at.getTime() });
+    // An added company (38.1) has its person's cap, counted across their companies.
+    const payer = await payerOf(spaceId);
+    const override = await loadUserOverride(admin, payer, { now: at.getTime() });
     const limit = userLimit(caps, override?.blocked ? { ...override, blocked: false } : override);
     if (limit.kind !== "cap") return "ok";
     let spent = spaceSpend.get(spaceId);
@@ -395,10 +409,12 @@ export function createBudgetGuard(
       if (user === "economy") economy ??= "user_cap";
       const spaceId = options.spaceId ?? userId;
       const space = await spaceState(feature, userId, spaceId, caps, at);
+      // The person's own cap, whichever of their companies the call was made in.
+      const mine = (await payerOf(spaceId)) === userId;
       if (space === "stop") {
-        return { verdict: spaceId === userId ? "userLimit" : "spaceLimit", economy: null };
+        return { verdict: mine ? "userLimit" : "spaceLimit", economy: null };
       }
-      if (space === "economy") economy ??= spaceId === userId ? "user_cap" : "space_cap";
+      if (space === "economy") economy ??= mine ? "user_cap" : "space_cap";
     }
     return { verdict: "ok", economy };
   };

@@ -107,6 +107,26 @@ describe("validatePlanCatalog", () => {
     ).toEqual(["solo.features:tooManyFeatures"]);
   });
 
+  it("knows own companies in the price (38.1): optional, missing = any number, none sold", () => {
+    // The seed (and every version before 38.1) has neither: nothing changes.
+    const result = validatePlanCatalog(seed());
+    expect(result.ok && plan(result.catalog, "pro").included_spaces).toBeUndefined();
+    const set = changed("pro", (p) => {
+      p.included_spaces = 3;
+      p.per_space = { ...p.monthly };
+    });
+    const valid = validatePlanCatalog(set);
+    expect(valid.ok).toBe(true);
+    if (valid.ok) {
+      expect(plan(valid.catalog, "pro").included_spaces).toBe(3);
+      expect(plan(valid.catalog, "pro").per_space).toEqual(plan(set, "pro").monthly);
+    }
+    expect(codes(changed("pro", (p) => ((p.included_spaces = null), (p.per_space = null))))).toEqual([]);
+    expect(codes(changed("pro", (p) => (p.included_spaces = 0)))).toEqual(["pro.included_spaces:range"]);
+    expect(codes(changed("pro", (p) => (p.included_spaces = 1.5)))).toEqual(["pro.included_spaces:integer"]);
+    expect(codes(changed("pro", (p) => (p.per_space = { EUR: 5 })))).toEqual(["pro.per_space:currencies"]);
+  });
+
   it("gives the badge to one plan at most and every plan its own position", () => {
     expect(codes(changed("solo", (p) => (p.recommended = true)))).toEqual(["catalog:recommended"]);
     expect(codes(changed("solo", (p) => (p.order = 1)))).toEqual(["catalog:order"]);

@@ -18,8 +18,9 @@ export const planKeys = {
  * without a reload. The database enforces it either way.
  */
 export function usePlan(): PlanSnapshot {
-  const { user, worker, plan } = useSession();
-  const workspaceId = worker?.ownerId ?? user.id;
+  const { user, worker, plan, spaceId } = useSession();
+  // In an added company (38.1) its own plan answer: the person's, read only once archived.
+  const workspaceId = worker?.ownerId ?? spaceId ?? user.id;
   const { data } = useQuery({
     queryKey: planKeys.plan(user.id, workspaceId),
     queryFn: async () => {

@@ -1,6 +1,6 @@
 # Víc vlastních firem pod jedním účtem (36.5)
 
-Stav: **návrh, neprovedeno.** V kroku 36.5 je hotový jen nový přepínač firem (bod 3 promptu). Založení druhé vlastní firmy, pozvánky a nástroje Gradyho čekají na rozhodnutí níže. Důvod je v oddílu „Proč se to v 36.5 zastavilo“.
+Stav: **kroky 1–4 cesty B hotové** (37.1–37.3, 38.1). Druhou vlastní firmu jde založit z přepínače firem („Přidat firmu“), přejmenovat a archivovat v Nastavení → Firma, Grady a konektor ji umí založit a přejmenovat. Co z kroků 5–6 zbývá, je v oddílu „Krok 4 (38.1, hotovo)“ na konci. Níže původní návrh z 36.5.
 
 ## Jak je to dnes
 
@@ -66,7 +66,14 @@ Kroky, každý samostatná migrace a samostatný commit:
    - Pozvánky se jménem toho, kdo zve.
    - Nástroje `list_spaces` / `switch_space` / `create_space` pro Gradyho a konektor.
 
-### Rozhodnutí pro Ondřeje (před krokem 4)
+### Rozhodnutí Ondřeje (2027-01-01, odpověď na STOP fáze 37)
+
+- **Platby:** další firma je **zatím zdarma**. Jede pod tarifem a zkušebkou člověka, vlastní předplatné ani vlastní zkušebku nemá. Později může být za poplatek, proto katalog tarifů u tarifu zná `included_spaces` („počet vlastních firem v ceně“, chybí nebo null = neomezeně) a `per_space` („cena za další firmu“, chybí nebo null = žádná). Ptá se na to jediné místo v kódu, `canCreateSpace()` (`src/features/account/create-space.ts`). Uživateli se nic z toho zatím neukazuje.
+- **Pojistka proti zneužití:** nejvýš **10 vlastních firem na účet** včetně původní. Číslo mění Administrace → Tarify → Vlastní firmy na účet (`app_settings.owned_spaces_cap`).
+- **Strop AI** se počítá **na člověka napříč jeho firmami**.
+- **Člověku zůstávají** XP, odznaky, série, režim hry, poznámky a konverzace s Gradym.
+
+### Rozhodnutí pro Ondřeje (před krokem 4, zodpovězeno výše)
 
 - **Platby.** Má druhá firma vlastní tarif, nebo jede pod tarifem člověka (např. Team = až 3 firmy)? Dnes je předplatné řádek na prostor a Stripe zákazník na prostor. Obě varianty jdou, ale každá znamená jinou migraci.
 - **Zkušebka.** Nová firma bez vlastní zkušebky (dědí stav člověka), jinak jde zkušebka opakovat.
@@ -109,3 +116,28 @@ Hotové bez migrace a bez změny RLS, protože jde jen o pohled, ne o nový pros
 - **Čtení.** Po firmách v `src/features/account/all-spaces/data.ts`, vždy klientem uživatele, s `.eq("user_id", firma)` a hlavičkou `x-gradus-space` té firmy (`setHeader`). RLS tak rozhoduje podle členství v dané firmě. Firma, jejíž čtení selže, chybí a obrazovka ji vypíše jménem.
 - **Kde platí.** Přehled, Úkoly, Kalendář a zvonek. Ostatní sekce ukážou výběr firmy (`allSpacesPage`, `SectionGuard`). Nastavení a pozvánky běží dál nad aktivní firmou.
 - **Grady.** V chatu dostane `<all_companies>` místo situace jedné firmy, žádné nástroje, potvrzení a vrácení akcí odmítne (`readOnly`). Před akcí se zeptá na firmu. Souhrn a proaktivní návrhy počkají, až bude člověk zase v jedné firmě.
+
+## Krok 4 (38.1, hotovo)
+
+Migrace `20270115090000_company_spaces.sql`, jen přidává a vyměňuje funkce.
+
+- **Vlastnictví přes členství.** `owned_spaces()` = vlastní účet (vždy, i účet jen pro administraci, který členství nemá) + firmy s členstvím `owner` (`user_id ≠ space_id`) v tabulce `spaces`, bez archivovaných, v pořadí založení. `is_space_owner(x)` = totéž pro jednu firmu (null dál vrací null). Stávající účty takové členství nemají (`memberships_role_shape` ho do 38.1 nedovolila), takže odpovědi se pro ně nemění. `owner-equivalence.test.ts` to dokazuje znovu pro všech 215 pravidel a 85 funkcí z 37.2 a 37.3 a nově i pro 11 dalších funkcí, které 38.1 změnila (`current_workspace_id`, `workspace_read_only`, `jarvis_space_*`, `metric_users`, `plan_allows_mcp`, `scheduler_types_limit_of`, `contact_email_lookups_limit_of`, `account_has_add_on`, `plan_catalog_plan_ok`, `admin_set_app_setting`).
+- **Firma jako záznam.** `spaces` (id = technický vlastník, `created_by` = kdo ji založil a platí, `archived_at`). Čte ji jen zakladatel a vlastník, zapisují jen funkce. Název, obor, měna a jazyk jsou v `profiles` a `user_settings` technického vlastníka, stejně jako u původních firem (`my_spaces()` se nemění). `memberships_role_shape` pouští `owner` i s `user_id ≠ space_id`, `memberships_owner_guard` jen pro firmu ze `spaces` a nikdy nepřepíše majitele na pracovníka (sebe do vlastní firmy pozvat nejde).
+- **Založení.** Server (`createSpace`, `src/features/account/server/create-space.ts`): člověk ze session, `canCreateSpace()`, technický účet přes admin API (`space-<id>@spaces.gradus.local`, bez hesla, zablokovaný, `sendEmail` na něj nikdy nic nepošle), registrační trigger mu založí fáze obchodu a tabulky kontaktů v jazyce firmy, pak `space_create_finish()` (jen service role, zámek na člověka, znovu ověří limit, čerstvost účtu a člověka): řádek `spaces`, členství `owner`, název, obor, měna, jazyk, pásmo a formáty po člověku, jméno a fotka člověka (kde firma ukazuje majitele jako osobu), odebere zkušebku a roli, kterou dostává každý nový účet. Číselné řady faktur a nabídek začnou od jedničky samy. Při chybě server technický účet smaže.
+- **Tarif, zkušebka, jen pro čtení.** `space_payer(firma)` = zakladatel. `current_plan`, `workspace_read_only`, `plan_allows_mcp`, `scheduler_types_limit_of`, `contact_email_lookups_limit_of` a `account_has_add_on` se ptají plátce. Technický vlastník je mimo metriky a seznam uživatelů administrace (`metric_users`, `is_internal`).
+- **Strop AI na člověka.** `jarvis_space_month_spend` a `jarvis_space_calls` sčítají všechny firmy stejného plátce (`payer_spaces`). Strážce rozpočtu bere výjimku a strop plátce (`loadSpacePayer`), v jeho firmách hlásí `userLimit`.
+- **Přejmenovat, archivovat.** `space_rename` (majitel, i původní firma), `space_archive` (jen přidaná firma, původní nikdy, takže poslední vlastní firma zůstane vždy), `space_restore` (do 30 dní), `my_archived_spaces`. Archivovaná firma zmizí z `owned_spaces()`, přepínače i aktivní firmy (i pracovníkům) a je jen pro čtení. Nic se nemaže.
+- **Smazání účtu** smaže nejdřív jeho přidané firmy (soubory i technický účet), `spaces.created_by` je `restrict`, takže žádná nezůstane viset.
+- **Aplikace.** „Jsem majitel“ = `ownsSpace()` (`space-owner.ts`) / `workspace.role === "owner"`, ne `spaceId === user.id` (pozvánky pracovníků, faktury, předplatné, Grady a jeho nástroje, konektor, nástěnka, komentáře úkolů, historie obchodu). `loadAccount` pozná přidanou firmu z `my_spaces()`, `workspaceFor(…, ownedSpace)`. Nové obchody a faktury v přidané firmě začínají v její měně (`session.companyCurrency`). Kalendář jako odběr obsahuje i přidané firmy. `spaceId === user.id` dál znamená jen původní firmu: tutoriál, „Zobrazit jako“, propojení poznámek, promo kódy, štítek platby pracovníka.
+- **Rozhraní.** Přepínač firem je vidět každému účtu s vlastní firmou, dole „Přidat firmu“ (`SpaceCreateHost`, dialog: název, obor, měna, jazyk). Po založení přepne do nové firmy a ukáže krátký úvod (co je připravené, první milník, pozvat lidi) a pak propojení s AI (návod z 36.9, nahradí ho okno z 38.2). Nastavení → Firma (`/app/nastaveni/firma`). Nepojmenovaná vlastní firma se při přepnutí nabídne k pojmenování jako dřív, přidaná firma se jmenuje přes `space_rename`.
+- **Grady a konektor.** `create_space` (po Potvrdit) a `rename_space` v katalogu nástrojů, tedy pro Gradyho i konektor. Firmu, kterou připojení založí, smí hned používat (`addGrantSpace`). `list_spaces` není potřeba: `switch_space` bez `spaceId` firmy vypíše.
+- **Testy.** `company-spaces-schema.test.ts` (dvě firmy téhož majitele: RLS pro pracovníky obou firem a cizí účet ve všech tabulkách, hledání, lidé firmy, kontext nástěnky, brána konektoru, tarif, AI, limity, archivace, limit firem), `owner-equivalence.test.ts`, `create-space.test.ts`, katalog tarifů.
+
+### Co zbývá z kroků 5–6
+
+- **Majitel jako osoba v přidané firmě.** Kde DB bere id prostoru jako osobu majitele (oznámení majiteli `account_notifications.user_id`, člen chatu, přítomnost, „kdo vede kontakt“, příjemce odměny), je v přidané firmě technický účet se jménem a fotkou člověka z doby založení. Oznámení majiteli (pozvánka přijata, odchod pracovníka) a e-maily majiteli se v přidané firmě zatím nedoručí.
+- **Pracovníci a úložiště v přidané firmě** se nepočítají do limitů ani míst tarifu člověka (dnes jen na firmu, kde žádný tarif není). Potřebuje rozhodnutí spolu s cenou za další firmu.
+- **Logo přidané firmy** zatím nejde nahrát (cesta v úložišti patří technickému účtu).
+- **Po 30 dnech archivace** se firma sama nesmaže, jen ji už nejde vrátit. Smazání potřebuje rozhodnutí a úlohu.
+- **Souhrn dne a proaktivní návrhy Gradyho** zůstávají v původní firmě účtu (`isWorker` v `proactive.ts`); chat a nástroje fungují v přidané firmě jako majitel.
+- Nastavení firmy, která dnes čte aplikace z nastavení člověka (ztracené obchody po N měsících, fáze Cold Callingu), platí v přidané firmě podle člověka.

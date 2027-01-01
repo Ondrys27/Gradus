@@ -149,6 +149,8 @@ export function toCandidate(
 export async function isWorker(supabase: Client, userId: string): Promise<boolean> {
   const { data, error } = await supabase.rpc("current_workspace_id");
   if (error) throw error;
+  // Also in a company the account added (38.1): the summary and the proactive
+  // suggestions stay with the account's original space for now (docs/vic-firem.md).
   return Boolean(data) && data !== userId;
 }
 

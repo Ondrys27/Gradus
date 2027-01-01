@@ -1,4 +1,5 @@
 import "server-only";
+import { ownsSpace } from "@/features/account/space-owner";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CatalogPlan } from "@/config/pricing";
 import { SUBSCRIPTION_COLUMNS, toSubscription } from "@/features/subscription/state";
@@ -18,7 +19,8 @@ export async function loadSubscriptionLine(
 ): Promise<string | null> {
   const { data: workspaceId, error: workspaceError } = await supabase.rpc("current_workspace_id");
   if (workspaceError) throw workspaceError;
-  if (workspaceId && workspaceId !== userId) return WORKER_SUBSCRIPTION_LINE;
+  // In a company the account added (38.1) its own plan counts: the company rides on it.
+  if (workspaceId && !(await ownsSpace(supabase, userId, workspaceId))) return WORKER_SUBSCRIPTION_LINE;
   const { data, error } = await supabase
     .from("subscriptions")
     .select(SUBSCRIPTION_COLUMNS)

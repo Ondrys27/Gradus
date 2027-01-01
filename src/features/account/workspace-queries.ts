@@ -98,20 +98,21 @@ function useWorkerAccess() {
  * rows with user_id = `id`; the database checks the same rights again.
  */
 export function useWorkspace(): Workspace {
-  const { user, worker } = useSession();
+  const { user, worker, spaceId } = useSession();
   const access = useWorkerAccess();
   const { readOnly } = usePlan();
   const grants = access.data?.grants;
   const scope = access.data?.scope;
-  // "View as" (32.1): only in the owner's own space.
-  const preview = usePreview(worker ? null : user.id);
+  // "View as" (32.1): only in the owner's own, original space.
+  const preview = usePreview(worker || spaceId !== user.id ? null : user.id);
   const previewed = usePreviewAccess(preview?.workerId ?? null);
   return useMemo(
     () =>
       preview
         ? previewWorkspace(user.id, preview, previewed.data?.grants, previewed.data?.scope)
-        : workspaceFor(user.id, worker, grants, readOnly, scope),
-    [user.id, worker, grants, readOnly, scope, preview, previewed.data],
+        : // Without a worker record the account owns the space: its own or an added company (38.1).
+          workspaceFor(user.id, worker, grants, readOnly, scope, spaceId),
+    [user.id, worker, grants, readOnly, scope, preview, previewed.data, spaceId],
   );
 }
 

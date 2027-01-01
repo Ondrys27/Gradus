@@ -2,10 +2,19 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
-import { Building2Icon, CheckIcon, ChevronsUpDownIcon, LayersIcon, LoaderCircleIcon, PencilIcon } from "lucide-react";
+import {
+  Building2Icon,
+  CheckIcon,
+  ChevronsUpDownIcon,
+  LayersIcon,
+  LoaderCircleIcon,
+  PencilIcon,
+  PlusIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { useProfile, useSession } from "@/features/account/queries";
+import { requestSpaceCreate } from "@/features/account/space-create-dialog";
 import { requestSpaceName } from "@/features/account/space-name-dialog";
 import { useSwitchSpace } from "@/features/account/space-switch";
 import { ALL_SPACES_VIEW } from "@/features/account/space-cookie";
@@ -27,15 +36,21 @@ import { cn } from "@/lib/utils";
 export function useSpaces() {
   const { spaces, spaceId, user, allSpaces } = useSession();
   const active = spaces.find((space) => space.spaceId === spaceId) ?? null;
+  const owned = spaceId === user.id || active?.role === "owner";
+  /** The account has its own space, so it may add a company (38.1; not an account only for the administration). */
+  const canAdd = spaces.some((space) => space.spaceId === user.id);
   return {
     spaces,
     active,
     /** "All companies" (36.6) is on: no single company is shown. */
     all: Boolean(allSpaces),
     /** The account works in somebody else's company right now. */
-    foreign: !allSpaces && spaceId !== user.id,
-    /** There is somewhere else to go: the switcher only shows then. */
+    foreign: !allSpaces && !owned,
+    /** There is somewhere else to go. */
     canSwitch: spaces.length > 1,
+    canAdd,
+    /** The switcher shows: somewhere to go, or "Add a company" (38.1). */
+    shown: spaces.length > 1 || canAdd,
   };
 }
 
@@ -47,14 +62,17 @@ export function useSpaces() {
 export function useSpaceLabel() {
   const t = useTranslations("spaces");
   const profile = useProfile();
+  const { user } = useSession();
   return useCallback(
     (space: SpaceMembership | null) => {
-      if (!space || space.role === "owner") {
+      if (!space || (space.role === "owner" && space.spaceId === user.id)) {
         return profile.company_name?.trim() || space?.companyName || t("mine");
       }
+      // An added company (38.1) has its own name; somebody else's company theirs.
+      if (space.role === "owner") return space.companyName ?? t("mine");
       return spaceName(space) ?? t("unnamed");
     },
-    [t, profile.company_name],
+    [t, profile.company_name, user.id],
   );
 }
 
@@ -104,10 +122,11 @@ const itemClass =
  */
 function useSpacePick() {
   const profile = useProfile();
+  const { user } = useSession();
   const { state, switchTo } = useSwitchSpace();
   const pick = useCallback(
     (space: SpaceMembership) => {
-      if (needsName(space, profile.company_name)) {
+      if (needsName(space, profile.company_name, user.id)) {
         try {
           window.sessionStorage.setItem(NAME_OFFER_KEY, space.spaceId);
         } catch {
@@ -116,7 +135,7 @@ function useSpacePick() {
       }
       void switchTo(space.spaceId);
     },
-    [profile.company_name, switchTo],
+    [profile.company_name, switchTo, user.id],
   );
   const pickAll = useCallback(() => void switchTo(ALL_SPACES_VIEW), [switchTo]);
   return { state, pick, pickAll };
@@ -130,19 +149,20 @@ function useSpacePick() {
 export function SpaceMenuGroups() {
   const t = useTranslations("spaces");
   const profile = useProfile();
-  const { spaces, active, all } = useSpaces();
+  const { user } = useSession();
+  const { spaces, active, all, canAdd } = useSpaces();
   const label = useSpaceLabel();
   const { state, pick, pickAll } = useSpacePick();
   const { own, foreign } = groupSpaces(spaces);
   const busy = state === "switching";
-  const activeUnnamed = !all && needsName(active, profile.company_name);
+  const activeUnnamed = !all && needsName(active, profile.company_name, user.id);
 
   const row = (space: SpaceMembership) => {
     // In "All companies" none is the current one: each row switches into it.
     const current = !all && space.spaceId === active?.spaceId;
     const sub =
       space.role === "owner"
-        ? needsName(space, profile.company_name)
+        ? needsName(space, profile.company_name, user.id)
           ? t("switcher.nameIt")
           : t("mineHint")
         : (() => {
@@ -213,6 +233,29 @@ export function SpaceMenuGroups() {
           {foreign.map(row)}
         </Menu.Group>
       )}
+      {canAdd && (
+        <>
+          <Menu.Separator className="my-1.5 h-px bg-line" />
+          <Menu.Item
+            closeOnClick
+            disabled={busy}
+            onClick={requestSpaceCreate}
+            className={itemClass}
+            data-testid="space-add"
+          >
+            <span
+              aria-hidden
+              className="ml-1 grid size-8 shrink-0 place-items-center rounded-lg border border-dashed border-line-strong text-ink-soft"
+            >
+              <PlusIcon className="size-4" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col text-left">
+              <span className="truncate">{t("switcher.add")}</span>
+              <span className="truncate text-xs text-ink-muted">{t("switcher.addHint")}</span>
+            </span>
+          </Menu.Item>
+        </>
+      )}
       {state === "failed" && (
         <p role="alert" className="px-3 py-2 text-xs text-pink">
           {t("switcher.failed")}
@@ -224,13 +267,13 @@ export function SpaceMenuGroups() {
 
 /**
  * In the top bar between search and help (36.5): which company the person
- * works in, with its name and colour, and the way to another. Only when there
- * is another. Cmd/Ctrl+Shift+F opens it. On phones the same list is in the
- * profile menu.
+ * works in, with its name and colour, and the way to another, and at the
+ * bottom "Add a company" (38.1). For every account with an own space.
+ * Cmd/Ctrl+Shift+F opens it. On phones the same list is in the profile menu.
  */
 export function SpaceSwitcher({ className }: { className?: string }) {
   const t = useTranslations("spaces");
-  const { active, foreign, canSwitch, all } = useSpaces();
+  const { active, foreign, shown, all } = useSpaces();
   const spaceLabel = useSpaceLabel();
   const tAll = useTranslations("spaces.all");
   const label = (space: SpaceMembership | null) => (all ? tAll("label") : spaceLabel(space));
@@ -241,7 +284,7 @@ export function SpaceSwitcher({ className }: { className?: string }) {
   useCloseOnErrorScreen(close);
 
   useEffect(() => {
-    if (!canSwitch || isPhone) return;
+    if (!shown || isPhone) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || !isSpaceSwitcherShortcut(event)) return;
       event.preventDefault();
@@ -249,9 +292,9 @@ export function SpaceSwitcher({ className }: { className?: string }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [canSwitch, isPhone]);
+  }, [shown, isPhone]);
 
-  if (!canSwitch) return null;
+  if (!shown) return null;
 
   return (
     <Menu.Root open={open} onOpenChange={setOpen}>
@@ -363,9 +406,9 @@ export function SpaceBadge({ className }: { className?: string }) {
 
 /** For the profile menu on phones: the switcher's list under its own heading. */
 export function PhoneSpaceSection({ separator }: { separator: ReactNode }) {
-  const { canSwitch } = useSpaces();
+  const { shown } = useSpaces();
   const isPhone = useIsPhone();
-  if (!canSwitch || !isPhone) return null;
+  if (!shown || !isPhone) return null;
   return (
     <>
       <SpaceMenuGroups />

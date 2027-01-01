@@ -69,10 +69,14 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
   if (space.error) throw space.error;
   if (spaceRows.error) throw spaceRows.error;
   const spaceId = space.data ?? userId;
+  const listedSpaces = toSpaces(spaceRows.data);
+  // The account owns the active space: its own, or a company it added (38.1).
+  const ownsActive =
+    spaceId === userId || listedSpaces.some((entry) => entry.spaceId === spaceId && entry.role === "owner");
 
-  // The worker record of the active space; none in the account's own.
+  // The worker record of the active space; none in a space the account owns.
   const workerRow =
-    spaceId === userId
+    ownsActive
       ? { data: null, error: null }
       : await supabase
           .from("workers")
@@ -102,13 +106,19 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
   }
 
   const roleNames = (roles.data ?? []).map((row) => row.role);
-  const spaces = withJobTitles(toSpaces(spaceRows.data), workerTitles.error ? null : workerTitles.data);
+  const spaces = withJobTitles(listedSpaces, workerTitles.error ? null : workerTitles.data);
   // "All companies" (36.6) only means something with more than one.
   const allSpaces =
     spaces.length > 1 && (await cookies()).get(SPACE_VIEW_COOKIE)?.value === ALL_SPACES_VIEW;
   // The active space's plan: in a company, the owner's.
-  const [{ data: planRows, error: planError }, showcase, workerBilling] = await Promise.all([
-    worker ? supabase.rpc("current_plan", { _user_id: worker.ownerId }) : ownPlan,
+  // An added company (38.1) rides on the person's plan; asked for it so it is read only once archived.
+  const addedCompany = ownsActive && spaceId !== userId;
+  const [{ data: planRows, error: planError }, showcase, workerBilling, company] = await Promise.all([
+    worker
+      ? supabase.rpc("current_plan", { _user_id: worker.ownerId })
+      : addedCompany
+        ? supabase.rpc("current_plan", { _user_id: spaceId })
+        : ownPlan,
     // The showcase (27.4): only the app's owner and admins and a stage account ever get one.
     showcaseRoleFor({
       roles: roleNames,
@@ -116,6 +126,15 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
       appMetadata: claims.app_metadata,
     }).catch(() => null),
     workerBillingRead,
+    // The currency of an added company (its settings row, readable by its owner through RLS).
+    addedCompany
+      ? supabase
+          .from("user_settings")
+          .select("currency")
+          .eq("user_id", spaceId)
+          .maybeSingle()
+          .then(({ data }) => data)
+      : Promise.resolve(null),
   ]);
   if (planError) console.error("[account] current_plan failed", planError);
 
@@ -128,7 +147,8 @@ export async function loadAccount(): Promise<AccountSnapshot | null> {
     showcase,
     workerBilling,
     worker,
-    spaceId: worker?.ownerId ?? userId,
+    spaceId: worker?.ownerId ?? (ownsActive ? spaceId : userId),
+    companyCurrency: company?.currency ?? null,
     // Without the positions the switcher only says "worker"; never a reason to fail the start.
     spaces,
     allSpaces,

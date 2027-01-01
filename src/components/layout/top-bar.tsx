@@ -11,6 +11,7 @@ import { useLevelUnseen } from "@/features/game/overview-queries";
 import { useGameState, useIsPlaying } from "@/features/game/queries";
 import { SearchIconButton, SearchTrigger } from "@/features/search/search-trigger";
 import { GuideButton } from "@/features/tutorial/guide/guide-button";
+import { SpaceCreateHost } from "@/features/account/space-create-dialog";
 import { SpaceNameHost } from "@/features/account/space-name-dialog";
 import { useAnimationsEnabled } from "@/lib/animation-preference";
 import { formatNumber } from "@/lib/format";
@@ -174,6 +175,7 @@ export function TopBar() {
       </div>
       {showGame && levelMounted && <LevelDialog open={levelOpen} onOpenChange={setLevelOpen} />}
       <SpaceNameHost />
+      <SpaceCreateHost />
     </header>
   );
 }

@@ -55,8 +55,17 @@ export type AccountSnapshot = {
   roles: AppRole[];
   /** The worker record when the active space is a company the account works for; null in its own. */
   worker: WorkerAccount | null;
-  /** The active space (an owner's user id): the account's own or a company it works for. */
+  /**
+   * The active space (its owner's user id): the account's own, a company it
+   * added (38.1, owned through a membership) or a company it works for.
+   */
   spaceId: string;
+  /**
+   * The currency of the active space when it is a company the account added
+   * (38.1): new deals, invoices and the like start in it. Null elsewhere (the
+   * person's own currency then). Absent in older snapshots.
+   */
+  companyCurrency?: string | null;
   /** The own space first, then every company the account works for (the switcher). */
   spaces: SpaceMembership[];
   /**

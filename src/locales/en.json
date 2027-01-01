@@ -878,7 +878,9 @@
         "create_offer": "Preparing the offer…",
         "update_offer": "Changing the offer…",
         "send_offer": "Preparing the e-mail with the offer…",
-        "offer_to_invoice": "Preparing an invoice from the offer…"
+        "offer_to_invoice": "Preparing an invoice from the offer…",
+        "create_space": "Adding the company…",
+        "rename_space": "Renaming the company…"
       },
       "list_trash": "Looking into the trash",
       "restore_from_trash": "Restored “{title}” from the trash",
@@ -935,7 +937,9 @@
       "send_offer": "E-mail offer {number} to {to}",
       "sent_offer": "I sent offer {number} to {to}",
       "offer_to_invoice": "Make an invoice from offer {number}",
-      "offer_invoiced": "I made an invoice draft from offer {number}"
+      "offer_invoiced": "I made an invoice draft from offer {number}",
+      "create_space": "Added the company {name}",
+      "rename_space": "Renamed the company to {name}"
     },
     "actions": {
       "status": {
@@ -1743,6 +1747,10 @@
       "notifications": {
         "title": "Notifications",
         "description": "E-mails about tasks: mentions, comments, due dates and relays. The bell always shows them."
+      },
+      "company": {
+        "title": "Company",
+        "description": "Your companies: rename, add, archive and bring back."
       }
     },
     "items": {
@@ -1965,6 +1973,14 @@
       "offers": {
         "label": "Offers: texts, validity, numbering, signature",
         "keywords": "offer quote quotation template validity numbering signature logo footer colour"
+      },
+      "companies": {
+        "label": "Your companies",
+        "keywords": "company rename add archive name"
+      },
+      "archivedCompanies": {
+        "label": "Archived companies",
+        "keywords": "company archive restore bring back"
       }
     },
     "work": {
@@ -2263,6 +2279,37 @@
       "title": "Offers",
       "description": "How your offers look: texts, validity, numbering, colour and signature.",
       "open": "Edit offers"
+    },
+    "company": {
+      "title": "Company",
+      "description": "Own companies under this account. Each has its own data, all run on your plan.",
+      "unnamed": "Unnamed",
+      "own": {
+        "title": "Your companies",
+        "description": "The account's original company can't be archived: it carries your plan, notes and Grady.",
+        "original": "The account's original company",
+        "here": "You're here now",
+        "added": "Added company"
+      },
+      "rename": "Rename",
+      "renameTitle": "Rename the company",
+      "name": "Company name",
+      "required": "Enter the company name.",
+      "save": "Save",
+      "archive": "Archive",
+      "archiveTitle": "Archive {name}?",
+      "archiveText": "The company leaves the switcher and its people see it read only. Nothing is deleted and you can bring it back for {days} days.",
+      "add": "Add a company",
+      "restore": "Bring back",
+      "cancel": "Cancel",
+      "failed": "That didn't work. Please try again.",
+      "archived": {
+        "title": "Archived companies",
+        "description": "Bring an archived company back within {days} days, its data stays.",
+        "empty": "No company is archived.",
+        "since": "Archived {date}",
+        "expired": "After 30 days it can't be brought back."
+      }
     }
   },
   "milestones": {
@@ -11067,6 +11114,18 @@
         "description": "Extras on top of any plan. The price is monthly; paid yearly it is 12 of them.",
         "name": "Name ({locale})",
         "descriptionLabel": "Description ({locale})"
+      },
+      "spacesCap": {
+        "title": "Own companies per account",
+        "description": "How many own companies one account may have, the original one included. An abuse guard: another company is free for now and runs on the person's plan.",
+        "label": "Most companies per account",
+        "save": "Save",
+        "saved": "Saved",
+        "confirm": "Allow at most {max} own companies per account? Whoever has more keeps them, they just can't add another.",
+        "invalid": "Enter a whole number from {min} to {max}.",
+        "forbidden": "You don't have permission for this.",
+        "failed": "Saving failed. Try again.",
+        "readOnly": "The owner or a full administrator changes the number."
       }
     },
     "errorAlerts": {
@@ -11493,6 +11552,10 @@
         "plansAccounts": {
           "title": "Accounts on plans",
           "keywords": "accounts count plan"
+        },
+        "plansSpacesCap": {
+          "title": "Own companies per account",
+          "keywords": "companies limit number add a company cap"
         },
         "promoCreate": {
           "title": "Promo code",
@@ -16346,11 +16409,13 @@
       "roleWorker": "Worker",
       "roleWith": "{role} · {owner}",
       "nameIt": "No name yet · name it",
-      "rename": "Name the company"
+      "rename": "Name the company",
+      "add": "Add a company",
+      "addHint": "Another own company under this account"
     },
     "name": {
       "title": "What is your company called?",
-      "text": "You will see the name in the company switcher, and so will the people you invite. You can change it any time in Settings → Account.",
+      "text": "You will see the name in the company switcher, and so will the people you invite. You can change it any time in Settings → Company.",
       "label": "Company name",
       "placeholder": "For example Novak Design",
       "save": "Save name",
@@ -16405,6 +16470,57 @@
         "worker": "Worker",
         "hint": "The dashboard, Tasks, Calendar and notifications show every company at once."
       }
+    },
+    "create": {
+      "title": "Add a company",
+      "close": "Close",
+      "text": "A new company has its own deals, contacts, tasks, finance and people. You own it, and you switch between companies in the top bar.",
+      "name": "Company name",
+      "namePlaceholder": "For example SwiftStudio",
+      "required": "Enter the company name.",
+      "industry": "Industry",
+      "industryPlaceholder": "Pick an industry",
+      "currency": "Currency",
+      "language": "Company language",
+      "languages": {
+        "cs": "Czech",
+        "en": "English"
+      },
+      "free": "The company runs on your plan, nothing extra to pay. Its language names the deal stages and contact tables.",
+      "cancel": "Cancel",
+      "submit": "Add company",
+      "errors": {
+        "cap": "You already have as many own companies as you can ({cap}). Archive one you don't need in Settings → Company.",
+        "readOnly": "Your account is read only right now. Add a company once your plan is paid.",
+        "plan": "Your plan doesn't include another company.",
+        "invalid": "Check the name, currency and language.",
+        "failed": "The company couldn't be created. Please try again."
+      }
+    },
+    "intro": {
+      "title": "{name} is ready",
+      "close": "Close",
+      "text": "You own it. Everything in this company is kept apart from your other companies.",
+      "ready": {
+        "stages": {
+          "title": "Deal stages",
+          "text": "New lead, Meeting, Offer, Won and Lost, change them in the Pipeline."
+        },
+        "tables": {
+          "title": "Contact tables",
+          "text": "Unreached, Follow up, Clients and more for Cold Calling."
+        },
+        "numbers": {
+          "title": "Own number series",
+          "text": "Invoices and offers start at one once you fill in the company details."
+        }
+      },
+      "milestone": "Add the first milestone",
+      "invite": "Invite people",
+      "next": "Continue",
+      "aiTitle": "Connect the company to your AI",
+      "aiText": "Connect {name} to Claude and it records deals, tasks and notes for you and answers from the company's data.",
+      "later": "Not now"
     }
   },
   "invites": {

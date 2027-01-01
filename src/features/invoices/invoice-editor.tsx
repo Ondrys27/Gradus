@@ -13,7 +13,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { FormField } from "@/components/ui/form-field";
 import { Input, Textarea } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
-import { useUserSettings } from "@/features/account/queries";
+import { useSession, useUserSettings } from "@/features/account/queries";
 import { useCan, useWorkspace } from "@/features/account/workspace-queries";
 import { SortableList } from "@/features/contacts/sortable-list";
 import { Segmented } from "@/features/finance/segmented";
@@ -78,6 +78,7 @@ export function InvoiceEditor({
   const router = useRouter();
   const settings = useFormatSettings();
   const userSettings = useUserSettings();
+  const { companyCurrency } = useSession();
   const isOwner = useWorkspace().role === "owner";
   const decimalComma = formatNumber(1.5, { decimals: 1 }, settings).includes(",");
   const today = todayIsoDate(settings);
@@ -89,7 +90,7 @@ export function InvoiceEditor({
           profile,
           today,
           locale: uiLocale === "en" ? "en" : "cs",
-          currency: settings.currency,
+          currency: companyCurrency ?? settings.currency,
           unit: t("defaultUnit"),
           decimalComma,
         }),

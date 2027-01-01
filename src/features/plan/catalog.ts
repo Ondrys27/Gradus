@@ -85,6 +85,8 @@ const PLAN_FIELDS = [
   "order",
   "mcp",
   "custom_themes",
+  "included_spaces",
+  "per_space",
 ] as const;
 
 /** At most the currency's decimals, never more than cents: 19, 19.9, 19.99; JPY 2990. */
@@ -186,7 +188,7 @@ export function validatePlanCatalog(input: unknown): CatalogValidation {
       return result;
     };
 
-    const money = (field: "monthly" | "yearly" | "per_worker"): Money =>
+    const money = (field: "monthly" | "yearly" | "per_worker" | "per_space"): Money =>
       validateMoney(raw[field], `${key}.${field}`, add);
 
     const name = text("name", 1, NAME_MAX);
@@ -204,6 +206,20 @@ export function validatePlanCatalog(input: unknown): CatalogValidation {
       else if (value < 0 || value > MAX_LIMIT) add(path, "range");
       else includedWorkers = value;
     }
+    // Own companies (38.1): optional, missing or null = any number in the price, none sold.
+    let includedSpaces: number | null | undefined;
+    if (raw.included_spaces !== undefined) {
+      const value = raw.included_spaces;
+      const path = `${key}.included_spaces`;
+      if (value === null) includedSpaces = null;
+      else if (typeof value !== "number" || !Number.isFinite(value)) add(path, "number");
+      else if (!Number.isInteger(value)) add(path, "integer");
+      else if (value < 1 || value > MAX_LIMIT) add(path, "range");
+      else includedSpaces = value;
+    }
+    const perSpace =
+      raw.per_space === undefined ? undefined : raw.per_space === null ? null : money("per_space");
+    if (perSpace && !sameCurrencies(raw.monthly, raw.per_space)) add(`${key}.per_space`, "currencies");
     // A manual price in a currency is the month, the year and (if any) the worker.
     if (!sameCurrencies(raw.monthly, raw.yearly)) add(`${key}.yearly`, "currencies");
     if (perWorker && !sameCurrencies(raw.monthly, raw.per_worker))
@@ -287,6 +303,8 @@ export function validatePlanCatalog(input: unknown): CatalogValidation {
       order: typeof order === "number" ? order : 0,
       ...(raw.mcp === false ? { mcp: false } : {}),
       ...(raw.custom_themes === false ? { custom_themes: false } : {}),
+      ...(includedSpaces !== undefined ? { included_spaces: includedSpaces } : {}),
+      ...(perSpace !== undefined ? { per_space: perSpace } : {}),
     });
   }
 

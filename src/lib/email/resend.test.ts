@@ -83,5 +83,8 @@ describe("isInternalAddress", () => {
     expect(isInternalAddress(" E2E-x@Gradus.Local ")).toBe(true);
     expect(isInternalAddress("x@gradus.local.cz")).toBe(false);
     expect(isInternalAddress("x@gradus.cz")).toBe(false);
+    // The technical account of an added company (38.1) never gets mail.
+    expect(isInternalAddress("space-1@spaces.gradus.local")).toBe(true);
+    expect(isInternalAddress("x@notgradus.local")).toBe(false);
   });
 });

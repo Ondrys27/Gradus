@@ -86,6 +86,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   rateLimited: "Too many calls in a minute; wait a moment and try again.",
   spaceNotAllowed:
     "This company was not allowed when the user connected; they can reconnect and allow it.",
+  spaceLimit:
+    "The user already has as many own companies as allowed; they can archive one in Gradus → Settings → Company.",
   failed: "The change was refused.",
 };
 

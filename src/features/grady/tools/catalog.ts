@@ -5,6 +5,7 @@ import { dashboardTools } from "./defs/dashboard";
 import { financeTools, invoiceTools } from "./defs/finance";
 import { milestoneTools } from "./defs/milestones";
 import { noteTools } from "./defs/notes";
+import { companyAccountTools } from "./defs/companies";
 import { chatTools, companyTools } from "./defs/people";
 import { pipelineTools } from "./defs/pipeline";
 import { offerTools } from "./defs/offers";
@@ -51,6 +52,7 @@ export const GRADY_TOOLS: readonly AnyTool[] = [
   ...rewardRuleTools,
   ...dashboardTools,
   ...settingsTools,
+  ...companyAccountTools,
   ...trashTools,
 ];
 

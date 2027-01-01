@@ -69,6 +69,8 @@ const WRITES_WITHOUT_UNDO: Record<string, string> = {
     "restoring takes a deletion back itself; deleting again sends it back to the trash",
   import_contacts: "hundreds of contacts at once are taken back by deleting them, not by one Undo",
   assign_contacts: "giving contacts notifies the people at once; taking it back is another assignment",
+  create_space: "a company is taken back by archiving it in Settings → Company (30 days to bring back)",
+  rename_space: "renaming again brings the old name back",
 };
 
 describe("docs/grady-operace.md and the catalog", () => {

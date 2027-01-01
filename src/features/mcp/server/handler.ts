@@ -33,6 +33,7 @@ import { callOperatorTool, isOperator } from "./operator";
 import { serverViaKey } from "@/lib/supabase/via-key";
 import { grantAccessToken, userClient, type UserDb } from "./session";
 import {
+  addGrantSpace,
   grantOfAccessToken,
   recordCall,
   switchGrantSpace,
@@ -129,7 +130,8 @@ async function whoami(env: CallEnv, grant: GrantRow, origin: string) {
       spaceId: grant.space_id,
       name: space?.companyName ?? space?.ownerName ?? null,
       role: env.workspace.role,
-      ownCompany: grant.space_id === grant.user_id,
+      // The user's own company: their original one or one they added (38.1).
+      ownCompany: env.workspace.role === "owner",
       readOnly: env.workspace.readOnly,
     },
     access: grant.level,
@@ -157,7 +159,11 @@ async function switchSpace(env: CallEnv, admin: Admin, grant: GrantRow, input: u
   if (!list.some((space) => space.spaceId === target))
     return toolError("spaceNotAllowed", errorMessage("spaceNotAllowed"));
   await switchGrantSpace(admin, grant, target);
-  trackLater("mcp_space_switched", { own: target === grant.user_id }, { userId: grant.user_id });
+  trackLater(
+    "mcp_space_switched",
+    { own: list.some((space) => space.spaceId === target && space.role === "owner") },
+    { userId: grant.user_id },
+  );
   return {
     companies: list.map((space) => ({ ...space, active: space.spaceId === target })),
     switched: true,
@@ -223,6 +229,11 @@ async function callCatalogTool(
     // What the step told people about tasks goes out by e-mail to who wants it at once (34.2).
     if (tool.kind === "write") {
       runInBackground("task-emails", () => dispatchTaskEmails(admin, grant.user_id, origin));
+    }
+    // A company the connection added (38.1) is one it may switch to.
+    if (name === "create_space") {
+      const made = (outcome.output as { spaceId?: unknown } | null)?.spaceId;
+      if (typeof made === "string") await addGrantSpace(admin, grant, made);
     }
     const summary =
       tool.kind === "write" ? (outcome.summary ?? tool.describe(parsed.data, env.ctx.t)) : null;

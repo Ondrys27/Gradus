@@ -11,7 +11,8 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { track } from "@/lib/analytics/client";
 import { useAfterContent } from "@/lib/after-content";
 import { useProfile, useSession, useUpdateProfile } from "./queries";
-import { COMPANY_NAME_MAX, needsName, takeNameOffer } from "./spaces";
+import { renameSpaceAction } from "./space-actions";
+import { COMPANY_NAME_MAX, isAddedCompany, needsName, takeNameOffer } from "./spaces";
 
 /** Asks the switcher's naming dialog to open (the "Name the company" item of the menu). */
 const NAME_EVENT = "gradus:space-name";
@@ -28,10 +29,11 @@ export function requestSpaceName() {
  * Only in the own space and after the onboarding (which has its own steps).
  */
 export function SpaceNameHost() {
-  const { spaces, spaceId } = useSession();
+  const { spaces, spaceId, user } = useSession();
   const profile = useProfile();
   const active = spaces.find((space) => space.spaceId === spaceId) ?? null;
-  const unnamed = needsName(active, profile.company_name) && Boolean(profile.onboarding_completed_at);
+  const unnamed =
+    needsName(active, profile.company_name, user.id) && Boolean(profile.onboarding_completed_at);
   const [open, setOpen] = useState<"offer" | "menu" | null>(null);
   // A modal dialog hides the rest of the page from assistive tech; opened
   // before the page under the skeleton hydrates, React would find those marks
@@ -60,15 +62,26 @@ export function SpaceNameHost() {
   }, []);
 
   if (!open) return null;
-  return <SpaceNameDialog via={open} onClose={() => setOpen(null)} />;
+  // An added company (38.1) is named through space_rename(); the own one in the profile.
+  const added = isAddedCompany(active, user.id) ? active!.spaceId : null;
+  return <SpaceNameDialog via={open} addedSpace={added} onClose={() => setOpen(null)} />;
 }
 
-function SpaceNameDialog({ via, onClose }: { via: "offer" | "menu"; onClose: () => void }) {
+function SpaceNameDialog({
+  via,
+  addedSpace,
+  onClose,
+}: {
+  via: "offer" | "menu";
+  addedSpace: string | null;
+  onClose: () => void;
+}) {
   const t = useTranslations("spaces.name");
   const profile = useProfile();
   const update = useUpdateProfile();
-  const [name, setName] = useState(profile.company_name ?? "");
+  const [name, setName] = useState(addedSpace ? "" : (profile.company_name ?? ""));
   const [error, setError] = useState<"required" | "failed" | null>(null);
+  const [renaming, setRenaming] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,19 +92,29 @@ function SpaceNameDialog({ via, onClose }: { via: "offer" | "menu"; onClose: () 
     }
     setError(null);
     try {
+      if (addedSpace) {
+        setRenaming(true);
+        const result = await renameSpaceAction(addedSpace, next, via);
+        if (!result.ok) throw new Error(result.error);
+        // The switcher's list comes with the app's start: load it again with the name.
+        window.location.reload();
+        return;
+      }
       await update.mutateAsync({ company_name: next });
       track("settings_changed", { setting: "company_name", value: via });
       onClose();
     } catch {
+      setRenaming(false);
       setError("failed");
     }
   }
+  const pending = update.isPending || renaming;
 
   return (
     <ResponsiveDialog
       open
       onOpenChange={(next) => {
-        if (!next && !update.isPending) onClose();
+        if (!next && !pending) onClose();
       }}
       title={t("title")}
       closeLabel={t("close")}
@@ -114,11 +137,11 @@ function SpaceNameDialog({ via, onClose }: { via: "offer" | "menu"; onClose: () 
         </FormField>
         {error === "failed" && <FormAlert>{t("failed")}</FormAlert>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="ghost" disabled={update.isPending} onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={pending} onClick={onClose}>
             {t("later")}
           </Button>
-          <Button type="submit" disabled={update.isPending} aria-busy={update.isPending}>
-            {update.isPending && (
+          <Button type="submit" disabled={pending} aria-busy={pending}>
+            {pending && (
               <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />
             )}
             {t("save")}

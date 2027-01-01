@@ -9,7 +9,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input, Textarea } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Switch } from "@/components/ui/switch";
-import { useUserSettings } from "@/features/account/queries";
+import { useSession, useUserSettings } from "@/features/account/queries";
 import { countryName, DEFAULT_FORMAT_SETTINGS } from "@/lib/format";
 import { CurrencyPicker } from "@/components/ui/currency-picker";
 import { COUNTRY_CODES, DEFAULT_COUNTRY } from "@/lib/region";
@@ -115,13 +115,15 @@ export function InvoiceProfileForm({
   const tFailure = useTranslations("finance.invoiceErrors");
   const uiLocale = useLocale();
   const settings = useUserSettings();
+  // An added company (38.1) invoices in its own currency by default.
+  const { companyCurrency } = useSession();
   const save = useSaveInvoiceProfile();
   const ares = useAresLookup();
   const [values, setValues] = useState(() =>
     initialValues(
       profile,
       settings.country_code || DEFAULT_COUNTRY,
-      settings.currency || DEFAULT_FORMAT_SETTINGS.currency,
+      companyCurrency || settings.currency || DEFAULT_FORMAT_SETTINGS.currency,
     ),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});

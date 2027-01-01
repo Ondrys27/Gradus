@@ -114,7 +114,8 @@ async function peopleIds(ctx: ToolContext, refs: readonly string[]): Promise<str
 
 /** Only the owner of the company names owners and gives contacts to people (36.1). */
 function mustBeOwner(ctx: ToolContext) {
-  if (ctx.workspaceId !== ctx.userId) {
+  // The owner of the company: its own space or a company the account added (38.1).
+  if (ctx.workspace.role !== "owner") {
     throw new ToolError(
       "ownerOnly",
       "Only the owner of the company chooses the owner of contacts and gives them to people.",

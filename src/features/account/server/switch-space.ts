@@ -31,7 +31,7 @@ const COOKIE_OPTIONS = {
  */
 export async function switchSpace(
   space: unknown,
-  via: "switcher" | "link" | "all_spaces",
+  via: "switcher" | "link" | "all_spaces" | "created",
 ): Promise<SwitchResult> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -46,6 +46,11 @@ export async function switchSpace(
   ]);
   if (member.error) throw member.error;
   if (member.data !== true) return "notFound";
+  // An archived company (38.1) is out of the switcher: the same answer as none.
+  const listed = (spaces.data ?? []) as Array<{ space_id: string; role: string }>;
+  if (!spaces.error && !listed.some((row) => row.space_id === space)) return "notFound";
+  const owned = (id: unknown) =>
+    id === userId || listed.some((row) => row.space_id === id && row.role === "owner");
 
   const store = await cookies();
   const fromAll = store.get(SPACE_VIEW_COOKIE)?.value === ALL_SPACES_VIEW;
@@ -57,8 +62,8 @@ export async function switchSpace(
     await track(
       "space_switched",
       {
-        to: space === userId ? "own" : "foreign",
-        from: fromAll ? "all" : current.data === userId ? "own" : "foreign",
+        to: owned(space) ? "own" : "foreign",
+        from: fromAll ? "all" : owned(current.data) ? "own" : "foreign",
         spaces: Math.min(spaces.data?.length ?? 1, 50),
         via,
       },

@@ -125,13 +125,25 @@ export function spaceTone(space: Pick<SpaceMembership, "role"> | null): "violet"
 }
 
 /**
- * The own company has no name yet: the name the profile has (live, so a
- * company named a moment ago counts) or the name on its invoices, as
- * my_spaces() reads it. Companies of others are never "to name" here.
+ * An own company has no name yet: for the account's own space the name the
+ * profile has (live, so a company named a moment ago counts) or the name on
+ * its invoices, as my_spaces() reads it; for an added company (38.1) its own
+ * name. Companies of others are never "to name" here.
  */
-export function needsName(space: SpaceMembership | null, profileCompanyName: string | null | undefined): boolean {
+export function needsName(
+  space: SpaceMembership | null,
+  profileCompanyName: string | null | undefined,
+  /** The account's own space: only its name lives in the profile (an added company has its own, 38.1). */
+  personalId?: string,
+): boolean {
   if (!space || space.role !== "owner") return false;
+  if (personalId !== undefined && space.spaceId !== personalId) return !space.companyName;
   return !profileCompanyName?.trim() && !space.companyName;
+}
+
+/** A company the account added (38.1): owned, but not its own original space. */
+export function isAddedCompany(space: SpaceMembership | null, personalId: string): boolean {
+  return Boolean(space && space.role === "owner" && space.spaceId !== personalId);
 }
 
 /** Cmd/Ctrl+Shift+F ("F" as in firm) opens the company switcher. */

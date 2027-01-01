@@ -1,5 +1,6 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
+import { ownsSpace } from "@/features/account/space-owner";
 import { workspaceFor, type Workspace } from "@/features/account/workspace";
 import { GRANT_ROWS_LIMIT, grantsFromRows } from "@/features/workers/permissions-catalog";
 import { trackLater } from "@/lib/analytics/track";
@@ -19,7 +20,9 @@ export async function loadToolWorkspace(
 ): Promise<Workspace> {
   let worker: { id: string; ownerId: string } | null = null;
   let grants: ReturnType<typeof grantsFromRows> = {};
-  if (spaceId !== userId) {
+  // A company the account added (38.1) is its own like the original space.
+  const owner = await ownsSpace(db, userId, spaceId);
+  if (!owner) {
     const { data, error } = await db
       .from("workers")
       .select("id, owner_id")
@@ -41,12 +44,12 @@ export async function loadToolWorkspace(
     grants = grantsFromRows(rows.data);
   }
   const { data: plan, error } = await db.rpc("current_plan", {
-    _user_id: worker?.ownerId ?? userId,
+    _user_id: worker?.ownerId ?? spaceId,
   });
   if (error) throw error;
   // When the plan can not be read, nothing is written (the database would refuse anyway).
   const readOnly = plan?.[0]?.read_only ?? true;
-  return workspaceFor(userId, worker, grants, readOnly);
+  return workspaceFor(userId, worker, grants, readOnly, undefined, spaceId);
 }
 
 export async function toolTranslator(locale: string): Promise<Translate> {

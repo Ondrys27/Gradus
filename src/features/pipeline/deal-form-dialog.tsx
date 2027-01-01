@@ -7,6 +7,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { useFreshOnOpen } from "@/features/milestones/use-fresh-on-open";
 import { useFormatSettings } from "@/lib/use-format-settings";
+import { useSession } from "@/features/account/queries";
 import { defaultCurrency, emptyDraft, validateDraft, type DealDraft } from "./deal-draft";
 import { DealFormFields } from "./deal-form-fields";
 import { useCreateDeal, type DealSource } from "./queries";
@@ -100,9 +101,11 @@ export function NewDealForm({
 }) {
   const t = useTranslations("pipeline.form");
   const settings = useFormatSettings();
+  // In a company the account added (38.1) new deals start in the company's currency.
+  const { companyCurrency } = useSession();
   const create = useCreateDeal();
   const [draft, setDraft] = useState<DealDraft>(() => ({
-    ...emptyDraft(stageId ?? stages[0]?.id ?? "", defaultCurrency(settings.currency)),
+    ...emptyDraft(stageId ?? stages[0]?.id ?? "", defaultCurrency(companyCurrency ?? settings.currency)),
     title: initial?.title ?? "",
     contact: initial?.contact ?? null,
     assigneeIds: initial?.assigneeIds ?? [],

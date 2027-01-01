@@ -109,10 +109,15 @@ export function workspaceFor(
   grants?: PermissionGrants,
   readOnly = false,
   scope: DataScope = FULL_SCOPE,
+  /**
+   * The space the account owns and works in (38.1): its own, or a company it
+   * added (owner through a membership). Only without a worker record.
+   */
+  ownedSpace: string = userId,
 ): Workspace {
   if (!worker) {
     return {
-      id: userId,
+      id: ownedSpace,
       role: "owner",
       userId,
       workerId: null,

@@ -37,6 +37,8 @@ export const SessionContext = createContext<{
   worker: WorkerAccount | null;
   /** The active space (whose data the app shows). */
   spaceId: string;
+  /** The currency of a company the account added (38.1) when it is active; else null. */
+  companyCurrency?: string | null;
   /** The own space first, then every company the account works for. */
   spaces: SpaceMembership[];
   /** "All companies" (36.6): the dashboard, Tasks, Calendar and the bell show every company. */

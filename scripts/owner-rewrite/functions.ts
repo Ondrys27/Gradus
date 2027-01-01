@@ -46,12 +46,21 @@ export const FUNCTION_NOTES: Record<string, FunctionNote> = {
     note: "přihlášený; vlastnictví jde přes is_space_member() a default_space_id(), beze změny",
   },
   owned_spaces: {
-    note: "pomocník 37.1, v kroku 4 přes memberships",
-    person: "pomocník: dnes vlastní účet",
+    note: "pomocník 37.1, od 38.1 vlastní účet + firmy přes členství owner",
+    person: "pomocník: vlastní účet je vždy vlastní prostor",
   },
   is_space_owner: {
-    note: "pomocník 37.1, v kroku 4 přes memberships",
-    person: "pomocník: dnes vlastní účet",
+    note: "pomocník 37.1, od 38.1 vlastní účet + firmy přes členství owner",
+    person: "pomocník: vlastní účet je vždy vlastní prostor",
+  },
+  // --- 38.1: added companies (20270115090000_company_spaces.sql)
+  space_can_create: {
+    note: "38.1: kolik vlastních firem účet má a smí mít",
+    person: "zakládá osoba: její vlastní prostor a firmy, které založila",
+  },
+  space_archive: {
+    note: "38.1: archivace přidané firmy přes členství owner",
+    person: "vlastní prostor účtu (auth.uid()) archivovat nejde",
   },
 
   // --- rewritten: contacts, deals, crm tasks, calendar, activity, search (2)
