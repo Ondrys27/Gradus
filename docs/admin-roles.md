@@ -83,6 +83,7 @@ Sloupce: **M** = majitel · **P** = plný administrátor · **O** = omezený adm
 | AI a Grady → Chat (`/admin/ai?tab=chat`, 31.1) | ✓ | ✓ | čte | nastavení chatu mění jen M a P (`editGradyChat`); karta Kolik stojí zpráva chatu (průměrná a nejdražší zpráva, podíl cache, 10 nejdražších volání týdne se jmény uživatelů) vidí všichni, bez exportu; tatáž karta je na Přehledu AI a v detailu uživatele |
 | Produkt → Modely AI (`/admin/modely`, 32.4; dřív `/admin/ai?tab=models`, přesměruje) | ✓ | ✓ | čte | tabulka funkcí s útratou a odhady vidí všichni, výběr modelů, přednastavení a přepínače jen M a P; karta Kde ušetřit vidí všichni, Použít jen M a P; Porovnat modely jen M a P (`compareModels`); widget Modely AI vidí všichni |
 | AI a Grady — karta Cena Gradyho na uživatele (28.9) | ✓ | ✓ | ✓ | `admin_ai_efficiency()` za období z horní lišty, jen čísla |
+| AI a Grady → Propojení AI (38.3) a widget Propojení AI | ✓ | ✓ | ✓ | `metric_mcp_adoption` / `_funnel` / `_accounts`, jen počty a jména účtů; karta Propojení AI v detailu účtu; nástroj `mcp_adoption_stats` v konektoru (jen majitel a administrátoři aplikace) |
 | AI a Grady — export nejnákladnějších uživatelů a prostorů | ✓ | ✓ | – | |
 | Detail uživatele — karta Účet a Hlášení | ✓ | ✓ | ✓ | akce podpory podle tabulky výše (Změnit e-mail jen M a P), jinak věta, kdo účet spravuje |
 | Uživatelé — sloupec E-mail | ✓ | ✓ | ✓ | Export CSV jen M a P |

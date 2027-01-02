@@ -745,3 +745,106 @@ describe("access", () => {
     expect(callable).toEqual([]);
   });
 });
+
+describe("AI connection adoption (38.3)", () => {
+  let grantAlice: string;
+
+  beforeAll(async () => {
+    await asServer();
+    await db.query(
+      `insert into oauth_clients (id, kind, client_name, redirect_uris)
+       values ('client-id-0123456789', 'dcr', 'Claude', array['https://claude.ai/cb'])`,
+    );
+    const a = await one<{ id: string }>(
+      `insert into mcp_grants (user_id, space_id, space_ids, client_id, client_name, level, created_at)
+       values ($1, $1, array[$1]::uuid[], 'client-id-0123456789', 'Claude', 'write', ($2::timestamp at time zone '${TZ}'))
+       returning id`,
+      [alice, at(-10)],
+    );
+    grantAlice = a.id;
+    await db.query(
+      `insert into mcp_grants (user_id, space_id, space_ids, client_id, client_name, level, created_at, revoked_at)
+       values ($1, $1, array[$1]::uuid[], 'client-id-0123456789', 'ChatGPT', 'read',
+               ($2::timestamp at time zone '${TZ}'), ($3::timestamp at time zone '${TZ}'))`,
+      [bob, at(-20), at(-5)],
+    );
+    await db.query(
+      `insert into mcp_calls (grant_id, user_id, space_id, tool, level, ok, created_at)
+       values ($1, $2, $2, 'list_deals', 'read', true, ($3::timestamp at time zone '${TZ}'))`,
+      [grantAlice, alice, at(-1)],
+    );
+    await track(alice, "ai_connect", -9, { reason: "signup", action: "shown" });
+    await track(alice, "ai_connect", -9, { reason: "signup", action: "client", client: "claude" });
+    await track(alice, "ai_connect", -9, { reason: "signup", action: "step", client: "claude", index: 0 });
+    await track(alice, "ai_connect", -9, { reason: "signup", action: "step", client: "claude", index: 1 });
+    await track(alice, "ai_connect", -9, { reason: "signup", action: "connected", client: "claude" });
+    await track(bob, "ai_connect", -21, { reason: "signup", action: "shown" });
+    await track(bob, "ai_connect", -21, { reason: "signup", action: "client", client: "chatgpt" });
+    await track(bob, "ai_connect", -21, { reason: "signup", action: "step", client: "chatgpt", index: 0 });
+  });
+
+  it("stores the two daily metrics and the keys equal the registry's", async () => {
+    // An earlier test filled every key of a year with 1; these two are computed live here.
+    await asServer();
+    await db.query(`delete from metrics_daily`);
+    // Shares of MAU, the accounts active in the 30 days before: one connection of two earlier, one later.
+    const value = await series(["mcp_connected_share", "mcp_used_share", "mau"], day(-12), day(-1));
+    const share = (metric: string, d: string, people: number) =>
+      value(metric, d) === Math.round((people / value("mau", d)) * 10_000) / 10_000;
+    expect(share("mcp_connected_share", day(-12), 1)).toBe(true); // Bob's; Alice's comes later
+    expect(share("mcp_connected_share", day(-1), 1)).toBe(true); // Alice's; Bob's was revoked
+    expect(value("mcp_used_share", day(-12))).toBe(0);
+    expect(share("mcp_used_share", day(-1), 1)).toBe(true);
+  });
+
+  it("totals the connections by AI and level and the costs", async () => {
+    await asServiceRole();
+    const data = await one<{ r: Record<string, unknown> }>(`select metric_mcp_adoption(false) as r`);
+    expect(data.r).toMatchObject({
+      active: 2,
+      connected: 1,
+      used: 1,
+      accounts_connected: 1,
+      by_client: [{ client: "Claude", accounts: 1 }],
+      by_level: [{ level: "write", accounts: 1 }],
+    });
+  });
+
+  it("follows the window of 38.2 step by step", async () => {
+    await asServiceRole();
+    const data = await one<{ r: Record<string, unknown> }>(
+      `select metric_mcp_funnel($1::date, $2::date, false) as r`,
+      [day(-30), day(0)],
+    );
+    expect(data.r).toMatchObject({ shown: 2, picked: 2, connected: 1 });
+    expect(data.r.steps).toEqual([
+      { client: "chatgpt", index: 0, users: 1 },
+      { client: "claude", index: 0, users: 1 },
+      { client: "claude", index: 1, users: 1 },
+    ]);
+  });
+
+  it("lists the accounts with a filter, a sort and one account's own row", async () => {
+    await asServiceRole();
+    const connected = await rows<{ user_id: string; clients: string[]; calls_30d: string; total: string }>(
+      `select user_id, clients, calls_30d::text, total::text from metric_mcp_accounts(false, 'connected', 'used', 25, 0, null)`,
+    );
+    expect(connected).toEqual([{ user_id: alice, clients: ["Claude"], calls_30d: "1", total: "1" }]);
+    const without = await rows<{ user_id: string }>(
+      `select user_id from metric_mcp_accounts(false, 'not_connected', 'used', 25, 0, null)`,
+    );
+    expect(without.map((row) => row.user_id)).toContain(bob);
+    expect(without.map((row) => row.user_id)).not.toContain(alice);
+    const own = await one<{ connected: boolean }>(
+      `select connected from metric_mcp_accounts(false, 'all', 'used', 1, 0, $1)`,
+      [bob],
+    );
+    expect(own.connected).toBe(false);
+  });
+
+  it("is closed to everyone but the server", async () => {
+    await asUser(alice);
+    await expect(db.query(`select metric_mcp_adoption(false)`)).rejects.toThrow();
+    await asServer();
+  });
+});

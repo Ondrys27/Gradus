@@ -77,6 +77,7 @@ const TEMPLATE_ENTRIES: Record<AdminTemplate, readonly Entry[]> = {
     ["aiModels", "M"],
     ["aiEconomy", "S"],
     ["aiSavings", "M"],
+    ["mcpAdoption", "M"],
   ],
   people: [
     ["newUsers", "L"],

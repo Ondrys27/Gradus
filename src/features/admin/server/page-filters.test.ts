@@ -100,6 +100,12 @@ const PAGE_LOADERS: Record<AdminSectionKey, Loader[]> = {
     pd.aiErrors,
     pd.gradyConversations,
     pd.aiTopUsers,
+    // The AI connection tab (38.3).
+    (q) => import("./mcp-adoption-data").then((m) => m.loadMcpAdoption(q)),
+    (q) => import("./mcp-adoption-data").then((m) => m.loadMcpTrend(q)),
+    (q) => import("./mcp-adoption-data").then((m) => m.loadMcpFunnel(q)),
+    (q) =>
+      import("./mcp-adoption-data").then((m) => m.loadMcpAccounts(q, { filter: "all", sort: "used", page: 0 })),
   ],
   game: [pd.gameTiles, pd.gameChart, pd.gameBreakdowns, pd.xpSources],
   costs: [pd.costsTiles, pd.costBreakdownFields, pd.marginByPlanRows, pd.trialFields, pd.costsBreakdowns],
@@ -156,6 +162,12 @@ const EXCEPTIONS: { fn: string; filters: readonly AdminFilter[]; reason: string 
   { fn: "metric_cron_runs", filters: ["period"], reason: "the last run and the last 7 days of each job" },
   { fn: "marketing_waitlist_overview", filters: ["period"], reason: "the waitlist as it is now (the card says so)" },
   { fn: "admin_feature_requests", filters: ["period"], reason: "the backlog now, like its status counts" },
+  {
+    fn: "metric_mcp_adoption",
+    filters: ["period"],
+    reason: "who has an AI connected now and the last 30 days (the card says so)",
+  },
+  { fn: "metric_mcp_accounts", filters: ["period"], reason: "the accounts as they are now (the card says so)" },
 ];
 
 function isExempt(call: Call, filter: AdminFilter): boolean {

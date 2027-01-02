@@ -265,7 +265,7 @@ vstupy zod → JSON Schema, seznamy po 25 s `offset`. Vlastní nástroje serveru
 
 ## Pro provozovatele (34.3)
 
-Nástroje s daty **provozovatele Gradusu** (čekací listina, nové účty, sledované odkazy), ne s daty
+Nástroje s daty **provozovatele Gradusu** (čekací listina, nové účty, sledované odkazy, propojení AI), ne s daty
 firmy uživatele. Dostane je jen připojení účtu s rolí **owner nebo admin aplikace** (`user_roles`):
 server to ověří při každém požadavku (`isOperator` přes `has_role`, `src/features/mcp/server/operator.ts`),
 takže odebraný administrátor je ztratí hned. Běžný uživatel je v `tools/list` nevidí a volání vrátí
@@ -279,6 +279,7 @@ Dny jsou kalendářní dny v Europe/Prague, výchozí období posledních 30 dn�
 | `waitlist_stats` | Jen čtení | `from`, `to`, `groupBy` (`day` · `source` · `campaign` · `content` · `link`, výchozí `source`), `includeTests` → zápisy na čekací listinu: `joined`, `confirmed`, `withAccount` (mají už účet), `clicks` sledovaných odkazů se stejným klíčem; součet za období |
 | `signup_stats` | Jen čtení | totéž pro nové účty podle prvního doteku: `accounts`, `paying` (mají zaplacenou platbu), `payingPercent` |
 | `link_stats` | Jen čtení | `from`, `to`, `includeTests` → každý sledovaný odkaz (kód, krátký odkaz, kanál, kampaň, obsah, stránka, vytvořen): `clicks`, `waitlist`, `accounts`, `paying` a konverze každého kroku v procentech |
+| `mcp_adoption_stats` | Jen čtení | `from`, `to`, `includeTests` → kolik lidí má propojenou AI (38.3): z účtů aktivních za 30 dní podíl s platným propojením a podíl, jejichž AI zavolala nástroj (teď a po týdnech), propojení podle AI a úrovně, okno „Propoj Gradus se svou AI“ za období (zobrazeno, vybrána AI, propojeno, odpadání podle AI a kroku) a průměrná cena vestavěného Gradyho s propojením a bez něj s odhadem úspory (srovnání dvou skupin, ne důkaz); jen počty, žádná jména |
 | `create_tracked_link` | Čtení a zápis | `channel` (instagram · facebook · tiktok · youtube · linkedin · x · email · partner · podcast · qr · ads · other), `campaign`, `content` (nepovinné), `page` (home · pricing · register), `language` (cs · en) → `fullLink` s UTM, `shortLink` (`/x/<kód>`, počítá kliknutí) a `code`; stejná kombinace vrátí existující odkaz. Kampaň a obsah se uloží jako klíče („Video Boss“ → `video-boss`). Zápis přes `tracked_link_create` (DB znovu ověří roli), audit `marketing.links` s `via: mcp` |
 
 Zdroj (`source`) je sjednocený kanál z `src/features/marketing/attribution/sources.ts`

@@ -92,6 +92,8 @@ export const ADMIN_WIDGETS = [
   { key: "aiModels", category: "ai", sizes: ["S", "M", "L"], defaultSize: "M", href: `${P}/modely`, ...noSettings },
   { key: "aiEconomy", category: "ai", sizes: ["S", "M"], defaultSize: "S", href: `${P}/modely`, ...noSettings },
   { key: "aiSavings", category: "ai", sizes: ["M", "L"], defaultSize: "M", href: `${P}/modely`, ...noSettings },
+  // How many active accounts have an AI connected (MCP) and use it (38.3): the state now, no period.
+  { key: "mcpAdoption", category: "ai", sizes: ["S", "M", "L"], defaultSize: "M", href: `${P}/ai?tab=mcp`, ...noSettings },
   // --- Product --------------------------------------------------------------
   { key: "topFeatures", category: "product", sizes: ["M", "L"], defaultSize: "L", href: `${P}/funkce`, ...withPeriod },
   { key: "tutorial", category: "product", sizes: ["S", "M", "L"], defaultSize: "M", href: `${P}/aktivace`, ...withPeriod },

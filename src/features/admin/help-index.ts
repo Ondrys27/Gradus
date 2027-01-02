@@ -30,6 +30,7 @@ const AI = `${P}/ai`;
 const RULES = `${P}/ai?tab=rules`;
 const MODELS = `${P}/modely`;
 const CHAT = `${P}/ai?tab=chat`;
+const MCP = `${P}/ai?tab=mcp`;
 const ERRORS = `${P}/chyby`;
 const ALERTS = `${P}/chyby?tab=alerts`;
 const PLANS = `${P}/tarify`;
@@ -74,6 +75,10 @@ export const ADMIN_HELP: Record<AdminSectionKey, readonly HelpItem[]> = {
     { key: "aiCaps", href: AI, anchor: "stropy" },
     { key: "aiTopUsers", href: AI, anchor: "ai-top-users" },
     { key: "aiConnection", href: AI, anchor: "ai-connection", power: "testGrady" },
+    { key: "aiConnectionShare", href: MCP, anchor: "mcp-podil" },
+    { key: "aiConnectionFunnel", href: MCP, anchor: "mcp-okno" },
+    { key: "aiConnectionCosts", href: MCP, anchor: "mcp-naklady" },
+    { key: "aiConnectionAccounts", href: MCP, anchor: "mcp-ucty" },
     { key: "gradyChat", href: CHAT, anchor: "chat-nastaveni" },
     { key: "chatCosts", href: CHAT, anchor: "ai-chat-costs" },
     { key: "aiCostPerUser", href: AI, anchor: "ai-cena-uzivatel" },

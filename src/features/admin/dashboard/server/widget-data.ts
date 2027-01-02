@@ -17,6 +17,7 @@ import { adminCan } from "../../roles";
 import type { AdminContext } from "../../server/guard";
 import { loadAiCapsOverview, loadPeriodSpend } from "../../server/ai-caps-data";
 import { loadModelsOverview } from "../../server/ai-models-data";
+import { loadMcpAdoption } from "../../server/mcp-adoption-data";
 import { AI_MODELS } from "@/config/costs";
 import { modelSpread } from "@/features/grady/model-settings";
 import { loadChanges } from "../../server/changes-data";
@@ -1142,6 +1143,29 @@ const scheduler: Loader = async (q) => {
   };
 };
 
+/** The AI connection (38.3): the share of active accounts with a connected AI and using it, by AI. */
+const mcpAdoption: Loader = async (q) => {
+  const data = await loadMcpAdoption(q);
+  const top = data.byAi.slice(0, 5);
+  const max = Math.max(1, ...top.map((row) => row.accounts));
+  return {
+    figures: [
+      figure("mcpAdoption", "connected", data.connectedShare, "ratio"),
+      figure("mcpAdoption", "used", data.usedShare, "ratio"),
+      figure("mcpAdoption", "active", data.active, "users"),
+    ],
+    rows: top.map((row) => ({
+      id: row.ai,
+      label: `mcp.clients.${row.ai}.name`,
+      value: row.accounts,
+      unit: "users" as const,
+      ratio: row.accounts / max,
+      href: `${P}/ai?tab=mcp`,
+    })),
+    rowsTitle: "admin.widgets.mcpAdoption.byAi",
+  };
+};
+
 const mcp: Loader = async (q) => {
   const [connected, calls, users] = await Promise.all([
     eventTotalCompared(q, "mcp_client_connected"),
@@ -1338,6 +1362,7 @@ const LOADERS: Record<Exclude<AdminWidgetKey, "quickActions">, Loader> = {
   game,
   scheduler,
   mcp,
+  mcpAdoption,
   satisfaction,
   guideQuestions,
   audit,

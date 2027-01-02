@@ -9204,6 +9204,14 @@
       "signup_conversion": {
         "name": "Konverze registrace → platba",
         "description": "Podíl účtů registrovaných v období (signup_completed), které od té doby aspoň jednou zaplatily."
+      },
+      "mcp_connected_share": {
+        "name": "Účty s propojenou AI",
+        "description": "Podíl účtů aktivních za posledních 30 dní, které mají na konci dne platné propojení AI (MCP)."
+      },
+      "mcp_used_share": {
+        "name": "Účty, které AI aktivně používají",
+        "description": "Podíl účtů aktivních za posledních 30 dní, jejichž propojená AI za těch 30 dní zavolala nástroj."
       }
     }
   },
@@ -9600,7 +9608,8 @@
         "overview": "Přehled",
         "models": "Modely",
         "chat": "Chat",
-        "rules": "Pravidla"
+        "rules": "Pravidla",
+        "mcp": "Propojení AI"
       },
       "rules": {
         "title": "Pravidla Gradyho",
@@ -10103,6 +10112,113 @@
         "failed": "Nepodařilo se uložit. Zkus to znovu.",
         "readOnly": "Měnit to může majitel nebo plný administrátor.",
         "changedBy": "Naposledy změnil(a) {name}, {date}"
+      },
+      "mcp": {
+        "definitions": "Aktivní účet: za posledních 30 dní v aplikaci něco udělal. Propojený: má platné spojení s AI (Claude, ChatGPT…). Aktivně používá: propojená AI za posledních 30 dní zavolala nástroj. Jen počty a kdo je propojený, nikdy co AI dělala.",
+        "share": {
+          "title": "Kolik lidí má propojenou AI",
+          "description": "Z účtů aktivních za posledních 30 dní, stav teď; graf ukazuje podíl na konci každého týdne zvoleného období.",
+          "active": "Aktivní účty",
+          "connected": "S propojením",
+          "used": "Aktivně používá",
+          "ofAccounts": "{count, plural, one {# účet} few {# účty} many {# účtu} other {# účtů}}",
+          "anyone": "Propojeno celkem",
+          "anyoneHint": "Účty s platným spojením, aktivní i neaktivní",
+          "chartTitle": "Podíl aktivních účtů po týdnech",
+          "chartEmpty": "V tomto období zatím není žádný týden k zobrazení."
+        },
+        "byAi": {
+          "title": "Podle AI",
+          "description": "Platná spojení podle služby. Účet se dvěma službami je v obou řádcích.",
+          "column": "AI",
+          "empty": "Zatím nikdo žádnou AI nepropojil."
+        },
+        "byLevel": {
+          "title": "Podle úrovně přístupu",
+          "description": "Každý účet podle nejvyšší úrovně jeho spojení.",
+          "column": "Úroveň"
+        },
+        "levels": {
+          "read": "Čtení",
+          "write": "Čtení a zápis",
+          "full": "Plný přístup"
+        },
+        "columns": {
+          "accounts": "Účty",
+          "share": "Podíl"
+        },
+        "funnel": {
+          "sectionTitle": "Okno „Propoj Gradus se svou AI“",
+          "sectionDescription": "Co lidé dělají v okně po registraci, u nové firmy a po přijaté pozvánce, za období nahoře.",
+          "title": "Kde lidé odpadají",
+          "description": "Lidé, ne zobrazení: každý se v kroku počítá jednou.",
+          "empty": "V tomto období se okno neukázalo.",
+          "noAi": "V tomto období si nikdo nevybral AI.",
+          "steps": {
+            "shown": "Okno zobrazeno",
+            "picked": "Vybrána AI",
+            "connected": "Propojeno"
+          },
+          "ofPrevious": "{value} předchozího kroku",
+          "others": "{none} uvedlo, že AI nepoužívá, {later} zvolilo Teď ne.",
+          "row": "vybralo {picked} · otevřelo službu {opened} · propojilo {connected}",
+          "step": "krok {step}: {users}",
+          "worst": "Nejvíc lidí odpadá mezi kroky „{from}“ a „{to}“ ({lost} lidí).",
+          "noLoss": "Tady nikdo neodpadl.",
+          "stage": {
+            "picked": "výběr AI",
+            "connected": "propojení",
+            "step": "krok {step}"
+          }
+        },
+        "costs": {
+          "sectionTitle": "Šetří to náklady?",
+          "title": "Vestavěný Grady s propojením a bez něj",
+          "description": "Průměrná cena vestavěného Gradyho za posledních 30 dní na aktivní účet v USD a odhad, kolik propojení ušetří.",
+          "with": "S propojením",
+          "without": "Bez propojení",
+          "saving": "Odhad úspory",
+          "accounts": "{count, plural, one {# účet} few {# účty} many {# účtu} other {# účtů}}",
+          "perMonth": "za měsíc, celá aplikace",
+          "thin": "V některé skupině je zatím málo účtů na nějaký závěr",
+          "caveat": "Je to srovnání dvou skupin lidí, ne důkaz. Kdo si AI propojí, nevybírá náhoda: můžou to být ti, kdo Gradyho využívají hodně, nebo naopak málo, a propojení z poslední doby ještě nemělo celý měsíc, aby něco ušetřilo. Ber to jako nápovědu a sleduj, jak se to mění."
+        },
+        "accounts": {
+          "sectionTitle": "Účty",
+          "sectionDescription": "Kdo má propojenou AI, jakou, kdy ji naposledy použil a kolik měla volání za 30 dní.",
+          "title": "Účty a jejich propojení",
+          "description": "Filtruj a řaď; jméno otevře detail účtu.",
+          "filters": "Filtr účtů",
+          "filter": {
+            "all": "Všechny",
+            "connected": "Propojené",
+            "not_connected": "Bez propojení",
+            "used": "Použité za 30 dní",
+            "idle": "Propojené, nepoužité"
+          },
+          "empty": "Žádný účet neodpovídá.",
+          "total": "{count, plural, one {# účet} few {# účty} many {# účtu} other {# účtů}}",
+          "columns": {
+            "user": "Účet",
+            "state": "Propojení",
+            "ai": "AI",
+            "level": "Úroveň",
+            "connectedAt": "Propojeno od",
+            "lastUsed": "Naposledy použito",
+            "calls": "Volání za 30 dní"
+          },
+          "state": {
+            "connected": "Propojeno",
+            "none": "Ne"
+          },
+          "pagination": "Stránky účtů",
+          "newer": "Předchozí",
+          "older": "Další",
+          "page": "Strana {page}",
+          "detailTitle": "Propojení AI",
+          "detailDescription": "Má tento účet propojenou AI, jakou a jak moc ji používá.",
+          "detailCallsHint": "Volání za posledních 30 dní"
+        }
       }
     },
     "game": {
@@ -11704,6 +11820,22 @@
         "waitlistInvite": {
           "title": "Pozvat lidi z čekací listiny",
           "keywords": "pozvánka čekací listina hromadný e-mail spuštění promo kód"
+        },
+        "aiConnectionShare": {
+          "title": "Propojení AI: podíl lidí a vývoj",
+          "keywords": "mcp claude chatgpt propojeni propojeno podil adopce tydny"
+        },
+        "aiConnectionFunnel": {
+          "title": "Propojení AI: kde lidé v okně odpadají",
+          "keywords": "mcp okno trychtyr kroky navod claude chatgpt odpadaji"
+        },
+        "aiConnectionCosts": {
+          "title": "Propojení AI: náklady s propojením a bez",
+          "keywords": "mcp uspora naklady vestaveny grady srovnani"
+        },
+        "aiConnectionAccounts": {
+          "title": "Propojení AI: účty",
+          "keywords": "mcp ucty propojene naposledy pouzito volani seznam"
         }
       }
     },
@@ -12113,6 +12245,11 @@
           "name": "Zdroje registrací",
           "shortName": "Zdroje",
           "description": "Odkud přišli noví na listině a nové účty."
+        },
+        "mcpAdoption": {
+          "name": "Propojení AI",
+          "shortName": "AI propojená",
+          "description": "Podíl aktivních účtů, které mají propojenou AI a používají ji, a která to je."
         }
       },
       "errors": {
@@ -12433,6 +12570,14 @@
           "waitlist": "nových na listině"
         },
         "top": "Nejvíc lidí z"
+      },
+      "mcpAdoption": {
+        "figures": {
+          "connected": "propojeno",
+          "used": "aktivně používá",
+          "active": "aktivních účtů"
+        },
+        "byAi": "Podle AI"
       }
     },
     "digest": {

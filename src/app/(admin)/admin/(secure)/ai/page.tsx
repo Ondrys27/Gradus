@@ -30,6 +30,8 @@ import { loadAiCaps } from "@/features/grady/server/caps";
 import { loadGradyRules } from "@/features/grady/server/rules";
 import { toGradyRulesForm } from "@/features/grady/rules";
 import { AdminViewLink } from "@/features/admin/ui/admin-view";
+import { McpAdoptionFallback, McpAdoptionTab } from "@/features/admin/ui/mcp-adoption-view";
+import { parseAccountFilter, parseAccountSort } from "@/features/admin/mcp-adoption";
 import { TrashRetentionForm } from "@/features/admin/ui/trash-retention-form";
 import { FeedbackRulesForm } from "@/features/admin/ui/feedback-rules-form";
 import { DEFAULT_FEEDBACK_RULES, feedbackRulesSchema } from "@/features/dashboard/feedback-gate";
@@ -77,13 +79,15 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 const count = (value: number | null) => formatNumber(value ?? 0, {}, ADMIN_FORMAT_SETTINGS);
 
 // The models moved to their own section, Modely AI (step 32.4); ?tab=models redirects there.
-const AI_TABS = ["overview", "chat", "rules"] as const;
+// The AI connection (MCP) is its own tab (38.3).
+const AI_TABS = ["overview", "chat", "rules", "mcp"] as const;
 type AiTab = (typeof AI_TABS)[number];
 
 const AUDIT_TARGET: Record<AiTab, string> = {
   overview: "ai",
   chat: "ai.chat",
   rules: "ai.rules",
+  mcp: "ai.mcp",
 };
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
@@ -144,6 +148,22 @@ export default async function AdminAiPage({ searchParams }: Props) {
             <ChatCostsCard today={q.today} includeInternal={q.view.internal} />
           </Suspense>
         </div>
+      </>
+    );
+  }
+
+  if (tab === "mcp") {
+    return (
+      <>
+        <AdminPageHeader section="ai" q={q} extra={tabs} />
+        <Suspense fallback={<McpAdoptionFallback />}>
+          <McpAdoptionTab
+            q={q}
+            filter={parseAccountFilter(first(params.filter))}
+            sort={parseAccountSort(first(params.sort))}
+            page={Math.max(0, Number.parseInt(first(params.page) || "0", 10) || 0)}
+          />
+        </Suspense>
       </>
     );
   }

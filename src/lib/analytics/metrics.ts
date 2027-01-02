@@ -101,6 +101,9 @@ export const DAILY_METRICS = {
   xp_awarded: { segmentable: true, device: false },
   events: { segmentable: true, device: true },
   errors: { segmentable: false, device: false },
+  // Share of the accounts active in 30 days with a live AI connection / with a tool call (38.3).
+  mcp_connected_share: { segmentable: true, device: false },
+  mcp_used_share: { segmentable: true, device: false },
 } as const;
 export type DailyMetricKey = keyof typeof DAILY_METRICS;
 export const DAILY_METRIC_KEYS = Object.keys(DAILY_METRICS) as DailyMetricKey[];
@@ -839,6 +842,8 @@ export const METRICS: readonly MetricDefinition[] = [
   metric("ai_by_model", "ai", "table", fn("metric_ai_usage", { args: { _by: "model" } })),
   metric("ai_tokens", "ai", "tokens", fn("metric_ai_usage", { args: { _by: "all" } })),
   metric("ai_cost", "ai", "usd", daily("ai_cost_usd")),
+  metric("mcp_connected_share", "ai", "ratio", daily("mcp_connected_share")),
+  metric("mcp_used_share", "ai", "ratio", daily("mcp_used_share")),
   metric("ai_cost_per_active_user", "ai", "usd", { kind: "cost", measure: "ai_per_active_user" }),
   metric("ai_top_users", "ai", "table", fn("metric_ai_top_users", { args: { _limit: 10 } })),
   metric("ai_top_spaces", "ai", "table", fn("metric_ai_top_spaces", { args: { _limit: 10 } })),

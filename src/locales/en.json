@@ -9204,6 +9204,14 @@
       "signup_conversion": {
         "name": "Sign-up → payment conversion",
         "description": "Share of accounts registered in the period (signup_completed) that have paid at least once since."
+      },
+      "mcp_connected_share": {
+        "name": "Accounts with a connected AI",
+        "description": "Share of accounts active in the last 30 days that have a live AI connection (MCP) at the end of the day."
+      },
+      "mcp_used_share": {
+        "name": "Accounts actively using their AI",
+        "description": "Share of accounts active in the last 30 days whose connected AI called a tool in those 30 days."
       }
     }
   },
@@ -9600,7 +9608,8 @@
         "overview": "Overview",
         "models": "Models",
         "chat": "Chat",
-        "rules": "Rules"
+        "rules": "Rules",
+        "mcp": "AI connection"
       },
       "rules": {
         "title": "Grady's rules",
@@ -10103,6 +10112,113 @@
         "failed": "Could not save. Try again.",
         "readOnly": "Only the owner or a full administrator can change it.",
         "changedBy": "Last changed by {name}, {date}"
+      },
+      "mcp": {
+        "definitions": "Active account: did something in the app in the last 30 days. Connected: has a live connection of an AI (Claude, ChatGPT…). Actively using: the connected AI called a tool in the last 30 days. Only counts and who is connected, never what the AI did.",
+        "share": {
+          "title": "How many people have their AI connected",
+          "description": "Of the accounts active in the last 30 days, in the state now; the chart shows the share at the end of each week of the period above.",
+          "active": "Active accounts",
+          "connected": "With a connection",
+          "used": "Actively using",
+          "ofAccounts": "{count, plural, one {# account} other {# accounts}}",
+          "anyone": "Connected in total",
+          "anyoneHint": "Accounts with a live connection, active or not",
+          "chartTitle": "Share of active accounts by weeks",
+          "chartEmpty": "No weeks to show in this period yet."
+        },
+        "byAi": {
+          "title": "By AI",
+          "description": "Live connections by the service. An account with two services is in both rows.",
+          "column": "AI",
+          "empty": "Nobody has connected an AI yet."
+        },
+        "byLevel": {
+          "title": "By level of access",
+          "description": "Each account by the highest level of its connections.",
+          "column": "Level"
+        },
+        "levels": {
+          "read": "Read",
+          "write": "Read and write",
+          "full": "Full"
+        },
+        "columns": {
+          "accounts": "Accounts",
+          "share": "Share"
+        },
+        "funnel": {
+          "sectionTitle": "The window \"Connect Gradus with your AI\"",
+          "sectionDescription": "What people do in the window after sign-up, a new company and an accepted invitation, over the period above.",
+          "title": "Where people drop",
+          "description": "People, not views: each counted once per step.",
+          "empty": "The window has not been shown in this period.",
+          "noAi": "Nobody has picked an AI in this period.",
+          "steps": {
+            "shown": "Window shown",
+            "picked": "Picked an AI",
+            "connected": "Connected"
+          },
+          "ofPrevious": "{value} of the step before",
+          "others": "{none} said they use no AI, {later} chose Not now.",
+          "row": "picked {picked} · opened the service {opened} · connected {connected}",
+          "step": "step {step}: {users}",
+          "worst": "Most people drop between {from} and {to} ({lost} lost).",
+          "noLoss": "Nobody dropped here.",
+          "stage": {
+            "picked": "picking the AI",
+            "connected": "connecting",
+            "step": "step {step}"
+          }
+        },
+        "costs": {
+          "sectionTitle": "Does it save costs?",
+          "title": "Built-in Grady with and without a connection",
+          "description": "Average cost of the built-in Grady over the last 30 days per active account, in USD, and an estimate of what the connections save.",
+          "with": "With a connection",
+          "without": "Without a connection",
+          "saving": "Estimated saving",
+          "accounts": "{count, plural, one {# account} other {# accounts}}",
+          "perMonth": "per month, whole app",
+          "thin": "Too few accounts in a group to read anything yet",
+          "caveat": "This compares two groups of people, it is not a proof. Who connects an AI is not chosen by chance: heavy or light users may be the ones who do, and a connection made during the month has not had the whole month to save anything. Read it as a hint and watch how it moves."
+        },
+        "accounts": {
+          "sectionTitle": "Accounts",
+          "sectionDescription": "Who has an AI connected, which one, when it was last used and how many calls it made in 30 days.",
+          "title": "Accounts and their connection",
+          "description": "Filter and sort; a name opens the account.",
+          "filters": "Filter accounts",
+          "filter": {
+            "all": "All",
+            "connected": "Connected",
+            "not_connected": "Not connected",
+            "used": "Used in 30 days",
+            "idle": "Connected, not used"
+          },
+          "empty": "No account matches.",
+          "total": "{count, plural, one {# account} other {# accounts}}",
+          "columns": {
+            "user": "Account",
+            "state": "Connection",
+            "ai": "AI",
+            "level": "Level",
+            "connectedAt": "Connected since",
+            "lastUsed": "Last used",
+            "calls": "Calls in 30 days"
+          },
+          "state": {
+            "connected": "Connected",
+            "none": "None"
+          },
+          "pagination": "Pages of accounts",
+          "newer": "Previous",
+          "older": "Next",
+          "page": "Page {page}",
+          "detailTitle": "AI connection",
+          "detailDescription": "Whether this account has an AI connected, which one and how much it is used.",
+          "detailCallsHint": "Calls in the last 30 days"
+        }
       }
     },
     "game": {
@@ -11704,6 +11820,22 @@
         "waitlistInvite": {
           "title": "Invite people from the waitlist",
           "keywords": "invitation waitlist bulk e-mail launch promo code"
+        },
+        "aiConnectionShare": {
+          "title": "AI connection: share of people and course",
+          "keywords": "mcp claude chatgpt connection connected share adoption weeks"
+        },
+        "aiConnectionFunnel": {
+          "title": "AI connection: where people drop in the window",
+          "keywords": "mcp window funnel steps guide claude chatgpt drop"
+        },
+        "aiConnectionCosts": {
+          "title": "AI connection: cost with and without",
+          "keywords": "mcp savings costs built-in grady comparison"
+        },
+        "aiConnectionAccounts": {
+          "title": "AI connection: accounts",
+          "keywords": "mcp accounts connected last used calls list"
         }
       }
     },
@@ -12113,6 +12245,11 @@
           "name": "Sign-up sources",
           "shortName": "Sources",
           "description": "Where new waitlist entries and new accounts came from."
+        },
+        "mcpAdoption": {
+          "name": "AI connection",
+          "shortName": "AI connected",
+          "description": "The share of active accounts that have an AI connected and use it, and which AI."
         }
       },
       "errors": {
@@ -12433,6 +12570,14 @@
           "waitlist": "new on the list"
         },
         "top": "Most people from"
+      },
+      "mcpAdoption": {
+        "figures": {
+          "connected": "connected",
+          "used": "actively using",
+          "active": "active accounts"
+        },
+        "byAi": "By AI"
       }
     },
     "digest": {

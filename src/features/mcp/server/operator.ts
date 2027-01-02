@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { totalOf } from "@/features/admin/marketing";
 import { loadMarketingStats, loadTrackedLinks } from "@/features/admin/server/marketing-data";
+import { loadMcpAdoption, loadMcpFunnel, loadMcpTrend } from "@/features/admin/server/mcp-adoption-data";
+import { DEFAULT_VIEW } from "@/features/admin/view-state";
 import { fullLink, linkSlug, LINK_SLUG, shortLink, targetPath } from "@/features/marketing/attribution/links";
 import { metricsToday } from "@/lib/analytics/metrics";
 import { trackLater } from "@/lib/analytics/track";
@@ -100,6 +102,55 @@ async function run(admin: Admin, grant: GrantRow, name: OperatorTool, input: unk
   if (!period) return toolError("invalid", "The period is not valid: from ≤ to, days as YYYY-MM-DD, at most 400 days.");
   const range = { ...period, includeInternal: parsed.includeTests === true };
   await audit(admin, grant.user_id, name);
+
+  if (name === "mcp_adoption_stats") {
+    // The same loaders as Administration → AI and Grady → AI connection (38.3).
+    const q = {
+      view: { ...DEFAULT_VIEW, internal: range.includeInternal },
+      range: period,
+      previous: null,
+      today,
+    };
+    const [adoption, funnel, trend] = await Promise.all([loadMcpAdoption(q), loadMcpFunnel(q), loadMcpTrend(q)]);
+    const percent = (share: number | null) => (share === null ? null : Math.round(share * 1000) / 10);
+    const cost = adoption.costs;
+    return {
+      period,
+      includesTests: range.includeInternal,
+      definitions:
+        "Active = did something in the app in the last 30 days; connected = a live connection of an AI; actively using = a tool was called in the last 30 days.",
+      now: {
+        activeAccounts: adoption.active,
+        connected: adoption.connected,
+        connectedPercent: percent(adoption.connectedShare),
+        activelyUsing: adoption.used,
+        activelyUsingPercent: percent(adoption.usedShare),
+        accountsConnectedInTotal: adoption.accountsConnected,
+      },
+      byAi: adoption.byAi,
+      byLevel: adoption.byLevel,
+      weeks: trend.rows.map((row) => ({
+        weekEnding: row.x,
+        connectedPercent: percent(typeof row.mcp_connected_share === "number" ? row.mcp_connected_share : null),
+        activelyUsingPercent: percent(typeof row.mcp_used_share === "number" ? row.mcp_used_share : null),
+      })),
+      window: {
+        shown: funnel.shown,
+        aiPicked: funnel.picked,
+        connected: funnel.connected,
+        saidNoAi: funnel.none,
+        notNow: funnel.later,
+        byAi: funnel.byAi,
+      },
+      costs: {
+        note: "Comparison of two groups of accounts over 30 days, not a proof: who connects an AI is not random.",
+        withConnection: { accounts: cost.withAccounts, averageUsd: cost.avgWith },
+        withoutConnection: { accounts: cost.withoutAccounts, averageUsd: cost.avgWithout },
+        estimatedSavingUsdPerMonth: cost.estimatedSavingUsd,
+        reliable: cost.reliable,
+      },
+    };
+  }
 
   if (name === "link_stats") {
     const links = await loadTrackedLinks(range, admin);

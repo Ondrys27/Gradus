@@ -78,6 +78,7 @@ export const ADMIN_WIDGET_APPEARANCE: Record<AdminWidgetKey, { icon: LucideIcon;
   aiModels: { icon: CpuIcon, tone: "gold" },
   aiEconomy: { icon: LeafIcon, tone: "gold" },
   aiSavings: { icon: CoinsIcon, tone: "gold" },
+  mcpAdoption: { icon: PlugIcon, tone: "gold" },
   topFeatures: { icon: ActivityIcon, tone: "violet" },
   tutorial: { icon: GraduationCapIcon, tone: "violet" },
   game: { icon: GamepadIcon, tone: "gold" },

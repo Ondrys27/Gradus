@@ -13,7 +13,13 @@ import type { McpToolInfo } from "./tools";
  * (server/operator.ts).
  */
 
-export const OPERATOR_TOOLS = ["waitlist_stats", "signup_stats", "link_stats", "create_tracked_link"] as const;
+export const OPERATOR_TOOLS = [
+  "waitlist_stats",
+  "signup_stats",
+  "link_stats",
+  "mcp_adoption_stats",
+  "create_tracked_link",
+] as const;
 export type OperatorTool = (typeof OPERATOR_TOOLS)[number];
 
 export function isOperatorTool(name: string): name is OperatorTool {
@@ -46,6 +52,8 @@ export const statsInput = z.object({
 });
 
 export const linkStatsInput = z.object(period);
+
+export const mcpAdoptionInput = z.object(period);
 
 export const createLinkInput = z.object({
   channel: z.enum(TRACKED_CHANNEL_KEYS).describe("Where the link will be posted."),
@@ -80,6 +88,12 @@ const INFO: Record<OperatorTool, { description: string; input: z.ZodType; write:
     description:
       "Gradus operator only. Every tracked marketing link (short link /x/<code> with UTM) with its clicks, waitlist entries, new accounts and paying accounts in a period, newest first, with the conversion of each step. Counts only. Example: link_stats {}.",
     input: linkStatsInput,
+    write: false,
+  },
+  mcp_adoption_stats: {
+    description:
+      'Gradus operator only. How many people have their AI connected to Gradus (MCP): of the accounts active in the last 30 days the share with a live connection and the share whose AI called a tool in those 30 days (now and by weeks), connections by AI (Claude, ChatGPT, …) and by level of access, the window "Connect Gradus with your AI" (shown, AI picked, connected, and where people drop per AI and step) in the period, and the average cost of the built-in Grady per active account with and without a connection with an estimated saving (a comparison of two groups, not a proof). Internal and test accounts are left out unless includeTests. Counts only, never a name or what an AI did. Example: mcp_adoption_stats {"from": "2026-12-01", "to": "2026-12-31"}.',
+    input: mcpAdoptionInput,
     write: false,
   },
   create_tracked_link: {

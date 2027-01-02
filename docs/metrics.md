@@ -88,6 +88,7 @@ U každé sekce: adopce (% aktivních, kteří ji použili), počet akcí, akce 
 - Aktivita ve firmě (28.7): otevření a filtry Správa firmy → Aktivita (`company_activity_viewed`: podle člověka, skupiny, druhu, období); data samotná jsou v `activity_log` (180 dní), ne v analytice
 - Hodnocení odpovědí palcem nahoru / dolů
 - Uživatelé na AI stropu (%)
+- Propojení AI (MCP, 38.3): podíl účtů aktivních za 30 dní, které mají platné propojení (`mcp_connected_share`), a těch, jejichž AI za 30 dní zavolala nástroj (`mcp_used_share`); denní metriky v `metrics_daily` (zpětně od prvního propojení, volání jen 180 dní), v administraci po týdnech. Dál rozdělení podle AI a úrovně, trychtýř okna z události `ai_connect` (`metric_mcp_funnel`: lidé podle kroku a AI) a cena vestavěného Gradyho na aktivní účet s propojením a bez něj (`metric_mcp_adoption`; srovnání dvou skupin, ne důkaz). Jen počty a identita účtu, nikdy obsah volání
 
 ## 6. Hra
 

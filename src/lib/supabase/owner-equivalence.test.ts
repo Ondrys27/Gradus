@@ -647,6 +647,19 @@ const ADDED_FUNCTIONS = [
   "valid_owned_spaces_cap",
 ];
 
+/**
+ * 38.3 (20270117090000_mcp_adoption.sql): the AI connection's metrics. They
+ * read accounts and grants for the administration, nothing about who owns a
+ * space, so they are not probed like the owner functions.
+ */
+const METRICS_38_3 = [
+  "metric_daily_keys",
+  "metric_daily_value",
+  "metric_mcp_accounts",
+  "metric_mcp_adoption",
+  "metric_mcp_funnel",
+];
+
 /** Existing functions 38.1 changed outside the 37.3 list; compared with their snapshot below. */
 const CHANGED_38_1 = [
   "account_has_add_on",
@@ -879,7 +892,10 @@ describe("functions since the snapshot (37.3)", () => {
       .filter((f) => functionsBefore.get(f.signature)?.definition !== f.definition)
       .map((f) => f.signature.split("(")[0]!)
       .filter((name) => !rewritten.includes(name))
-      .filter((name) => !ADDED_FUNCTIONS.includes(name) && !CHANGED_38_1.includes(name));
+      .filter(
+        (name) =>
+          !ADDED_FUNCTIONS.includes(name) && !CHANGED_38_1.includes(name) && !METRICS_38_3.includes(name),
+      );
     expect(changed.sort()).toEqual([
       "chat_member_names",
       "is_space_owner",
