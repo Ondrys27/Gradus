@@ -11724,35 +11724,6 @@ export type Database = {
           value: number
         }[]
       }
-      metric_mcp_accounts: {
-        Args: {
-          _filter?: string
-          _include_internal?: boolean
-          _limit?: number
-          _offset?: number
-          _segment?: Json
-          _sort?: string
-          _user?: string
-        }
-        Returns: {
-          calls_30d: number
-          clients: string[]
-          connected: boolean
-          connected_at: string
-          last_used_at: string
-          level: string
-          total: number
-          user_id: string
-        }[]
-      }
-      metric_mcp_adoption: {
-        Args: { _include_internal?: boolean; _segment?: Json }
-        Returns: Json
-      }
-      metric_mcp_funnel: {
-        Args: { _from: string; _include_internal?: boolean; _segment?: Json; _to: string }
-        Returns: Json
-      }
       metric_funnel: {
         Args: {
           _from: string
@@ -11793,6 +11764,40 @@ export type Database = {
           user_messages: number
           users: number
         }[]
+      }
+      metric_mcp_accounts: {
+        Args: {
+          _filter?: string
+          _include_internal?: boolean
+          _limit?: number
+          _offset?: number
+          _segment?: Json
+          _sort?: string
+          _user?: string
+        }
+        Returns: {
+          calls_30d: number
+          clients: string[]
+          connected: boolean
+          connected_at: string
+          last_used_at: string
+          level: string
+          total: number
+          user_id: string
+        }[]
+      }
+      metric_mcp_adoption: {
+        Args: { _include_internal?: boolean; _segment?: Json }
+        Returns: Json
+      }
+      metric_mcp_funnel: {
+        Args: {
+          _from: string
+          _include_internal?: boolean
+          _segment?: Json
+          _to: string
+        }
+        Returns: Json
       }
       metric_money_by_currency: {
         Args: {
