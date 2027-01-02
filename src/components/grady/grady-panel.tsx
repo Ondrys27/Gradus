@@ -23,6 +23,7 @@ import {
   GraduationCapIcon,
   ImageIcon,
   PaperclipIcon,
+  SquareIcon,
   SquarePenIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
@@ -60,8 +61,9 @@ import {
   useMarkSuggestionsSeen,
   useRateGradyMessage,
 } from "@/features/grady/queries";
+import { splitAnswer } from "@/features/grady/split-answer";
 import { orderNotices } from "@/features/grady/notice-queue";
-import type { ChatError, useGradyChat } from "@/features/grady/use-grady-chat";
+import { canRetryError, type ChatError, type useGradyChat } from "@/features/grady/use-grady-chat";
 import { useNoticeQueue } from "@/features/grady/use-notice-queue";
 import { formatNumber } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
@@ -145,7 +147,6 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
     if (list) list.scrollTop = list.scrollHeight;
   }, [
     messages.length,
-    pending?.answer,
     pending?.userText,
     pending?.actions?.length,
     pending?.progress,
@@ -276,7 +277,8 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
     }
   }
 
-  const showTyping = pending !== null && !pending.answer;
+  const showTyping = pending !== null && pending.userText === null;
+  const waitedLong = useWaitedLong(pending !== null);
   const showChips = !busy && suggestions.length > 0 && files.length === 0;
   const canSend = !busy && (draft.trim().length > 0 || files.length > 0);
 
@@ -431,11 +433,11 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
                 />
               ) : null}
               {(message.content.trim() || !message.actions?.length) && (
-                <AssistantBubble
+                <AssistantAnswer
                   text={message.content}
+                  fresh={chat.freshId === message.id}
                   rating={message.rating}
                   onRate={(rating) => rateMessage.mutate({ messageId: message.id, rating })}
-                  savable
                 />
               )}
               {/* Grady files no reports himself: the usual form, with the page and a screenshot. */}
@@ -480,19 +482,31 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
           />
         )}
         {pending?.actions?.length ? <ActionCards cards={pending.actions} /> : null}
-        {pending?.answer && <AssistantBubble text={pending.answer} />}
-        {pending?.progress && (
-          <p role="status" className="self-start text-xs text-ink-muted">
-            {pending.progress}
-          </p>
+        {showTyping && (
+          <div className="flex flex-col items-start gap-1">
+            <TypingDots label={t("typing")} />
+            {(waitedLong || pending?.progress) && (
+              <p role="status" className="pl-1 text-xs text-ink-muted">
+                {waitedLong ? t("stillWorking") : pending?.progress}
+              </p>
+            )}
+          </div>
         )}
-        {showTyping && <TypingDots label={t("typing")} />}
         {errorText && (
           <div
             role="alert"
             className="flex items-start gap-2 rounded-2xl border border-pink/40 bg-pink/10 px-3.5 py-2.5 text-sm text-ink"
           >
             <p className="flex-1">{errorText}</p>
+            {error && canRetryError(error.code) && (
+              <button
+                type="button"
+                onClick={chat.retry}
+                className="-my-1 min-h-11 shrink-0 rounded-full px-3 text-sm font-medium text-ink underline outline-none focus-visible:ring-3 focus-visible:ring-pink/50 mouse:min-h-8"
+              >
+                {t("error.retry")}
+              </button>
+            )}
             <button
               type="button"
               onClick={chat.dismissError}
@@ -607,15 +621,28 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
           placeholder={t("placeholder")}
           className="min-h-11 flex-1 resize-none rounded-2xl border border-line bg-canvas px-3.5 py-2.5 text-base text-ink outline-none placeholder:text-ink-muted focus-visible:border-teal/60 focus-visible:ring-3 focus-visible:ring-teal/30 md:text-sm"
         />
-        <button
-          type="submit"
-          data-tutorial="grady-send"
-          disabled={!canSend}
-          aria-label={t("send")}
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-violet text-on-violet outline-none transition-opacity focus-visible:ring-3 focus-visible:ring-violet/50 disabled:opacity-40"
-        >
-          <ArrowUpIcon aria-hidden className="size-5" />
-        </button>
+        {busy ? (
+          <button
+            type="button"
+            onClick={chat.stop}
+            data-testid="grady-stop"
+            aria-label={t("stop")}
+            title={t("stop")}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-hover text-ink outline-none focus-visible:ring-3 focus-visible:ring-violet/50"
+          >
+            <SquareIcon aria-hidden className="size-4 fill-current" />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            data-tutorial="grady-send"
+            disabled={!canSend}
+            aria-label={t("send")}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-violet text-on-violet outline-none transition-opacity focus-visible:ring-3 focus-visible:ring-violet/50 disabled:opacity-40"
+          >
+            <ArrowUpIcon aria-hidden className="size-5" />
+          </button>
+        )}
       </form>
     </motion.section>
   );
@@ -633,12 +660,82 @@ function ActionCards({ cards, onNavigate }: { cards: Card[]; onNavigate?: () => 
 }
 
 /** Grady speaks from the left, marked by a teal edge; a rated answer keeps a thumb row. */
+/** How long a turn runs before Grady says it takes a while. */
+const STILL_WORKING_MS = 20_000;
+
+/** True once a turn has run for STILL_WORKING_MS. */
+function useWaitedLong(active: boolean): boolean {
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setWaited(false);
+      return;
+    }
+    const timer = setTimeout(() => setWaited(true), STILL_WORKING_MS);
+    return () => clearTimeout(timer);
+  }, [active]);
+  return waited;
+}
+
+/** Gap between the bubbles of one long answer. */
+const BUBBLE_GAP_S = 0.45;
+
+/**
+ * A finished answer: a long one comes as up to three bubbles, shortly one
+ * after another; the thumbs and "Save to notes" belong to the last. The text
+ * is in the page whole from the start (a screen reader reads it once).
+ */
+function AssistantAnswer({
+  text,
+  fresh,
+  rating,
+  onRate,
+}: {
+  text: string;
+  fresh: boolean;
+  rating?: Rating | null;
+  onRate: (rating: Rating) => void;
+}) {
+  const reduceMotion = useReducedMotionSafe();
+  const parts = splitAnswer(text);
+  return (
+    <>
+      {parts.map((part, index) => {
+        const last = index === parts.length - 1;
+        const bubble = (
+          <AssistantBubble
+            text={part}
+            rating={last ? rating : undefined}
+            onRate={last ? onRate : undefined}
+            savable={last}
+            noteText={last ? text : undefined}
+          />
+        );
+        if (!fresh || reduceMotion) return <div key={index}>{bubble}</div>;
+        return (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, scale: 0.92, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ ...TRANSITION.enter, delay: index * BUBBLE_GAP_S }}
+            style={{ transformOrigin: "bottom left" }}
+          >
+            {bubble}
+          </motion.div>
+        );
+      })}
+    </>
+  );
+}
+
 function AssistantBubble({
   text,
   rating,
   onRate,
   savable = false,
+  noteText,
 }: {
+  noteText?: string;
   text: string;
   rating?: Rating | null;
   onRate?: (rating: Rating) => void;
@@ -679,7 +776,7 @@ function AssistantBubble({
           >
             <ThumbsDownIcon aria-hidden className="size-3.5" />
           </button>
-          {savable && <SaveAnswerToNotes text={text} />}
+          {savable && <SaveAnswerToNotes text={noteText ?? text} />}
         </div>
       )}
     </div>

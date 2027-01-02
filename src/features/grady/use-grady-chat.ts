@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/features/account/queries";
 import type { ActionCard } from "./actions";
@@ -22,6 +22,10 @@ export type PendingTurn = {
   userText: string | null;
   /** Names of the files going with it, shown the same way. */
   fileNames: string[];
+  /**
+   * Stays empty on purpose: the answer is kept back until it is whole and then
+   * arrives as a finished message (like a text from a person).
+   */
   answer: string;
   /** What Grady is doing in the app right now ("Creating the task…"); null while he writes. */
   progress?: string | null;
@@ -34,6 +38,25 @@ export type ChatError = {
   code: ChatErrorCode | "fileUpload" | "tooManyFiles";
   usage?: AiCallUsage;
 };
+
+/** How long the bubble of a just-arrived answer keeps its entrance (the bubbles of a long one come one after another). */
+const FRESH_MS = 3000;
+
+/** Errors another try cannot fix: limits and files the user has to change first. */
+const NO_RETRY: ChatError["code"][] = [
+  "limitReached",
+  "paused",
+  "userLimit",
+  "spaceLimit",
+  "conversationLimit",
+  "notConfigured",
+  "notFound",
+];
+
+/** Whether "Try again" is offered for this error. */
+export function canRetryError(code: ChatError["code"]): boolean {
+  return !NO_RETRY.includes(code) && !isFileError(code) && code !== "tooManyFiles";
+}
 
 export type SendResult = "accepted" | "refused" | "filesRefused";
 
@@ -62,7 +85,17 @@ export function useGradyChat() {
   const [pending, setPending] = useState<PendingTurn | null>(null);
   const [error, setError] = useState<ChatError | null>(null);
   const busy = useRef(false);
+  const controller = useRef<AbortController | null>(null);
+  const lastRequest = useRef<{ text: string; files: File[] } | null>(null);
+  const [freshId, setFreshId] = useState<string | null>(null);
   const applyCard = useApplyActionCard();
+
+  // The entrance of a finished answer lasts a moment; later renders show it plainly.
+  useEffect(() => {
+    if (!freshId) return;
+    const timer = setTimeout(() => setFreshId(null), FRESH_MS);
+    return () => clearTimeout(timer);
+  }, [freshId]);
 
   const updateConversation = useCallback(
     (update: (conversation: Conversation) => Conversation) =>
@@ -94,6 +127,9 @@ export function useGradyChat() {
       if ((!message && !files.length) || busy.current) return "refused";
       busy.current = true;
       setError(null);
+      lastRequest.current = { text: message, files };
+      const abort = new AbortController();
+      controller.current = abort;
       const fileNames = files.map((file) => file.name);
       setPending({ userText: message, fileNames, answer: "" });
 
@@ -113,7 +149,7 @@ export function useGradyChat() {
       let progress: string | null = null;
       const actions: ActionCard[] = [];
       const show = () =>
-        setPending({ userText: null, fileNames: [], answer, progress, actions: [...actions] });
+        setPending({ userText: null, fileNames: [], answer: "", progress, actions: [...actions] });
       const last = await sendChat(
         {
           conversationId: conversation?.id ?? null,
@@ -123,6 +159,7 @@ export function useGradyChat() {
           page: typeof window === "undefined" ? null : window.location.pathname,
         },
         (event) => {
+          if (abort.signal.aborted) return;
           switch (event.type) {
             case "start":
               accepted = true;
@@ -143,9 +180,8 @@ export function useGradyChat() {
               }
               break;
             case "delta":
+              // Kept back: the panel shows "typing" until the whole answer is here.
               answer += event.text;
-              progress = null;
-              show();
               break;
             case "tool":
               progress = event.label || null;
@@ -167,8 +203,9 @@ export function useGradyChat() {
                   ...(actions.length ? { actions } : {}),
                 }),
               );
-              // The answer now sits in the conversation; drop the streaming copy in the same render.
+              // The answer now sits in the conversation, whole; the typing bubble goes in the same render.
               setPending(null);
+              setFreshId(event.messageId);
               updateUsage(event.usage);
               break;
             case "error":
@@ -176,19 +213,22 @@ export function useGradyChat() {
               break;
           }
         },
+        abort.signal,
       );
 
       // Uploads the server never took (connection lost, limit) are not left behind.
       if (!accepted && last.type === "error" && !isFileError(last.code)) {
         void removeChatFiles(attachments.map((ref) => ref.path)).catch(() => undefined);
       }
-      if (last.type === "error") {
+      const stopped = abort.signal.aborted;
+      if (last.type === "error" && !stopped) {
         setError({ code: last.code, usage: last.usage });
         // A conversation that no longer exists: start a fresh one next time.
         if (last.code === "notFound") updateConversation(() => ({ id: null, messages: [] }));
       }
       setPending(null);
       busy.current = false;
+      controller.current = null;
       if (accepted) return "accepted";
       return last.type === "error" && isFileError(last.code) ? "filesRefused" : "refused";
     },
@@ -203,6 +243,15 @@ export function useGradyChat() {
     ],
   );
 
+  /** Stops the answer in flight; whatever was written is dropped. */
+  const stop = useCallback(() => controller.current?.abort(), []);
+
+  /** Sends the last message again after an error. */
+  const retry = useCallback(() => {
+    const request = lastRequest.current;
+    if (request) void send(request.text, request.files);
+  }, [send]);
+
   /** Starts a new conversation; the old one stays in the database. */
   const reset = useCallback(() => {
     if (busy.current) return;
@@ -214,5 +263,5 @@ export function useGradyChat() {
   /** For problems the panel finds itself (a file too large, too many files). */
   const showError = useCallback((next: ChatError) => setError(next), []);
 
-  return { send, reset, pending, error, dismissError, showError };
+  return { send, stop, retry, freshId, reset, pending, error, dismissError, showError };
 }

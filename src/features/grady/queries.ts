@@ -175,10 +175,12 @@ export async function removeChatFiles(paths: string[]) {
 export async function sendChat(
   request: ChatRequest,
   onEvent: (event: ChatEvent) => void,
+  signal?: AbortSignal,
 ): Promise<ChatEvent> {
   let response: Response;
   try {
     response = await fetch(ENDPOINT, {
+      signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
