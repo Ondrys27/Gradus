@@ -19,6 +19,7 @@ import { formatDate } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { InviteProblemCard } from "@/features/auth/invite-link-card";
 import type { InviteLinkView } from "@/features/auth/invite-link";
+import { storeConnectRequest } from "@/features/mcp/connect/request";
 import { respondToInviteCode } from "@/features/workers/server/invites";
 import { INVITES_PATH, localizedPath } from "@/lib/routes";
 import { InboxActionError, inviterName, useInbox, useRespondInvite, type PendingInvite } from "./inbox";
@@ -238,7 +239,14 @@ function AcceptedCard({ spaceId, name }: { spaceId: string; name: string }) {
         <Button variant="ghost" onClick={() => window.location.replace(INVITES_PATH)}>
           {t("stay")}
         </Button>
-        <Button onClick={() => void switchTo(spaceId)} disabled={state === "switching"} data-testid="invite-switch">
+        <Button
+          onClick={() => {
+            storeConnectRequest(window.sessionStorage, { reason: "invite", spaceId });
+            void switchTo(spaceId);
+          }}
+          disabled={state === "switching"}
+          data-testid="invite-switch"
+        >
           {t("switch", { name })}
         </Button>
       </div>

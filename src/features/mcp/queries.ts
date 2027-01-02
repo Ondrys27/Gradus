@@ -9,6 +9,7 @@ import type { ClaudeConnection } from "./connect-nudge";
 import type { McpLevel } from "./levels";
 import {
   disconnectApp,
+  extendConnectedAppSpace,
   restoreFromTrash,
   setCompanyMcp,
   setConnectedAppLevel,
@@ -63,10 +64,16 @@ function ensure(result: McpActionResult) {
   if (!result.ok) throw new McpActionError(result.error);
 }
 
-export function useConnectedApps() {
+/**
+ * The live connections of the account (per account, not per company). With
+ * `poll`, asks again every few seconds while the "Connect your AI" window is
+ * open, so it notices the connection the moment the other side signs in.
+ */
+export function useConnectedApps(options: { poll?: boolean } = {}) {
   const { userId } = useWorkspace();
   return useQuery({
     queryKey: mcpKeys.apps(userId),
+    refetchInterval: options.poll ? CONNECTION_POLL_MS : false,
     queryFn: async (): Promise<ConnectedApp[]> => {
       const { data, error } = await createClient()
         .from("mcp_grants")
@@ -198,6 +205,17 @@ export function useSetAppLevel() {
   return useMutation({
     mutationFn: async ({ id, level }: { id: string; level: McpLevel }) =>
       ensure(await setConnectedAppLevel(id, level)),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: mcpKeys.apps(userId) }),
+  });
+}
+
+/** "Let Claude into company X too" (38.2): widens a live connection by one company. */
+export function useExtendAppSpace() {
+  const { userId } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, spaceId }: { id: string; spaceId: string }) =>
+      ensure(await extendConnectedAppSpace(id, spaceId)),
     onSettled: () => queryClient.invalidateQueries({ queryKey: mcpKeys.apps(userId) }),
   });
 }

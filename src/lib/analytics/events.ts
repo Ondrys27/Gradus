@@ -60,6 +60,8 @@ import { DETECTED_PLATFORMS } from "@/features/pwa/platform";
 import { DAY_PERIODS, SCHEDULE_MODES } from "@/features/appearance/schedule";
 import { Constants } from "@/types/database";
 import { TRACKED_CHANNEL_KEYS } from "@/features/marketing/attribution/links";
+import { AI_CHOICE_KEYS } from "@/features/mcp/connect/client-keys";
+import { AI_CONNECT_REASONS } from "@/features/mcp/connect/request";
 import { field, isSafeField, isScrubbedTextField } from "./fields";
 import { APP_ROUTES, ANALYTICS_SECTIONS, type AnalyticsSection } from "./routes";
 
@@ -378,6 +380,22 @@ export const EVENTS = {
   claude_connect_nudge: event("onboarding", "client", false, {
     where: oneOf(["onboarding", "dashboard", "settings", "company"]),
     action: oneOf(["shown", "opened", "later", "dismissed", "connected"]),
+  }),
+  /**
+   * "Connect Gradus with your AI" (38.2): the window after sign-up, after a
+   * new company, after an accepted invite, from the dashboard card and from
+   * Settings. `shown` = the window opened (on which screen), `client` = a
+   * tile chosen, `step` = a step of the guide viewed (`index`), `opened` =
+   * the service's settings or install link opened, `connected` = a connection
+   * appeared while it was open, `extended` = an existing connection let into
+   * the company, `later` = "Not now", `none` = "I don't use an AI".
+   */
+  ai_connect: event("onboarding", "client", false, {
+    reason: oneOf(AI_CONNECT_REASONS),
+    action: oneOf(["shown", "client", "step", "opened", "connected", "extended", "later", "none"]),
+    client: optional(oneOf(AI_CHOICE_KEYS)),
+    platform: optional(oneOf(["web", "desktop", "mobile"])),
+    index: optional(count(20)),
   }),
   tour_step_viewed: event("onboarding", "client", false, {
     step: oneOf(TOUR_STEPS),

@@ -19,10 +19,8 @@ import { FormField, fieldA11y } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { canonicalResource } from "@/features/mcp/address";
-import { AddressCopy, ConnectGuide } from "@/features/mcp/connect-steps";
+import { requestAiConnect } from "@/features/mcp/connect/ai-connect-host";
 import { INDUSTRY_KEYS, type IndustryKey } from "@/features/onboarding/industries";
-import { track } from "@/lib/analytics/client";
 import { APP_HOME_PATH, COMPANY_PATH } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { SPACE_LOCALES, type SpaceLocale } from "./create-space";
@@ -204,16 +202,16 @@ export function SpaceCreateDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function SpaceIntroDialog({ name, onClose }: { name: string; onClose: () => void }) {
+export function SpaceIntroDialog({
+  spaceId,
+  name,
+  onClose,
+}: {
+  spaceId: string;
+  name: string;
+  onClose: () => void;
+}) {
   const t = useTranslations("spaces.intro");
-  const [step, setStep] = useState<"ready" | "ai">("ready");
-  const [serverUrl, setServerUrl] = useState("");
-  useEffect(() => {
-    setServerUrl(canonicalResource(window.location.origin));
-  }, []);
-  useEffect(() => {
-    if (step === "ai") track("claude_connect_nudge", { where: "company", action: "shown" });
-  }, [step]);
 
   const ready = [
     { key: "stages", icon: KanbanSquareIcon },
@@ -221,81 +219,63 @@ export function SpaceIntroDialog({ name, onClose }: { name: string; onClose: () 
     { key: "numbers", icon: ReceiptTextIcon },
   ] as const;
 
+  // "Continue" closes this and opens "Connect Gradus with your AI" for the new company (38.2).
+  function next() {
+    onClose();
+    requestAiConnect({ reason: "company", spaceId });
+  }
+
   return (
     <ResponsiveDialog
       open
-      onOpenChange={(next) => {
-        if (!next) onClose();
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
-      title={step === "ready" ? t("title", { name }) : t("aiTitle")}
+      title={t("title", { name })}
       closeLabel={t("close")}
     >
-      {step === "ready" ? (
-        <div className="flex flex-col gap-5" data-testid="space-intro">
-          <p className="text-sm text-ink-soft">{t("text")}</p>
-          <ul className="flex flex-col gap-3" data-stagger="">
-            {ready.map(({ key, icon: Icon }) => (
-              <li key={key} className="flex items-start gap-3">
-                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet/15 text-violet">
-                  <Icon className="size-4" />
+      <div className="flex flex-col gap-5" data-testid="space-intro">
+        <p className="text-sm text-ink-soft">{t("text")}</p>
+        <ul className="flex flex-col gap-3" data-stagger="">
+          {ready.map(({ key, icon: Icon }) => (
+            <li key={key} className="flex items-start gap-3">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-violet/15 text-violet">
+                <Icon className="size-4" />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <CheckIcon aria-hidden className="size-3.5 text-green" />
+                  {t(`ready.${key}.title`)}
                 </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    <CheckIcon aria-hidden className="size-3.5 text-green" />
-                    {t(`ready.${key}.title`)}
-                  </span>
-                  <span className="text-xs text-ink-muted">{t(`ready.${key}.text`)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Link
-              href="/app/milniky"
-              onClick={onClose}
-              className={cn(buttonVariants({ variant: "outline" }), "justify-start")}
-            >
-              <MilestoneIcon aria-hidden />
-              {t("milestone")}
-            </Link>
-            <Link
-              href={COMPANY_PATH}
-              onClick={onClose}
-              className={cn(buttonVariants({ variant: "outline" }), "justify-start")}
-            >
-              <UserPlusIcon aria-hidden />
-              {t("invite")}
-            </Link>
-          </div>
-          <div className="flex justify-end">
-            <Button type="button" onClick={() => setStep("ai")} data-testid="space-intro-next">
-              {t("next")}
-            </Button>
-          </div>
+                <span className="text-xs text-ink-muted">{t(`ready.${key}.text`)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Link
+            href="/app/milniky"
+            onClick={onClose}
+            className={cn(buttonVariants({ variant: "outline" }), "justify-start")}
+          >
+            <MilestoneIcon aria-hidden />
+            {t("milestone")}
+          </Link>
+          <Link
+            href={COMPANY_PATH}
+            onClick={onClose}
+            className={cn(buttonVariants({ variant: "outline" }), "justify-start")}
+          >
+            <UserPlusIcon aria-hidden />
+            {t("invite")}
+          </Link>
         </div>
-      ) : (
-        <div className="flex flex-col gap-5" data-testid="space-intro-ai">
-          <p className="text-sm text-ink-soft">{t("aiText", { name })}</p>
-          {serverUrl && (
-            <>
-              <AddressCopy serverUrl={serverUrl} />
-              <ConnectGuide serverUrl={serverUrl} where="company" />
-            </>
-          )}
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                track("claude_connect_nudge", { where: "company", action: "later" });
-                onClose();
-              }}
-            >
-              {t("later")}
-            </Button>
-          </div>
+        <div className="flex justify-end">
+          <Button type="button" onClick={next} data-testid="space-intro-next">
+            {t("next")}
+          </Button>
         </div>
-      )}
+      </div>
     </ResponsiveDialog>
   );
 }

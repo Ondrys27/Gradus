@@ -44,9 +44,9 @@ export function SpaceCreateHost() {
 
 /**
  * The short introduction of a company just added (38.1): what is ready in
- * it, the two first steps, then connecting an AI to it (the guide of 36.9;
- * 38.2 brings its own window). Once, in the company it was made for, after
- * the page under it is on screen.
+ * it, the two first steps; "Continue" opens "Connect Gradus with your AI"
+ * for it (38.2). Once, in the company it was made for, after the page under
+ * it is on screen.
  */
 function SpaceIntroHost() {
   const { spaceId, spaces } = useSession();
@@ -68,6 +68,6 @@ function SpaceIntroHost() {
 
   if (!open) return null;
   const name = spaces.find((space) => space.spaceId === spaceId)?.companyName ?? "";
-  return <SpaceIntroDialog name={name} onClose={() => setOpen(false)} />;
+  return <SpaceIntroDialog spaceId={spaceId} name={name} onClose={() => setOpen(false)} />;
 }
 

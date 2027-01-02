@@ -1,9 +1,14 @@
 import { expect, type Page } from "@playwright/test";
 import { exact, text, type Locale } from "./i18n";
 
-/** Picks a tutorial on Grady's "How do you want to start?" (after onboarding or on request). */
+/**
+ * Picks a tutorial on Grady's "How do you want to start?" (after onboarding or
+ * on request). After the wizard the window "Connect Gradus with your AI"
+ * (38.2) comes first and the choice waits for it; "Not now" lets it through.
+ */
 export async function chooseTutorial(page: Page, mode: "none" | "quick" | "full") {
   const choice = page.getByTestId("tutorial-choice");
+  await passAiConnect(page);
   await expect(choice).toBeVisible({ timeout: 30_000 });
   await choice.locator(`[data-tutorial-choice="${mode}"]`).click();
   await expect(choice).toBeHidden({ timeout: 30_000 });
@@ -155,4 +160,15 @@ export async function toInviteAccess(
   await form.getByTestId("invite-next").click();
   await form.getByTestId(`invite-role-${role}`).click();
   await expect(form.getByTestId("invite-access-step")).toBeVisible();
+}
+
+/** Closes "Connect Gradus with your AI" (38.2) with "Not now" when it is on screen or about to be. */
+export async function passAiConnect(page: Page) {
+  const window = page.getByTestId("ai-connect-window");
+  const choice = page.getByTestId("tutorial-choice");
+  await expect(window.or(choice)).toBeVisible({ timeout: 30_000 });
+  if (await window.isVisible()) {
+    await window.getByTestId("ai-connect-later").click();
+    await expect(window).toBeHidden();
+  }
 }

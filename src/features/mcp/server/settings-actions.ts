@@ -6,7 +6,8 @@ import { track } from "@/lib/analytics/track";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isMcpLevel } from "../levels";
-import { revokeGrant, setGrantLevel } from "./store";
+import { consentSpaces } from "./consent";
+import { extendGrantSpaces, revokeGrant, setGrantLevel } from "./store";
 
 /**
  * Settings → Integrations → Connected apps (28.8): change the level of a
@@ -54,6 +55,42 @@ export async function disconnectApp(grantId: string): Promise<McpActionResult> {
   const done = await revokeGrant(admin, userId, grantId);
   if (!done) return { ok: false, error: "notFound" };
   await track("mcp_client_disconnected", { by: "user" }, { userId, admin });
+  return { ok: true };
+}
+
+/**
+ * "Let Claude into company X too" (38.2): widens one live connection of the
+ * person by a company they are a member of, with the level the connection
+ * already has. The company must allow connected apps (the same check as the
+ * consent screen, with the person's own client); the change goes to the
+ * admin audit and shows in Settings → Connected apps.
+ */
+export async function extendConnectedAppSpace(
+  grantId: string,
+  spaceId: string,
+): Promise<McpActionResult> {
+  const { db, userId } = await sessionUser();
+  if (!userId) return { ok: false, error: "forbidden" };
+  if (typeof grantId !== "string" || typeof spaceId !== "string") return { ok: false, error: "invalid" };
+  const spaces = await consentSpaces(db).catch(() => null);
+  const space = spaces?.find((item) => item.spaceId === spaceId);
+  if (!space) return { ok: false, error: "notFound" };
+  if (!space.open) return { ok: false, error: "forbidden" };
+  const admin = createAdminClient();
+  const row = await extendGrantSpaces(admin, userId, grantId, spaceId);
+  if (!row) return { ok: false, error: "notFound" };
+  const { error } = await admin.from("admin_audit").insert({
+    user_id: userId,
+    kind: "update",
+    target: "mcp.grant_spaces",
+    detail: { grant: grantId, space: spaceId, companies: row.space_ids.length, level: row.level },
+  });
+  if (error) console.error("mcp: audit of the widened connection failed", error.message);
+  await track(
+    "mcp_client_connected",
+    { level: row.level as "read" | "write" | "full", companies: row.space_ids.length, own: spaceId === userId },
+    { userId, admin },
+  );
   return { ok: true };
 }
 

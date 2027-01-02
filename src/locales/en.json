@@ -2310,6 +2310,10 @@
         "since": "Archived {date}",
         "expired": "After 30 days it can't be brought back."
       }
+    },
+    "mcpGuide": {
+      "title": "How to connect your AI",
+      "description": "Pick your AI and you get the exact steps for your device."
     }
   },
   "milestones": {
@@ -5111,12 +5115,6 @@
       "close": "Close",
       "thanks": "Thank you! We read every answer."
     },
-    "claudeCard": {
-      "title": "Connect {appName} with Claude",
-      "description": "Tell Claude “load my contacts from Excel” or “prepare my tasks for the week” and it does it right in {appName}.",
-      "how": "How to",
-      "close": "Don't offer again"
-    },
     "summary": {
       "lead": "Today you have {list}.",
       "empty": "Nothing is waiting for you today. A good moment to reach out to a few new contacts.",
@@ -5803,6 +5801,12 @@
         "emptyHint": "The survey shows up when it is due.",
         "why": "First after {first} days of use, then every {interval} days."
       }
+    },
+    "aiCard": {
+      "title": "Connect {appName} with your AI",
+      "description": "Tell your AI “add the meeting transcript to the Novák deal” or “what is on fire today” and it does it right in {appName}.",
+      "connect": "Connect",
+      "close": "Don't offer again"
     }
   },
   "email": {
@@ -7869,14 +7873,6 @@
       "description": "Colleagues add you to their company and mention you in messages by it.",
       "hint": "We picked it for you. Change it if you like: 3–20 characters, lowercase letters, digits, dot and underscore.",
       "keep": "Keep @{username}"
-    },
-    "claude": {
-      "title": "Connect {appName} with Claude",
-      "description": "The strongest thing in {appName}: Claude then works right on your data. It loads your contacts, plans your week, turns a plan into a map. A moment to set up, easy to skip.",
-      "connected": "Connected. Claude now sees your account and you can talk to it right away.",
-      "addressTitle": "The address to paste into Claude",
-      "later": "Not now",
-      "laterHint": "You can connect any time later in Settings → Connected apps."
     },
     "industry": {
       "title": "What do you do?",
@@ -16517,10 +16513,7 @@
       },
       "milestone": "Add the first milestone",
       "invite": "Invite people",
-      "next": "Continue",
-      "aiTitle": "Connect the company to your AI",
-      "aiText": "Connect {name} to Claude and it records deals, tasks and notes for you and answers from the company's data.",
-      "later": "Not now"
+      "next": "Continue"
     }
   },
   "invites": {
@@ -17531,69 +17524,15 @@
         "failed": "That did not work. Try again."
       }
     },
-    "guide": {
-      "title": "How to connect with Claude",
-      "hint": "A few steps on claude.ai, in the desktop app or on your phone. It also works in other apps that support custom MCP connectors.",
-      "platformLabel": "Where you use Claude",
-      "platforms": {
-        "web": {
-          "label": "On the web",
-          "steps": {
-            "settings": "On claude.ai, open Settings → Connectors.",
-            "add": "Click Add custom connector.",
-            "paste": "Name it {appName}, paste the server address and click Add.",
-            "connect": "Click Connect, sign in to {appName} and choose the level and the company.",
-            "enable": "In a chat, click + → Connectors and switch {appName} on."
-          }
-        },
-        "desktop": {
-          "label": "Desktop app",
-          "steps": {
-            "settings": "In the Claude app, open Settings → Connectors.",
-            "add": "Click Add custom connector.",
-            "paste": "Name it {appName}, paste the server address and click Add.",
-            "connect": "Click Connect, sign in to {appName} and choose the level and the company.",
-            "enable": "In a chat, click + → Connectors and switch {appName} on."
-          }
-        },
-        "mobile": {
-          "label": "On the phone",
-          "steps": {
-            "elsewhere": "Add the connector once on claude.ai or in the desktop app (the phone cannot yet), following the steps there.",
-            "appears": "In the Claude app on your phone, {appName} appears by itself the next time you sign in.",
-            "enable": "In a chat, tap + → Connectors and switch {appName} on."
-          }
-        }
-      },
-      "teams": "In Claude for teams, the organisation's owner adds a custom connector in Organization settings → Connectors; everyone else just clicks Connect.",
-      "pictures": {
-        "profile": "Profile",
-        "settings": "Settings",
-        "connectors": "Connectors",
-        "addCustom": "Add custom connector",
-        "name": "Name",
-        "url": "Remote MCP server URL",
-        "addButton": "Add",
-        "connect": "Connect",
-        "consent": "Sign in to {appName}",
-        "onComputer": "On the computer"
-      },
-      "examplesTitle": "Tell Claude",
-      "examples": {
-        "contacts": "“Load my contacts from Excel.”",
-        "tasks": "“Prepare my tasks for this week.”",
-        "mindMap": "“Turn my plan into a mind map in Milestones.”"
-      },
-      "open": "Open Claude",
-      "claude": "Claude"
-    },
     "status": {
       "title": "Connection",
-      "connected": "Connected with Claude",
+      "connected": "Connected",
       "disconnected": "Not connected",
       "lastUsed": "{count, plural, one {One connection} other {# connections}} · last used {used}",
       "neverUsed": "never yet",
-      "hint": "Claude does not work with your account yet. Connect it with the steps below; it takes a few minutes."
+      "hint": "Your AI does not work with your account yet. Connecting takes a few minutes.",
+      "connect": "Connect",
+      "withClients": "Connected: {clients}"
     },
     "trash": {
       "title": "Trash",
@@ -17631,6 +17570,234 @@
       "nobody": "Nobody in the company has connected one yet.",
       "connected": "{count, plural, one {Has an app connected:} other {Have an app connected:}} {names}.",
       "switch": "Allow in the company"
+    },
+    "connect": {
+      "title": "Connect {appName} with your AI",
+      "close": "Close",
+      "back": "Back",
+      "later": "Not now",
+      "laterHint": "You can connect any time later in Settings → Connected apps.",
+      "why": {
+        "lead": "Your AI then works right on your data: it writes, looks things up and answers from {appName}.",
+        "benefits": {
+          "writes": {
+            "title": "Your AI writes for you.",
+            "text": "Say it, and the deal, task or note is in {appName}."
+          },
+          "sees": {
+            "title": "Your AI sees your business.",
+            "text": "Ask what is on fire today or how much you made this month, and it answers from your data."
+          },
+          "sentence": {
+            "title": "One sentence instead of clicking.",
+            "text": "Like “Add the meeting transcript to the Novák deal and make tasks from it.”"
+          }
+        },
+        "exampleLabel": "Like this",
+        "example": "Add the meeting transcript to the Novák deal and make tasks from it.",
+        "results": {
+          "note": "Novák deal · meeting transcript in the history",
+          "tasks": "3 tasks with due dates in Tasks"
+        },
+        "connect": "Connect"
+      },
+      "pick": {
+        "title": "Which AI do you use?",
+        "text": "Pick it and you get the exact steps for your device.",
+        "other": {
+          "title": "Another",
+          "text": "Any app that takes a remote MCP server with a sign-in."
+        },
+        "none": {
+          "title": "I don't use an AI",
+          "text": "That's fine, Grady is right inside {appName}."
+        },
+        "chips": {
+          "plan": "Business and Enterprise",
+          "desktop": "On the computer"
+        }
+      },
+      "none": {
+        "title": "Grady is here for you",
+        "text": "The AI assistant of {appName} sits in the bottom right corner. He sums up your day, advises on deals and adds a task or a note when you ask. Connecting your own AI is always in Settings → Connected apps.",
+        "done": "Got it"
+      },
+      "guide": {
+        "title": "Connect {client}",
+        "platformLabel": "Where you use {client}",
+        "addressTitle": "The server address to paste",
+        "open": "Open settings",
+        "install": "Install in {client}",
+        "waiting": "Waiting for the connection…",
+        "waitingHint": "As soon as {client} signs in to {appName}, this window notices on its own."
+      },
+      "extend": {
+        "title": "Let {client} into {name} too?",
+        "text": "You already have a connection. Let it into the new company with the same level of access; nothing else to set up.",
+        "action": "Let {client} into {name}",
+        "level": "Level: {level}",
+        "another": "Connect another AI",
+        "failed": "That did not work. Try again, or pick the company the next time your AI signs in."
+      },
+      "done": {
+        "title": "Connected",
+        "connected": "{client} now sees your {appName} and can write for you.",
+        "extended": "{client} now works in {name} too.",
+        "tryTitle": "Try telling your AI",
+        "copy": "Copy the sentence",
+        "copied": "Copied",
+        "finish": "Done"
+      },
+      "try": {
+        "meeting": "“Add the meeting transcript to the Novák deal and make tasks from it.”",
+        "fire": "“What is on fire today and who should I call?”",
+        "tasks": "“Prepare my tasks for this week from the milestones.”"
+      },
+      "partner": "Your AI"
+    },
+    "clients": {
+      "claude": {
+        "name": "Claude",
+        "tagline": "Web, computer and phone",
+        "platforms": {
+          "web": {
+            "label": "On the web",
+            "steps": {
+              "settings": "On claude.ai open Settings → Connectors.",
+              "add": "Click Add custom connector.",
+              "paste": "Name it {appName}, paste the server address and click Add.",
+              "connect": "Click Connect, sign in to {appName} and pick the level and the company.",
+              "enable": "In a chat click + → Connectors and switch {appName} on."
+            }
+          },
+          "desktop": {
+            "label": "On the computer",
+            "steps": {
+              "settings": "In the Claude app open Settings → Connectors.",
+              "add": "Click Add custom connector.",
+              "paste": "Name it {appName}, paste the server address and click Add.",
+              "connect": "Click Connect, sign in to {appName} and pick the level and the company.",
+              "enable": "In a chat click + → Connectors and switch {appName} on."
+            }
+          },
+          "mobile": {
+            "label": "On the phone",
+            "steps": {
+              "elsewhere": "Add the connector once on claude.ai or on the computer (the phone can't yet); the button below takes you there.",
+              "appears": "In the Claude app on your phone {appName} appears on its own once you sign in again.",
+              "enable": "In a chat tap + → Connectors and switch {appName} on."
+            }
+          }
+        },
+        "note": "In Claude for teams the organisation's owner adds the custom connector under Organization settings → Connectors; everyone else just clicks Connect. Claude Free allows one custom connector."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "tagline": "On the web, Business and Enterprise plans",
+        "platforms": {
+          "web": {
+            "label": "On the web",
+            "steps": {
+              "plugins": "On chatgpt.com open Plugins (in the left menu or under Settings → Plugins).",
+              "add": "Click + and choose Add custom MCP server.",
+              "paste": "Name it {appName}, paste the server address, keep OAuth as the sign-in and accept the notice.",
+              "connect": "Create the plugin and sign in to {appName}; then switch it on in a chat."
+            }
+          },
+          "mobile": {
+            "label": "On the phone",
+            "steps": {
+              "elsewhere": "A custom server can only be added on the web at chatgpt.com; the button below takes you there.",
+              "appears": "In the ChatGPT app on your phone {appName} appears on its own among the plugins."
+            }
+          }
+        },
+        "note": "ChatGPT offers custom MCP servers on the Business and Enterprise / Edu plans; on Business the workspace admin adds them. ChatGPT always confirms writes."
+      },
+      "mistral": {
+        "name": "Le Chat",
+        "tagline": "Mistral, on the web",
+        "platforms": {
+          "web": {
+            "label": "On the web",
+            "steps": {
+              "connectors": "In Le Chat open Connectors.",
+              "add": "Click Add Connector and pick the Custom MCP Connector tab.",
+              "paste": "Name it {appName} and paste the server address; Le Chat detects the sign-in on its own.",
+              "connect": "Sign in to {appName} and pick the level and the company."
+            }
+          },
+          "mobile": {
+            "label": "On the phone",
+            "steps": {
+              "elsewhere": "Add the custom connector once on the web at chat.mistral.ai; the button below takes you there.",
+              "appears": "In the Le Chat app on your phone {appName} appears on its own among the connectors."
+            }
+          }
+        },
+        "note": "Connectors are added by the account's administrator; on a personal account that is you."
+      },
+      "cursor": {
+        "name": "Cursor",
+        "tagline": "Editor on the computer",
+        "platforms": {
+          "desktop": {
+            "label": "On the computer",
+            "steps": {
+              "install": "Click Install in Cursor; Cursor opens with the {appName} server ready.",
+              "confirm": "Confirm the install (in Cursor it is the url entry in mcp.json).",
+              "connect": "Click Login, sign in to {appName} and pick the level and the company."
+            }
+          }
+        },
+        "note": "Without the link: add a server with url = the server address to .cursor/mcp.json."
+      },
+      "other": {
+        "name": "Another AI",
+        "tagline": "The general way",
+        "platforms": {
+          "web": {
+            "label": "On the web",
+            "steps": {
+              "find": "Find where your AI adds connectors or MCP servers (often Settings → Connectors, Plugins or Integrations).",
+              "paste": "Add a remote server: name {appName} and the server address below. The sign-in is OAuth, no key.",
+              "connect": "Sign in to {appName} and pick the level and the company. Once it works, this window notices on its own."
+            }
+          },
+          "desktop": {
+            "label": "On the computer",
+            "steps": {
+              "find": "Find where the app adds MCP servers (its settings or an mcp.json file with a url field).",
+              "paste": "Add a remote server: name {appName} and the server address below. The sign-in is OAuth, no key.",
+              "connect": "The app opens the sign-in to {appName}; pick the level and the company. Once it works, this window notices on its own."
+            }
+          },
+          "mobile": {
+            "label": "On the phone",
+            "steps": {
+              "find": "Custom servers are mostly added on the web or on a computer; on the phone they then appear on their own.",
+              "paste": "Add a remote server: name {appName} and the server address below. The sign-in is OAuth, no key.",
+              "connect": "Sign in to {appName} and pick the level and the company."
+            }
+          }
+        },
+        "note": "Works in VS Code, Zed, Raycast, Grok or Perplexity too; it is always a remote MCP server with an OAuth sign-in."
+      }
+    },
+    "pictures": {
+      "profile": "Profile",
+      "settings": "Settings",
+      "connectors": "Connectors",
+      "addCustom": "Add custom",
+      "name": "Name",
+      "url": "MCP server URL",
+      "addButton": "Add",
+      "connect": "Connect",
+      "consent": "Sign in to {appName}",
+      "onComputer": "On the computer",
+      "toggle": "Turn on",
+      "file": "mcp.json",
+      "install": "Install"
     }
   },
   "emptyState": {

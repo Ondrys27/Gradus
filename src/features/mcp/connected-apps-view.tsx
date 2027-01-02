@@ -17,11 +17,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useWorkspace } from "@/features/account/workspace-queries";
 import { ChoiceTile, SettingsPage, SettingsSection } from "@/features/settings/ui";
 import { APP_NAME } from "@/lib/constants";
+import { track } from "@/lib/analytics/client";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { cn } from "@/lib/utils";
 import { lastUsedAt } from "./connect-nudge";
-import { AddressCopy, ConnectSteps, OpenClaudeButton } from "./connect-steps";
+import { AddressCopy } from "./connect/address-copy";
+import { requestAiConnect } from "./connect/ai-connect-host";
+import { ConnectGuideSection } from "./connect/guide-section";
 import { MCP_LEVELS, type McpLevel } from "./levels";
 import { ClaudeLinkIllustration } from "./link-illustration";
 import {
@@ -42,9 +45,9 @@ import {
 const LEVEL_ICONS = { read: BookOpenIcon, write: PencilLineIcon, full: ShieldAlertIcon } as const;
 
 /**
- * Settings → Connected apps (28.8, 36.9): the state of the connection first
- * (connected / not, last use), then the address of the Gradus MCP server, how
- * to add it to Claude, the connected apps (level, companies, when, how many
+ * Settings → Connected apps (28.8, 36.9, 38.2): the state of the connection
+ * first (connected / not, last use), then the address of the Gradus MCP
+ * server, which AI and how to add it (the same screens as the window), the connected apps (level, companies, when, how many
  * actions, their history, Disconnect) and the trash of what Grady and the
  * apps deleted.
  */
@@ -57,7 +60,7 @@ export function ConnectedAppsView({ serverUrl }: { serverUrl: string }) {
     >
       <ConnectionStatus />
       <ServerAddress serverUrl={serverUrl} />
-      <ConnectSteps serverUrl={serverUrl} />
+      <ConnectGuideSection serverUrl={serverUrl} />
       <Apps />
       <Trash />
     </SettingsPage>
@@ -89,7 +92,9 @@ function ConnectionStatus() {
                 aria-hidden
                 className={cn("size-2 rounded-full", connected ? "bg-green shadow-glow" : "bg-line-strong")}
               />
-              {connected ? t("connected") : t("disconnected")}
+              {connected
+                ? t("withClients", { clients: clientNames(data?.active ?? []) })
+                : t("disconnected")}
             </p>
           )}
           <p className="text-sm text-ink-soft">
@@ -104,13 +109,27 @@ function ConnectionStatus() {
           </p>
           {!connected && !connection.isPending && (
             <div className="mt-2">
-              <OpenClaudeButton where="settings" size="sm" />
+              <Button
+                size="sm"
+                data-testid="mcp-status-connect"
+                onClick={() => {
+                  track("claude_connect_nudge", { where: "settings", action: "opened" });
+                  requestAiConnect({ reason: "settings", spaceId: null });
+                }}
+              >
+                {t("connect")}
+              </Button>
             </div>
           )}
         </div>
       </div>
     </SettingsSection>
   );
+}
+
+/** The distinct names of the live clients, as they named themselves ("Claude, Cursor"). */
+function clientNames(active: Array<{ clientName: string }>): string {
+  return [...new Set(active.map((app) => app.clientName.trim()).filter(Boolean))].join(", ");
 }
 
 function ServerAddress({ serverUrl }: { serverUrl: string }) {

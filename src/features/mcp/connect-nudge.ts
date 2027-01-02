@@ -1,33 +1,11 @@
 import { dayKeyIn } from "@/features/pwa/offer";
 
 /**
- * "Connect Gradus with Claude" (36.9), the rules without React so they can
- * be tested: the step of the first-login wizard, the one-time card on the
- * dashboard and the status in Settings → Connected apps share them.
+ * "Connect Gradus with your AI" (36.9, 38.2), the rules of the one-time
+ * dashboard card without React so they can be tested; the window itself is
+ * in `connect/`. The status in Settings → Connected apps shares the shape of
+ * the connection.
  */
-
-/** Where Claude lists its connectors; the guide opens it in a new tab. */
-export const CLAUDE_CONNECTORS_URL = "https://claude.ai/customize/connectors";
-
-/** The three ways people use Claude: the guide has steps for each. */
-export const CONNECT_PLATFORMS = ["web", "desktop", "mobile"] as const;
-export type ConnectPlatform = (typeof CONNECT_PLATFORMS)[number];
-
-/** Steps of the guide per platform; the texts live in `mcp.guide.platforms.<platform>.steps.<key>`. */
-export const CONNECT_STEPS: Record<ConnectPlatform, readonly string[]> = {
-  web: ["settings", "add", "paste", "connect", "enable"],
-  desktop: ["settings", "add", "paste", "connect", "enable"],
-  mobile: ["elsewhere", "appears", "enable"],
-};
-
-/** The three example prompts, in the order shown; texts in `mcp.guide.examples.<key>`. */
-export const CONNECT_EXAMPLES = ["contacts", "tasks", "mindMap"] as const;
-
-/** Which platform the guide opens on, from the device at hand. */
-export function defaultPlatform(userAgent: string | null | undefined): ConnectPlatform {
-  if (!userAgent) return "web";
-  return /iPhone|iPad|iPod|Android/i.test(userAgent) ? "mobile" : "web";
-}
 
 /** What the account has connected so far: ever (even revoked) and right now. */
 export type ClaudeConnection = {

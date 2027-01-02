@@ -394,6 +394,41 @@ export async function addGrantSpace(admin: Admin, grant: GrantRow, spaceId: stri
   grant.space_ids = [...grant.space_ids, spaceId];
 }
 
+/**
+ * "Let Claude into company X too" (38.2): the person widens a live
+ * connection of their own by one company they are a member of, with the
+ * level the connection already has. The caller checks the membership and
+ * that connected apps are allowed there (mcp_space_open) with the person's
+ * own client; this only writes. Returns the row, or null when the
+ * connection is not theirs or not live.
+ */
+export async function extendGrantSpaces(
+  admin: Admin,
+  userId: string,
+  grantId: string,
+  spaceId: string,
+): Promise<GrantRow | null> {
+  const { data: grant, error } = await admin
+    .from("mcp_grants")
+    .select("*")
+    .eq("id", grantId)
+    .eq("user_id", userId)
+    .is("revoked_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (!grant) return null;
+  if (grant.space_ids.includes(spaceId)) return grant;
+  const { data, error: updateError } = await admin
+    .from("mcp_grants")
+    .update({ space_ids: [...grant.space_ids, spaceId] })
+    .eq("id", grant.id)
+    .eq("user_id", userId)
+    .is("revoked_at", null)
+    .select("*");
+  if (updateError) throw updateError;
+  return data?.[0] ?? null;
+}
+
 /** One call of a tool, for the history, the count and the "last used". */
 export async function recordCall(
   admin: Admin,

@@ -2310,6 +2310,10 @@
         "since": "Archivovaná {date}",
         "expired": "Po 30 dnech už ji vrátit nejde."
       }
+    },
+    "mcpGuide": {
+      "title": "Jak propojit svou AI",
+      "description": "Vyber AI a dostaneš přesný postup pro své zařízení."
     }
   },
   "milestones": {
@@ -5111,12 +5115,6 @@
       "close": "Zavřít",
       "thanks": "Díky! Každou odpověď čteme."
     },
-    "claudeCard": {
-      "title": "Propoj {appName} s Claudem",
-      "description": "Řekni Claudovi „nahraj moje kontakty z Excelu“ nebo „připrav mi úkoly na týden“ a udělá to rovnou v {appName}.",
-      "how": "Jak na to",
-      "close": "Už nenabízet"
-    },
     "summary": {
       "lead": "Dnes máš {list}.",
       "empty": "Dnes na tebe nic nečeká. Dobrá chvíle oslovit pár nových kontaktů.",
@@ -5803,6 +5801,12 @@
         "emptyHint": "Dotazník se ukáže, až bude na řadě.",
         "why": "Poprvé po {first} dnech používání, pak každých {interval} dní."
       }
+    },
+    "aiCard": {
+      "title": "Propoj {appName} se svou AI",
+      "description": "Řekni své AI „zapiš přepis schůzky k obchodu Novák“ nebo „co mi dnes hoří“ a udělá to rovnou v {appName}.",
+      "connect": "Propojit",
+      "close": "Už nenabízet"
     }
   },
   "email": {
@@ -7869,14 +7873,6 @@
       "description": "Podle něj tě kolegové přidají do firmy a zmíní ve zprávách.",
       "hint": "Navrhli jsme ho za tebe. Můžeš ho přepsat: 3–20 znaků, malá písmena, číslice, tečka a podtržítko.",
       "keep": "Nechat @{username}"
-    },
-    "claude": {
-      "title": "Propoj {appName} s Claudem",
-      "description": "Nejsilnější věc v {appName}: Claude pak pracuje přímo s tvými daty. Nahraje kontakty, naplánuje týden, udělá mapu z plánu. Chvilka nastavení, jde přeskočit.",
-      "connected": "Propojeno. Claude teď vidí tvůj účet a můžeš mu psát rovnou.",
-      "addressTitle": "Adresa, kterou vložíš do Clauda",
-      "later": "Teď ne",
-      "laterHint": "Propojit jde kdykoli později v Nastavení → Propojené aplikace."
     },
     "industry": {
       "title": "Čím se zabýváš?",
@@ -16517,10 +16513,7 @@
       },
       "milestone": "Přidat první milník",
       "invite": "Pozvat lidi",
-      "next": "Pokračovat",
-      "aiTitle": "Propoj firmu se svou AI",
-      "aiText": "Když firmu {name} připojíš ke Claudovi, zapíše za tebe obchody, úkoly i poznámky a odpoví z dat firmy.",
-      "later": "Teď ne"
+      "next": "Pokračovat"
     }
   },
   "invites": {
@@ -17531,69 +17524,15 @@
         "failed": "Nepovedlo se. Zkus to znovu."
       }
     },
-    "guide": {
-      "title": "Jak propojit s Claudem",
-      "hint": "Pár kroků na claude.ai, v aplikaci pro počítač nebo v telefonu. Funguje i v jiných aplikacích, které umí vlastní konektory MCP.",
-      "platformLabel": "Kde Clauda používáš",
-      "platforms": {
-        "web": {
-          "label": "Na webu",
-          "steps": {
-            "settings": "Na claude.ai otevři Nastavení → Konektory.",
-            "add": "Klikni na Přidat vlastní konektor.",
-            "paste": "Pojmenuj ho {appName}, vlož adresu serveru a klikni na Přidat.",
-            "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu.",
-            "enable": "V chatu klikni na + → Konektory a zapni {appName}."
-          }
-        },
-        "desktop": {
-          "label": "V počítači",
-          "steps": {
-            "settings": "V aplikaci Claude otevři Nastavení → Konektory.",
-            "add": "Klikni na Přidat vlastní konektor.",
-            "paste": "Pojmenuj ho {appName}, vlož adresu serveru a klikni na Přidat.",
-            "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu.",
-            "enable": "V chatu klikni na + → Konektory a zapni {appName}."
-          }
-        },
-        "mobile": {
-          "label": "V telefonu",
-          "steps": {
-            "elsewhere": "Konektor přidej jednou na claude.ai nebo v počítači (telefon to zatím neumí) podle kroků vedle.",
-            "appears": "V aplikaci Claude v telefonu se {appName} objeví sám, jakmile se znovu přihlásíš.",
-            "enable": "V chatu klepni na + → Konektory a zapni {appName}."
-          }
-        }
-      },
-      "teams": "V Claudu pro týmy přidává vlastní konektor vlastník organizace v Nastavení organizace → Konektory; ostatní pak jen kliknou na Připojit.",
-      "pictures": {
-        "profile": "Profil",
-        "settings": "Nastavení",
-        "connectors": "Konektory",
-        "addCustom": "Přidat vlastní konektor",
-        "name": "Název",
-        "url": "Adresa vzdáleného serveru MCP",
-        "addButton": "Přidat",
-        "connect": "Připojit",
-        "consent": "Přihlášení do {appName}",
-        "onComputer": "Na počítači"
-      },
-      "examplesTitle": "Řekni Claudovi",
-      "examples": {
-        "contacts": "„Nahraj moje kontakty z Excelu.“",
-        "tasks": "„Připrav mi úkoly na tento týden.“",
-        "mindMap": "„Udělej z mého plánu myšlenkovou mapu v milnících.“"
-      },
-      "open": "Otevřít Clauda",
-      "claude": "Claude"
-    },
     "status": {
       "title": "Stav propojení",
-      "connected": "Propojeno s Claudem",
+      "connected": "Propojeno",
       "disconnected": "Nepropojeno",
       "lastUsed": "{count, plural, one {Jedno propojení} few {# propojení} other {# propojení}} · naposledy použito {used}",
       "neverUsed": "zatím nikdy",
-      "hint": "Claude zatím s tvým účtem nepracuje. Propoj ho podle kroků níž; trvá to pár minut."
+      "hint": "Tvoje AI zatím s účtem nepracuje. Propojení trvá pár minut.",
+      "connect": "Propojit",
+      "withClients": "Propojeno: {clients}"
     },
     "trash": {
       "title": "Koš",
@@ -17631,6 +17570,234 @@
       "nobody": "Zatím je nikdo z firmy nepropojil.",
       "connected": "{count, plural, one {Propojenou aplikaci má} few {Propojenou aplikaci mají} other {Propojenou aplikaci má}} {names}.",
       "switch": "Povolit ve firmě"
+    },
+    "connect": {
+      "title": "Propoj {appName} se svou AI",
+      "close": "Zavřít",
+      "back": "Zpět",
+      "later": "Teď ne",
+      "laterHint": "Propojit jde kdykoli později v Nastavení → Propojené aplikace.",
+      "why": {
+        "lead": "Tvoje AI pak pracuje rovnou s tvými daty: zapisuje, hledá a odpovídá z {appName}.",
+        "benefits": {
+          "writes": {
+            "title": "Tvoje AI zapisuje za tebe.",
+            "text": "Řekneš jí to a obchod, úkol nebo poznámka je v {appName}."
+          },
+          "sees": {
+            "title": "Tvoje AI vidí tvoje podnikání.",
+            "text": "Zeptáš se, co dnes hoří nebo kolik jsi tento měsíc vydělal, a odpoví z tvých dat."
+          },
+          "sentence": {
+            "title": "Jedna věta místo klikání.",
+            "text": "Např. „Zapiš přepis schůzky k obchodu Novák a založ z něj úkoly.“"
+          }
+        },
+        "exampleLabel": "Třeba takhle",
+        "example": "Zapiš přepis schůzky k obchodu Novák a založ z něj úkoly.",
+        "results": {
+          "note": "Obchod Novák · přepis schůzky v historii",
+          "tasks": "3 úkoly s termíny v Úkolech"
+        },
+        "connect": "Propojit"
+      },
+      "pick": {
+        "title": "Kterou AI používáš?",
+        "text": "Vyber ji a dostaneš přesný postup pro své zařízení.",
+        "other": {
+          "title": "Jinou",
+          "text": "Jakákoli aplikace, která umí vzdálený server MCP s přihlášením."
+        },
+        "none": {
+          "title": "Žádnou AI nepoužívám",
+          "text": "V pořádku, Grady je přímo v {appName}."
+        },
+        "chips": {
+          "plan": "Business a Enterprise",
+          "desktop": "V počítači"
+        }
+      },
+      "none": {
+        "title": "Grady je tu pro tebe",
+        "text": "AI asistent {appName} sedí vpravo dole. Shrne ti den, poradí s obchodem a na pokyn zapíše úkol nebo poznámku. Propojení s vlastní AI najdeš kdykoli v Nastavení → Propojené aplikace.",
+        "done": "Rozumím"
+      },
+      "guide": {
+        "title": "Propoj {client}",
+        "platformLabel": "Kde {client} používáš",
+        "addressTitle": "Adresa serveru, kterou vložíš",
+        "open": "Otevřít nastavení",
+        "install": "Nainstalovat do {client}",
+        "waiting": "Čekám na propojení…",
+        "waitingHint": "Jakmile se {client} přihlásí do {appName}, okno to pozná samo."
+      },
+      "extend": {
+        "title": "Pustit {client} i do firmy {name}?",
+        "text": "Propojení už máš. Stačí ho pustit i do nové firmy, se stejnou úrovní přístupu; nic dalšího nastavovat nemusíš.",
+        "action": "Pustit {client} do firmy {name}",
+        "level": "Úroveň: {level}",
+        "another": "Propojit jinou AI",
+        "failed": "Rozšíření se nepovedlo. Zkus to znovu, nebo propoj firmu při příštím přihlášení své AI."
+      },
+      "done": {
+        "title": "Propojeno",
+        "connected": "{client} teď vidí tvůj {appName} a může za tebe zapisovat.",
+        "extended": "{client} teď pracuje i ve firmě {name}.",
+        "tryTitle": "Zkus své AI říct",
+        "copy": "Zkopírovat větu",
+        "copied": "Zkopírováno",
+        "finish": "Hotovo"
+      },
+      "try": {
+        "meeting": "„Zapiš přepis schůzky k obchodu Novák a založ z něj úkoly.“",
+        "fire": "„Co mi dnes hoří a komu mám zavolat?“",
+        "tasks": "„Připrav mi úkoly na tento týden podle milníků.“"
+      },
+      "partner": "Tvoje AI"
+    },
+    "clients": {
+      "claude": {
+        "name": "Claude",
+        "tagline": "Web, počítač i telefon",
+        "platforms": {
+          "web": {
+            "label": "Na webu",
+            "steps": {
+              "settings": "Na claude.ai otevři Nastavení → Konektory.",
+              "add": "Klikni na Přidat vlastní konektor.",
+              "paste": "Pojmenuj ho {appName}, vlož adresu serveru a klikni na Přidat.",
+              "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu.",
+              "enable": "V chatu klikni na + → Konektory a zapni {appName}."
+            }
+          },
+          "desktop": {
+            "label": "V počítači",
+            "steps": {
+              "settings": "V aplikaci Claude otevři Nastavení → Konektory.",
+              "add": "Klikni na Přidat vlastní konektor.",
+              "paste": "Pojmenuj ho {appName}, vlož adresu serveru a klikni na Přidat.",
+              "connect": "Klikni na Připojit, přihlas se do {appName} a vyber úroveň a firmu.",
+              "enable": "V chatu klikni na + → Konektory a zapni {appName}."
+            }
+          },
+          "mobile": {
+            "label": "V telefonu",
+            "steps": {
+              "elsewhere": "Konektor přidej jednou na claude.ai nebo v počítači (telefon to zatím neumí); tlačítko níž tě tam vezme.",
+              "appears": "V aplikaci Claude v telefonu se {appName} objeví sám, jakmile se znovu přihlásíš.",
+              "enable": "V chatu klepni na + → Konektory a zapni {appName}."
+            }
+          }
+        },
+        "note": "V Claudu pro týmy přidává vlastní konektor vlastník organizace v Nastavení organizace → Konektory; ostatní pak jen kliknou na Připojit. Claude Free dovolí jeden vlastní konektor."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "tagline": "Na webu, tarify Business a Enterprise",
+        "platforms": {
+          "web": {
+            "label": "Na webu",
+            "steps": {
+              "plugins": "Na chatgpt.com otevři Pluginy (v nabídce vlevo nebo přes Nastavení → Pluginy).",
+              "add": "Klikni na + a vyber Přidat vlastní server MCP.",
+              "paste": "Pojmenuj ho {appName}, vlož adresu serveru, nech přihlášení OAuth a potvrď upozornění.",
+              "connect": "Vytvoř plugin a přihlas se do {appName}; v chatu ho pak zapni."
+            }
+          },
+          "mobile": {
+            "label": "V telefonu",
+            "steps": {
+              "elsewhere": "Vlastní server jde přidat jen na webu chatgpt.com; tlačítko níž tě tam vezme.",
+              "appears": "V aplikaci ChatGPT v telefonu se {appName} objeví sám mezi pluginy."
+            }
+          }
+        },
+        "note": "Vlastní servery MCP nabízí ChatGPT v tarifech Business a Enterprise / Edu; v Business je přidává správce pracovního prostoru. Zápisy ChatGPT vždy potvrzuje."
+      },
+      "mistral": {
+        "name": "Le Chat",
+        "tagline": "Mistral, na webu",
+        "platforms": {
+          "web": {
+            "label": "Na webu",
+            "steps": {
+              "connectors": "V Le Chatu otevři Konektory.",
+              "add": "Klikni na Přidat konektor a vyber záložku Vlastní konektor MCP.",
+              "paste": "Pojmenuj ho {appName} a vlož adresu serveru; přihlášení Le Chat pozná sám.",
+              "connect": "Přihlas se do {appName} a vyber úroveň a firmu."
+            }
+          },
+          "mobile": {
+            "label": "V telefonu",
+            "steps": {
+              "elsewhere": "Vlastní konektor přidej jednou na webu chat.mistral.ai; tlačítko níž tě tam vezme.",
+              "appears": "V aplikaci Le Chat v telefonu se {appName} objeví sám mezi konektory."
+            }
+          }
+        },
+        "note": "Konektory přidává správce účtu; u osobního účtu jsi to ty."
+      },
+      "cursor": {
+        "name": "Cursor",
+        "tagline": "Editor v počítači",
+        "platforms": {
+          "desktop": {
+            "label": "V počítači",
+            "steps": {
+              "install": "Klikni na Nainstalovat do Cursoru; Cursor se otevře s připraveným serverem {appName}.",
+              "confirm": "Potvrď instalaci (v Cursoru jde o položku url v souboru mcp.json).",
+              "connect": "Klikni na Přihlásit, přihlas se do {appName} a vyber úroveň a firmu."
+            }
+          }
+        },
+        "note": "Bez odkazu: do .cursor/mcp.json přidej server s polem url = adresa serveru."
+      },
+      "other": {
+        "name": "Jiná AI",
+        "tagline": "Obecný postup",
+        "platforms": {
+          "web": {
+            "label": "Na webu",
+            "steps": {
+              "find": "Ve své AI najdi, kde přidává konektory nebo servery MCP (často Nastavení → Konektory, Pluginy nebo Integrace).",
+              "paste": "Přidej vzdálený server: název {appName} a adresa serveru níž. Přihlášení je OAuth, bez klíče.",
+              "connect": "Přihlas se do {appName} a vyber úroveň a firmu. Jakmile se to povede, okno to pozná samo."
+            }
+          },
+          "desktop": {
+            "label": "V počítači",
+            "steps": {
+              "find": "V aplikaci najdi, kde přidává servery MCP (nastavení nebo soubor mcp.json s polem url).",
+              "paste": "Přidej vzdálený server: název {appName} a adresa serveru níž. Přihlášení je OAuth, bez klíče.",
+              "connect": "Aplikace otevře přihlášení do {appName}; vyber úroveň a firmu. Jakmile se to povede, okno to pozná samo."
+            }
+          },
+          "mobile": {
+            "label": "V telefonu",
+            "steps": {
+              "find": "Vlastní servery se většinou přidávají na webu nebo v počítači; v telefonu se pak objeví samy.",
+              "paste": "Přidej vzdálený server: název {appName} a adresa serveru níž. Přihlášení je OAuth, bez klíče.",
+              "connect": "Přihlas se do {appName} a vyber úroveň a firmu."
+            }
+          }
+        },
+        "note": "Funguje i ve VS Code, Zedu, Raycastu, Groku nebo Perplexity; vždy jde o vzdálený server MCP s přihlášením OAuth."
+      }
+    },
+    "pictures": {
+      "profile": "Profil",
+      "settings": "Nastavení",
+      "connectors": "Konektory",
+      "addCustom": "Přidat vlastní",
+      "name": "Název",
+      "url": "Adresa serveru MCP",
+      "addButton": "Přidat",
+      "connect": "Připojit",
+      "consent": "Přihlášení do {appName}",
+      "onComputer": "Na počítači",
+      "toggle": "Zapnout",
+      "file": "mcp.json",
+      "install": "Nainstalovat"
     }
   },
   "emptyState": {

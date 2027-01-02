@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  defaultPlatform,
   lastUsedAt,
   NO_CONNECTION,
   nudgeDue,
@@ -61,14 +60,5 @@ describe("lastUsedAt", () => {
         ],
       }),
     ).toBe("2026-12-22T10:00:00Z");
-  });
-});
-
-describe("defaultPlatform", () => {
-  it("opens the guide on the phone's steps on a phone, on the web otherwise", () => {
-    expect(defaultPlatform("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)")).toBe("mobile");
-    expect(defaultPlatform("Mozilla/5.0 (Linux; Android 15; Pixel 9)")).toBe("mobile");
-    expect(defaultPlatform("Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0)")).toBe("web");
-    expect(defaultPlatform(null)).toBe("web");
   });
 });

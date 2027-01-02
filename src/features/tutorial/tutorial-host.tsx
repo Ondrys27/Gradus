@@ -142,11 +142,13 @@ export function TutorialHost() {
       onboarded: !!profile.onboarding_completed_at,
       worker: Boolean(worker),
     });
+  // "Connect Gradus with your AI" (38.2) comes first after sign-up; the choice waits for it.
+  const aiConnectOpen = useGradyOverlay((overlay) => overlay.aiConnectOpen);
   useEffect(() => {
-    if (!due || celebrating || phase !== "idle") return;
+    if (!due || celebrating || aiConnectOpen || phase !== "idle") return;
     const timer = window.setTimeout(() => setPhase("choice"), START_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [due, celebrating, phase]);
+  }, [due, celebrating, aiConnectOpen, phase]);
 
   // Asked for again (Settings → Grady, the panel).
   useEffect(() => {

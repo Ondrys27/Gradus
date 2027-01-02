@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useProfile, useSession } from "@/features/account/queries";
 import { useWorkspace } from "@/features/account/workspace-queries";
-import { OpenClaudeButton } from "@/features/mcp/connect-steps";
+import { requestAiConnect } from "@/features/mcp/connect/ai-connect-host";
 import { nudgeDue } from "@/features/mcp/connect-nudge";
 import { ClaudeLinkIllustration } from "@/features/mcp/link-illustration";
 import { useClaudeConnection, useClaudeNudgeState, useMarkClaudeNudge } from "@/features/mcp/queries";
-import { settingsGroupPath } from "@/features/settings/groups";
 import { track } from "@/lib/analytics/client";
 import { APP_NAME } from "@/lib/constants";
 import { TRANSITION } from "@/lib/motion";
@@ -21,14 +19,15 @@ import { useReducedMotionSafe } from "@/lib/use-media-query";
 import { useFeedbackStatus } from "./feedback-queries";
 
 /**
- * "Connect Gradus with Claude" on the dashboard (36.9): a quiet card, once,
- * for an owner who passed the wizard's step. It appears on the second day
- * with the app open, stays that one day, and a close hides it for good
- * (connect-nudge.ts). It never shows to an account that has connected a
- * client, and it leaves on its own the moment one connects.
+ * "Connect Gradus with your AI" on the dashboard (36.9, 38.2): a quiet card,
+ * once, for an owner who passed the window without connecting. It appears on
+ * the second day with the app open, stays that one day, and a close hides it
+ * for good (connect-nudge.ts). It never shows to an account that has
+ * connected a client, and it leaves on its own the moment one connects.
+ * "Connect" opens the window on "Which AI do you use?".
  */
-export function ClaudeConnectCard() {
-  const t = useTranslations("dashboard.claudeCard");
+export function AiConnectCard() {
+  const t = useTranslations("dashboard.aiCard");
   const reduceMotion = useReducedMotionSafe();
   const { worker } = useSession();
   const workspace = useWorkspace();
@@ -68,7 +67,7 @@ export function ClaudeConnectCard() {
     if (!facts?.shownAt) {
       mark.mutate(
         { shownAt: new Date().toISOString() },
-        { onError: (error) => console.error("[claude-card] could not keep the showing", error) },
+        { onError: (error) => console.error("[ai-card] could not keep the showing", error) },
       );
     }
   }, [due, facts?.shownAt, mark]);
@@ -78,7 +77,7 @@ export function ClaudeConnectCard() {
     track("claude_connect_nudge", { where: "dashboard", action: "dismissed" });
     mark.mutate(
       { dismissedAt: new Date().toISOString() },
-      { onError: (error) => console.error("[claude-card] could not keep the close", error) },
+      { onError: (error) => console.error("[ai-card] could not keep the close", error) },
     );
   }
 
@@ -87,7 +86,7 @@ export function ClaudeConnectCard() {
       {due && (
         <motion.section
           aria-label={t("title", { appName: APP_NAME })}
-          data-testid="claude-connect-card"
+          data-testid="ai-connect-card"
           initial={reduceMotion ? false : { opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
@@ -100,13 +99,15 @@ export function ClaudeConnectCard() {
               <h2 className="text-sm font-semibold text-ink">{t("title", { appName: APP_NAME })}</h2>
               <p className="text-sm text-ink-soft">{t("description", { appName: APP_NAME })}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <OpenClaudeButton where="dashboard" size="sm" />
-                <Link
-                  href={settingsGroupPath("integrations")}
-                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    track("claude_connect_nudge", { where: "dashboard", action: "opened" });
+                    requestAiConnect({ reason: "dashboard", spaceId: null });
+                  }}
                 >
-                  {t("how")}
-                </Link>
+                  {t("connect")}
+                </Button>
               </div>
             </div>
             <button

@@ -15,6 +15,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormAlert } from "@/components/ui/form-alert";
 import { GlowCard } from "@/components/ui/glow-card";
 import { useSession } from "@/features/account/queries";
+import { storeConnectRequest } from "@/features/mcp/connect/request";
 import {
   InboxActionError,
   inviterName,
@@ -402,7 +403,15 @@ function AcceptedInviteActions({ spaceId }: { spaceId: string }) {
     <>
       {state === "failed" && <FormAlert>{tInvites("switchFailed")}</FormAlert>}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => void switchTo(spaceId)} disabled={state === "switching"}>
+        <Button
+          size="sm"
+          onClick={() => {
+            // The window "Connect Gradus with your AI" follows in the company, when its owner allows it (38.2).
+            storeConnectRequest(window.sessionStorage, { reason: "invite", spaceId });
+            void switchTo(spaceId);
+          }}
+          disabled={state === "switching"}
+        >
           {t("goThere")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => window.location.reload()}>

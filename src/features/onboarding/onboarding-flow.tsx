@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCelebration } from "@/components/celebration/celebration-provider";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/account/queries";
+import { storeConnectRequest } from "@/features/mcp/connect/request";
 import { cn } from "@/lib/utils";
 import {
   useFinishOnboarding,
@@ -16,7 +17,6 @@ import { DEFAULT_INDUSTRY } from "./industries";
 import { onboardingSteps } from "./types";
 import { useWizard } from "./use-wizard";
 import { withIndustry, withMode, withPath } from "./wizard-state";
-import { ClaudeStep } from "./steps/claude-step";
 import { ClosingStep } from "./steps/closing-step";
 import { ContactStep } from "./steps/contact-step";
 import { IndustryStep } from "./steps/industry-step";
@@ -29,11 +29,13 @@ import { WelcomeStep } from "./steps/welcome-step";
 
 /**
  * First-login wizard: welcome, the @username (picked by the database, free to
- * change), connecting Claude (36.9, easy to pass), how to use the app (game or tool), branch,
+ * change), how to use the app (game or tool), branch,
  * then the path (game) or a first milestone (tool), region, first contact and
  * a short Grady intro before the completion celebration. Any step can be
  * bypassed at once with "Skip"; the wizard still finishes (in game mode with
  * the path for the branch, unless tool mode was picked) so it never comes back.
+ * Finishing asks for the "Connect Gradus with your AI" window (38.2), which
+ * opens once the celebration and the page under it are on screen.
  *
  * The step is in the address and every step but the welcome has Back (see
  * `useWizard`). Going back keeps the answers; what a step already saved (the
@@ -66,6 +68,7 @@ export function OnboardingFlow() {
       {
         onSuccess: () => {
           clear();
+          storeConnectRequest(window.sessionStorage, { reason: "signup", spaceId: null });
           // Tool mode celebrates only a milestone and a win, not the setup.
           if (input.mode === "game") {
             celebrate({ title: tCelebration("title"), subtitle: tCelebration("subtitle") });
@@ -111,7 +114,6 @@ export function OnboardingFlow() {
             <Dialog.Title className="sr-only">{t("title")}</Dialog.Title>
             {step === "welcome" && <WelcomeStep onNext={() => advance()} />}
             {step === "username" && <UsernameStep onNext={() => advance()} onBack={back} />}
-            {step === "claude" && <ClaudeStep onNext={() => advance()} onBack={back} />}
             {step === "mode" && (
               <ModeStep
                 value={draft.mode}

@@ -17,6 +17,8 @@ type State = {
   proactiveShown: boolean;
   summaryOpen: boolean;
   noticeOpen: boolean;
+  /** "Connect Gradus with your AI" (38.2) is due or on screen; the tutorial's choice waits for it. */
+  aiConnectOpen: boolean;
   /** A question to send from elsewhere (the dashboard's Grady widget); grows with each. */
   askRequest: { id: number; prompt: string } | null;
 };
@@ -27,6 +29,7 @@ const INITIAL: State = {
   proactiveShown: false,
   summaryOpen: false,
   noticeOpen: false,
+  aiConnectOpen: false,
   askRequest: null,
 };
 
@@ -53,6 +56,9 @@ export const gradyOverlay = {
   /** Opens Grady's panel and sends the question, as if typed there. */
   ask: (prompt: string) => set({ askRequest: { id: (state.askRequest?.id ?? 0) + 1, prompt } }),
   markProactiveShown: () => set({ proactiveShown: true }),
+  setAiConnectOpen: (aiConnectOpen: boolean) => {
+    if (state.aiConnectOpen !== aiConnectOpen) set({ aiConnectOpen });
+  },
   setSummaryOpen: (summaryOpen: boolean) => {
     if (state.summaryOpen !== summaryOpen) set({ summaryOpen });
   },

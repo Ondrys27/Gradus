@@ -24,7 +24,6 @@ export const STEP_PARAM = "krok";
 export const STEP_SLUGS: Record<WizardStep, string> = {
   welcome: "uvod",
   username: "jmeno",
-  claude: "claude",
   mode: "rezim",
   industry: "obor",
   path: "cesta",
@@ -137,7 +136,6 @@ export function withPath(draft: WizardDraft, pathKey: string): WizardDraft {
 const STEP_VALUES = [
   "welcome",
   "username",
-  "claude",
   "mode",
   "industry",
   "path",

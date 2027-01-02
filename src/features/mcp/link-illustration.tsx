@@ -16,7 +16,7 @@ const PULSE = 8;
 const PULSE_GAP_S = 1.2;
 
 /**
- * Gradus and Claude, joined by a line (36.9): the picture of the step of the
+ * Gradus and the AI, joined by a line (36.9, 38.2): the picture of the step of the
  * first-login wizard, the dashboard card and Settings → Connected apps. Drawn
  * from the app's own tokens (no screenshot of Claude, nothing of theirs to go
  * stale). Before the connection, two pulses travel the line, one each way,
@@ -28,13 +28,16 @@ const PULSE_GAP_S = 1.2;
 export function ClaudeLinkIllustration({
   connected,
   size = "md",
+  partner,
   className,
 }: {
   connected: boolean;
   size?: "sm" | "md";
+  /** The other side's label; the generic "AI" when no client is named (38.2). */
+  partner?: string;
   className?: string;
 }) {
-  const t = useTranslations("mcp.guide");
+  const t = useTranslations("mcp.connect");
   const reduceMotion = useReducedMotionSafe();
   const track = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -118,7 +121,7 @@ export function ClaudeLinkIllustration({
         </AnimatePresence>
       </div>
 
-      <Side label={t("claude")} tile={tile}>
+      <Side label={partner ?? t("partner")} tile={tile}>
         <SparklesIcon className={cn(glyph, "w-auto text-gold")} />
       </Side>
     </div>

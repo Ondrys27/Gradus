@@ -3,7 +3,7 @@
 Gradus jde připojit do Clauda (a jiných klientů MCP) jako **vlastní konektor**.
 Uživatel pak z Clauda čte a mění svůj Gradus přesně v rozsahu svých práv.
 
-- **Adresa serveru:** `https://<doména>/api/mcp` (v aplikaci Nastavení → Propojené aplikace, ke zkopírování; v úvodu po registraci jako krok „Propoj Gradus s Claudem“, 36.9).
+- **Adresa serveru:** `https://<doména>/api/mcp` (v aplikaci Nastavení → Propojené aplikace, ke zkopírování; po registraci, po založení firmy a po přijetí pozvánky v okně „Propoj Gradus se svou AI“, 38.2).
 - **Transport:** Streamable HTTP, bezstavově (každý požadavek samostatně, jak běží Vercel), odpovědi JSON;
   GET a DELETE vrací 405. Protokol podle SDK `@modelcontextprotocol/sdk` 1.32 (`2025-11-25`, starší
   verze přes vyjednání); Claude dnes otevírá spojení přes `initialize`. Origin z prohlížeče jen
@@ -25,12 +25,43 @@ Uživatel pak z Clauda čte a mění svůj Gradus přesně v rozsahu svých prá
 V Claudu pro týmy přidává konektor vlastník organizace (Nastavení organizace → Konektory),
 ostatní jen kliknou na Připojit. Claude Free dovolí jeden vlastní konektor.
 
-## První přihlášení a připomenutí (36.9)
+## Okno „Propoj Gradus se svou AI“ (36.9 → 38.2)
 
-- **Krok úvodu** hned po @jménu (`onboarding/steps/claude-step.tsx`): tři příklady („Nahraj moje kontakty z Excelu“…), adresa serveru s Kopírovat, návod po záložkách Na webu · V počítači · V telefonu (`connect-steps.tsx`, kroky jako data v `connect-nudge.ts`), tlačítko Otevřít Clauda (claude.ai/customize/connectors v nové kartě) a Teď ne. Krok se každé 4 s ptá na `mcp_grants`; jakmile se propojení objeví, obrázek (`link-illustration.tsx`) se uzavře fajfkou a krok je odškrtnutý.
-- **Karta na Přehledu** „Propoj Gradus s Claudem“ (`dashboard/claude-connect-card.tsx`, pravidla `nudgeDue` v `connect-nudge.ts`, Vitest): jen majitel ve vlastním prostoru, po úvodu, až druhý den s otevřenou aplikací (`feedback_status().active_days ≥ 2`), jen ten den (`profiles.mcp_nudge_shown_at`), zavření natrvalo (`profiles.mcp_nudge_dismissed_at`); kdo kdy cokoli propojil (i odpojené), kartu nikdy nevidí. Obě razítka píše klient na svém řádku, nic jiného je nečte.
-- **Stav** v Nastavení → Propojené aplikace nahoře: Propojeno s Claudem / Nepropojeno, počet propojení a poslední použití, bez propojení Otevřít Clauda.
-- Analytika `claude_connect_nudge` (where onboarding | dashboard | settings, action shown | opened | later | dismissed | connected).
+Kód `src/features/mcp/connect/`: `request.ts` (kdy a proč se okno otevře, bez importů), `logic.ts`
+(pravidla, Vitest), `clients/` (návody jako data, jeden soubor na službu; co je ověřené, říká
+`docs/mcp-klienti.md`), `ai-connect-window.tsx` (okno), `ai-connect-host.tsx` (kdy se ukáže, v horní liště),
+`client-tiles.tsx`, `client-guide.tsx`, `why-scene.tsx`, `guide-section.tsx` (Nastavení).
+
+- **Tři obrazovky.** *Proč*: jedna věta, tři výhody s vlastní smyčkou z tokenů (bublina → záznam, dlaždice
+  se plní, pět kliknutí → jedna věta) a jeden příklad, který se sám napíše a ukáže, co se v Gradusu stane;
+  Propojit / Teď ne. *Kterou AI používáš*: dlaždice Claude · ChatGPT (Business a Enterprise) · Le Chat ·
+  Cursor (v počítači) · Jiná · Žádnou AI nepoužívám (řekne, že Grady je v Gradusu, a zavře). *Návod*:
+  kroky pro službu a zařízení (záložky podle dat služby, předvybrané podle zařízení, `defaultPlatform`),
+  obrázky kroků z tokenů (`pictures.tsx`), adresa s Kopírovat, Otevřít nastavení (přímý odkaz; u Clauda
+  dokumentovaný odkaz s předvyplněným názvem a adresou) nebo Nainstalovat (Cursor, `cursor://` odkaz).
+  Okno se každé 4 s ptá na `mcp_grants`; nové živé spojení (nebo stávající rozšířené o firmu, o kterou jde)
+  = oslava (fajfka, konfety v tyrkysové) a tři věty ke zkopírování (`TRY_PROMPTS`).
+- **Kdy se ukáže** (`AiConnectHost`, požadavek v `sessionStorage` `gradus.ai.connect`): po dokončení průvodce
+  (průvodce ho zapíše, krok z 36.9 z průvodce zmizel), po založení firmy (38.1: „Pokračovat“ v představení
+  firmy otevře okno rovnou) a po přijetí pozvánky do firmy (před přepnutím do firmy; ukáže se jen s právem
+  „Integrace: MCP“). Čeká na klidnou obrazovku: žádný dialog, oslava, tutoriál ani rozepsané pole, stránka
+  vidět; zkouší každých 1,5 s nejvýš 2 minuty, pak se vzdá (připomene karta). Tutoriál „Jak chceš začít?“ na
+  okno počká (`gradyOverlay.aiConnectOpen`). Stávající účty okno samo od sebe nevidí.
+- **Stávající propojení a nová firma.** Kdo má živé spojení, které do nové firmy nesmí, dostane místo
+  návodu „Pustit Claude i do firmy X“ jedním kliknutím: `extendConnectedAppSpace` (server akce, firma musí
+  být jeho a `mcp_space_open`) rozšíří `mcp_grants.space_ids` se stejnou úrovní, zapíše do `admin_audit`
+  (`update`, `mcp.grant_spaces`) a spojení ukáže novou firmu v Propojených aplikacích. „Propojit jinou AI“
+  vede na dlaždice.
+- **Karta na Přehledu** „Propoj Gradus se svou AI“ (`dashboard/ai-connect-card.tsx`, pravidla `nudgeDue`
+  v `connect-nudge.ts`, Vitest): jen majitel ve vlastním prostoru, po úvodu, až druhý den s otevřenou
+  aplikací (`feedback_status().active_days ≥ 2`), jen ten den (`profiles.mcp_nudge_shown_at`), zavření
+  natrvalo (`profiles.mcp_nudge_dismissed_at`); kdo kdy cokoli propojil (i odpojené), kartu nikdy nevidí.
+  Propojit otevře okno na dlaždicích.
+- **Nastavení → Propojené aplikace**: stav nahoře (Propojeno: Claude, Cursor / Nepropojeno, poslední
+  použití; Propojit otevře okno), adresa, sekce „Jak propojit svou AI“ = tytéž dlaždice a návod.
+- **Analytika** `ai_connect` (reason signup | company | invite | dashboard | settings; action shown | client |
+  step | opened | connected | extended | later | none; client dlaždice; platform; index kroku), bez názvů
+  klientů a firem. Karta a tlačítko v Nastavení dál hlásí `claude_connect_nudge` (shown | opened | dismissed).
 
 ## Autorizace (OAuth 2.1)
 
