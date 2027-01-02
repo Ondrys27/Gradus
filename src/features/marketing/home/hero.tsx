@@ -70,7 +70,7 @@ export async function Hero({
             >
               <div
                 className={cn(
-                  "web-stair flex h-full flex-col gap-0.5 rounded-t-xl px-3 pt-3 sm:rounded-t-2xl sm:px-4 sm:pt-5",
+                  "web-stair flex h-full flex-col gap-0.5 rounded-t-xl px-2.5 pt-3 sm:rounded-t-2xl sm:px-4 sm:pt-5",
                   index === ACCENT_STEP ? "bg-violet text-on-violet" : "bg-ink text-canvas",
                 )}
                 style={{ "--i": index } as React.CSSProperties}
@@ -78,7 +78,8 @@ export async function Hero({
                 <span className="text-[0.6875rem] font-semibold sm:text-sm">
                   0{index + 1}
                 </span>
-                <span className="font-display text-sm leading-tight font-bold tracking-[-0.02em] sm:text-xl lg:text-2xl">
+                {/* On a phone the four columns are ~83 px wide, so the word follows the width (≈ 13 px at 390) until `sm:`. */}
+                <span className="font-display text-[clamp(0.6875rem,3.4vw,0.875rem)] leading-tight font-bold tracking-[-0.02em] sm:text-xl lg:text-2xl">
                   {t(`stairs.${stair.key}`)}
                 </span>
               </div>

@@ -10,7 +10,7 @@ import { contactEmail } from "./contact";
 import { WRAP } from "./web";
 
 const linkClass =
-  "flex min-h-11 items-center text-base text-ink underline decoration-1 underline-offset-4 outline-none hover:text-violet focus-visible:ring-4 focus-visible:ring-violet/40 mouse:min-h-8";
+  "flex min-h-11 min-w-11 items-center text-base text-ink underline decoration-1 underline-offset-4 outline-none hover:text-violet focus-visible:ring-4 focus-visible:ring-violet/40 mouse:min-h-8";
 
 /** The dark footer: the name with one sentence, the links underlined, the language. */
 export async function SiteFooter() {
