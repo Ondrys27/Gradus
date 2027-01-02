@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
  * and `web-dark` palettes in globals.css, never from here.
  */
 
+/** The website's palette (globals.css): cream paper; dark bands carry `web-dark` themselves. */
+export const WEB_THEME = "web";
+
 /** The page column: 5 vw on wide screens = 72 px at 1440 px. */
 export const WRAP = "mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-[5vw]";
 

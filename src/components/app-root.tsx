@@ -33,6 +33,8 @@ export async function AppRoot({
   appearance,
   omitMessages,
   motion,
+  fixedTheme,
+  className,
 }: {
   children: ReactNode;
   /** "app" draws the grid and the glows; "plain" is the bare canvas (the administration). */
@@ -47,6 +49,9 @@ export async function AppRoot({
   omitMessages?: readonly string[];
   /** The level of motion of the first paint (35.2), from the account or its cookie. */
   motion?: MotionLevel;
+  /** A palette of its own instead of the theme last shown (the sign-in pages look like the website). */
+  fixedTheme?: string;
+  className?: string;
 }) {
   const [locale, messages, timeZone, cookieStore] = await Promise.all([
     getLocale(),
@@ -56,7 +61,8 @@ export async function AppRoot({
   ]);
   // The theme shown last time; the app corrects it from user_settings once loaded.
   const storedTheme = cookieStore.get(THEME_COOKIE)?.value;
-  const theme = appearance?.theme ?? (isThemeKey(storedTheme) ? storedTheme : DEFAULT_THEME);
+  const theme =
+    fixedTheme ?? appearance?.theme ?? (isThemeKey(storedTheme) ? storedTheme : DEFAULT_THEME);
 
   return (
     <RootDocument
@@ -65,6 +71,7 @@ export async function AppRoot({
       appearance={appearance ? { style: appearance.style, attrs: appearance.attrs } : undefined}
       backdrop={backdrop}
       motion={motion}
+      className={className}
     >
       <IntlProvider
         locale={locale}

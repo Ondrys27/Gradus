@@ -19,7 +19,7 @@ export function ResendConfirmation({ email }: { email: string }) {
       ) : (
         state.error && <FormAlert>{t(`errors.${state.error}`)}</FormAlert>
       )}
-      <SubmitButton variant="outline" className="w-full">
+      <SubmitButton look="web" variant="outline" className="w-full">
         {t("confirm.resend")}
       </SubmitButton>
     </form>

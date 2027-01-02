@@ -193,7 +193,7 @@ export function RegisterForm({
         </ConsentBox>
       </div>
       {state.error && <FormAlert>{t(`errors.${state.error}`)}</FormAlert>}
-      <SubmitButton className="mt-2 w-full">{t("register.submit")}</SubmitButton>
+      <SubmitButton look="web" className="mt-2 w-full">{t("register.submit")}</SubmitButton>
     </form>
   );
 }
@@ -227,7 +227,7 @@ function ConsentBox({
           onCheckedChange={(value) => setChecked(value === true)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? messageId : undefined}
-          className="mt-0.5"
+          className="mt-0.5 data-checked:border-violet data-checked:bg-violet"
           data-testid={testId}
         />
         <span>{children}</span>

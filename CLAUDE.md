@@ -384,6 +384,8 @@ Jsou to rozhodnutí, ne doporučení. Kód, který je porušuje, oprav nebo na n
 ### Web
 - Marketingový web: čeština výchozí, angličtina pod /en. Žádná vymyšlená čísla, recenze ani loga. Žádné sledovací cookies. Snímky aplikace jen z bun run screenshots nad demo účtem.
 - Při veřejné registraci vede hlavní tlačítko na registraci a tlačítko každého tarifu na `/cenik` i `/` na registraci s předvybraným tarifem a obdobím (`SignupCta` s `plan`); čekací listina se schová. Bez ní tlačítka otevřou čekací listinu.
+- **Přihlášení, registrace a hesla** (`src/app/(auth)/`) mají vzhled webu, ne aplikace: hlavička a patička webu, paleta `web`, písmo nadpisů, `WebAuthCard` a `SubmitButton look="web"`. Téma účtu se na nich nepoužije.
+- **Snímky na webu** se nikdy nehledají na disku při vykreslení (`screenshotSrc` vrací jen adresu): stránku jednou denně obnovuje funkce na Vercelu, kde `public/` není, a snímek by zmizel. Že soubory existují, hlídá `screenshots.test.ts`.
 - **Podmínky a zásady** (`/podminky`, `/soukromi`, `legal-page.tsx`, texty `marketing.legal`) mají oddíly pro placení: prodávající, zkušební období, cena a platba přes Stripe, automatické obnovování, zrušení, odstoupení spotřebitele (souhlas se začátkem služby), reklamace, Stripe jako zpracovatel. Údaje prodávajícího jen z proměnných `LEGAL_NAME`, `LEGAL_COMPANY_ID`, `LEGAL_ADDRESS`, `CONTACT_EMAIL` / `OWNER_EMAIL`, `LEGAL_BACKUP_DAYS`, nikdy v textu; chybějící = [DOPLNIT] a build v produkci (`VERCEL_ENV=production`) selže (`assertLegalComplete`, seznam v `docs/stripe.md`).
 
 ### Analytika a administrace

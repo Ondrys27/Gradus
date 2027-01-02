@@ -1,26 +1,21 @@
-import Link from "next/link";
 import { AppRoot, appRootMetadata } from "@/components/app-root";
-import { getLocale } from "next-intl/server";
-import { Logo } from "@/components/layout/logo";
-import { GuestLocaleSwitcher } from "@/features/auth/guest-locale-switcher";
-import { localizedPath } from "@/lib/routes";
+import { WEB_FONT_VARIABLES } from "@/features/marketing/fonts";
+import { SiteFooter } from "@/features/marketing/site-footer";
+import { SiteHeader } from "@/features/marketing/site-header";
+import { WEB_THEME } from "@/features/marketing/web";
+import { isPublicSignupEnabled } from "@/lib/signup";
 
 export { rootViewport as viewport } from "@/components/root-document";
 export const generateMetadata = appRootMetadata;
 
-export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+/** The sign-in pages are part of the website: its header, footer, palette and headline face. */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppRoot>
-      <div className="flex min-h-dvh flex-col items-center px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
-        <Link
-          href={localizedPath("home", locale)}
-          className="flex min-h-11 items-center gap-3 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <Logo withName className="h-8" />
-        </Link>
-        <main className="flex w-full max-w-md flex-1 flex-col justify-center py-8">{children}</main>
-        <GuestLocaleSwitcher />
+    <AppRoot fixedTheme={WEB_THEME} backdrop="plain" className={WEB_FONT_VARIABLES}>
+      <div className="flex min-h-dvh flex-col">
+        <SiteHeader signupEnabled={isPublicSignupEnabled()} />
+        <main className="flex flex-1 flex-col overflow-x-clip">{children}</main>
+        <SiteFooter />
       </div>
     </AppRoot>
   );

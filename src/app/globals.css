@@ -1029,6 +1029,17 @@ html[data-showcase] * {
   font-variant-numeric: tabular-nums;
 }
 
+/* Fields in the website's card (the sign-in pages): white with an ink frame. Outside layers, so it wins over the `field` utility. */
+[data-web-form] .field {
+  min-height: 52px;
+  border-width: 2px;
+  background-color: var(--color-surface);
+  font-size: 16px;
+}
+[data-web-form] .field:not(:focus-visible, [aria-invalid="true"]) {
+  border-color: var(--color-ink);
+}
+
 /* Shared field look: inputs, select triggers, date triggers. */
 @utility field {
   display: flex;

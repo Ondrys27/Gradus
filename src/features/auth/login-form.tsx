@@ -74,7 +74,7 @@ export function LoginForm({
           />
         </FormField>
         {state.error && <FormAlert>{t(`errors.${state.error}`)}</FormAlert>}
-        <SubmitButton className="mt-2 w-full">{t("login.submit")}</SubmitButton>
+        <SubmitButton look="web" className="mt-2 w-full">{t("login.submit")}</SubmitButton>
       </form>
       {unconfirmed && <ResendConfirmation email={unconfirmed} />}
     </div>

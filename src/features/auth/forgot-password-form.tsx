@@ -38,7 +38,7 @@ export function ForgotPasswordForm({ expired }: { expired?: boolean }) {
         />
       </FormField>
       {state.error && <FormAlert>{t(`errors.${state.error}`)}</FormAlert>}
-      <SubmitButton className="mt-2 w-full">{t("forgot.submit")}</SubmitButton>
+      <SubmitButton look="web" className="mt-2 w-full">{t("forgot.submit")}</SubmitButton>
     </form>
   );
 }

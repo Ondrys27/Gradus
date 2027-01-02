@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Caveat } from "next/font/google";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { IntlProvider } from "@/components/intl-provider";
 import { RootDocument } from "@/components/root-document";
@@ -11,29 +10,12 @@ import { APP_NAME } from "@/lib/constants";
 import type { SiteLocale } from "@/lib/routes";
 import { isPublicSignupEnabled } from "@/lib/signup";
 import { cn } from "@/lib/utils";
+import { WEB_FONT_VARIABLES } from "./fonts";
 import { MarketingProviders } from "./marketing-providers";
 import { siteUrl } from "./seo";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
-
-/*
- * The website's own faces, downloaded at build time and served from our
- * domain (next/font). Bricolage Grotesque carries the headlines: a grotesk
- * with some character, tight at display sizes thanks to its optical size
- * axis, and with Czech diacritics. Caveat is the handwriting of the notes
- * drawn onto the screenshots. Body text stays in Inter, like the app.
- */
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
-  display: "swap",
-});
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-});
+import { WEB_THEME } from "./web";
 
 /**
  * The website shows no dates or times; a fixed zone only keeps the server and
@@ -52,9 +34,6 @@ const CLIENT_MESSAGES = [
   "feedback.attachments",
   "pwa",
 ] as const;
-
-/** The website's palette (globals.css): cream paper; dark bands carry `web-dark` themselves. */
-const WEB_THEME = "web";
 
 export async function marketingRootMetadata(locale: SiteLocale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta" });
@@ -90,8 +69,7 @@ export async function MarketingRoot({
       backdrop="plain"
       className={cn(
         "scroll-pt-6 scroll-smooth motion-reduce:scroll-auto",
-        bricolage.variable,
-        caveat.variable,
+        WEB_FONT_VARIABLES,
       )}
     >
       <IntlProvider locale={locale} messages={messages} timeZone={SITE_TIME_ZONE}>

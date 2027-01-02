@@ -45,7 +45,7 @@ export function ResetPasswordForm() {
         />
       </FormField>
       {state.error && <FormAlert>{t(`errors.${state.error}`)}</FormAlert>}
-      <SubmitButton className="mt-2 w-full">{t("reset.submit")}</SubmitButton>
+      <SubmitButton look="web" className="mt-2 w-full">{t("reset.submit")}</SubmitButton>
     </form>
   );
 }

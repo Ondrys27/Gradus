@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AuthCard, authLinkClass } from "@/features/auth/auth-card";
+import { authLinkClass } from "@/features/auth/auth-card";
 import { ForgotPasswordForm } from "@/features/auth/forgot-password-form";
+import { WebAuthCard } from "@/features/auth/web-auth-card";
 import { localizedPath } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +20,7 @@ export default async function ForgotPasswordPage({
   const [t, locale] = await Promise.all([getTranslations("auth.forgot"), getLocale()]);
 
   return (
-    <AuthCard
+    <WebAuthCard
       title={t("title")}
       description={t("description")}
       footer={
@@ -29,6 +30,6 @@ export default async function ForgotPasswordPage({
       }
     >
       <ForgotPasswordForm expired={expired === "1"} />
-    </AuthCard>
+    </WebAuthCard>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AuthCard } from "@/features/auth/auth-card";
 import { ResetPasswordForm } from "@/features/auth/reset-password-form";
+import { WebAuthCard } from "@/features/auth/web-auth-card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.reset");
@@ -12,8 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ResetPasswordPage() {
   const t = await getTranslations("auth.reset");
   return (
-    <AuthCard title={t("title")} description={t("description")}>
+    <WebAuthCard title={t("title")} description={t("description")}>
       <ResetPasswordForm />
-    </AuthCard>
+    </WebAuthCard>
   );
 }

@@ -13,8 +13,7 @@ import {
 /**
  * A screenshot of the app in the website's frame: an ink border with a hard
  * shadow, the picture inside. Phones get their own, taller shot. Sizes are
- * fixed, so the page never moves when the picture arrives; a plain stand-in
- * of the same size fills in until /public/screenshots has the file.
+ * fixed, so the page never moves when the picture arrives.
  */
 export function Screenshot({
   name,
@@ -40,19 +39,15 @@ export function Screenshot({
           className="overflow-hidden rounded-[0.875rem] bg-canvas-deep sm:rounded-[1.125rem]"
           style={{ aspectRatio: `${SCREENSHOT_WIDTH} / ${SCREENSHOT_HEIGHT}` }}
         >
-          {desktop ? (
-            <Image
-              src={desktop}
-              alt={alt}
-              width={SCREENSHOT_WIDTH}
-              height={SCREENSHOT_HEIGHT}
-              sizes={sizes}
-              priority={priority}
-              className="block h-auto w-full"
-            />
-          ) : (
-            <Placeholder label={alt} />
-          )}
+          <Image
+            src={desktop}
+            alt={alt}
+            width={SCREENSHOT_WIDTH}
+            height={SCREENSHOT_HEIGHT}
+            sizes={sizes}
+            priority={priority}
+            className="block h-auto w-full"
+          />
         </div>
       </div>
       <div className={cn(frame, "mx-auto w-[min(76vw,300px)] p-1.5 sm:hidden")}>
@@ -60,34 +55,17 @@ export function Screenshot({
           className="overflow-hidden rounded-[0.875rem] bg-canvas-deep"
           style={{ aspectRatio: `${MOBILE_SCREENSHOT_WIDTH} / ${MOBILE_SCREENSHOT_HEIGHT}` }}
         >
-          {mobile ? (
-            <Image
-              src={mobile}
-              alt={alt}
-              width={MOBILE_SCREENSHOT_WIDTH}
-              height={MOBILE_SCREENSHOT_HEIGHT}
-              sizes="76vw"
-              priority={priority}
-              className="block h-auto w-full"
-            />
-          ) : (
-            <Placeholder label={alt} />
-          )}
+          <Image
+            src={mobile}
+            alt={alt}
+            width={MOBILE_SCREENSHOT_WIDTH}
+            height={MOBILE_SCREENSHOT_HEIGHT}
+            sizes="76vw"
+            priority={priority}
+            className="block h-auto w-full"
+          />
         </div>
       </div>
     </>
-  );
-}
-
-function Placeholder({ label }: { label: string }) {
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      data-theme="web-dark"
-      className="grid size-full place-items-center bg-canvas-deep p-6 text-center text-sm text-ink-muted"
-    >
-      <span aria-hidden className="size-16 rounded-2xl border border-line-strong/40" />
-    </div>
   );
 }

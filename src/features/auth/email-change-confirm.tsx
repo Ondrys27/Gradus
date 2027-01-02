@@ -37,7 +37,7 @@ export function EmailChangeConfirm({ token }: { token: string }) {
   return (
     <div className="flex flex-col items-center gap-4 text-center" role="status">
       <Icon aria-hidden className={result.ok ? "size-10 text-teal" : "size-10 text-pink"} />
-      <h1 className="text-2xl font-bold tracking-tight text-ink">
+      <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-balance text-ink">
         {result.ok ? t("doneTitle") : t("invalidTitle")}
       </h1>
       <p className="max-w-md text-ink-soft">

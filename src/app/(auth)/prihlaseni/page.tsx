@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AuthCard, authLinkClass } from "@/features/auth/auth-card";
+import { authLinkClass } from "@/features/auth/auth-card";
 import { LoginForm } from "@/features/auth/login-form";
+import { WebAuthCard } from "@/features/auth/web-auth-card";
 import { APP_NAME } from "@/lib/constants";
 import { localizedPath } from "@/lib/routes";
 import { isPublicSignupEnabled } from "@/lib/signup";
@@ -21,7 +22,7 @@ export default async function LoginPage({
   const [t, locale] = await Promise.all([getTranslations("auth.login"), getLocale()]);
 
   return (
-    <AuthCard
+    <WebAuthCard
       title={t("title")}
       description={t("description", { appName: APP_NAME })}
       footer={t.rich(isPublicSignupEnabled() ? "noAccountPublic" : "noAccount", {
@@ -33,6 +34,6 @@ export default async function LoginPage({
       })}
     >
       <LoginForm next={next} confirmExpired={confirm === "expired"} deleted={deleted === "1"} />
-    </AuthCard>
+    </WebAuthCard>
   );
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AuthCard, authLinkClass } from "@/features/auth/auth-card";
+import { authLinkClass } from "@/features/auth/auth-card";
 import { InviteProblemCard, InviteSignInCard } from "@/features/auth/invite-link-card";
 import { inviteLinkView, type InviteLinkView } from "@/features/auth/invite-link";
 import { RegisterForm, type RegisterInvite } from "@/features/auth/register-form";
@@ -13,6 +13,7 @@ import {
   loadWorkerInviteLink,
   type WorkerInviteLink,
 } from "@/features/auth/worker-invite";
+import { WebAuthCard } from "@/features/auth/web-auth-card";
 import { track } from "@/lib/analytics/track";
 import { planName } from "@/features/plan/catalog";
 import { getPublishedPlans } from "@/features/plan/catalog-server";
@@ -95,7 +96,7 @@ export default async function RegisterPage({
     promoCodeFromParam(typeof kod === "string" ? kod : null) ?? (await promoFromCookie()) ?? "";
 
   return (
-    <AuthCard
+    <WebAuthCard
       title={t("title")}
       description={
         publicSignup && !invite ? t("descriptionPublic") : t("description", { appName: APP_NAME })
@@ -127,6 +128,6 @@ export default async function RegisterPage({
           ),
         })}
       </p>
-    </AuthCard>
+    </WebAuthCard>
   );
 }
