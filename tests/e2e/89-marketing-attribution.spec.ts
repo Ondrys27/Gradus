@@ -130,7 +130,7 @@ test("89 · a tracked link → waitlist and account with their source → Market
 
     if (!publicSignupEnabled) {
       await guest.goto("/");
-      await guest.locator("header").getByRole("button", { name: exact(L, "marketing.cta.waitlist") }).first().click();
+      await guest.getByRole("button", { name: exact(L, "marketing.cta.waitlist") }).first().click();
       const dialog = guest.getByRole("dialog", { name: text(L, "marketing.waitlist.title") });
       await dialog.locator("#waitlist-email").fill(waitlistEmail);
       await dialog.locator("input[name=consent]").check();

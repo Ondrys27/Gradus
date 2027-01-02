@@ -1,33 +1,46 @@
 /**
  * Real screenshots of the app for the marketing website, taken from the demo
- * account (`bun run demo:seed` first). Writes WebP files at 2× resolution to
- * /public/screenshots, which Screenshot (src/features/marketing/home/screenshot.tsx)
- * then shows instead of the drawn stand-in.
+ * account (`bun run demo:seed` first, ideally the same day: the seed puts
+ * tasks, calls and a bit of call time on "today"). Writes WebP files at 2×
+ * resolution to /public/screenshots, which Screenshot
+ * (src/features/marketing/home/screenshot.tsx) then shows instead of the
+ * stand-in: the dashboard at 1440×900 and at 390×844.
  *
  *   bun run screenshots
+ *
+ * The page's clock is fixed at 8:40 of the current day in the demo's time
+ * zone, so the greeting says good morning whatever time the script runs;
+ * the data stays today's. Grady's day summary is marked as done for the day
+ * before the shot, so nothing flies over the dashboard.
  *
  * Runs against a production build (`bun run build` + `bun run start`) on
  * its own port, never the dev server — dev mode is slower and shows its own
  * overlay, neither of which belongs in a marketing screenshot. Reuses a
  * server already answering at SCREENSHOT_BASE_URL (handy while iterating)
  * and otherwise builds and starts one, stopping it again at the end. Needs
- * the demo account to already exist.
+ * the demo account to already exist and the service key in the environment.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { chromium, type Page } from "@playwright/test";
+import { chromium, type BrowserContext, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
+import type { Database } from "../src/types/database";
 
 const PORT = process.env.SCREENSHOT_PORT ?? "4487";
 const BASE_URL = process.env.SCREENSHOT_BASE_URL ?? `http://localhost:${PORT}`;
 const DEMO_EMAIL = "demo@gradus.local";
 const DEMO_PASSWORD = process.env.DEMO_SEED_PASSWORD ?? "GradusDemo#2026";
+const DEMO_TIME_ZONE = "Europe/Prague";
 const OUT_DIR = path.join(process.cwd(), "public", "screenshots");
 
 const DESKTOP = { width: 1440, height: 900 };
 const MOBILE = { width: 390, height: 844 };
 const SCALE = 2;
+/** The wall-clock time of the shot in the demo's zone: a morning. */
+const SHOT_HOUR = 8;
+const SHOT_MINUTE = 40;
 
 function run(command: string, args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -69,11 +82,48 @@ async function ensureServer(): Promise<ChildProcess | null> {
   return child;
 }
 
+/** Today's date in the demo's zone and the instant of the shot's wall-clock time. */
+function shotMoment(): { today: string; at: Date } {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: DEMO_TIME_ZONE }).format(new Date());
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: DEMO_TIME_ZONE,
+    hour: "numeric",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const localHour = Number(parts.find((part) => part.type === "hour")?.value ?? "0");
+  const offset = (localHour - new Date().getUTCHours() + 24) % 24;
+  const at = new Date(`${today}T00:00:00Z`);
+  at.setUTCHours(SHOT_HOUR - offset, SHOT_MINUTE, 0, 0);
+  return { today, at };
+}
+
+/** Grady's summary for the day is done, so he stays in his corner during the shot. */
+async function settleDemoForToday(today: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !secretKey) {
+    console.warn("No service key in the environment: Grady's day summary may fly in.");
+    return;
+  }
+  const admin = createClient<Database>(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { data: users, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
+  if (error) throw error;
+  const demo = users.users.find((user) => user.email === DEMO_EMAIL);
+  if (!demo) throw new Error(`${DEMO_EMAIL} does not exist; run bun run demo:seed first.`);
+  const { error: updateError } = await admin
+    .from("profiles")
+    .update({ last_daily_brief_on: today })
+    .eq("id", demo.id);
+  if (updateError) throw updateError;
+}
+
 async function waitSettled(page: Page) {
   await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
-  // React Query settling, confetti/entry animations finishing (reduced motion
-  // shortens them, but a couple of frames are still safer than zero).
-  await page.waitForTimeout(500);
+  // React Query settling, widgets arriving (reduced motion shortens the
+  // animations, but a moment more is safer than zero).
+  await page.waitForTimeout(1500);
 }
 
 async function saveWebp(buffer: Buffer, name: string) {
@@ -91,80 +141,34 @@ async function login(page: Page) {
   await waitSettled(page);
 }
 
-async function goto(page: Page, pathname: string) {
-  await page.goto(`${BASE_URL}${pathname}`, { waitUntil: "networkidle" });
+async function shootDashboard(context: BrowserContext, at: Date, name: string) {
+  const page = await context.newPage();
+  await login(page);
+  // The page's clock: a morning of the current day (timers keep running).
+  await page.clock.setFixedTime(at);
+  await page.goto(`${BASE_URL}/app`, { waitUntil: "networkidle" });
   await waitSettled(page);
-}
-
-async function shoot(page: Page, pathname: string, name: string, after?: (page: Page) => Promise<void>) {
-  await goto(page, pathname);
-  if (after) {
-    await after(page);
-    await waitSettled(page);
-  }
-  const buffer = await page.screenshot({ type: "png" });
-  await saveWebp(buffer, name);
+  await saveWebp(await page.screenshot({ type: "png" }), name);
+  await page.close();
 }
 
 async function main() {
   mkdirSync(OUT_DIR, { recursive: true });
+  const { today, at } = shotMoment();
+  await settleDemoForToday(today);
   const devServer = await ensureServer();
 
   const browser = await chromium.launch();
   try {
-    // ---- Desktop, 1440×900, dark theme, 2× ------------------------------
-    const desktopContext = await browser.newContext({
-      viewport: DESKTOP,
-      deviceScaleFactor: SCALE,
-      colorScheme: "dark",
-      reducedMotion: "reduce",
-      locale: "cs-CZ",
-    });
-    const desktop = await desktopContext.newPage();
-    await login(desktop);
+    const shared = { deviceScaleFactor: SCALE, colorScheme: "dark", reducedMotion: "reduce", locale: "cs-CZ" } as const;
 
-    await shoot(desktop, "/app", "dashboard");
-    await shoot(desktop, "/app/milniky?view=path", "milestones");
+    const desktop = await browser.newContext({ ...shared, viewport: DESKTOP });
+    await shootDashboard(desktop, at, "dashboard");
+    await desktop.close();
 
-    // The milestone detail page, with its task map switched on.
-    await goto(desktop, "/app/milniky");
-    await desktop.locator('a[href^="/app/milniky/"]').first().click();
-    await desktop.waitForURL(/\/app\/milniky\/[^/?]+$/, { timeout: 10_000 });
-    await desktop.evaluate(() => localStorage.setItem("gradus.milestones.taskView", "map"));
-    await desktop.reload({ waitUntil: "networkidle" });
-    await waitSettled(desktop);
-    await saveWebp(await desktop.screenshot({ type: "png" }), "milestone-detail");
-
-    await shoot(desktop, "/app/pipeline", "pipeline");
-    await shoot(desktop, "/app/kontakty", "contacts");
-    await shoot(desktop, "/app/cold-calling", "cold-calling");
-    await shoot(desktop, "/app/kalendar", "calendar");
-    await shoot(desktop, "/app/finance", "finance");
-    await shoot(desktop, "/app", "grady", async (page) => {
-      await page.locator('[data-tour="grady"]').click();
-      await page.waitForTimeout(600);
-    });
-
-    await desktopContext.close();
-
-    // ---- Mobile, 390×844, dark theme, 2× --------------------------------
-    const mobileContext = await browser.newContext({
-      viewport: MOBILE,
-      deviceScaleFactor: SCALE,
-      colorScheme: "dark",
-      reducedMotion: "reduce",
-      locale: "cs-CZ",
-      isMobile: true,
-      hasTouch: true,
-    });
-    const mobile = await mobileContext.newPage();
-    await login(mobile);
-
-    await shoot(mobile, "/app", "dashboard-mobile");
-    await shoot(mobile, "/app/pipeline", "pipeline-mobile");
-    await shoot(mobile, "/app/cold-calling", "cold-calling-mobile");
-
-    await mobileContext.close();
+    const mobile = await browser.newContext({ ...shared, viewport: MOBILE, isMobile: true, hasTouch: true });
+    await shootDashboard(mobile, at, "dashboard-mobile");
+    await mobile.close();
   } finally {
     await browser.close();
     devServer?.kill();

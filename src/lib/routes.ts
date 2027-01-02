@@ -47,7 +47,6 @@ export type LocalizedPage = keyof typeof LOCALIZED_PAGES;
 
 /** In-page anchors of the home page, named in the page's language. */
 export const HOME_ANCHORS = {
-  preview: { cs: "ukazka", en: "preview" },
   features: { cs: "funkce", en: "features" },
   game: { cs: "hra", en: "game" },
   pricing: { cs: "cenik", en: "pricing" },

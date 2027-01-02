@@ -144,6 +144,19 @@ export function softwareApplicationJsonLd({
   };
 }
 
+/** schema.org FAQPage from the questions of "Než začneš." (the same texts as on the page). */
+export function faqJsonLd(items: readonly { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
 /** JSON for a `<script type="application/ld+json">`, safe against `</script>` in texts. */
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data)

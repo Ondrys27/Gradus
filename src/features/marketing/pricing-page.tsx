@@ -21,7 +21,7 @@ export async function PricingPage({ locale }: { locale: SiteLocale }) {
   setRequestLocale(locale);
   return (
     <>
-      <PricingSection locale={locale} signupEnabled={isPublicSignupEnabled()} headingLevel={1} />
+      <PricingSection locale={locale} signupEnabled={isPublicSignupEnabled()} variant="cards" />
       <Faq />
     </>
   );

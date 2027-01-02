@@ -636,6 +636,93 @@ html[data-app-start-hide] [data-start-target] {
 }
 
 /*
+ * The public website (38.5): cream paper with ink, the brand violet, and dark
+ * bands that carry their own palette (`data-theme="web-dark"` on a section),
+ * so every component reads the same token names inside them. Neither is a
+ * theme a person can pick in the app (src/lib/themes.ts).
+ */
+[data-theme="web"] {
+  color-scheme: light;
+  --color-canvas: #f1eee6;
+  --color-canvas-deep: #e8e4da;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f1eee6;
+  --color-grid: #e4e0d5;
+  --color-line: #d6d1c5;
+  --color-line-strong: #0b0f1a;
+  --color-violet: #5b45f0;
+  --color-teal: #0d9e8a;
+  --color-gold: #b97f00;
+  --color-green: #1b9461;
+  --color-orange: #cf6a12;
+  --color-pink: #d63c62;
+  --color-ink: #0b0f1a;
+  --color-ink-soft: #3d4150;
+  --color-ink-muted: #656a78;
+  --color-on-violet: #ffffff;
+}
+
+[data-theme="web-dark"] {
+  color-scheme: dark;
+  --color-canvas: #0b0f1a;
+  --color-canvas-deep: #070a12;
+  --color-surface: #121726;
+  --color-surface-hover: #1a2033;
+  --color-grid: #161b2c;
+  --color-line: #2b3144;
+  --color-line-strong: #f1eee6;
+  --color-violet: #5b45f0;
+  --color-teal: #2fe3c8;
+  --color-gold: #ffc64b;
+  --color-green: #3ddc97;
+  --color-orange: #ff9f43;
+  --color-pink: #ff6b8a;
+  --color-ink: #f1eee6;
+  --color-ink-soft: #d3cfc6;
+  --color-ink-muted: #a09d95;
+  --color-on-violet: #ffffff;
+}
+
+/*
+ * What moves on the website (38.5). Everything is in the HTML and visible
+ * without JavaScript; the motion is an addition:
+ *  - .web-stair: the four columns of the hero rise one after another on load
+ *    (--i = the column's turn), pure CSS,
+ *  - [data-web-reveal]: reveal.tsx arms an element that is still below the
+ *    fold ("armed" = hidden) and lets it rise once it comes on screen
+ *    ("shown"); its [data-web-step] children follow in turn (--reveal-i).
+ * Only opacity and transform, and nothing at all with reduced motion.
+ */
+@keyframes web-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--web-rise, 28px));
+  }
+}
+@keyframes web-stair {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="full"] .web-stair {
+    animation: web-stair var(--motion-count) var(--ease-enter) both;
+    animation-delay: calc(var(--i, 0) * 130ms + 120ms);
+  }
+  html[data-motion="full"] [data-web-reveal="armed"],
+  html[data-motion="full"] [data-web-reveal="armed"] [data-web-step] {
+    opacity: 0;
+  }
+  html[data-motion="full"] [data-web-reveal="shown"] {
+    animation: web-rise var(--motion-slow) var(--ease-enter) both;
+  }
+  html[data-motion="full"] [data-web-reveal="shown"] [data-web-step] {
+    animation: web-rise var(--motion-slow) var(--ease-enter) both;
+    animation-delay: calc(var(--reveal-i, 0) * 140ms);
+  }
+}
+
+/*
  * Custom themes (30.6, src/features/appearance/custom-tokens.ts): the colours
  * come as CSS variables on the element (inline, only checked #rrggbb), the
  * options as data attributes. Every themed element starts from the defaults

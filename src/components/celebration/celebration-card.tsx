@@ -28,6 +28,7 @@ export function CelebrationCard({
   xp,
   level,
   rewards,
+  sound,
   onContinue,
 }: CelebrationCardProps) {
   const t = useTranslations("celebration");
@@ -39,7 +40,7 @@ export function CelebrationCard({
 
   useEffect(() => {
     // Guarded so Strict Mode's double effect run does not play it twice.
-    if (!soundPlayed.current && isSoundEnabled()) playCelebrationSound();
+    if (!soundPlayed.current && (sound ?? isSoundEnabled())) playCelebrationSound();
     soundPlayed.current = true;
     if (reduceMotion) return;
 
@@ -51,7 +52,7 @@ export function CelebrationCard({
       ),
     ];
     return () => timers.forEach(clearTimeout);
-  }, [reduceMotion, level]);
+  }, [reduceMotion, level, sound]);
 
   const spring = (delay: number, bounce = 0.35): Transition =>
     reduceMotion ? { duration: MOTION_S.fast, delay: 0 } : { type: "spring", bounce, duration: MOTION_S.max, delay };
@@ -186,7 +187,7 @@ export function CelebrationCard({
         autoFocus
         data-tutorial="celebration-continue"
         onClick={onContinue}
-        className="h-12 w-full cursor-pointer rounded-xl bg-violet text-base font-semibold text-ink shadow-glow outline-none transition-[background-color,box-shadow] hover:bg-violet/90 hover:shadow-glow-strong focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="h-12 w-full cursor-pointer rounded-xl bg-violet text-base font-semibold text-on-violet shadow-glow outline-none transition-[background-color,box-shadow] hover:bg-violet/90 hover:shadow-glow-strong focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {t("continue")}
       </motion.button>

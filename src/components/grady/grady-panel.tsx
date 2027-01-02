@@ -33,6 +33,7 @@ import {
 import { ActionCard } from "@/components/grady/action-card";
 import { Grady } from "@/components/grady/grady";
 import { NoticePager, NoticeSlide, queueKeyDown } from "@/components/grady/notice-queue";
+import { TypingDots } from "@/components/grady/typing-dots";
 import { useReportProblem } from "@/features/feedback/report-provider";
 import { mightBeProblemReport } from "@/features/grady/problem-report";
 import { gradyOverlay } from "@/features/grady/overlay-store";
@@ -828,30 +829,6 @@ function UserBubble({
   );
 }
 
-function TypingDots({ label }: { label: string }) {
-  const reduceMotion = useReducedMotionSafe();
-  return (
-    <div
-      role="status"
-      aria-label={label}
-      className="flex items-center gap-1.5 self-start rounded-2xl rounded-tl-md border-l-[3px] border-teal bg-surface-hover px-4 py-3.5"
-    >
-      {[0, 1, 2].map((index) => (
-        <motion.span
-          key={index}
-          aria-hidden
-          className="size-2 rounded-full bg-teal"
-          animate={reduceMotion ? { opacity: 0.8 } : { y: [0, -4, 0], opacity: [0.5, 1, 0.5] }}
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { duration: 0.9, repeat: Infinity, ease: "easeInOut", delay: index * 0.15 }
-          }
-        />
-      ))}
-    </div>
-  );
-}
 
 /** Files in the chat before the overview arrives: what the server takes by default. */
 const DEFAULT_FILE_POLICY: ChatFilePolicy = chatFilePolicy(DEFAULT_GRADY_CHAT);

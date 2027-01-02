@@ -110,7 +110,7 @@ export function TopBar() {
               <motion.span
                 animate={{ scale: !reduceMotion && pulse === "streak" ? [1, 1.18, 1] : 1 }}
                 transition={TRANSITION.count}
-                className="hidden h-9 items-center gap-1.5 rounded-full md:inline-flex border border-gold/40 bg-gold/10 px-3 text-sm font-semibold text-gold shadow-[0_0_18px_-6px_var(--color-gold)]"
+                className="hidden h-9 items-center gap-1.5 rounded-full md:inline-flex border border-gold/40 bg-gold/10 px-3 text-sm font-semibold whitespace-nowrap text-gold shadow-[0_0_18px_-6px_var(--color-gold)]"
                 title={streakLabel}
               >
                 <FlameIcon aria-hidden className="size-4" />
@@ -149,7 +149,7 @@ export function TopBar() {
                     : TRANSITION.count
                 }
                 className={cn(
-                  "relative inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-teal/40 bg-teal/10 px-3 text-sm font-semibold text-teal shadow-[0_0_18px_-6px_var(--color-teal)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-9",
+                  "relative inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-teal/40 bg-teal/10 px-3 text-sm font-semibold whitespace-nowrap text-teal shadow-[0_0_18px_-6px_var(--color-teal)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 mouse:h-9",
                   levelUnseen && "border-teal shadow-[0_0_24px_-2px_var(--color-teal)]",
                 )}
                 title={levelLabel}

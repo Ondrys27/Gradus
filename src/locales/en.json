@@ -8020,145 +8020,135 @@
       "login": "Sign in",
       "menu": "Menu",
       "closeMenu": "Close menu",
-      "game": "The game"
+      "game": "Game"
     },
     "cta": {
       "tryFree": "Try for free",
       "trial": "Try free for 14 days",
       "waitlist": "Tell me when it launches",
-      "noCard": "No credit card. Cancel any time.",
       "waitlistNote": "{appName} is in beta. We'll write once, when it opens to everyone."
     },
     "home": {
       "hero": {
-        "title": "Every day you know what to do for your business.",
+        "title": "Know\nwhat's next.",
+        "lead": "{appName} breaks the start of your business into steps, keeps an eye on your deals and contacts, and tells you every morning what to do today.",
+        "noCard": "No credit card",
         "ogLine": "Starting a business, step by step. 14 days free, no card.",
-        "problem": "When you are starting out, your contacts live in a spreadsheet, your invoices in an accounting tool, your offer in your head, and in the evening you can't tell whether the business moved today.",
-        "promise": "{appName} breaks the start into chapters and tasks, keeps an eye on your deals and tells you in the morning to call Mr. Novak, because his quote has been sitting unanswered for 8 days.",
-        "secondary": "Look inside the app",
-        "previewAlt": "The {appName} dashboard: this month's income, tasks done, active deals and the list of deals that have stalled",
-        "notes": {
-          "stalled": "deals stalled for over 20 days, the first thing you see in the morning",
-          "streak": "11 days in a row you got something done"
+        "stairsLabel": "The four steps of the start",
+        "stairs": {
+          "plan": "Plan",
+          "contacts": "Contacts",
+          "deals": "Deals",
+          "money": "Money"
         }
       },
-      "stories": {
-        "label": "What {appName} does",
-        "pipeline": {
-          "title": "Every deal has a stage, an amount and the date it got there.",
-          "text": "New lead, meeting, quote sent, deposit paid. You name the stages yourself and drag a deal between them. When \"New website for the bakery\" has sat in New lead for 28 days, you see it on the dashboard before the customer forgets who you are. A paid deal flows into your finances, and its invoice is one tap away.",
-          "alt": "The pipeline in {appName}: columns New lead, Meeting, Quote sent and Deposit paid with deals and totals",
-          "notes": {
-            "1": "168 000 Kč in one stage, the total sits right under the name",
-            "2": "drag it on and {appName} notes the date itself"
-          }
-        },
-        "calling": {
-          "title": "A list of companies, a timer and tables you move a contact to after the call.",
-          "text": "Generate, say, 40 bakeries around Brno, start the timer and call. After the call you move the contact to No answer, Call back or Meeting booked and {appName} asks when and with whom. If you don't move anyone for 15 minutes the timer stops on its own, so the time on the phone is the time you really spent calling.",
-          "alt": "Cold calling in {appName}: contact tables, a running timer and the time-on-phone statistics",
-          "notes": {
-            "1": "stops by itself after 15 minutes without a move",
-            "2": "you name the tables yourself, these are the defaults"
-          }
-        },
-        "grady": {
-          "title": "Grady reads your deals and speaks up only when he has something to say.",
-          "text": "He sees your pipeline, contacts and calendar. In the morning he writes that the 76 000 Kč conference catering has been waiting for a reply to the quote for a week and suggests what to send the customer. When you win a deal he reminds you to ask for a referral while it is fresh. When nothing is happening, he is quiet.",
-          "alt": "Grady in {appName}: a panel of remarks about deals and a conversation with the assistant",
-          "notes": {
-            "1": "he wrote this himself, you didn't ask",
-            "2": "one tap and the task is on your list"
-          },
-          "chat": {
-            "name": "Grady",
-            "you": "You",
-            "caption": "Example",
-            "line": "{who}: {text}",
-            "question": "What should I do about the quote for Mill Lane Bakery?",
-            "answer": "You sent it 8 days ago and haven't heard back. Call them tomorrow morning and ask whether anything is missing. If they hesitate, offer the first month at half price.",
-            "action": "Remind me tomorrow at 9:00"
-          }
-        },
-        "claude": {
-          "title": "{appName} in Claude",
-          "text": "Connect {appName} to Claude as a connector and work with it in words: Claude reads your deals, tasks and notes and writes down what you tell it. Always only what you may, at the level you choose.",
-          "examples": {
-            "1": "“Write this meeting transcript into the Novák deal and create the tasks.”",
-            "2": "“What is on fire today and who should I call?”",
-            "3": "“Schedule a meeting with Jana on Thursday at ten.”"
-          },
-          "note": "Anything deleted can be restored for 7 days. E-mails and invoices go out only with full access and your confirmation."
+      "band": {
+        "title": "Nothing slips by.",
+        "text": "Every deal has its stage, amount and date. When a quote sits a week without a reply, it is the first thing you see in the morning."
+      },
+      "morning": {
+        "title": "Open it in the morning and see what's on fire.",
+        "text": "This month's income, tasks done and the deals that have been standing too long. All on one screen.",
+        "alt": "The {appName} dashboard: the morning greeting, this month's income, tasks done, active deals and the list of deals that have stalled"
+      },
+      "grady": {
+        "title": "Grady speaks up when it counts.",
+        "text": "An assistant who sees your deals, contacts and calendar. In the morning he writes which quote has waited a week for a reply and suggests what to send the customer.",
+        "chat": {
+          "name": "Grady",
+          "caption": "Example conversation",
+          "typing": "Grady is writing",
+          "question": "What should I do about the quote for Mill Lane Bakery?",
+          "answer": "You sent it 8 days ago and haven't heard back. Call them tomorrow morning and ask whether anything is missing.",
+          "action": "Remind me tomorrow at 9:00",
+          "actionDone": "Reminder set",
+          "followUp": "Done. Tomorrow at 9:00 I'll remind you to call Mill Lane Bakery, with the phone number and the quote right there."
         }
       },
       "game": {
-        "title": "The start as a game, if you want it that way.",
-        "text1": "Pick a field, say tradesman or e-shop, and you get chapters with tasks: register your trade, open a business account, write your offer and price list. A finished task is 10 XP, a milestone up to 400, a won deal 150. Level 7 opens a new colour theme, level 10 opens workers.",
-        "text2": "You write your own reward on a milestone, dinner out for instance, and {appName} reminds you of it when you finish. It never closes the milestone for you; the last tap is yours.",
-        "toolMode": "The game can be switched off in settings. {appName} is then a plain tool: nothing is locked and no XP is shown anywhere.",
+        "title": "The start as a game.",
+        "text": "Pick a field and you get chapters with tasks: register your trade, open a business account, write your offer and price list. Finished tasks earn XP, and you write your own reward on each milestone.",
+        "toolMode": "Don't want to play? Switch the game off in settings and {appName} is a plain tool.",
         "demo": {
           "label": "Example milestone",
           "chapter": "Chapter 1 · Basics",
+          "progress": "{done} / {total}",
           "title": "Write your offer and price list",
-          "reward": "Reward: dinner out",
           "task1": "Describe what you sell and to whom",
           "task2": "Work out your hourly rate",
           "task3": "Send the offer to your first customer",
-          "progress": "Progress",
-          "progressValue": "{done} / {total}",
-          "remaining": "1 task left",
-          "complete": "Complete milestone",
+          "hint": "Tick the last task and see what happens.",
+          "sound": "With sound",
           "celebrationTitle": "Milestone done",
           "celebrationReward": "Your reward: dinner out",
-          "xp": "+150 XP",
-          "replay": "Play again"
+          "done": "Milestone done",
+          "replay": "Try again"
         }
       },
+      "claude": {
+        "title": "Or just tell it.",
+        "text": "Connect {appName} to Claude and work with it in words. It reads your deals, tasks and notes and writes down what you tell it.",
+        "examples": {
+          "1": "“Put this meeting transcript on the Novák deal and create the tasks.”",
+          "2": "“What's on fire today and who should I call?”",
+          "3": "“Schedule a meeting with Jana on Thursday at ten.”"
+        },
+        "guide": "How to connect {appName} to Claude and others"
+      },
       "pricing": {
+        "title": "14 days free. Then you choose.",
+        "perMonth": "{price} / month",
+        "choose": "Try the {plan} plan free for 14 days",
+        "note": "Every plan starts with 14 days free, no credit card. Prices exclude VAT.",
+        "allPlans": "Full pricing",
         "faqLink": "The answers to common questions are below."
       },
       "faq": {
-        "title": "What people ask before they start",
+        "title": "Before you start.",
         "items": {
           "card": {
             "question": "Do I need a credit card?",
             "answer": "No. You try the Pro plan for 14 days without a card. Then you pick a plan, or the account stays read-only and nothing is deleted."
           },
-          "cancel": {
-            "question": "Can I cancel?",
-            "answer": "Any time, in settings. You can export your data first."
+          "price": {
+            "question": "What does it cost after the trial?",
+            "answer": "The price of the plan you pick; the prices are above and on the <pricing>pricing page</pricing>. You pay monthly or yearly and can cancel any time in settings; the plan then runs to the end of the paid period."
           },
-          "mobile": {
-            "question": "Does it work on my phone?",
-            "answer": "Yes, the whole app in the browser, including the call timer. A native app is in the works."
+          "whoFor": {
+            "question": "Who is {appName} for, and who is it not for?",
+            "answer": "For new business owners and small teams who sell services or projects: tradespeople, consultants, agencies, photographers. It is not a shop with stock, nor an accounting program."
           },
           "game": {
             "question": "Do I have to play?",
-            "answer": "No. Switch the game mode off in settings and {appName} is a plain tool. Nothing gets locked and you lose nothing."
+            "answer": "No. Switch the game off in settings and {appName} is a plain tool: nothing is locked and you never see XP."
+          },
+          "mobile": {
+            "question": "Does it work on my phone?",
+            "answer": "Yes. The whole app runs in the browser, and you can add it to your phone's home screen as an app."
           },
           "ai": {
             "question": "What does Grady do with my data?",
-            "answer": "He sees only your deals, contacts and calendar and uses them only for your answers. Nothing is trained on customer data."
+            "answer": "He sees only your account's data, and only to answer you. Your message and the context it needs are processed by Anthropic's model through its API; it is not trained on this data, and neither do we use it for training."
           },
-          "notFor": {
-            "question": "Who is {appName} not for?",
-            "answer": "Companies with dozens of salespeople and approval processes. It is for people starting on their own or with a few workers."
+          "connect": {
+            "question": "Can I connect {appName} to my own AI?",
+            "answer": "Yes. Connect {appName} to Claude, Mistral Le Chat, Cursor or ChatGPT (Business and Enterprise plans) and other services that take remote MCP servers. Always only with the rights you have yourself."
           },
-          "contacts": {
-            "question": "Where do generated contacts come from?",
-            "answer": "From public business listings via Google Places: name, address and phone. There are no e-mails in them. We watch the monthly limits and data protection rules."
+          "team": {
+            "question": "Can I invite colleagues or employees?",
+            "answer": "Yes. Invite them as workers and set each one's rights: what they see, what they may create and change. In Company you see their deals and tasks."
+          },
+          "data": {
+            "question": "How do I get my contacts in and my data out?",
+            "answer": "Upload contacts from Excel or CSV; the columns match up by themselves. An export of all your account's data is one click away in settings, any time."
           }
         }
       },
-      "final": {
-        "title": "Start today. In 14 days you'll know whether it fits.",
+      "closing": {
+        "title": "Start today.",
         "titleWaitlist": "We'll write when {appName} opens to everyone.",
         "note": "No card. Cancel any time. Your data stays yours.",
-        "noteWaitlist": "{appName} is in beta. Leave your e-mail and we'll write once, when it opens to everyone.",
-        "founderLabel": "From the founder",
-        "founderNote": "I started building {appName} because I was starting a business myself, with contacts in a spreadsheet and ideas I kept putting off until there was time. The first business owners are trying it in beta now and I read every message they send myself. If something doesn't feel right, write to me.",
-        "signature": "{name}, founder",
-        "signatureRole": "The {appName} team"
+        "noteWaitlist": "{appName} is in beta. Leave your e-mail and we'll write once, when it opens to everyone."
       }
     },
     "pricing": {

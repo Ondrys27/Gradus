@@ -3,55 +3,75 @@ import { getExchangeRates } from "@/features/currency/server/rates";
 import { getPublishedPlans } from "@/features/plan/catalog-server";
 import { loadWorkerBillingVisible } from "@/features/plan/worker-billing-server";
 import { homeAnchorId, type SiteLocale } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { WebPricing } from "../web-pricing";
+import { HEADLINE, WRAP } from "../web";
+import { PricingRows } from "./pricing-rows";
 
 /**
- * 6. The three published plans; on the home page under #cenik, and as the /cenik page.
- * The heading sits on the left with one plain sentence, the cards under it.
+ * 7. "14 dní zdarma. Pak si vybereš." — the published plans as rows on the
+ * home page (`variant="rows"`), and as the cards of the /cenik page
+ * (`variant="cards"`), both from the same catalog and the same rates.
  */
 export async function PricingSection({
   locale,
   signupEnabled,
-  headingLevel = 2,
+  variant = "rows",
 }: {
   locale: SiteLocale;
   signupEnabled: boolean;
-  /** The /cenik page has the plans as its main heading. */
-  headingLevel?: 1 | 2;
+  variant?: "rows" | "cards";
 }) {
-  const [t, plans, rates, workerPrices] = await Promise.all([
+  const [t, tPage, plans, rates, workerPrices] = await Promise.all([
+    getTranslations({ locale, namespace: "marketing.home.pricing" }),
     getTranslations({ locale, namespace: "marketing.pricing" }),
     getPublishedPlans(),
     getExchangeRates(),
     loadWorkerBillingVisible().catch(() => false),
   ]);
-  const Heading = headingLevel === 1 ? "h1" : "h2";
+
+  if (variant === "cards") {
+    return (
+      <section
+        id={homeAnchorId(locale, "pricing")}
+        aria-labelledby="pricing-title"
+        className={cn(WRAP, "scroll-mt-6 pt-16 sm:pt-24")}
+      >
+        <header className="grid gap-5 lg:grid-cols-12 lg:items-end">
+          <h1 id="pricing-title" className={cn(HEADLINE, "lg:col-span-6")}>
+            {tPage("title")}
+          </h1>
+          <p className="max-w-[34rem] text-lg leading-relaxed text-ink-soft lg:col-span-6">
+            {tPage("subtitle")}
+          </p>
+        </header>
+        <div className="mt-12 md:mt-16">
+          <WebPricing
+            plans={plans}
+            rates={rates}
+            signupEnabled={signupEnabled}
+            showWorkerPrices={workerPrices}
+            faqHref={`#${homeAnchorId(locale, "faq")}`}
+          />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
       id={homeAnchorId(locale, "pricing")}
+      data-theme="web-dark"
       aria-labelledby="pricing-title"
-      className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pt-28 md:px-8 md:pt-44"
+      className="scroll-mt-6 bg-canvas text-ink"
     >
-      <header className="grid gap-4 md:grid-cols-12 md:items-end">
-        <Heading
-          id="pricing-title"
-          className="font-display text-5xl leading-[0.95] font-semibold tracking-[-0.035em] text-ink md:col-span-4 md:text-7xl"
-        >
+      <div className={cn(WRAP, "py-20 sm:py-24 lg:py-32")}>
+        <h2 id="pricing-title" className={cn(HEADLINE, "max-w-[12ch]")}>
           {t("title")}
-        </Heading>
-        <p className="max-w-[34rem] text-lg leading-relaxed text-ink-soft md:col-span-7 md:col-start-6">
-          {t("subtitle")}
-        </p>
-      </header>
-      <div className="mt-12 md:mt-16">
-        <WebPricing
-          plans={plans}
-          rates={rates}
-          signupEnabled={signupEnabled}
-          showWorkerPrices={workerPrices}
-          faqHref={`#${homeAnchorId(locale, "faq")}`}
-        />
+        </h2>
+        <div className="mt-10 sm:mt-14">
+          <PricingRows plans={plans} rates={rates} signupEnabled={signupEnabled} />
+        </div>
       </div>
     </section>
   );

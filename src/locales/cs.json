@@ -8026,139 +8026,129 @@
       "tryFree": "Vyzkoušet zdarma",
       "trial": "Vyzkoušet 14 dní zdarma",
       "waitlist": "Chci vědět o spuštění",
-      "noCard": "Bez platební karty. Zrušíš kdykoliv.",
       "waitlistNote": "{appName} je teď v betě. Napíšeme ti jednou, až se otevře všem."
     },
     "home": {
       "hero": {
-        "title": "Každý den víš, co pro svou firmu udělat.",
+        "title": "Víš,\nco dál.",
+        "lead": "{appName} ti rozjezd podnikání rozloží na kroky, hlídá obchody i kontakty a každé ráno ti řekne, co dnes udělat.",
+        "noCard": "Bez platební karty",
         "ogLine": "Rozjezd podnikání po krocích. 14 dní zdarma, bez karty.",
-        "problem": "Když začínáš, máš kontakty v Excelu, faktury ve Fakturoidu, nabídku v hlavě a večer nevíš, jestli jsi firmu dnes posunul.",
-        "promise": "{appName} ti rozjezd rozloží na kapitoly a úkoly, hlídá obchody a ráno ti řekne, že máš zavolat panu Novákovi, protože jeho nabídka leží 8 dní bez odpovědi.",
-        "secondary": "Podívat se do aplikace",
-        "previewAlt": "Přehled v aplikaci {appName}: příjem tento měsíc, splněné úkoly, aktivní obchody a seznam obchodů, které stojí",
-        "notes": {
-          "stalled": "obchody, které stojí přes 20 dní, vidíš ráno jako první",
-          "streak": "11 dní v řadě jsi něco udělal"
+        "stairsLabel": "Čtyři kroky rozjezdu",
+        "stairs": {
+          "plan": "Plán",
+          "contacts": "Kontakty",
+          "deals": "Obchody",
+          "money": "Peníze"
         }
       },
-      "stories": {
-        "label": "Co {appName} umí",
-        "pipeline": {
-          "title": "Každý obchod má svou fázi, částku a datum, kdy do ní přišel.",
-          "text": "Nový lead, schůzka, nabídka odeslána, záloha zaplacena. Fáze si pojmenuješ podle sebe a obchod mezi nimi přetáhneš myší. Když „Nový web pro pekárnu“ stojí v Novém leadu 28 dní, uvidíš to v přehledu dřív, než zákazník zapomene, kdo jsi. Zaplacený obchod se propíše do financí a fakturu z něj vystavíš jedním klepnutím.",
-          "alt": "Pipeline v aplikaci {appName}: sloupce Nový lead, Schůzka, Nabídka odeslána a Záloha zaplacena s obchody a součty",
-          "notes": {
-            "1": "168 000 Kč v jedné fázi, součet je hned pod názvem",
-            "2": "přetáhneš dál a datum si {appName} zapíše sám"
-          }
-        },
-        "calling": {
-          "title": "Seznam firem, časovač a tabulky, kam kontakt po hovoru přesuneš.",
-          "text": "Vygeneruješ si třeba 40 pekáren v okolí Brna, spustíš časovač a voláš. Po hovoru kontakt přesuneš do Nezvedají telefon, Ozvat se nebo Domluvená schůzka a {appName} se zeptá, kdy a s kým. Když 15 minut nikoho nepřesuneš, časovač se zastaví sám, takže čas na telefonu odpovídá tomu, kolik jsi opravdu volal.",
-          "alt": "Cold Calling v aplikaci {appName}: tabulky kontaktů, běžící časovač a statistika času na telefonu",
-          "notes": {
-            "1": "zastaví se sám po 15 minutách bez přesunu",
-            "2": "tabulky si pojmenuješ sám, tyhle jsou výchozí"
-          }
-        },
-        "grady": {
-          "title": "Grady čte tvoje obchody a ozve se, až když má co říct.",
-          "text": "Vidí pipeline, kontakty i kalendář. Ráno ti napíše, že Catering na konferenci za 76 000 Kč čeká na odpověď k nabídce už týden, a navrhne, co zákazníkovi poslat. Když vyhraješ obchod, připomene ti říct si o doporučení, dokud je to čerstvé. Když se nic neděje, mlčí.",
-          "alt": "Grady v aplikaci {appName}: panel s postřehy k obchodům a rozhovor s asistentem",
-          "notes": {
-            "1": "tohle napsal sám, bez tvé otázky",
-            "2": "jedno klepnutí a úkol je v seznamu"
-          },
-          "chat": {
-            "name": "Grady",
-            "you": "Ty",
-            "caption": "Ukázka",
-            "line": "{who}: {text}",
-            "question": "Co mám dělat s nabídkou pro Pekárnu U Mlýna?",
-            "answer": "Nabídku jsi poslal před 8 dny a od té doby ticho. Zavolej jim zítra dopoledne a zeptej se, jestli v ní něco nechybí. Když budou váhat, nabídni první měsíc za poloviční cenu.",
-            "action": "Připomenout zítra v 9:00"
-          }
-        },
-        "claude": {
-          "title": "{appName} v Claudovi",
-          "text": "Připoj {appName} do Clauda jako konektor a pracuj s ním slovy: Claude přečte tvoje obchody, úkoly a poznámky a zapíše, co mu řekneš. Vždy jen to, co smíš ty, a s úrovní, kterou si vybereš.",
-          "examples": {
-            "1": "„Zapiš mi tenhle přepis schůzky k obchodu Novák a založ úkoly.“",
-            "2": "„Co mi dnes hoří a komu mám zavolat?“",
-            "3": "„Naplánuj schůzku s Janou ve čtvrtek v deset.“"
-          },
-          "note": "Smazané jde 7 dní obnovit. E-maily a faktury odejdou jen s plným přístupem a s tvým potvrzením."
+      "band": {
+        "title": "Nic ti neuteče.",
+        "text": "Každý obchod má svou fázi, částku a datum. Když nabídka leží týden bez odpovědi, uvidíš to ráno jako první."
+      },
+      "morning": {
+        "title": "Ráno otevřeš a vidíš, co hoří.",
+        "text": "Příjem za měsíc, splněné úkoly a obchody, které už moc dlouho stojí. Všechno na jedné obrazovce.",
+        "alt": "Přehled v aplikaci {appName}: ranní pozdrav, příjem tento měsíc, splněné úkoly, aktivní obchody a seznam obchodů, které stojí"
+      },
+      "grady": {
+        "title": "Grady se ozve, až má co říct.",
+        "text": "Asistent, který vidí tvoje obchody, kontakty i kalendář. Ráno ti napíše, která nabídka čeká týden bez odpovědi, a navrhne, co zákazníkovi poslat.",
+        "chat": {
+          "name": "Grady",
+          "caption": "Ukázka rozhovoru",
+          "typing": "Grady píše",
+          "question": "Co mám dělat s nabídkou pro Pekárnu U Mlýna?",
+          "answer": "Nabídku jsi poslal před 8 dny a od té doby ticho. Zavolej jim zítra dopoledne a zeptej se, jestli v ní něco nechybí.",
+          "action": "Připomenout zítra v 9:00",
+          "actionDone": "Připomenutí nastaveno",
+          "followUp": "Hotovo. Zítra v 9:00 ti připomenu, ať zavoláš do Pekárny U Mlýna. Telefon i nabídku budeš mít u připomínky."
         }
       },
       "game": {
-        "title": "Rozjezd jako hra, pokud o to stojíš.",
-        "text1": "Vybereš obor, třeba řemeslník nebo e-shop, a dostaneš kapitoly s úkoly: založ živnost, zřiď podnikatelský účet, sepiš nabídku a ceník. Za hotový úkol je 10 XP, za milník až 400, za vyhraný obchod 150. Úroveň 7 ti otevře nové barevné téma, úroveň 10 pracovníky.",
-        "text2": "K milníku si napíšeš vlastní odměnu, třeba večeři venku, a {appName} ti ji připomene, až ho dokončíš. Milník ale sám neuzavře, poslední klepnutí je tvoje.",
-        "toolMode": "Hru jde v nastavení vypnout. {appName} je pak obyčejný nástroj, nic nezamyká a XP nikde neukazuje.",
+        "title": "Rozjezd jako hra.",
+        "text": "Vybereš obor a dostaneš kapitoly s úkoly: založ živnost, zřiď podnikatelský účet, sepiš nabídku a ceník. Za hotové úkoly sbíráš XP a k milníku si napíšeš vlastní odměnu.",
+        "toolMode": "Nechceš hrát? Hru vypneš v nastavení a {appName} je obyčejný nástroj.",
         "demo": {
           "label": "Ukázka milníku",
           "chapter": "Kapitola 1 · Základy",
+          "progress": "{done} / {total}",
           "title": "Sepiš nabídku a ceník",
-          "reward": "Odměna: večeře venku",
           "task1": "Popiš, co prodáváš a komu",
           "task2": "Spočítej si hodinovou sazbu",
           "task3": "Pošli nabídku prvnímu zákazníkovi",
-          "progress": "Postup",
-          "progressValue": "{done} / {total}",
-          "remaining": "Zbývá 1 úkol",
-          "complete": "Dokončit milník",
-          "celebrationTitle": "Milník splněn",
+          "hint": "Odškrtni poslední úkol a uvidíš, co se stane.",
+          "sound": "Se zvukem",
+          "celebrationTitle": "Milník dokončen",
           "celebrationReward": "Tvoje odměna: večeře venku",
-          "xp": "+150 XP",
-          "replay": "Přehrát znovu"
+          "done": "Milník dokončen",
+          "replay": "Zkusit znovu"
         }
       },
+      "claude": {
+        "title": "Nebo mu to prostě řekni.",
+        "text": "{appName} připojíš do Clauda a pracuješ s ním slovy. Přečte tvoje obchody, úkoly a poznámky a zapíše, co mu řekneš.",
+        "examples": {
+          "1": "„Zapiš mi tenhle přepis schůzky k obchodu Novák a založ úkoly.“",
+          "2": "„Co mi dnes hoří a komu mám zavolat?“",
+          "3": "„Naplánuj schůzku s Janou ve čtvrtek v deset.“"
+        },
+        "guide": "Jak {appName} propojit s Claudem a dalšími"
+      },
       "pricing": {
+        "title": "14 dní zdarma. Pak si vybereš.",
+        "perMonth": "{price} / měsíc",
+        "choose": "Vyzkoušet tarif {plan} 14 dní zdarma",
+        "note": "Každý tarif začíná 14 dny zdarma, bez platební karty. Ceny jsou bez DPH.",
+        "allPlans": "Celý ceník",
         "faqLink": "Odpovědi na časté otázky jsou níž."
       },
       "faq": {
-        "title": "Na co se lidé ptají, než začnou",
+        "title": "Než začneš.",
         "items": {
           "card": {
             "question": "Potřebuju platební kartu?",
             "answer": "Ne. 14 dní zkoušíš tarif Pro bez karty. Pak si vybereš tarif, nebo účet zůstane jen pro čtení a nic se nesmaže."
           },
-          "cancel": {
-            "question": "Můžu zrušit?",
-            "answer": "Kdykoliv v nastavení. Data si před tím můžeš exportovat."
+          "price": {
+            "question": "Kolik to stojí po zkušební době?",
+            "answer": "Tolik, kolik stojí tarif, který si vybereš; ceny jsou výš a v <pricing>ceníku</pricing>. Platíš měsíčně nebo na rok a předplatné zrušíš kdykoliv v nastavení, běží pak do konce zaplaceného období."
           },
-          "mobile": {
-            "question": "Funguje to na telefonu?",
-            "answer": "Ano, celá aplikace v prohlížeči, včetně časovače pro volání. Nativní aplikaci připravujeme."
+          "whoFor": {
+            "question": "Pro koho {appName} je a pro koho není?",
+            "answer": "Pro začínající podnikatele a malé týmy, kteří prodávají služby nebo zakázky: řemeslníky, konzultanty, agentury, fotografy. Není to e-shop se skladem ani účetní program."
           },
           "game": {
             "question": "Musím hrát?",
-            "answer": "Ne. Herní režim vypneš v nastavení a {appName} je obyčejný nástroj. Nic se nezamyká a o nic nepřijdeš."
+            "answer": "Ne. Hru vypneš v nastavení a {appName} je obyčejný nástroj: nic se nezamyká a XP nikde neuvidíš."
+          },
+          "mobile": {
+            "question": "Funguje to na telefonu?",
+            "answer": "Ano. Celá aplikace běží v prohlížeči a můžeš si ji přidat na plochu telefonu jako aplikaci."
           },
           "ai": {
             "question": "Co dělá Grady s mými daty?",
-            "answer": "Vidí jen tvoje obchody, kontakty a kalendář a používá je jen pro tvoje odpovědi. Na datech zákazníků se nic netrénuje."
+            "answer": "Vidí jen data tvého účtu a jen kvůli odpovědi. Zprávu a potřebný kontext zpracuje model společnosti Anthropic přes API; na těchto datech se netrénuje a my je k trénování také nepoužíváme."
           },
-          "notFor": {
-            "question": "Pro koho {appName} není?",
-            "answer": "Pro firmy s desítkami obchodníků a schvalovacími procesy. Je pro lidi, kteří začínají sami nebo s pár pracovníky."
+          "connect": {
+            "question": "Můžu {appName} propojit se svou AI?",
+            "answer": "Ano. {appName} připojíš do Clauda, Mistral Le Chatu, Cursoru nebo ChatGPT (tarify Business a Enterprise) a dalších služeb, které umí vzdálené servery MCP. Vždy jen s právy, která máš ty sám."
           },
-          "contacts": {
-            "question": "Odkud jsou vygenerované kontakty?",
-            "answer": "Z veřejných údajů o firmách přes Google Places: název, adresa a telefon. E-maily v nich nejsou. Hlídáme měsíční limity i ochranu osobních údajů."
+          "team": {
+            "question": "Můžu pozvat kolegy nebo zaměstnance?",
+            "answer": "Ano. Pozveš je jako pracovníky a každému nastavíš práva: co vidí, co smí zakládat a měnit. Ve Správě firmy vidíš jejich obchody i úkoly."
+          },
+          "data": {
+            "question": "Jak dostanu svoje kontakty dovnitř a data ven?",
+            "answer": "Kontakty nahraješ z Excelu nebo CSV, sloupce se spárují samy. Export všech dat účtu si stáhneš kdykoliv v nastavení."
           }
         }
       },
-      "final": {
-        "title": "Začni dnes. Za 14 dní víš, jestli ti to sedí.",
+      "closing": {
+        "title": "Začni dnes.",
         "titleWaitlist": "Napíšeme ti, až se {appName} otevře všem.",
         "note": "Bez karty. Zrušíš kdykoliv. Data jsou tvoje.",
-        "noteWaitlist": "{appName} je teď v betě. Nech nám e-mail a napíšeme ti jednou, až se otevře všem.",
-        "founderLabel": "Od zakladatele",
-        "founderNote": "{appName} jsem začal stavět, protože jsem sám rozjížděl podnikání s kontakty v tabulce a s nápady, které jsem odkládal na „až bude čas“. Teď ho zkouší první podnikatelé v betě a každou zprávu od nich čtu sám. Když ti něco nesedí, napiš mi.",
-        "signature": "{name}, zakladatel",
-        "signatureRole": "Tým {appName}"
+        "noteWaitlist": "{appName} je teď v betě. Nech nám e-mail a napíšeme ti jednou, až se otevře všem."
       }
     },
     "pricing": {

@@ -10,7 +10,6 @@ import { PwaRuntime } from "@/features/pwa/pwa-runtime";
 import { APP_NAME } from "@/lib/constants";
 import type { SiteLocale } from "@/lib/routes";
 import { isPublicSignupEnabled } from "@/lib/signup";
-import { DEFAULT_THEME } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import { MarketingProviders } from "./marketing-providers";
 import { siteUrl } from "./seo";
@@ -47,11 +46,15 @@ const CLIENT_MESSAGES = [
   "marketing",
   "plans",
   "currency",
+  "celebration",
   "topBar.account",
   "errorPage",
   "feedback.attachments",
   "pwa",
 ] as const;
+
+/** The website's palette (globals.css): cream paper; dark bands carry `web-dark` themselves. */
+const WEB_THEME = "web";
 
 export async function marketingRootMetadata(locale: SiteLocale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta" });
@@ -67,8 +70,8 @@ export async function marketingRootMetadata(locale: SiteLocale): Promise<Metadat
 /**
  * Root of the public website in one language. The language comes from the
  * address via `setRequestLocale`, so every page under it can be generated
- * statically: no session, no cookies, the default theme. The backdrop is the
- * bare canvas: the website has one light, in the hero, and nothing else.
+ * statically: no session, no cookies, the website's own palette. The
+ * backdrop is the bare paper; the dark and violet bands are sections.
  */
 export async function MarketingRoot({
   locale,
@@ -83,10 +86,10 @@ export async function MarketingRoot({
   return (
     <RootDocument
       lang={locale}
-      theme={DEFAULT_THEME}
+      theme={WEB_THEME}
       backdrop="plain"
       className={cn(
-        "scroll-pt-24 scroll-smooth motion-reduce:scroll-auto",
+        "scroll-pt-6 scroll-smooth motion-reduce:scroll-auto",
         bricolage.variable,
         caveat.variable,
       )}
@@ -95,7 +98,6 @@ export async function MarketingRoot({
         <MarketingProviders>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader signupEnabled={isPublicSignupEnabled()} />
-            {/* Screenshots run past the grid on purpose; the page itself never scrolls sideways. */}
             <main className="flex flex-1 flex-col overflow-x-clip">{children}</main>
             <SiteFooter />
           </div>

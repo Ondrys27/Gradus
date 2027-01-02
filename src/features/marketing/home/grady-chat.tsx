@@ -1,135 +1,161 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
-import { CalendarPlusIcon } from "lucide-react";
+import { BellRingIcon, CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Grady } from "@/components/grady/grady";
+import { TypingDots } from "@/components/grady/typing-dots";
+import { TRANSITION } from "@/lib/motion";
+import { useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import {
-  chatFrameAt,
-  chatTimeline,
-  finalChatFrame,
-  sameFrame,
-  type ChatFrame,
-} from "./chat-timeline";
-import { useReducedMotionSafe } from "./scroll-effects";
+  OPENING_AT_ONCE,
+  REPLY_AT_ONCE,
+  openingFrameAt,
+  openingMoments,
+  replyFrameAt,
+  replyMoments,
+  type OpeningFrame,
+  type ReplyFrame,
+} from "./chat-script";
+
+const OPENING_START: OpeningFrame = { question: false, typing: false, answer: false };
+const REPLY_START: ReplyFrame = { typing: false, confirmation: false };
 
 /**
- * A conversation with Grady that plays itself while it is on screen: the
- * question is typed, he thinks, the answer streams in and ends with the one
- * action he offers. It is the one moving thing in the Grady story, because
- * it shows what he actually does.
+ * 4. The conversation with Grady. It plays once when it comes on screen: the
+ * question pops in, the same writing bubble as in the app (38.4) stays for
+ * about two seconds, the answer arrives with one button. The button really
+ * works: pressed, it is marked as used, Grady writes again and confirms.
+ * With reduced motion the thread is there at once and the button still works.
  */
 export function GradyChat({ className }: { className?: string }) {
-  const t = useTranslations("marketing.home.stories.grady.chat");
-  const question = t("question");
-  const answer = t("answer");
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { margin: "-15% 0px" });
+  const t = useTranslations("marketing.home.grady.chat");
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-20% 0px" });
   const reduce = useReducedMotionSafe();
-  const frame = useChatFrame(question.length, answer.length, inView && !reduce);
-  const shown = reduce ? finalChatFrame(question.length, answer.length) : frame;
+  const [opening, setOpening] = useState<OpeningFrame>(OPENING_START);
+  const [pressedAt, setPressedAt] = useState<number | null>(null);
+  const [reply, setReply] = useState<ReplyFrame>(REPLY_START);
+
+  // The opening, on timers from the moment the chat is on screen.
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      setOpening(OPENING_AT_ONCE);
+      return;
+    }
+    const start = performance.now();
+    const timers = openingMoments().map((at) =>
+      window.setTimeout(() => setOpening(openingFrameAt(performance.now() - start + 1)), at),
+    );
+    return () => timers.forEach(window.clearTimeout);
+  }, [inView, reduce]);
+
+  // The reply, on timers from the press.
+  useEffect(() => {
+    if (pressedAt === null) return;
+    if (reduce) {
+      setReply(REPLY_AT_ONCE);
+      return;
+    }
+    const timers = replyMoments().map((at) =>
+      window.setTimeout(() => setReply(replyFrameAt(performance.now() - pressedAt + 1)), at),
+    );
+    return () => timers.forEach(window.clearTimeout);
+  }, [pressedAt, reduce]);
+
+  const shown = reduce ? OPENING_AT_ONCE : opening;
+  const replied = reduce && pressedAt !== null ? REPLY_AT_ONCE : reply;
+  const pressed = pressedAt !== null;
 
   return (
+    // Tall enough for the whole thread, so nothing below moves while it plays.
     <figure
       ref={ref}
-      className={cn(
-        "flex flex-col overflow-hidden rounded-2xl border border-line-strong/70 bg-surface shadow-popover",
-        className,
-      )}
+      className={cn("flex min-h-[31rem] flex-col gap-3.5 sm:min-h-[26rem] lg:min-h-[28rem]", className)}
     >
-      <figcaption className="flex items-center gap-3 border-b border-line/60 px-5 py-3">
-        <Grady size={34} variant="head" state={shown.thinking ? "thinking" : "idle"} />
-        <span className="font-semibold text-ink">{t("name")}</span>
-        <span className="ml-auto text-sm text-ink-muted">{t("caption")}</span>
-      </figcaption>
-
-      {/* Screen readers get the whole conversation at once. */}
-      <div className="sr-only">
-        <p>{t("line", { who: t("you"), text: question })}</p>
-        <p>{t("line", { who: t("name"), text: answer })}</p>
-      </div>
-
-      <motion.div
-        aria-hidden
-        animate={{ opacity: shown.fading ? 0 : 1 }}
-        transition={{ duration: 0.45 }}
-        className="flex min-h-[21rem] flex-col justify-end gap-4 p-5"
-      >
-        {shown.userChars > 0 && (
-          <p className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-violet px-4 py-3 text-white">
-            {question.slice(0, shown.userChars)}
-            {shown.userChars < question.length && <Caret />}
-          </p>
+      <div aria-live="polite" className="flex flex-col gap-3.5">
+        {shown.question && (
+          <Bubble side="user">
+            <p className="text-base leading-snug sm:text-lg">{t("question")}</p>
+          </Bubble>
         )}
-        {shown.thinking && <ThinkingDots />}
-        {shown.replyChars > 0 && (
-          <div className="flex max-w-[92%] flex-col gap-3 self-start rounded-2xl rounded-bl-md border border-line bg-canvas-deep/80 px-4 py-3 text-ink-soft">
-            <p>
-              {answer.slice(0, shown.replyChars)}
-              {shown.replyChars < answer.length && <Caret />}
-            </p>
-            <motion.span
-              initial={false}
-              animate={{ opacity: shown.showAction ? 1 : 0, y: shown.showAction ? 0 : 6 }}
-              transition={{ duration: 0.3 }}
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-teal/50 bg-teal/10 px-4 text-sm font-medium text-teal"
+        {shown.typing && <Writing label={t("typing")} />}
+        {shown.answer && (
+          <Bubble side="grady" name={t("name")}>
+            <p className="text-base leading-snug sm:text-lg">{t("answer")}</p>
+            <button
+              type="button"
+              aria-pressed={pressed}
+              disabled={pressed}
+              onClick={() => setPressedAt(performance.now())}
+              className={cn(
+                "mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-[0.625rem] px-4 text-sm font-bold outline-none transition-[background-color,color] duration-(--motion-fast) focus-visible:ring-4 focus-visible:ring-violet/40 sm:text-[0.9375rem]",
+                pressed
+                  ? "cursor-default border border-line bg-surface-hover text-ink-muted"
+                  : "bg-violet text-on-violet hover:bg-violet/90",
+              )}
             >
-              <CalendarPlusIcon className="size-4" />
-              {t("action")}
-            </motion.span>
-          </div>
+              {pressed ? (
+                <CheckIcon aria-hidden className="size-4" />
+              ) : (
+                <BellRingIcon aria-hidden className="size-4" />
+              )}
+              {pressed ? t("actionDone") : t("action")}
+            </button>
+          </Bubble>
         )}
-      </motion.div>
+        {replied.typing && <Writing label={t("typing")} />}
+        {replied.confirmation && (
+          <Bubble side="grady" name={t("name")}>
+            <p className="text-base leading-snug sm:text-lg">{t("followUp")}</p>
+          </Bubble>
+        )}
+      </div>
+      <figcaption className="text-sm text-ink-muted">{t("caption")}</figcaption>
     </figure>
   );
 }
 
-function Caret() {
+function Bubble({
+  side,
+  name,
+  children,
+}: {
+  side: "user" | "grady";
+  name?: string;
+  children: ReactNode;
+}) {
+  const reduce = useReducedMotionSafe();
   return (
-    <span className="ml-0.5 inline-block h-[1.1em] w-0.5 translate-y-[0.2em] animate-pulse bg-current" />
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={TRANSITION.enter}
+      style={{ transformOrigin: side === "user" ? "100% 100%" : "0% 0%" }}
+      className={cn(
+        "flex max-w-[92%] flex-col px-5 py-4",
+        side === "user"
+          ? "self-end rounded-2xl rounded-br-md bg-canvas-deep text-ink [&_p]:text-ink"
+          : "w-full self-start rounded-2xl rounded-tl-md border-[1.5px] border-ink/90 text-ink sm:max-w-[96%]",
+      )}
+    >
+      {name && <span className="mb-1.5 text-sm font-bold text-ink">{name}</span>}
+      {children}
+    </motion.div>
   );
 }
 
-function ThinkingDots() {
+function Writing({ label }: { label: string }) {
   return (
-    <span className="flex gap-1.5 self-start rounded-2xl rounded-bl-md border border-line bg-canvas-deep/80 px-4 py-4">
-      {[0, 1, 2].map((dot) => (
-        <motion.span
-          key={dot}
-          className="size-2 rounded-full bg-teal"
-          animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
-          transition={{ duration: 0.9, repeat: Infinity, delay: dot * 0.15 }}
-        />
-      ))}
-    </span>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={TRANSITION.enter}
+      className="flex"
+    >
+      <TypingDots label={label} />
+    </motion.div>
   );
-}
-
-/**
- * The chat's clock: runs on animation frames only while the chat is on
- * screen, and re-renders only when something visible changes.
- */
-function useChatFrame(userLength: number, replyLength: number, running: boolean): ChatFrame {
-  const [frame, setFrame] = useState<ChatFrame>(() =>
-    chatFrameAt(0, chatTimeline(userLength, replyLength), userLength, replyLength),
-  );
-  const elapsed = useRef(0);
-
-  useEffect(() => {
-    if (!running) return;
-    const timeline = chatTimeline(userLength, replyLength);
-    let last = performance.now();
-    let id = requestAnimationFrame(function tick(now) {
-      elapsed.current += now - last;
-      last = now;
-      const next = chatFrameAt(elapsed.current, timeline, userLength, replyLength);
-      setFrame((current) => (sameFrame(current, next) ? current : next));
-      id = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [running, userLength, replyLength]);
-
-  return frame;
 }

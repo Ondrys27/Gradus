@@ -9,20 +9,21 @@ test.describe("1 · signed-out website", () => {
     page,
   }) => {
     await page.goto("/");
-    const header = page.locator("header");
+    // The main button sits in the hero (38.5): the header has only the anchors and "Sign in".
+    const hero = page.locator("section").filter({ has: page.locator("#hero-title") });
 
     if (publicSignupEnabled) {
-      const cta = header.getByRole("link", { name: exact("cs", "marketing.cta.tryFree") }).first();
+      const cta = hero.getByRole("link", { name: exact("cs", "marketing.cta.trial") }).first();
       await expect(cta).toBeVisible();
-      await expect(header.getByRole("button", { name: exact("cs", "marketing.cta.waitlist") })).toHaveCount(0);
+      await expect(hero.getByRole("button", { name: exact("cs", "marketing.cta.waitlist") })).toHaveCount(0);
       await cta.click();
       await expect(page).toHaveURL(/\/registrace$/);
       await expect(page.getByText(text("cs", "auth.register.descriptionPublic"))).toBeVisible();
       await expect(page.locator("#register-invite")).not.toHaveAttribute("required", "");
     } else {
-      const cta = header.getByRole("button", { name: exact("cs", "marketing.cta.waitlist") }).first();
+      const cta = hero.getByRole("button", { name: exact("cs", "marketing.cta.waitlist") }).first();
       await expect(cta).toBeVisible();
-      await expect(header.getByRole("link", { name: exact("cs", "marketing.cta.tryFree") })).toHaveCount(0);
+      await expect(hero.getByRole("link", { name: exact("cs", "marketing.cta.trial") })).toHaveCount(0);
       await cta.click();
       const dialog = page.getByRole("dialog", { name: text("cs", "marketing.waitlist.title") });
       await expect(dialog).toBeVisible();

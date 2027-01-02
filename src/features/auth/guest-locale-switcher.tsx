@@ -37,7 +37,8 @@ export function GuestLocaleSwitcher({
             key={code}
             href={search ? `${target}?${search}` : target}
             aria-current={code === current ? "true" : undefined}
-            aria-label={short ? t(`languages.${code}`) : undefined}
+            // The short form keeps its visible code as its name (label-content rule); the full name is the tooltip.
+            title={short ? t(`languages.${code}`) : undefined}
             hrefLang={code}
             lang={code}
             className={cn(

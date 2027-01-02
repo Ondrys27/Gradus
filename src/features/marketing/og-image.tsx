@@ -118,7 +118,7 @@ export async function renderOgImage(locale: SiteLocale): Promise<ImageResponse> 
             maxWidth: 980,
           }}
         >
-          {t("title")}
+          {t("title").replace("\n", " ")}
         </div>
         <div style={{ color: TOKENS.inkSoft, fontSize: 30, fontWeight: 500 }}>{t("ogLine")}</div>
       </div>

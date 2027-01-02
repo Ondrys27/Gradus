@@ -33,6 +33,11 @@ export type CelebrationOptions = {
   level?: number;
   /** What the level unlocked, shown as cards. */
   rewards?: CelebrationReward[];
+  /**
+   * Whether the sound plays. Missing = the person's setting
+   * (`user_settings.sound_enabled`); the website passes what its visitor chose.
+   */
+  sound?: boolean;
 };
 
 export type CelebrationReward = { key: string; name: string; description: string; icon: string };

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { registerHref, type SignupPlanChoice } from "@/features/auth/signup-plan";
 import { cn } from "@/lib/utils";
+import { webButtonClass } from "./web";
 
 // The dialog and its form load only when someone asks for the waitlist.
 const WaitlistDialog = dynamic(
@@ -26,6 +27,7 @@ export function SignupCta({
   source,
   long = false,
   size = "default",
+  look,
   className,
   plan,
 }: {
@@ -36,13 +38,15 @@ export function SignupCta({
   /** "Try free for 14 days" instead of "Try for free". */
   long?: boolean;
   size?: "default" | "lg";
+  /** The website's block button (web.ts) instead of the app's. */
+  look?: "violet" | "ink";
   className?: string;
 }) {
   const t = useTranslations("marketing.cta");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [requested, setRequested] = useState(false);
-  const classes = cn(buttonVariants({ size }), className);
+  const classes = cn(look ? webButtonClass(look) : buttonVariants({ size }), className);
 
   if (signupEnabled) {
     return (
