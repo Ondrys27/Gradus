@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { useSession } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession } from "@/features/account/queries";
 import { useDurationText } from "@/features/scheduler/ui/common";
 import { HOST_MODES, type HostMode, type MeetingSettings } from "@/features/scheduler/meeting-plan";
 import { useMeetingSettings, useSaveMeetingSettings } from "@/features/scheduler/meeting-queries";
@@ -30,6 +30,7 @@ type Person = {
 /** The people of the owner's company with a scheduler and their active types (the owner reads them all). */
 function useSchedulerPeople() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   return useQuery({
     queryKey: ["scheduler", user.id, "meeting-people"],
     queryFn: async (): Promise<Person[]> => {
@@ -38,16 +39,16 @@ function useSchedulerPeople() {
         supabase
           .from("scheduler_profiles")
           .select("user_id, display_name")
-          .eq("space_id", user.id)
+          .eq("space_id", owner)
           .limit(100),
         supabase
           .from("event_types")
           .select("id, user_id, name, duration_min, position")
-          .eq("space_id", user.id)
+          .eq("space_id", owner)
           .eq("active", true)
           .order("position")
           .limit(1000),
-        supabase.from("workers").select("user_id, name").eq("owner_id", user.id).limit(500),
+        supabase.from("workers").select("user_id, name").eq("owner_id", owner).limit(500),
       ]);
       for (const result of [profiles, types, workers]) if (result.error) throw result.error;
       const names = new Map(

@@ -17919,7 +17919,7 @@
             }
           }
         },
-        "note": "Works in VS Code, Zed, Raycast, Grok or Perplexity too; it is always a remote MCP server with an OAuth sign-in."
+        "note": "Works in VS Code, Zed, Raycast or Grok too; it is always a remote MCP server with an OAuth sign-in."
       }
     },
     "pictures": {

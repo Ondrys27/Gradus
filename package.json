@@ -15,6 +15,7 @@
     "db:migrate": "supabase db push",
     "db:types": "supabase gen types typescript --linked > src/types/database.ts.tmp && mv src/types/database.ts.tmp src/types/database.ts",
     "verify:workspace": "bun scripts/verify-workspace-rls.ts",
+    "verify:companies": "bun scripts/verify-company-spaces.ts",
     "demo:seed": "bun scripts/demo-seed.ts",
     "demo:record": "bun scripts/demo-record.ts",
     "screenshots": "bun scripts/screenshots.ts",

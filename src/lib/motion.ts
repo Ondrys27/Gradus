@@ -99,6 +99,20 @@ export const TRANSITION = {
   none: { duration: 0 },
 } as const;
 
+/**
+ * A conversation with Grady (38.4): the "typing" dots pulse in a loop, one
+ * dot a step after another, and the bubbles of one long answer arrive a gap
+ * apart, like a person sending a few messages.
+ */
+export const CHAT_MS = {
+  /** One pulse of the typing dots (a loop, not a one-off motion). */
+  typingLoop: 900,
+  /** Between one dot and the next. */
+  typingStep: 150,
+  /** Between the bubbles of one answer. */
+  bubbleGap: 450,
+} as const;
+
 /** The start of the app (app-start.tsx): the beats, in ms, within `appStart`. */
 export const APP_START_MS = {
   /** The three steps of the mark rise one after another. */

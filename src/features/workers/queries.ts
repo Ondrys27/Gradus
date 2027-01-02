@@ -8,7 +8,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { invalidateTaskRelays } from "@/features/task-collab/invalidate";
-import { useSession, useUserSettings } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession, useUserSettings } from "@/features/account/queries";
 import type { IsoDate } from "@/lib/format";
 import { track } from "@/lib/analytics/client";
 import { clientOps } from "@/lib/ops-client";
@@ -98,13 +98,14 @@ const toNumber = (value: number | string | null | undefined) => Number(value ?? 
 
 export function useWorkers() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   return useQuery({
     queryKey: workerKeys.list(user.id),
     queryFn: async (): Promise<Worker[]> => {
       const { data, error } = await createClient()
         .from("workers")
         .select(WORKER_COLUMNS)
-        .eq("owner_id", user.id)
+        .eq("owner_id", owner)
         .order("created_at")
         .limit(WORKERS_LIMIT);
       if (error) throw error;
@@ -171,6 +172,7 @@ export function useWorkerMonthStats(monthStart: IsoDate) {
 
 export function useWorker(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   return useQuery({
     queryKey: workerKeys.detail(user.id, workerId),
     queryFn: async (): Promise<Worker | null> => {
@@ -178,7 +180,7 @@ export function useWorker(workerId: string) {
         .from("workers")
         .select(WORKER_COLUMNS)
         .eq("id", workerId)
-        .eq("owner_id", user.id)
+        .eq("owner_id", owner)
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -250,6 +252,7 @@ export function useWorkerScope(workerId: string, enabled = true) {
  */
 export function useSaveWorkerAccess(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const grantsKey = workerKeys.permissions(user.id, workerId);
   const scopeKey = workerKeys.scope(user.id, workerId);
@@ -264,9 +267,9 @@ export function useSaveWorkerAccess(workerId: string) {
       template?: PermissionTemplate;
       before: AccessValue;
     }) => {
-      await saveGrants(user.id, workerId, value.grants);
+      await saveGrants(owner, workerId, value.grants);
       if (!sameScope(value.scope, before.scope)) {
-        await saveWorkerScope(clientOps(), { ownerId: user.id, workerId, scope: value.scope });
+        await saveWorkerScope(clientOps(), { ownerId: owner, workerId, scope: value.scope });
       }
       if (template) track("worker_permission_template_applied", { template });
     },
@@ -305,6 +308,7 @@ async function saveGrants(ownerId: string, workerId: string, grants: PermissionG
  */
 export function useSaveWorkerGrants(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const key = workerKeys.permissions(user.id, workerId);
   return useMutation({
@@ -317,7 +321,7 @@ export function useSaveWorkerGrants(workerId: string) {
       /** Set when one click of a template filled them. */
       template?: PermissionTemplate;
     }) => {
-      await saveGrants(user.id, workerId, grants);
+      await saveGrants(owner, workerId, grants);
       if (template) track("worker_permission_template_applied", { template });
     },
     onMutate: async ({ grants }) => {
@@ -367,6 +371,7 @@ export function useLookupInviteAccount() {
  */
 export function useCreateWorker() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const settings = useUserSettings();
   const queryClient = useQueryClient();
   return useMutation({
@@ -401,21 +406,21 @@ export function useCreateWorker() {
       }
       const { data: worker, error } = await supabase
         .from("workers")
-        .insert({ ...input.worker, owner_id: user.id, manager_id: input.managerId ?? null })
+        .insert({ ...input.worker, owner_id: owner, manager_id: input.managerId ?? null })
         .select(WORKER_COLUMNS)
         .single();
       if (error) throw error;
       const undo = () =>
-        supabase.from("workers").delete().eq("id", worker.id).eq("owner_id", user.id);
+        supabase.from("workers").delete().eq("id", worker.id).eq("owner_id", owner);
       // A record left without its invite would hold a seat of the plan nobody can take: it goes again.
       const created = await (async () => {
-        await saveGrants(user.id, worker.id, input.grants);
+        await saveGrants(owner, worker.id, input.grants);
         if (groupIds.length > 0) {
           const { error: groupError } = await supabase.from("worker_group_members").insert(
             groupIds.map((groupId) => ({
               group_id: groupId,
               worker_id: worker.id,
-              owner_id: user.id,
+              owner_id: owner,
             })),
           );
           if (groupError) throw groupError;
@@ -423,7 +428,7 @@ export function useCreateWorker() {
         if (input.prepare) await input.prepare(worker.id);
         const { data, error: inviteError } = await supabase
           .from("worker_invites")
-          .insert({ owner_id: user.id, worker_id: worker.id, email: worker.email })
+          .insert({ owner_id: owner, worker_id: worker.id, email: worker.email })
           .select(INVITE_COLUMNS)
           .single();
         if (inviteError) throw inviteError;
@@ -470,7 +475,7 @@ export function useCreateWorker() {
       const { count: replaced } = await supabase
         .from("worker_invites")
         .select("id", { count: "exact", head: true })
-        .eq("owner_id", user.id)
+        .eq("owner_id", owner)
         .eq("replaced_by", created.id);
       return { worker, invite, bound, emailed, replaced: (replaced ?? 0) > 0 };
     },
@@ -483,6 +488,7 @@ export function useCreateWorker() {
 
 export function useUpdateWorker(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { worker: WorkerInput; grants?: PermissionGrants }) => {
@@ -490,9 +496,9 @@ export function useUpdateWorker(workerId: string) {
         .from("workers")
         .update(input.worker)
         .eq("id", workerId)
-        .eq("owner_id", user.id);
+        .eq("owner_id", owner);
       if (error) throw error;
-      if (input.grants) await saveGrants(user.id, workerId, input.grants);
+      if (input.grants) await saveGrants(owner, workerId, input.grants);
       track("worker_updated", {});
     },
     onSettled: () => invalidateAll(queryClient, user.id),
@@ -506,6 +512,7 @@ export function useUpdateWorker(workerId: string) {
  */
 export function useRenewInvite(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const settings = useUserSettings();
   const queryClient = useQueryClient();
   return useMutation({
@@ -514,7 +521,7 @@ export function useRenewInvite(workerId: string) {
       // The new one first, so the old link can say it was replaced (27.1).
       const { data, error } = await supabase
         .from("worker_invites")
-        .insert({ owner_id: user.id, worker_id: workerId, email })
+        .insert({ owner_id: owner, worker_id: workerId, email })
         .select(INVITE_COLUMNS)
         .single();
       if (error) throw error;
@@ -614,6 +621,7 @@ export function useDoneWorkerTasks(workerId: string | null, page: number) {
 
 export function useSaveWorkerTask(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, input }: { id?: string; input: WorkerTaskInput }): Promise<string> => {
@@ -626,7 +634,7 @@ export function useSaveWorkerTask(workerId: string) {
       }
       const { data, error } = await supabase
         .from("worker_tasks")
-        .insert({ ...input, owner_id: user.id, worker_id: workerId, assigned_by: user.id })
+        .insert({ ...input, owner_id: owner, worker_id: workerId, assigned_by: user.id })
         .select("id")
         .single();
       if (error) throw error;

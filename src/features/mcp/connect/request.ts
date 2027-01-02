@@ -14,6 +14,14 @@
 /** sessionStorage: the request waiting for a calm screen. */
 export const AI_CONNECT_KEY = "gradus.ai.connect";
 
+/**
+ * A window event: a request was just stored for this very page (the wizard
+ * finished without a reload), so the frame takes it now instead of on the
+ * next load. Requests stored before a reload (a company, an invite) do not
+ * send it: the host would drop them as meant for another company.
+ */
+export const AI_CONNECT_STORED_EVENT = "gradus:ai-connect-stored";
+
 /** Why the window opens; the analytics keep them apart. */
 export const AI_CONNECT_REASONS = ["signup", "company", "invite", "dashboard", "settings"] as const;
 export type AiConnectReason = (typeof AI_CONNECT_REASONS)[number];

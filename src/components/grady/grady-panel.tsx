@@ -70,7 +70,7 @@ import { formatNumber } from "@/lib/format";
 import { useFormatSettings } from "@/lib/use-format-settings";
 import { useIsPhone, useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
-import { TRANSITION } from "@/lib/motion";
+import { CHAT_MS, TRANSITION } from "@/lib/motion";
 
 type GradyPanelProps = {
   chat: ReturnType<typeof useGradyChat>;
@@ -405,6 +405,10 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
         </section>
       )}
 
+      {/* The list is busy while Grady answers, so screen readers hear "typing" from here, once. */}
+      <p role="status" className="sr-only">
+        {showTyping ? t("typing") : ""}
+      </p>
       <div
         ref={listRef}
         data-tutorial="grady-messages"
@@ -485,7 +489,7 @@ export function GradyPanel({ chat, onClose }: GradyPanelProps) {
         {pending?.actions?.length ? <ActionCards cards={pending.actions} /> : null}
         {showTyping && (
           <div className="flex flex-col items-start gap-1">
-            <TypingDots label={t("typing")} />
+            <TypingDots label={t("typing")} announce={false} />
             {(waitedLong || pending?.progress) && (
               <p role="status" className="pl-1 text-xs text-ink-muted">
                 {waitedLong ? t("stillWorking") : pending?.progress}
@@ -679,7 +683,7 @@ function useWaitedLong(active: boolean): boolean {
 }
 
 /** Gap between the bubbles of one long answer. */
-const BUBBLE_GAP_S = 0.45;
+const BUBBLE_GAP_S = CHAT_MS.bubbleGap / 1000;
 
 /**
  * A finished answer: a long one comes as up to three bubbles, shortly one

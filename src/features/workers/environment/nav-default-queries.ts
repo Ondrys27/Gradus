@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession } from "@/features/account/queries";
 import {
   compactNavPrefs,
   isDefaultNavPrefs,
@@ -46,6 +46,7 @@ export function useWorkerNavDefault(workerId: string | null) {
 
 export function useSaveWorkerNavDefault(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const key = navDefaultKeys.of(user.id, workerId);
   return useMutation({
@@ -54,7 +55,7 @@ export function useSaveWorkerNavDefault(workerId: string) {
       const { error } = await createClient()
         .from("worker_nav_defaults")
         .upsert(
-          { worker_id: workerId, owner_id: user.id, prefs: compactNavPrefs(prefs) },
+          { worker_id: workerId, owner_id: owner, prefs: compactNavPrefs(prefs) },
           { onConflict: "worker_id" },
         );
       if (error) throw error;

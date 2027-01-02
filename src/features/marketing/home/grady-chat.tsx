@@ -6,6 +6,7 @@ import { BellRingIcon, CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TypingDots } from "@/components/grady/typing-dots";
 import { TRANSITION } from "@/lib/motion";
+import { isMotionFull } from "@/lib/motion-preference";
 import { useReducedMotionSafe } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import {
@@ -28,19 +29,33 @@ const REPLY_START: ReplyFrame = { typing: false, confirmation: false };
  * about two seconds, the answer arrives with one button. The button really
  * works: pressed, it is marked as used, Grady writes again and confirms.
  * With reduced motion the thread is there at once and the button still works.
+ * The server HTML has the whole opening too (readable without JavaScript);
+ * only after hydration, and only while the chat is still below the fold, it
+ * is emptied to play when it arrives, so nothing on screen ever blinks.
  */
 export function GradyChat({ className }: { className?: string }) {
   const t = useTranslations("marketing.home.grady.chat");
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-20% 0px" });
   const reduce = useReducedMotionSafe();
-  const [opening, setOpening] = useState<OpeningFrame>(OPENING_START);
+  // "still" = the whole opening as the server drew it; "armed" = emptied below the fold, plays in view.
+  const [mode, setMode] = useState<"still" | "armed">("still");
+  const [opening, setOpening] = useState<OpeningFrame>(OPENING_AT_ONCE);
   const [pressedAt, setPressedAt] = useState<number | null>(null);
   const [reply, setReply] = useState<ReplyFrame>(REPLY_START);
 
+  // After hydration: a chat still below the fold is emptied so it can play when it comes.
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || reduce || !isMotionFull()) return;
+    if (element.getBoundingClientRect().top < window.innerHeight) return;
+    setOpening(OPENING_START);
+    setMode("armed");
+  }, [reduce]);
+
   // The opening, on timers from the moment the chat is on screen.
   useEffect(() => {
-    if (!inView) return;
+    if (!inView || mode !== "armed") return;
     if (reduce) {
       setOpening(OPENING_AT_ONCE);
       return;
@@ -50,7 +65,7 @@ export function GradyChat({ className }: { className?: string }) {
       window.setTimeout(() => setOpening(openingFrameAt(performance.now() - start + 1)), at),
     );
     return () => timers.forEach(window.clearTimeout);
-  }, [inView, reduce]);
+  }, [inView, reduce, mode]);
 
   // The reply, on timers from the press.
   useEffect(() => {
@@ -66,6 +81,8 @@ export function GradyChat({ className }: { className?: string }) {
   }, [pressedAt, reduce]);
 
   const shown = reduce ? OPENING_AT_ONCE : opening;
+  // Bubbles drawn by the server stand still (an entrance would start them hidden in the HTML).
+  const enter = mode === "armed";
   const replied = reduce && pressedAt !== null ? REPLY_AT_ONCE : reply;
   const pressed = pressedAt !== null;
 
@@ -77,13 +94,13 @@ export function GradyChat({ className }: { className?: string }) {
     >
       <div aria-live="polite" className="flex flex-col gap-3.5">
         {shown.question && (
-          <Bubble side="user">
+          <Bubble side="user" enter={enter}>
             <p className="text-base leading-snug sm:text-lg">{t("question")}</p>
           </Bubble>
         )}
         {shown.typing && <Writing label={t("typing")} />}
         {shown.answer && (
-          <Bubble side="grady" name={t("name")}>
+          <Bubble side="grady" name={t("name")} enter={enter}>
             <p className="text-base leading-snug sm:text-lg">{t("answer")}</p>
             <button
               type="button"
@@ -108,7 +125,7 @@ export function GradyChat({ className }: { className?: string }) {
         )}
         {replied.typing && <Writing label={t("typing")} />}
         {replied.confirmation && (
-          <Bubble side="grady" name={t("name")}>
+          <Bubble side="grady" name={t("name")} enter>
             <p className="text-base leading-snug sm:text-lg">{t("followUp")}</p>
           </Bubble>
         )}
@@ -121,16 +138,19 @@ export function GradyChat({ className }: { className?: string }) {
 function Bubble({
   side,
   name,
+  enter,
   children,
 }: {
   side: "user" | "grady";
   name?: string;
+  /** Pops in; false for a bubble that is in the HTML from the start. */
+  enter: boolean;
   children: ReactNode;
 }) {
   const reduce = useReducedMotionSafe();
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.96 }}
+      initial={reduce || !enter ? false : { opacity: 0, y: 14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={TRANSITION.enter}
       style={{ transformOrigin: side === "user" ? "100% 100%" : "0% 0%" }}

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCelebration } from "@/components/celebration/celebration-provider";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/account/queries";
-import { storeConnectRequest } from "@/features/mcp/connect/request";
+import { AI_CONNECT_STORED_EVENT, storeConnectRequest } from "@/features/mcp/connect/request";
 import { cn } from "@/lib/utils";
 import {
   useFinishOnboarding,
@@ -69,6 +69,8 @@ export function OnboardingFlow() {
         onSuccess: () => {
           clear();
           storeConnectRequest(window.sessionStorage, { reason: "signup", spaceId: null });
+          // The frame may already be on screen (no reload after the wizard): it takes the request now.
+          window.dispatchEvent(new Event(AI_CONNECT_STORED_EVENT));
           // Tool mode celebrates only a milestone and a win, not the setup.
           if (input.mode === "game") {
             celebrate({ title: tCelebration("title"), subtitle: tCelebration("subtitle") });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession } from "@/features/account/queries";
 import { useWorkspaceId } from "@/features/account/workspace-queries";
 import { createClient } from "@/lib/supabase/client";
 import type { Json } from "@/types/database";
@@ -293,6 +293,7 @@ export type StoredDefault = {
 /** Every default of the owner's company (a handful: the company, groups, people). */
 export function useDashboardDefaults(enabled: boolean) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   return useQuery({
     queryKey: dashboardLayoutKeys.defaults(user.id),
     enabled,
@@ -300,7 +301,7 @@ export function useDashboardDefaults(enabled: boolean) {
       const { data, error } = await createClient()
         .from("dashboard_defaults")
         .select("id, target, group_id, worker_id, items, updated_at")
-        .eq("space_id", user.id)
+        .eq("space_id", owner)
         .order("updated_at", { ascending: false })
         .limit(500);
       if (error) throw error;
@@ -332,6 +333,7 @@ export function targetMatches(stored: StoredDefault, target: DefaultTarget): boo
 /** Saves the owner's default for a target (a new row the first time). */
 export function useSaveDashboardDefault() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const key = dashboardLayoutKeys.defaults(user.id);
   return useMutation({
@@ -351,13 +353,13 @@ export function useSaveDashboardDefault() {
             .from("dashboard_defaults")
             .update({ items: toJson(items) })
             .eq("id", existingId)
-            .eq("space_id", user.id)
+            .eq("space_id", owner)
             .select(columns)
             .single()
         : await supabase
             .from("dashboard_defaults")
             .insert({
-              space_id: user.id,
+              space_id: owner,
               target: target.kind,
               group_id: target.kind === "group" ? target.groupId : null,
               worker_id: target.kind === "worker" ? target.workerId : null,
@@ -375,6 +377,7 @@ export function useSaveDashboardDefault() {
 /** Removes a default: the people it was for get the next one (group, company, system). */
 export function useDeleteDashboardDefault() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
@@ -382,7 +385,7 @@ export function useDeleteDashboardDefault() {
         .from("dashboard_defaults")
         .delete()
         .eq("id", id)
-        .eq("space_id", user.id);
+        .eq("space_id", owner);
       if (error) throw error;
     },
     onSettled: () =>
@@ -411,6 +414,7 @@ export function useWorkerWidgetList(workerId: string, enabled: boolean) {
 /** The owner sets the list (null = no limit, the row goes). */
 export function useSaveWorkerWidgetList(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const key = dashboardLayoutKeys.allowed(user.id, workerId);
   return useMutation({
@@ -419,12 +423,12 @@ export function useSaveWorkerWidgetList(workerId: string) {
       const { error } = widgets
         ? await supabase
             .from("worker_dashboard_widgets")
-            .upsert({ worker_id: workerId, owner_id: user.id, widgets })
+            .upsert({ worker_id: workerId, owner_id: owner, widgets })
         : await supabase
             .from("worker_dashboard_widgets")
             .delete()
             .eq("worker_id", workerId)
-            .eq("owner_id", user.id);
+            .eq("owner_id", owner);
       if (error) throw error;
       return widgets;
     },

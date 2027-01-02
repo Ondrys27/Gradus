@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession } from "@/features/account/queries";
 import { useWorkspaceId } from "@/features/account/workspace-queries";
 import { clientOps } from "@/lib/ops-client";
 import { createClient } from "@/lib/supabase/client";
@@ -216,6 +216,7 @@ export function useRefillSetting(workerId: string) {
 
 export function useSaveRefill(workerId: string) {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const key = ["workers", user.id, "refill", workerId] as const;
   return useMutation({
@@ -225,7 +226,7 @@ export function useSaveRefill(workerId: string) {
         .upsert(
           {
             worker_id: workerId,
-            owner_id: user.id,
+            owner_id: owner,
             refill_table: value.tableId,
             refill_target: value.tableId ? value.target : null,
           },

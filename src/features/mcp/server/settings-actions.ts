@@ -1,12 +1,13 @@
 "use server";
 
+import { ownsSpace } from "@/features/account/space-owner";
 import { undoRecords, type UndoRecord } from "@/features/grady/tools/records";
 import { isTrashKind } from "@/features/trash/trash";
 import { track } from "@/lib/analytics/track";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isMcpLevel } from "../levels";
-import { consentSpaces } from "./consent";
+import { consentSpaces, needsSecondFactor } from "./consent";
 import { extendGrantSpaces, revokeGrant, setGrantLevel } from "./store";
 
 /**
@@ -72,6 +73,8 @@ export async function extendConnectedAppSpace(
   const { db, userId } = await sessionUser();
   if (!userId) return { ok: false, error: "forbidden" };
   if (typeof grantId !== "string" || typeof spaceId !== "string") return { ok: false, error: "invalid" };
+  // Like the consent screen: an account with a second factor widens a connection only with it.
+  if (await needsSecondFactor(db)) return { ok: false, error: "forbidden" };
   const spaces = await consentSpaces(db).catch(() => null);
   const space = spaces?.find((item) => item.spaceId === spaceId);
   if (!space) return { ok: false, error: "notFound" };
@@ -86,11 +89,8 @@ export async function extendConnectedAppSpace(
     detail: { grant: grantId, space: spaceId, companies: row.space_ids.length, level: row.level },
   });
   if (error) console.error("mcp: audit of the widened connection failed", error.message);
-  await track(
-    "mcp_client_connected",
-    { level: row.level as "read" | "write" | "full", companies: row.space_ids.length, own: spaceId === userId },
-    { userId, admin },
-  );
+  // Not mcp_client_connected: that counts new connections (the administration's MCP widget);
+  // a widened one is ai_connect "extended", sent by the window.
   return { ok: true };
 }
 
@@ -128,9 +128,12 @@ export async function restoreFromTrash(trashId: string): Promise<McpActionResult
 export async function setCompanyMcp(enabled: boolean): Promise<McpActionResult> {
   const { db, userId } = await sessionUser();
   if (!userId) return { ok: false, error: "forbidden" };
+  // The company open now when the account owns it: its own, or one it added (38.1).
+  const { data: space } = await db.rpc("current_workspace_id");
+  const target = typeof space === "string" && (await ownsSpace(db, userId, space)) ? space : userId;
   const { error } = await db
     .from("mcp_space_settings")
-    .upsert({ space_id: userId, enabled }, { onConflict: "space_id" });
+    .upsert({ space_id: target, enabled }, { onConflict: "space_id" });
   if (error) return { ok: false, error: "failed" };
   await track("mcp_company_toggled", { enabled }, { userId });
   return { ok: true };

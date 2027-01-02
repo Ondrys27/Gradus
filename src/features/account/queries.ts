@@ -57,6 +57,16 @@ export function useSession() {
   return session;
 }
 
+/**
+ * The company the account owns and works in now, as the owner id of its
+ * workers, groups and invites (38.1): the account's own space, or a company
+ * it added. In a company it works for, the account's own id as before.
+ */
+export function useOwnedSpaceId(): string {
+  const { user, worker, spaceId } = useSession();
+  return worker ? user.id : spaceId;
+}
+
 /** Seeded by the app layout, so it is never pending on screen. */
 export function useProfile(): Profile {
   const { user } = useSession();

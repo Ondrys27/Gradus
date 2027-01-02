@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toneFill, toneSoft } from "@/components/ui/tone";
-import { useSession } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession } from "@/features/account/queries";
 import { useExchangeRates } from "@/features/currency/use-exchange-rates";
 import { systemDefault } from "@/features/dashboard/widgets/defaults";
 import {
@@ -410,19 +410,20 @@ function DashboardPick({
 
 /** The owner's contact tables and stages, for the rules of a template (no worker exists yet). */
 function useOwnRefs(enabled: boolean): SpaceRefs {
-  const { user } = useSession();
+  // The company's own (38.1: an added company has its own tables and stages).
+  const spaceId = useOwnedSpaceId();
   const query = useQuery({
-    queryKey: ["workers", user.id, "invite-refs"],
+    queryKey: ["workers", spaceId, "invite-refs"],
     enabled,
     staleTime: 60_000,
     queryFn: async (): Promise<SpaceRefs> => {
       const supabase = createClient();
       const [tables, stages] = await Promise.all([
-        supabase.from("contact_tables").select("id, name, system_key").eq("user_id", user.id).limit(200),
+        supabase.from("contact_tables").select("id, name, system_key").eq("user_id", spaceId).limit(200),
         supabase
           .from("pipeline_stages")
           .select("id, name, system_key, is_won, is_lost")
-          .eq("user_id", user.id)
+          .eq("user_id", spaceId)
           .limit(200),
       ]);
       if (tables.error) throw tables.error;
@@ -507,6 +508,7 @@ export function dashboardItems(
  */
 export function useSaveInviteExtras() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const settings = useFormatSettings();
   const rates = useExchangeRates();
@@ -521,20 +523,20 @@ export function useSaveInviteExtras() {
     const supabase = createClient();
     // Which records they see (32.1): written when narrowed, or to undo a narrowing of an invite.
     if (access.scope && (!isFullScope(access.scope) || options.editing)) {
-      await saveWorkerScope(clientOps(), { ownerId: user.id, workerId, scope: access.scope });
+      await saveWorkerScope(clientOps(), { ownerId: owner, workerId, scope: access.scope });
     }
     // Widgets: a list of their own, or none (= everything the rights allow).
     if (access.widgets !== null) {
       const { error } = await supabase
         .from("worker_dashboard_widgets")
-        .upsert({ worker_id: workerId, owner_id: user.id, widgets: access.widgets });
+        .upsert({ worker_id: workerId, owner_id: owner, widgets: access.widgets });
       if (error) throw error;
     } else if (options.editing) {
       const { error } = await supabase
         .from("worker_dashboard_widgets")
         .delete()
         .eq("worker_id", workerId)
-        .eq("owner_id", user.id);
+        .eq("owner_id", owner);
       if (error) throw error;
     }
 
@@ -544,13 +546,13 @@ export function useSaveInviteExtras() {
       const { error: clearError } = await supabase
         .from("dashboard_defaults")
         .delete()
-        .eq("space_id", user.id)
+        .eq("space_id", owner)
         .eq("target", "worker")
         .eq("worker_id", workerId);
       if (clearError) throw clearError;
       if (items) {
         const { error } = await supabase.from("dashboard_defaults").insert({
-          space_id: user.id,
+          space_id: owner,
           target: "worker",
           worker_id: workerId,
           items: withPositions(items) as unknown as NonNullable<Json>,

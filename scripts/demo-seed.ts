@@ -351,7 +351,7 @@ function demoContact(i: number) {
     company_name: pick(COMPANIES, i),
     first_name: pick(FIRST_NAMES, i),
     last_name: pick(LAST_NAMES, i + 2),
-    email: `kontakt${i + 1}@example-demo.cz`,
+    email: `kontakt${i + 1}@example.com`,
     phone: `+4207${(20000000 + i * 137) % 10000000}`.slice(0, 13),
     city: pick(CITIES, i),
     country_code: "CZ",

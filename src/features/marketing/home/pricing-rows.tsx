@@ -34,7 +34,6 @@ export function PricingRows({
 }) {
   const locale = useLocale();
   const t = useTranslations("marketing.home.pricing");
-  const tPlans = useTranslations("plans");
   const [currency] = useVisitorCurrency(locale);
   const prices = useMemo(() => localizePlans(plans, currency, rates), [plans, currency, rates]);
   const format = webFormatSettings(locale);
@@ -99,9 +98,6 @@ export function PricingRows({
         </p>
         {prices.derived && prices.rateAt && (
           <RateNote at={prices.rateAt} charged={BASE_CURRENCY} format={format} />
-        )}
-        {prices.currency !== prices.wanted && (
-          <p className="text-sm text-ink-muted">{tPlans("vatNote")}</p>
         )}
       </div>
     </div>

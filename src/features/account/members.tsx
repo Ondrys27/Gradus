@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { useSession } from "./queries";
+import { useOwnedSpaceId, useSession } from "./queries";
 import { useWorkspace } from "./workspace-queries";
 import { personOnly } from "@/lib/person-name";
 
@@ -31,6 +31,7 @@ export const memberKeys = {
  */
 export function useWorkspaceMembers() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const workspace = useWorkspace();
   const isOwner = workspace.role === "owner";
   return useQuery({
@@ -42,7 +43,7 @@ export function useWorkspaceMembers() {
       const { data: workers, error } = await supabase
         .from("workers")
         .select("id, user_id, name")
-        .eq("owner_id", user.id)
+        .eq("owner_id", owner)
         .not("user_id", "is", null)
         .order("created_at")
         .limit(MEMBER_LIMIT);

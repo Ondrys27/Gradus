@@ -7,7 +7,8 @@ import { useSession } from "@/features/account/queries";
 import { useCan } from "@/features/account/workspace-queries";
 import { gradyOverlay } from "@/features/grady/overlay-store";
 import { useAfterContent } from "@/lib/after-content";
-import { takeConnectRequest, type AiConnectRequest } from "./request";
+import { createClient } from "@/lib/supabase/client";
+import { AI_CONNECT_STORED_EVENT, takeConnectRequest, type AiConnectRequest } from "./request";
 
 /** The window loads only when asked for: it stays out of the app's first bundle (35.1). */
 const AiConnectWindow = dynamic(
@@ -46,9 +47,15 @@ export function AiConnectHost() {
 
   useEffect(() => {
     if (!contentReady) return;
-    const storage = typeof window === "undefined" ? null : window.sessionStorage;
-    const request = takeConnectRequest(storage, spaceId);
-    if (request) setPending(request);
+    const take = () => {
+      const storage = typeof window === "undefined" ? null : window.sessionStorage;
+      const request = takeConnectRequest(storage, spaceId);
+      if (request) setPending(request);
+    };
+    take();
+    // The wizard stores its request after the frame is up: without this it waited for a reload.
+    window.addEventListener(AI_CONNECT_STORED_EVENT, take);
+    return () => window.removeEventListener(AI_CONNECT_STORED_EVENT, take);
   }, [contentReady, spaceId]);
 
   useEffect(() => {
@@ -74,9 +81,26 @@ export function AiConnectHost() {
       setPending(null);
       return;
     }
+    // The company must allow connected apps right now (its switch, the plan; the same check as
+    // the consent screen), else the window would lead to a connection that cannot reach it.
+    let spaceOpen: boolean | null = null;
+    let cancelled = false;
+    void Promise.resolve(
+      createClient().rpc("mcp_space_open", { _space: pending.spaceId ?? spaceId }),
+    ).then(
+      ({ data }) => {
+        if (cancelled) return;
+        spaceOpen = data === true;
+        if (!spaceOpen) setPending(null);
+      },
+      () => {
+        if (!cancelled) setPending(null);
+      },
+    );
     let tries = 0;
     const timer = window.setInterval(() => {
       tries += 1;
+      if (spaceOpen === null) return;
       if (calm()) {
         window.clearInterval(timer);
         setOpen(pending);
@@ -86,9 +110,12 @@ export function AiConnectHost() {
         setPending(null);
       }
     }, CALM_CHECK_MS);
-    return () => window.clearInterval(timer);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
     // `celebrating` restarts the wait the moment a celebration closes.
-  }, [pending, open, worker, canMcp, celebrating]);
+  }, [pending, open, worker, canMcp, celebrating, spaceId]);
 
   if (!open) return null;
   return <AiConnectWindow request={open} onClose={() => setOpen(null)} />;

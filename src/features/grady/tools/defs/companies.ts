@@ -95,6 +95,14 @@ export const companyAccountTools = [
     describe: (input, t) => t("rename_space", { name: quoted(input.name) }),
     async execute(ctx, input) {
       const space = input.spaceId ?? ctx.workspaceId;
+      // A connected app stays inside the companies its grant allows: another
+      // company only after switch_space (which checks the grant), never by id.
+      if (ctx.via === "mcp" && space !== ctx.workspaceId) {
+        throw new ToolError(
+          "spaceNotAllowed",
+          "Switch to that company with switch_space first, then rename it.",
+        );
+      }
       const result = await renameSpace(ctx.db, ctx.userId, space, input.name, ctx.via === "mcp" ? "mcp" : "grady");
       if (!result.ok) throw new ToolError(result.error === "notFound" ? "notFound" : result.error);
       return {

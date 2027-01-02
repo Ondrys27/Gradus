@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "@/features/account/queries";
+import { useOwnedSpaceId, useSession } from "@/features/account/queries";
 import { track } from "@/lib/analytics/client";
 import { clientOps } from "@/lib/ops-client";
 import { createClient } from "@/lib/supabase/client";
@@ -85,6 +85,7 @@ export type MoveVia = "list" | "map" | "menu";
  */
 export function useMoveWorker() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   const key = companyKeys.tree(user.id);
   return useMutation({
@@ -92,7 +93,7 @@ export function useMoveWorker() {
       const previous = queryClient.getQueryData<CompanyPerson[]>(key);
       const after = previous ? moveWorker(previous, input.workerId, input.managerId) : [];
       await moveWorkerOp(clientOps(), {
-        ownerId: user.id,
+        ownerId: owner,
         workerId: input.workerId,
         managerId: input.managerId,
         via: input.via,
@@ -122,6 +123,7 @@ export type { GroupInput };
 /** A new group or changes to one, with its members added and removed. */
 export function useSaveGroup() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
@@ -131,7 +133,7 @@ export function useSaveGroup() {
       position: number;
     }) => {
       return saveGroup(clientOps(), {
-        ownerId: user.id,
+        ownerId: owner,
         group: input.group,
         existing: input.existing,
         position: input.position,
@@ -144,6 +146,7 @@ export function useSaveGroup() {
 /** Deletes a group; its memberships end, the workers stay. */
 export function useDeleteGroup() {
   const { user } = useSession();
+  const owner = useOwnedSpaceId();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (group: { id: string; members: number }) => {
@@ -151,7 +154,7 @@ export function useDeleteGroup() {
         .from("worker_groups")
         .delete()
         .eq("id", group.id)
-        .eq("owner_id", user.id);
+        .eq("owner_id", owner);
       if (error) throw error;
       track("worker_group_deleted", { members: group.members });
     },

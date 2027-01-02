@@ -17919,7 +17919,7 @@
             }
           }
         },
-        "note": "Funguje i ve VS Code, Zedu, Raycastu, Groku nebo Perplexity; vždy jde o vzdálený server MCP s přihlášením OAuth."
+        "note": "Funguje i ve VS Code, Zedu, Raycastu nebo Groku; vždy jde o vzdálený server MCP s přihlášením OAuth."
       }
     },
     "pictures": {

@@ -252,7 +252,9 @@ export function useRestoreFromTrash() {
 
 /** The owner's company: the switch and which people have a client connected. */
 export function useCompanyMcp(enabled: boolean) {
-  const { userId } = useWorkspace();
+  // The company open now when the account owns it (38.1: an added one has its own switch).
+  const workspace = useWorkspace();
+  const userId = workspace.role === "owner" ? workspace.id : workspace.userId;
   return useQuery({
     queryKey: mcpKeys.company(userId),
     enabled,
